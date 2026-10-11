@@ -283,7 +283,7 @@ export function useInternalNotification(
     return clone
   }
   const holderContext = () => {
-    return <Holder key="notificaion-holder" {...unref(notificationConfig)} ref={holderRef}></Holder>
+    return <Holder key="notification-holder" {...unref(notificationConfig)} ref={holderRef}></Holder>
   }
   // ============================== Return ===============================
   return [wrapAPIFn(), holderContext] as const
