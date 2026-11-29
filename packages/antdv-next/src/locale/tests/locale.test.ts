@@ -3,6 +3,7 @@ import csCZ from '../cs_CZ'
 import esUS from '../es_US'
 import koKR from '../ko_KR'
 import neNP from '../ne_NP'
+import ptBR from '../pt_BR'
 import zhTW from '../zh_TW'
 
 describe('locale es_US', () => {
@@ -58,5 +59,22 @@ describe('locale ko_KR', () => {
     expect(messages.string.range).toBe('${label}은(는) ${min}~${max}자 사이여야 합니다')
     expect(messages.array.len).toBe('${label}은(는) ${len}개여야 합니다')
     expect(messages.pattern.mismatch).toBe('${label}이(가) ${pattern} 패턴과 일치하지 않습니다')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60002
+describe('locale pt_BR', () => {
+  it('provides Portuguese clear and OTP cell labels', () => {
+    expect(ptBR.global?.clear).toBe('Limpar')
+    expect(ptBR.Input?.otpCell).toBe('Caractere ${index} de ${total}')
+  })
+
+  it('fixes typos in Transfer and form validation messages', () => {
+    expect(ptBR.Transfer?.itemsUnit).toBe('itens')
+    const messages = ptBR.Form?.defaultValidateMessages as any
+    expect(messages.enum).toBe('${label} deve ser um dos seguintes: [${enum}]')
+    expect(messages.whitespace).toBe('${label} não pode ser um caractere vazio')
+    expect(messages.date.format).toBe('O formato de data ${label} é inválido')
+    expect(messages.number.len).toBe('${label} deve ser igual a ${len}')
   })
 })
