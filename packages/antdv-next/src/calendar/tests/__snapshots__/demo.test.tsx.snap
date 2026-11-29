@@ -3953,6 +3953,7 @@ exports[`calendar demo > renders customize-header correctly 1`] = `
         <!---->
         <div
           class="ant-select ant-select-sm ant-select-outlined css-var-root ant-select-css-var ant-select-single ant-select-show-arrow"
+          data-v-bcf66787=""
           size="small"
         >
           <!---->
@@ -4008,6 +4009,7 @@ exports[`calendar demo > renders customize-header correctly 1`] = `
         <!---->
         <div
           class="ant-select ant-select-sm ant-select-outlined css-var-root ant-select-css-var ant-select-single ant-select-show-arrow"
+          data-v-bcf66787=""
           size="small"
         >
           <!---->
@@ -4942,6 +4944,7 @@ exports[`calendar demo > renders lunar correctly 1`] = `
         <!---->
         <div
           class="ant-select ant-select-sm ant-select-outlined css-var-root ant-select-css-var ant-select-single ant-select-show-arrow"
+          data-v-29990d89=""
           size="small"
         >
           <!---->
@@ -5003,6 +5006,7 @@ exports[`calendar demo > renders lunar correctly 1`] = `
         <!---->
         <div
           class="ant-select ant-select-sm ant-select-outlined css-var-root ant-select-css-var ant-select-single ant-select-show-arrow"
+          data-v-29990d89=""
           size="small"
         >
           <!---->
