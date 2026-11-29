@@ -44,12 +44,12 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-p-wQLik200AAA
 | dateCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
 | monthFullCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
 | monthCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
-| cellRender | 自定义单元格的内容 | (date: DateType, info: any) =&gt; VueNode | - | - | × |
-| fullCellRender | 自定义单元格的内容 | (date: DateType, info: any) =&gt; VueNode | - | - | × |
-| headerRender | 自定义头部内容 | HeaderRender&lt;DateType&gt; | - | - | × |
+| cellRender | 自定义单元格的内容 | (date: DateType, info: { prefixCls: string, originNode: VueNode, today: DateType, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' }) =&gt; VueNode | - | - | × |
+| fullCellRender | 自定义单元格的内容 | (date: DateType, info: { prefixCls: string, originNode: VueNode, today: DateType, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' }) =&gt; VueNode | - | - | × |
+| headerRender | 自定义头部内容 | (config: { value: DateType, type: 'year' \| 'month', onChange: (date: DateType) =&gt; void, onTypeChange: (type: 'year' \| 'month') =&gt; void }) =&gt; VueNode | - | - | × |
 | value | 展示日期，支持 `v-model:value` | DateType | - | - | × |
 | defaultValue | 默认展示的日期 | DateType | - | - | × |
-| mode | 初始模式 | CalendarMode | `month` | - | × |
+| mode | 初始模式 | 'year' \| 'month' | `month` | - | × |
 | fullscreen | 是否全屏显示 | boolean | true | - | × |
 | showWeek | 是否显示周数列 | boolean | false | - | × |
 
@@ -58,8 +58,8 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-p-wQLik200AAA
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
 | change | 日期变化回调 | (date: DateType) =&gt; void | - |
-| panelChange | 日期面板变化回调 | (date: DateType, mode: CalendarMode) =&gt; void | - |
-| select | 选择日期回调，包含来源信息 | (date: DateType, selectInfo: SelectInfo) =&gt; void | - |
+| panelChange | 日期面板变化回调 | (date: DateType, mode: 'year' \| 'month') =&gt; void | - |
+| select | 选择日期回调，包含来源信息 | (date: DateType, selectInfo: { source: 'year' \| 'month' \| 'date' \| 'customize' }) =&gt; void | - |
 
 ### 插槽 {#slots}
 
@@ -69,9 +69,9 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-p-wQLik200AAA
 | dateCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
 | monthFullCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
 | monthCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
-| cellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: any &#125;) =&gt; any | - |
-| fullCellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: any &#125;) =&gt; any | - |
-| headerRender | 自定义头部内容 | (config: &#123; value: AnyObject, type: CalendarMode, onChange: (date: AnyObject) =&gt; void, onTypeChange: (type: CalendarMode) =&gt; void &#125;) =&gt; any | - |
+| cellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: &#123; prefixCls: string, originNode: VueNode, today: AnyObject, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' &#125; &#125;) =&gt; any | - |
+| fullCellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: &#123; prefixCls: string, originNode: VueNode, today: AnyObject, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' &#125; &#125;) =&gt; any | - |
+| headerRender | 自定义头部内容 | (config: &#123; value: AnyObject, type: 'year' \| 'month', onChange: (date: AnyObject) =&gt; void, onTypeChange: (type: 'year' \| 'month') =&gt; void &#125;) =&gt; any | - |
 
 ## 语义化 DOM {#semantic-dom}
 
