@@ -45,10 +45,10 @@ Common props ref：[Common props](/docs/vue/common-props)
 | monthCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
 | cellRender | Customize cell content | (date: DateType, info: { prefixCls: string, originNode: VueNode, today: DateType, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' }) =&gt; VueNode | - | - | × |
 | fullCellRender | Customize cell content | (date: DateType, info: { prefixCls: string, originNode: VueNode, today: DateType, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' }) =&gt; VueNode | - | - | × |
-| headerRender | Render custom header in panel | HeaderRender&lt;DateType&gt; | - | - | × |
+| headerRender | Render custom header in panel | (config: { value: DateType, type: 'year' \| 'month', onChange: (date: DateType) =&gt; void, onTypeChange: (type: 'year' \| 'month') =&gt; void }) =&gt; VueNode | - | - | × |
 | value | The current selected date, support `v-model:value` | DateType | - | - | × |
 | defaultValue | The date selected by default | DateType | - | - | × |
-| mode | The display mode of the calendar | CalendarMode | `month` | - | × |
+| mode | The display mode of the calendar | 'year' \| 'month' | `month` | - | × |
 | fullscreen | Whether to display in full-screen | boolean | true | - | × |
 | showWeek | Whether to display week number | boolean | false | - | × |
 
@@ -57,8 +57,8 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | change | Callback for when date changes | (date: DateType) =&gt; void | - |
-| panelChange | Callback for when panel changes | (date: DateType, mode: CalendarMode) =&gt; void | - |
-| select | Callback for when a date is selected, include source info | (date: DateType, selectInfo: SelectInfo) =&gt; void | - |
+| panelChange | Callback for when panel changes | (date: DateType, mode: 'year' \| 'month') =&gt; void | - |
+| select | Callback for when a date is selected, include source info | (date: DateType, selectInfo: { source: 'year' \| 'month' \| 'date' \| 'customize' }) =&gt; void | - |
 
 ### Slots
 
@@ -70,7 +70,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | monthCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
 | cellRender | Customize cell content | (ctx: &#123; date: AnyObject, info: &#123; prefixCls: string, originNode: VueNode, today: AnyObject, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' &#125; &#125;) =&gt; any | - |
 | fullCellRender | Customize cell content | (ctx: &#123; date: AnyObject, info: &#123; prefixCls: string, originNode: VueNode, today: AnyObject, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' &#125; &#125;) =&gt; any | - |
-| headerRender | Render custom header in panel | (config: &#123; value: AnyObject, type: CalendarMode, onChange: (date: AnyObject) =&gt; void, onTypeChange: (type: CalendarMode) =&gt; void &#125;) =&gt; any | - |
+| headerRender | Render custom header in panel | (config: &#123; value: AnyObject, type: 'year' \| 'month', onChange: (date: AnyObject) =&gt; void, onTypeChange: (type: 'year' \| 'month') =&gt; void &#125;) =&gt; any | - |
 
 ## Semantic DOM 
 
