@@ -1,4 +1,5 @@
 import type { BasePickerPanelProps, Locale } from '@v-c/picker'
+import type { CellRenderInfo } from '@v-c/picker/dist/interface'
 import type { GenerateConfig } from '@v-c/picker/generate/index'
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
@@ -76,8 +77,8 @@ export interface CalendarProps<DateType> extends
   monthFullCellRender?: (date: DateType) => VueNode
   /** @deprecated Please use cellRender instead. */
   monthCellRender?: (date: DateType) => VueNode
-  cellRender?: (date: DateType, info: any) => VueNode
-  fullCellRender?: (date: DateType, info: any) => VueNode
+  cellRender?: (date: DateType, info: CellRenderInfo<DateType>) => VueNode
+  fullCellRender?: (date: DateType, info: CellRenderInfo<DateType>) => VueNode
   headerRender?: HeaderRender<DateType>
   value?: DateType
   defaultValue?: DateType
@@ -120,8 +121,8 @@ export interface CalendarSlots<DateType = AnyObject> {
   dateCellRender?: (ctx: { date: DateType }) => any
   monthFullCellRender?: (ctx: { date: DateType }) => any
   monthCellRender?: (ctx: { date: DateType }) => any
-  cellRender?: (ctx: { date: DateType, info: any }) => any
-  fullCellRender?: (ctx: { date: DateType, info: any }) => any
+  cellRender?: (ctx: { date: DateType, info: CellRenderInfo<DateType> }) => any
+  fullCellRender?: (ctx: { date: DateType, info: CellRenderInfo<DateType> }) => any
   headerRender?: (config: { value: DateType, type: CalendarMode, onChange: (date: DateType) => void, onTypeChange: (type: CalendarMode) => void }) => any
   [key: string]: any
 }
@@ -296,7 +297,7 @@ function generateCalendar<DateType extends AnyObject>(generateConfig: GenerateCo
         return propValue
       }
 
-      const dateRender = (date: DateType, info: any) => {
+      const dateRender = (date: DateType, info: CellRenderInfo<DateType>) => {
         if (slots.fullCellRender || props.fullCellRender) {
           return resolveRender('fullCellRender', [date, info], { date, info })
         }
@@ -330,7 +331,7 @@ function generateCalendar<DateType extends AnyObject>(generateConfig: GenerateCo
         )
       }
 
-      const monthRender = (date: DateType, info: any) => {
+      const monthRender = (date: DateType, info: CellRenderInfo<DateType>) => {
         if (slots.fullCellRender || props.fullCellRender) {
           return resolveRender('fullCellRender', [date, info], { date, info })
         }
@@ -338,7 +339,7 @@ function generateCalendar<DateType extends AnyObject>(generateConfig: GenerateCo
           return resolveRender('monthFullCellRender', [date], { date })
         }
 
-        const months = info.locale?.shortMonths || generateConfig.locale.getShortMonths!(info.locale?.locale)
+        const months = info.locale?.shortMonths || generateConfig.locale.getShortMonths!(info.locale?.locale as string)
 
         const cellContent = slots.cellRender || props.cellRender
           ? resolveRender('cellRender', [date, info], { date, info })
@@ -369,7 +370,7 @@ function generateCalendar<DateType extends AnyObject>(generateConfig: GenerateCo
       const [contextLocale] = useLocale('Calendar', enUS)
       const locale = computed(() => merge(contextLocale?.value, props.locale || {}))
 
-      const mergedCellRender: BasePickerPanelProps['cellRender'] = (current: any, info: any) => {
+      const mergedCellRender: BasePickerPanelProps['cellRender'] = (current, info) => {
         if (info.type === 'date') {
           return dateRender(current, info)
         }

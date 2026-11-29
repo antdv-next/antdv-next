@@ -44,8 +44,8 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-p-wQLik200AAA
 | dateCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
 | monthFullCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
 | monthCellRender | Deprecated. | (date: DateType) =&gt; VueNode | - | - | × |
-| cellRender | 自定义单元格的内容 | (date: DateType, info: any) =&gt; VueNode | - | - | × |
-| fullCellRender | 自定义单元格的内容 | (date: DateType, info: any) =&gt; VueNode | - | - | × |
+| cellRender | 自定义单元格的内容 | (date: DateType, info: { prefixCls: string, originNode: VueNode, today: DateType, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' }) =&gt; VueNode | - | - | × |
+| fullCellRender | 自定义单元格的内容 | (date: DateType, info: { prefixCls: string, originNode: VueNode, today: DateType, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' }) =&gt; VueNode | - | - | × |
 | headerRender | 自定义头部内容 | HeaderRender&lt;DateType&gt; | - | - | × |
 | value | 展示日期，支持 `v-model:value` | DateType | - | - | × |
 | defaultValue | 默认展示的日期 | DateType | - | - | × |
@@ -69,8 +69,8 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*-p-wQLik200AAA
 | dateCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
 | monthFullCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
 | monthCellRender | - | (ctx: &#123; date: AnyObject &#125;) =&gt; any | - |
-| cellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: any &#125;) =&gt; any | - |
-| fullCellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: any &#125;) =&gt; any | - |
+| cellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: &#123; prefixCls: string, originNode: VueNode, today: AnyObject, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' &#125; &#125;) =&gt; any | - |
+| fullCellRender | 自定义单元格的内容 | (ctx: &#123; date: AnyObject, info: &#123; prefixCls: string, originNode: VueNode, today: AnyObject, range?: 'start' \| 'end', type: 'time' \| 'date' \| 'week' \| 'month' \| 'quarter' \| 'year' \| 'decade', locale?: Locale, subType?: 'hour' \| 'minute' \| 'second' \| 'meridiem' &#125; &#125;) =&gt; any | - |
 | headerRender | 自定义头部内容 | (config: &#123; value: AnyObject, type: CalendarMode, onChange: (date: AnyObject) =&gt; void, onTypeChange: (type: CalendarMode) =&gt; void &#125;) =&gt; any | - |
 
 ## 语义化 DOM {#semantic-dom}
