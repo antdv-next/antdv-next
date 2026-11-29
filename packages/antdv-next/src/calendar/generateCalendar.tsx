@@ -339,7 +339,7 @@ function generateCalendar<DateType extends AnyObject>(generateConfig: GenerateCo
           return resolveRender('monthFullCellRender', [date], { date })
         }
 
-        const months = info.locale?.shortMonths || generateConfig.locale.getShortMonths!(info.locale?.locale as string)
+        const months = info.locale!.shortMonths || generateConfig.locale.getShortMonths!(info.locale!.locale)
 
         const cellContent = slots.cellRender || props.cellRender
           ? resolveRender('cellRender', [date, info], { date, info })
