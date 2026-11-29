@@ -76,6 +76,7 @@ exports[`cascader demo > renders _semantic correctly 1`] = `
           <!---->
           <div
             class="ant-select ant-cascader ant-select-outlined semantic-mark-root ant-select-css-var ant-cascader-css-var css-var-v-0 ant-select-single ant-select-allow-clear ant-select-show-arrow ant-select-open"
+            data-v-a0c14671=""
             style="width: 300px;"
           >
             <div
@@ -3305,6 +3306,7 @@ exports[`cascader demo > renders style-class correctly 1`] = `
   <!---->
   <div
     class="ant-select ant-cascader ant-select-outlined cascader-demo-root ant-select-css-var ant-cascader-css-var css-var-root ant-select-single ant-select-show-arrow"
+    data-v-93405f77=""
   >
     <div
       class="ant-select-prefix"
@@ -3368,6 +3370,7 @@ exports[`cascader demo > renders style-class correctly 1`] = `
   <!---->
   <div
     class="ant-select ant-cascader ant-select-filled cascader-demo-root ant-select-css-var ant-cascader-css-var css-var-root ant-select-single ant-select-show-arrow"
+    data-v-93405f77=""
   >
     <div
       class="ant-select-prefix"
