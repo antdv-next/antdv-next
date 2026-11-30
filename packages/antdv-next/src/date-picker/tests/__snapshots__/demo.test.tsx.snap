@@ -6615,6 +6615,7 @@ exports[`date-picker demo > renders style-class correctly 1`] = `
 >
   <div
     class="ant-picker ant-picker-outlined css-var-root ant-picker-css-var custom-datepicker-root"
+    data-v-c6e89a28=""
   >
     <!---->
     <div
@@ -6661,6 +6662,7 @@ exports[`date-picker demo > renders style-class correctly 1`] = `
   <!---->
   <div
     class="ant-picker ant-picker-large ant-picker-outlined css-var-root ant-picker-css-var custom-datepicker-root"
+    data-v-c6e89a28=""
     style="border-color: rgb(114, 46, 209);"
   >
     <!---->

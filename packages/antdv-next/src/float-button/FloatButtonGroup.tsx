@@ -10,7 +10,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { getTransitionProps } from '@v-c/util/dist/utils/transition'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, shallowRef, Transition, watch } from 'vue'
-import { pureAttrs, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { pureAttrs, useMergeSemantic, useScopeIdAttrs, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useZIndex } from '../_util/hooks/useZIndex'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -192,6 +192,7 @@ const InternalFloatButtonGroup = defineComponent<
     }
 
     const groupRef = shallowRef<HTMLDivElement>()
+    const scopeIdAttrs = useScopeIdAttrs()
 
     // ============================= Refs =============================
     expose({
@@ -373,6 +374,7 @@ const InternalFloatButtonGroup = defineComponent<
       return (
         <GroupContextProvider value={listContext.value}>
           <div
+            {...scopeIdAttrs}
             {...pureAttrs(attrs)}
             ref={groupRef as any}
             class={classNames(

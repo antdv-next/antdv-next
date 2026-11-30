@@ -2634,6 +2634,7 @@ exports[`time-picker demo > renders style-class correctly 1`] = `
 >
   <div
     class="ant-picker ant-picker-outlined css-var-root ant-picker-css-var custom-timepicker-root"
+    data-v-854379e5=""
     style="border-color: rgb(217, 217, 217);"
   >
     <!---->
@@ -2682,6 +2683,7 @@ exports[`time-picker demo > renders style-class correctly 1`] = `
   <!---->
   <div
     class="ant-picker ant-picker-large ant-picker-outlined css-var-root ant-picker-css-var custom-timepicker-root"
+    data-v-854379e5=""
     style="border-color: rgb(114, 46, 209);"
   >
     <!---->

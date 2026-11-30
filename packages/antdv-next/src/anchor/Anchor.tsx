@@ -13,6 +13,7 @@ import { computed, defineComponent, nextTick, ref, shallowRef, watch, watchEffec
 import getScroll from '../_util/getScroll'
 import {
   useMergeSemantic,
+  useScopeIdAttrs,
   useSemanticRootStyle,
   useToArr,
   useToProps,
@@ -151,6 +152,7 @@ const Anchor = defineComponent<
     const rawActiveLink = shallowRef(activeLink.value)
 
     const wrapperRef = shallowRef<HTMLElement>()
+    const scopeIdAttrs = useScopeIdAttrs()
     const spanLinkNode = shallowRef<HTMLSpanElement>()
 
     const animatingRef = shallowRef(false)
@@ -428,7 +430,7 @@ const Anchor = defineComponent<
       }
 
       const anchorContent = (
-        <div ref={wrapperRef} class={wrapperClass} style={wrapperStyle}>
+        <div {...scopeIdAttrs} ref={wrapperRef} class={wrapperClass} style={wrapperStyle}>
           <div class={anchorClass}>
             <span class={inkClass} ref={spanLinkNode} style={mergedStyles.value.indicator} />
             {createNestedLink(props.items)}
