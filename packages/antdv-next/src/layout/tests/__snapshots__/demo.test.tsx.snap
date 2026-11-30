@@ -171,6 +171,7 @@ exports[`layout demo > renders collapsible-overlay correctly 1`] = `
       <ul
         class="ant-menu ant-menu-root ant-menu-inline ant-menu-dark css-var-root ant-menu-css-var"
         data-menu-list="true"
+        data-v-bc6c39d9=""
         role="menu"
         tabindex="0"
       >
@@ -405,6 +406,7 @@ exports[`layout demo > renders custom-trigger correctly 1`] = `
       <ul
         class="ant-menu ant-menu-root ant-menu-inline ant-menu-dark css-var-root ant-menu-css-var"
         data-menu-list="true"
+        data-v-abdf83f8=""
         role="menu"
         tabindex="0"
       >
@@ -598,6 +600,7 @@ exports[`layout demo > renders fixed correctly 1`] = `
     <ul
       class="ant-menu-overflow ant-menu ant-menu-root ant-menu-horizontal ant-menu-dark demo-menu css-var-root ant-menu-css-var"
       data-menu-list="true"
+      data-v-37deaf19=""
       role="menu"
       tabindex="0"
     >
@@ -774,6 +777,7 @@ exports[`layout demo > renders fixed-sider correctly 1`] = `
       <ul
         class="ant-menu ant-menu-root ant-menu-inline ant-menu-dark css-var-root ant-menu-css-var"
         data-menu-list="true"
+        data-v-dc441303=""
         role="menu"
         tabindex="0"
       >
@@ -1533,6 +1537,7 @@ exports[`layout demo > renders responsive correctly 1`] = `
       <ul
         class="ant-menu ant-menu-root ant-menu-vertical ant-menu-dark ant-menu-inline-collapsed css-var-root ant-menu-css-var"
         data-menu-list="true"
+        data-v-c531d7ce=""
         role="menu"
         tabindex="0"
       >
@@ -1763,6 +1768,7 @@ exports[`layout demo > renders side correctly 1`] = `
       <ul
         class="ant-menu ant-menu-root ant-menu-inline ant-menu-dark css-var-root ant-menu-css-var"
         data-menu-list="true"
+        data-v-a29884ea=""
         role="menu"
         tabindex="0"
       >
@@ -2112,6 +2118,7 @@ exports[`layout demo > renders top correctly 1`] = `
     <ul
       class="ant-menu-overflow ant-menu ant-menu-root ant-menu-horizontal ant-menu-dark demo-menu css-var-root ant-menu-css-var"
       data-menu-list="true"
+      data-v-6c1c6387=""
       role="menu"
       tabindex="0"
     >
@@ -2488,6 +2495,7 @@ exports[`layout demo > renders top-side correctly 1`] = `
     <ul
       class="ant-menu-overflow ant-menu ant-menu-root ant-menu-horizontal ant-menu-dark demo-menu css-var-root ant-menu-css-var"
       data-menu-list="true"
+      data-v-6569885e=""
       role="menu"
       tabindex="0"
     >
@@ -2643,6 +2651,7 @@ exports[`layout demo > renders top-side correctly 1`] = `
           <ul
             class="ant-menu ant-menu-root ant-menu-inline ant-menu-light demo-sider-menu css-var-root ant-menu-css-var"
             data-menu-list="true"
+            data-v-6569885e=""
             role="menu"
             tabindex="0"
           >
@@ -2955,6 +2964,7 @@ exports[`layout demo > renders top-side-2 correctly 1`] = `
     <ul
       class="ant-menu-overflow ant-menu ant-menu-root ant-menu-horizontal ant-menu-dark demo-menu css-var-root ant-menu-css-var"
       data-menu-list="true"
+      data-v-6783405e=""
       role="menu"
       tabindex="0"
     >
@@ -3060,6 +3070,7 @@ exports[`layout demo > renders top-side-2 correctly 1`] = `
         <ul
           class="ant-menu ant-menu-root ant-menu-inline ant-menu-light demo-sider-menu css-var-root ant-menu-css-var"
           data-menu-list="true"
+          data-v-6783405e=""
           role="menu"
           tabindex="0"
         >
