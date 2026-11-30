@@ -91,6 +91,7 @@ const ListItem = defineComponent<
           onClick={mergedDisabled ? undefined : (event: MouseEvent) => onClick(item, event)}
         >
           <Checkbox
+            skipGroup
             class={clsx(`${prefixCls}-checkbox`, classNames.itemIcon)}
             style={styles.itemIcon}
             checked={checked}

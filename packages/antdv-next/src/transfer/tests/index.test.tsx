@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, onMounted, ref } from 'vue'
 import Transfer from '..'
 import Button from '../../button'
+import Checkbox, { CheckboxGroup } from '../../checkbox'
 import ConfigProvider from '../../config-provider'
 import Form, { FormItem } from '../../form'
 import { mountTest, rtlTest } from '/@tests/shared'
@@ -271,6 +272,36 @@ describe('transfer', () => {
     expect(state.value.selectedKeys).toEqual(['b'])
     const itemBCheckbox = getTransferItemByTitle(wrapper, 'b')?.querySelector('input[type="checkbox"]') as HTMLInputElement
     expect(itemBCheckbox.checked).toBe(true)
+  })
+
+  it('keeps Transfer selection independent of an enclosing Checkbox.Group', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(() => (
+      <CheckboxGroup onChange={onChange}>
+        <Checkbox value="alerts">Alerts</Checkbox>
+        <Transfer dataSource={[{ key: 'a' }, { key: 'b' }]} render={item => item.key} />
+      </CheckboxGroup>
+    ), { attachTo: document.body })
+
+    const items = wrapper.element.querySelectorAll<HTMLInputElement>('.ant-transfer-list-content input')
+    clickElement(items[0])
+    await nextTick()
+    expect(items[0]!.checked).toBe(true)
+    expect(items[1]!.checked).toBe(false)
+    expect(onChange).not.toHaveBeenCalled()
+
+    clickElement(wrapper.element.querySelector('.ant-transfer-list-header input'))
+    await nextTick()
+    expect(items[1]!.checked).toBe(true)
+    expect(onChange).not.toHaveBeenCalled()
+
+    const alerts = Array.from(wrapper.element.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+      .find(input => input.value === 'alerts')
+    clickElement(alerts)
+    await nextTick()
+    expect(onChange).toHaveBeenCalledWith(['alerts'])
+
+    wrapper.unmount()
   })
 
   it('should clear stale selection when dataSource key type changes', async () => {

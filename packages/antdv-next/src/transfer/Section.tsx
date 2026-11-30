@@ -240,6 +240,7 @@ const TransferSection = defineComponent<
     return () => {
       const checkBox = (
         <Checkbox
+          skipGroup
           disabled={!filteredItems.value.filterItems.some(d => !d.disabled) || props.disabled}
           checked={checkStatus.value === 'all'}
           indeterminate={checkStatus.value === 'part'}
