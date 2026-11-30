@@ -283,7 +283,7 @@ describe('transfer', () => {
       </CheckboxGroup>
     ), { attachTo: document.body })
 
-    const items = wrapper.element.querySelectorAll<HTMLInputElement>('.ant-transfer-list-content input')
+    const items = (wrapper.element as HTMLElement).querySelectorAll<HTMLInputElement>('.ant-transfer-list-content input')
     clickElement(items[0])
     await nextTick()
     expect(items[0]!.checked).toBe(true)
@@ -295,7 +295,7 @@ describe('transfer', () => {
     expect(items[1]!.checked).toBe(true)
     expect(onChange).not.toHaveBeenCalled()
 
-    const alerts = Array.from(wrapper.element.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+    const alerts = Array.from((wrapper.element as HTMLElement).querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
       .find(input => input.value === 'alerts')
     clickElement(alerts)
     await nextTick()
