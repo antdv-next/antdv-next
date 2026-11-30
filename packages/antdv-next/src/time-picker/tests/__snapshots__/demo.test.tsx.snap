@@ -63,7 +63,6 @@ exports[`time-picker demo > renders _semantic correctly 1`] = `
         </div>
         <div
           class="ant-picker ant-picker-outlined css-var-v-0 ant-picker-css-var semantic-mark-root"
-          data-v-dfc8ebef=""
         >
           <div
             class="ant-picker-prefix semantic-mark-prefix"

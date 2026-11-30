@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { h, markRaw } from 'vue'
+import { createSSRApp, h, markRaw } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import {
   Anchor,
   AutoComplete,
@@ -18,6 +19,7 @@ import {
   TimeRangePicker,
   TreeSelect,
 } from '../src'
+import ScopedCssNonRootParent from './fixtures/ScopedCssNonRootParent.vue'
 import ScopedCssParent from './fixtures/ScopedCssParent.vue'
 import { mount } from '/@tests/utils'
 
@@ -153,5 +155,34 @@ describe('scoped css id', () => {
 
     expect(root.exists()).toBe(true)
     expect(root.attributes(scopeId)).toBeDefined()
+  })
+
+  it.each(cases.filter(({ name }) => name === 'Anchor' || name === 'FloatButtonGroup'))('$name root keeps the parent scope id in SSR HTML', async ({ component, props, selector }) => {
+    const scopeId = (ScopedCssParent as any).__scopeId
+    const app = createSSRApp(ScopedCssParent, {
+      component: markRaw(component),
+      componentProps: props,
+    })
+    const html = await renderToString(app)
+    const container = document.createElement('div')
+    container.innerHTML = html
+
+    expect(container.querySelector(selector)?.hasAttribute(scopeId)).toBe(true)
+  })
+
+  it.each(cases)('$name root does not inherit a non-root scoped ancestor id', ({ component, props, selector, slots }) => {
+    const scopeId = (ScopedCssNonRootParent as any).__scopeId
+    const wrapper = mount(ScopedCssNonRootParent, {
+      props: {
+        component: markRaw(component),
+        componentProps: props,
+      },
+      slots: slots ? { default: slots } : undefined,
+    })
+    const root = wrapper.find(selector)
+
+    expect(root.exists()).toBe(true)
+    expect(wrapper.get('.scoped-middle').attributes(scopeId)).toBeDefined()
+    expect(root.attributes(scopeId)).toBeUndefined()
   })
 })
