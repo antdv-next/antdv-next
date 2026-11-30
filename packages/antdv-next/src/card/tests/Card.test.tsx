@@ -1,3 +1,4 @@
+import type { CardRef } from '..'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Card, { CardGrid, CardMeta } from '..'
@@ -470,6 +471,18 @@ describe('card', () => {
   })
 
   // ========================= Ref =========================
+  it('should support Card nativeElement ref', async () => {
+    const cardRef = ref<CardRef>()
+    const wrapper = mount(() => (
+      <Card ref={cardRef} title="Card title">
+        <p>Card content</p>
+      </Card>
+    ))
+    await nextTick()
+    expect(cardRef.value?.nativeElement).toBeInstanceOf(HTMLDivElement)
+    expect(cardRef.value?.nativeElement).toBe(wrapper.find('.ant-card').element)
+  })
+
   it('should support Card.Grid nativeElement ref', async () => {
     const gridRef = ref<any>()
     const wrapper = mount(() => <Card.Grid ref={gridRef}>Grid</Card.Grid>)

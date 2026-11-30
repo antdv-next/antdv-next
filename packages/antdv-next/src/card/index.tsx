@@ -8,7 +8,7 @@ type CompoundedCard = typeof Card & {
   Meta: typeof CardMeta
 }
 
-export type { CardEmits, CardProps, CardSize, CardSlots, CardTabListType } from './Card'
+export type { CardEmits, CardProps, CardRef, CardSize, CardSlots, CardTabListType } from './Card'
 
 export type { CardGridProps, CardGridRef } from './CardGrid'
 export type { CardMetaProps, CardMetaRef } from './CardMeta'
