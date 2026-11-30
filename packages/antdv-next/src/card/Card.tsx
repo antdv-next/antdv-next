@@ -6,7 +6,7 @@ import type { SizeType } from '../config-provider/SizeContext'
 import type { Tab, TabsSlots } from '../tabs'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, isVNode } from 'vue'
+import { computed, defineComponent, isVNode, shallowRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -107,6 +107,10 @@ export interface CardSlots {
   tabBarExtraContent?: () => any
 }
 
+export interface CardRef {
+  nativeElement: HTMLDivElement
+}
+
 const ActionNode = defineComponent<{
   actionClasses: string
   actions: any[]
@@ -140,7 +144,7 @@ const Card = defineComponent<
   string,
   SlotsType<CardSlots>
 >(
-  (props, { slots, emit, attrs }) => {
+  (props, { slots, emit, attrs, expose }) => {
     const {
       prefixCls,
       direction,
@@ -195,6 +199,11 @@ const Card = defineComponent<
     }
 
     const [hashId, cssVarCls] = useStyle(prefixCls)
+
+    const nativeElementRef = shallowRef<HTMLDivElement>()
+    expose({
+      nativeElement: nativeElementRef,
+    })
 
     return () => {
       const {
@@ -352,7 +361,7 @@ const Card = defineComponent<
       }
 
       return (
-        <div {...divProps} class={classString} style={mergedStyle}>
+        <div {...divProps} ref={nativeElementRef} class={classString} style={mergedStyle}>
           {head}
           {coverDom}
           {body}

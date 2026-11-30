@@ -42,7 +42,7 @@ export type {
 export { default as Calendar } from './calendar'
 export type { CalendarMode, CalendarProps, CalendarRef } from './calendar'
 export { default as Card, CardGrid, CardMeta } from './card'
-export type { CardEmits, CardGridProps, CardGridRef, CardMetaProps, CardMetaRef, CardProps, CardSize, CardSlots, CardTabListType } from './card'
+export type { CardEmits, CardGridProps, CardGridRef, CardMetaProps, CardMetaRef, CardProps, CardRef, CardSize, CardSlots, CardTabListType } from './card'
 export { default as Carousel } from './carousel'
 export type { CarouselEmits, CarouselProps, CarouselRef, CarouselSlots } from './carousel'
 export { default as Cascader, CascaderPanel } from './cascader'
