@@ -107,4 +107,48 @@ describe('checkboxGroup registration', () => {
     expect(onChange).toHaveBeenLastCalledWith(['A', 'B'])
     wrapper.unmount()
   })
+
+  it('removes options whose number and string values have the same text', async () => {
+    const options = ref<{ value: string | number, label: string }[]>([
+      { value: 1, label: 'Number one' },
+      { value: '1', label: 'String one' },
+      { value: 'other', label: 'Other' },
+    ])
+    const onChange = vi.fn()
+    const wrapper = mount(() => (
+      <CheckboxGroup defaultValue={[1, '1']} options={options.value} onChange={onChange} />
+    ))
+
+    options.value = [
+      { value: 'new', label: 'New' },
+      { value: 'other', label: 'Other' },
+    ]
+    await nextTick()
+
+    expect(wrapper.text()).not.toContain('Number one')
+    expect(wrapper.text()).not.toContain('String one')
+    expect(wrapper.findAll('input')).toHaveLength(2)
+    await wrapper.findAll('input')[0]!.setValue(true)
+    expect(onChange).toHaveBeenLastCalledWith(['new'])
+    wrapper.unmount()
+  })
+
+  it('does not leave stale options when number and string values share the same text', async () => {
+    const options = ref<{ value: string | number, label: string }[]>([
+      { value: 1, label: 'Number one' },
+      { value: '1', label: 'String one' },
+      { value: 'other', label: 'Other' },
+    ])
+    const wrapper = mount(() => <CheckboxGroup options={options.value} />)
+
+    options.value = [
+      { value: 'other', label: 'Other' },
+      { value: '1', label: 'String one' },
+    ]
+    await nextTick()
+
+    expect(wrapper.findAll('input')).toHaveLength(2)
+    expect(wrapper.findAll('label').map(label => label.text())).toEqual(['Other', 'String one'])
+    wrapper.unmount()
+  })
 })
