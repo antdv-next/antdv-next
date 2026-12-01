@@ -60,7 +60,6 @@ export interface CheckboxGroupProps extends AbstractCheckboxGroupProps,
   role?: string
   classes?: CheckboxGroupClassNamesType
   styles?: CheckboxGroupStylesType
-  'onUpdate:value'?: (value: any[]) => void
 }
 
 export interface CheckboxGroupEmits {
@@ -69,6 +68,7 @@ export interface CheckboxGroupEmits {
 }
 export interface CheckboxGroupEmitsProps {
   onChange?: CheckboxGroupEmits['change']
+  'onUpdate:value'?: CheckboxGroupEmits['update:value']
 }
 
 export interface CheckboxGroupSlots {

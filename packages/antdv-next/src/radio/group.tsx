@@ -35,6 +35,7 @@ export interface InternalRadioGroupProps extends RadioGroupProps,
 
 export interface RadioGroupEmitsProps {
   onChange?: RadioGroupEmits['change']
+  'onUpdate:value'?: RadioGroupEmits['update:value']
   onMouseenter?: RadioGroupEmits['mouseenter']
   onMouseleave?: RadioGroupEmits['mouseleave']
   onFocus?: RadioGroupEmits['focus']
