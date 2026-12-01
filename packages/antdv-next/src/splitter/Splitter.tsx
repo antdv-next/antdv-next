@@ -3,6 +3,7 @@ import type { CSSProperties, SlotsType } from 'vue'
 import type {
   SplitterClassNamesType,
   SplitterEmits,
+  SplitterEmitsProps,
   SplitterProps,
   SplitterSemanticDraggerClassNames,
   SplitterSlots,
@@ -30,8 +31,6 @@ export interface InternalSplitterProps extends SplitterProps,
   /* @vue-ignore */
   SplitterEmitsProps {}
 
-export interface SplitterEmitsProps {}
-
 export interface SplitterRef {
   nativeElement: HTMLDivElement
 }
@@ -42,7 +41,7 @@ const Splitter = defineComponent<
   string,
   SlotsType<SplitterSlots>
 >(
-  (props, { slots, attrs, expose }) => {
+  (props, { slots, attrs, expose, emit }) => {
     const {
       prefixCls,
       rootPrefixCls,
@@ -113,33 +112,33 @@ const Splitter = defineComponent<
 
     const onInternalResizeStart = (index: number) => {
       onOffsetStart(index)
-      props?.onResizeStart?.(itemPxSizes.value)
+      emit('resizeStart', itemPxSizes.value)
     }
 
     const onInternalResizeUpdate = (index: number, offset: number, lazyEnd?: boolean) => {
       const nextSizes = onOffsetUpdate(index, offset)
       if (lazyEnd) {
-        props?.onResizeEnd?.(nextSizes)
+        emit('resizeEnd', nextSizes)
       }
       else {
-        props?.onResize?.(nextSizes)
+        emit('resize', nextSizes)
       }
     }
 
     const onInternalResizeEnd = (lazyEnd?: boolean) => {
       onOffsetEnd()
       if (!lazyEnd) {
-        props?.onResizeEnd?.(itemPxSizes.value)
+        emit('resizeEnd', itemPxSizes.value)
       }
     }
 
     const onInternalCollapse = (index: number, type: 'start' | 'end') => {
       const nextSizes = onCollapse(index, type)
-      props?.onResize?.(nextSizes)
-      props?.onResizeEnd?.(nextSizes)
+      emit('resize', nextSizes)
+      emit('resizeEnd', nextSizes)
       const collapsed = nextSizes.map(size => Math.abs(size) < Number.EPSILON)
-      props?.onCollapse?.(collapsed, nextSizes)
-      props?.['onUpdate:collapse']?.(collapsed)
+      emit('collapse', collapsed, nextSizes)
+      emit('update:collapse', collapsed)
     }
 
     // =========== Merged Props for Semantic ==========
@@ -277,7 +276,7 @@ const Splitter = defineComponent<
                     endCollapsible={resizableInfo.endCollapsible}
                     showStartCollapsibleIcon={resizableInfo.showStartCollapsibleIcon}
                     showEndCollapsibleIcon={resizableInfo.showEndCollapsibleIcon}
-                    onDraggerDoubleClick={props?.onDraggerDoubleClick}
+                    onDraggerDoubleClick={index => emit('draggerDoubleClick', index)}
                     onOffsetStart={onInternalResizeStart}
                     onOffsetUpdate={(index, offsetX, offsetY, lazyEnd) => {
                       let offset = isVertical.value ? offsetY : offsetX

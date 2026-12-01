@@ -55,6 +55,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | collapse | Callback when expanding or collapsing | (collapsed: boolean[], sizes: number[]) =&gt; void | 1.0.0 |
+| draggerDoubleClick | Callback triggered when the dragger is double-clicked | (index: number) =&gt; void | - |
 | resize | Panel size change callback | (sizes: number[]) =&gt; void | - |
 | resizeEnd | Drag end callback | (sizes: number[]) =&gt; void | - |
 | resizeStart | Callback before dragging starts | (sizes: number[]) =&gt; void | - |

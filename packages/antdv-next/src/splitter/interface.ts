@@ -84,21 +84,24 @@ export interface SplitterProps extends ComponentBaseProps {
     start?: VueNode
     end?: VueNode
   }
-  onDraggerDoubleClick?: (index: number) => void
-  onResizeStart?: (sizes: number[]) => void
-  onResize?: (sizes: number[]) => void
-  onResizeEnd?: (sizes: number[]) => void
-  onCollapse?: (collapsed: boolean[], sizes: number[]) => void
-  'onUpdate:collapse'?: (collapsed: boolean[]) => void
   lazy?: boolean
 }
 
 export interface SplitterEmits {
-  // 'resizeStart': (sizes: number[]) => void
-  // 'resize': (sizes: number[]) => void
-  // 'resizeEnd': (sizes: number[]) => void
-  // 'collapse': (collapsed: boolean[], sizes: number[]) => void
-  // 'update:collapse': (collapsed: boolean[]) => void
+  'resizeStart': (sizes: number[]) => void
+  'resize': (sizes: number[]) => void
+  'resizeEnd': (sizes: number[]) => void
+  'collapse': (collapsed: boolean[], sizes: number[]) => void
+  'update:collapse': (collapsed: boolean[]) => void
+  'draggerDoubleClick': (index: number) => void
+}
+export interface SplitterEmitsProps {
+  onDraggerDoubleClick?: SplitterEmits['draggerDoubleClick']
+  onResizeStart?: SplitterEmits['resizeStart']
+  onResize?: SplitterEmits['resize']
+  onResizeEnd?: SplitterEmits['resizeEnd']
+  onCollapse?: SplitterEmits['collapse']
+  'onUpdate:collapse'?: SplitterEmits['update:collapse']
 }
 export interface SplitterSlots {
   draggerIcon?: () => any

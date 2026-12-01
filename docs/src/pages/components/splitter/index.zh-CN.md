@@ -56,6 +56,7 @@ tag: 1.0.0
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
 | collapse | 展开-收起时回调 | (collapsed: boolean[], sizes: number[]) =&gt; void | 1.0.0 |
+| draggerDoubleClick | 双击拖拽条回调 | (index: number) =&gt; void | - |
 | resize | 面板大小变化回调 | (sizes: number[]) =&gt; void | - |
 | resizeEnd | 拖拽结束回调 | (sizes: number[]) =&gt; void | - |
 | resizeStart | 开始拖拽之前回调 | (sizes: number[]) =&gt; void | - |
