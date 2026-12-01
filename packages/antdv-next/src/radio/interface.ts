@@ -45,6 +45,7 @@ export interface RadioGroupProps extends AbstractCheckboxGroupProps {
 
 export interface RadioGroupEmits {
   'change': (e: RadioChangeEvent) => void
+  'update:value': (value: any) => void
   'mouseenter': (e: MouseEvent) => void
   'mouseleave': (e: MouseEvent) => void
   'focus': (e: FocusEvent) => void

@@ -65,6 +65,7 @@ export interface CheckboxGroupProps extends AbstractCheckboxGroupProps,
 
 export interface CheckboxGroupEmits {
   'change': (checkedValue: any[]) => void
+  'update:value': (value: any[]) => void
 }
 export interface CheckboxGroupEmitsProps {
   onChange?: CheckboxGroupEmits['change']
@@ -140,7 +141,7 @@ const CheckboxGroup = defineComponent<
           return indexA - indexB
         })
       emit('change', sortVals)
-      props?.['onUpdate:value']?.(sortVals)
+      emit('update:value', sortVals)
       if (props.value === undefined) {
         value.value = newValue
       }

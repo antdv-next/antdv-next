@@ -573,6 +573,38 @@ describe('checkboxGroup', () => {
     expect(wrapper.find('.ant-checkbox-group').attributes('role')).toBe('group')
   })
 
+  it('should emit update:value so that emitted() records the event', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(CheckboxGroup, {
+      props: { options, 'onUpdate:value': onUpdateValue },
+    })
+
+    await wrapper.findAll('input')[1]!.trigger('change')
+
+    expect(onUpdateValue).toHaveBeenCalledTimes(1)
+    expect(onUpdateValue).toHaveBeenCalledWith(['Pear'])
+    expect(wrapper.emitted('update:value')).toEqual([[['Pear']]])
+  })
+
+  it('should notify every update:value listener when v-model and @update:value are combined', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(CheckboxGroup, {
+      props: {
+        options,
+        // Vue merges `v-model:value` and `@update:value` into an array at runtime.
+        'onUpdate:value': [
+          (value: any[]) => value,
+          onUpdateValue,
+        ] as any,
+      },
+    })
+
+    await wrapper.findAll('input')[1]!.trigger('change')
+
+    expect(onUpdateValue).toHaveBeenCalledTimes(1)
+    expect(onUpdateValue).toHaveBeenCalledWith(['Pear'])
+  })
+
   // ============ Group Snapshots ============
 
   it('should match snapshot - basic group', () => {
