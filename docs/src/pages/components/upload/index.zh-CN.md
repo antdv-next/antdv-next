@@ -111,7 +111,7 @@ demo:
 
 ### UploadFile {#uploadfile}
 
-继承自 [File](https://developer.mozilla.org/zh-CN/docs/Web/API/File)，附带额外属性用于渲染。
+`UploadFile` 表示上传列表中的文件项。如果该项关联了 [File](https://developer.mozilla.org/zh-CN/docs/Web/API/File) 对象，可通过 `originFileObj` 获取。
 
 | 参数 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
