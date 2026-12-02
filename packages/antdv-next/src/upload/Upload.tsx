@@ -15,7 +15,7 @@ import VcUpload from '@v-c/upload'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, nextTick, shallowRef, watch } from 'vue'
+import { computed, defineComponent, getCurrentInstance, nextTick, shallowRef, watch } from 'vue'
 import fallbackProp from '../_util/fallbackProp'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
@@ -62,6 +62,8 @@ export interface UploadEmitsProps {
   onChange?: UploadEmits['change']
   onDrop?: UploadEmits['drop']
   onFocus?: UploadEmits['focus']
+  onPreview?: UploadEmits['preview']
+  onDownload?: UploadEmits['download']
   'onUpdate:fileList'?: UploadEmits['update:fileList']
 }
 
@@ -72,6 +74,7 @@ const InternalUpload = defineComponent<
   SlotsType<UploadSlots>
 >(
   (props = defaults, { slots, attrs, expose, emit }) => {
+    const instance = getCurrentInstance()
     const {
       prefixCls,
       direction,
@@ -457,12 +460,12 @@ const InternalUpload = defineComponent<
           listType={listType.value}
           items={mergedFileList.value}
           previewFile={props.previewFile}
-          onPreview={props.onPreview}
+          hasPreview={!!instance?.vnode.props?.onPreview}
+          onPreview={(file: UploadFile) => emit('preview', file)}
           onDownload={(file: UploadFile) => {
-            if (props.onDownload) {
-              props?.onDownload?.(file)
-            }
-            else if (file.url) {
+            const hasDownloadListener = !!instance?.vnode.props?.onDownload
+            emit('download', file)
+            if (!hasDownloadListener && file.url) {
               window.open(file.url, '_blank', 'noopener')
             }
           }}

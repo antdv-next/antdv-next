@@ -1016,4 +1016,69 @@ describe('upload', () => {
 
     expect(wrapper.find('input[type="file"]').attributes('accept')).toBe('.png')
   })
+
+  it('should emit preview event when clicking file name', async () => {
+    const onPreview = vi.fn()
+    const file: UploadFile = {
+      uid: '-1',
+      name: 'foo.png',
+      status: 'done',
+      url: '#report',
+    }
+    const wrapper = mount({
+      render: () => <Upload defaultFileList={[file]} onPreview={onPreview} />,
+    })
+    await wrapper.find('a.ant-upload-list-item-name').trigger('click')
+    expect(onPreview).toHaveBeenCalledTimes(1)
+    expect(onPreview).toHaveBeenCalledWith(expect.objectContaining({ uid: '-1', name: 'foo.png' }))
+    const uploadWrapper = wrapper.findComponent(Upload)
+    expect(uploadWrapper.emitted('preview')).toHaveLength(1)
+    expect(uploadWrapper.emitted('preview')![0]![0]).toEqual(expect.objectContaining({ uid: '-1', name: 'foo.png' }))
+  })
+
+  it('should emit download event when clicking download icon', async () => {
+    const onDownload = vi.fn()
+    const props = {
+      showUploadList: { showDownloadIcon: true },
+      fileList: [{ uid: '-1', name: 'foo.png', status: 'done', url: '#report' }] as UploadFile[],
+    }
+    const wrapper = mount({
+      render: () => <Upload {...props} onDownload={onDownload} />,
+    })
+    await wrapper.find('div.ant-upload-list-item .anticon-download').trigger('click')
+    expect(onDownload).toHaveBeenCalledTimes(1)
+    expect(wrapper.findComponent(Upload).emitted('download')).toHaveLength(1)
+  })
+
+  it('should fall back to opening url when no download listener', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const props = {
+      showUploadList: { showDownloadIcon: true },
+      fileList: [{ uid: '-1', name: 'foo.png', status: 'done', url: 'http://example.com/foo.png' }] as UploadFile[],
+    }
+    const wrapper = mount({
+      render: () => <Upload {...props} />,
+    })
+    wrapper.find('div.ant-upload-list-item .anticon-download').trigger('click')
+    expect(open).toHaveBeenCalledWith('http://example.com/foo.png', '_blank', 'noopener')
+    expect(wrapper.findComponent(Upload).emitted('download')).toHaveLength(1)
+    open.mockRestore()
+  })
+
+  it('should update preview interactivity when listener is toggled', async () => {
+    const showPreview = ref(false)
+    const wrapper = mount({
+      render: () => (
+        <Upload
+          defaultFileList={[{ uid: '-1', name: 'foo.png', status: 'done' }]}
+          onPreview={showPreview.value ? () => {} : undefined}
+        />
+      ),
+    })
+    expect(wrapper.find('.ant-upload-list-item-name').attributes('role')).toBeUndefined()
+    showPreview.value = true
+    await nextTick()
+    expect(wrapper.find('.ant-upload-list-item-name').attributes('role')).toBe('button')
+    expect(wrapper.find('.ant-upload-list-item-name').attributes('tabindex')).toBe('0')
+  })
 })
