@@ -35,6 +35,7 @@ export interface InternalRadioGroupProps extends RadioGroupProps,
 
 export interface RadioGroupEmitsProps {
   onChange?: RadioGroupEmits['change']
+  'onUpdate:value'?: RadioGroupEmits['update:value']
   onMouseenter?: RadioGroupEmits['mouseenter']
   onMouseleave?: RadioGroupEmits['mouseleave']
   onFocus?: RadioGroupEmits['focus']
@@ -60,7 +61,7 @@ const RadioGroup = defineComponent<
     const onRadioChange = (e: RadioChangeEvent) => {
       const lastValue = value.value
       const val = e.target.value
-      props?.['onUpdate:value']?.(val)
+      emit('update:value', val)
       if (val !== lastValue) {
         emit('change', e)
       }

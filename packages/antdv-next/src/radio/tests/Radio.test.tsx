@@ -314,6 +314,32 @@ describe('radio group', () => {
     await inputs[1]!.trigger('change')
     expect(onChange).toHaveBeenCalledTimes(1)
     expect(onUpdateValue).toHaveBeenCalledWith('B')
+    expect(wrapper.emitted('update:value')).toEqual([['B']])
+  })
+
+  it('should notify every update:value listener when v-model and @update:value are combined', async () => {
+    const onUpdateValue = vi.fn()
+    const wrapper = mount(RadioGroup, {
+      props: {
+        value: 'A',
+        // Vue merges `v-model:value` and `@update:value` into an array at runtime.
+        'onUpdate:value': [
+          (value: any) => value,
+          onUpdateValue,
+        ] as any,
+      },
+      slots: {
+        default: () => [
+          <Radio value="A">A</Radio>,
+          <Radio value="B">B</Radio>,
+        ],
+      },
+    })
+
+    await wrapper.findAll('input')[1]!.trigger('change')
+
+    expect(onUpdateValue).toHaveBeenCalledTimes(1)
+    expect(onUpdateValue).toHaveBeenCalledWith('B')
   })
 
   it('should not emit change when selecting the already selected radio', async () => {

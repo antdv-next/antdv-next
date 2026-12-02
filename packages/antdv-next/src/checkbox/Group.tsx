@@ -60,14 +60,15 @@ export interface CheckboxGroupProps extends AbstractCheckboxGroupProps,
   role?: string
   classes?: CheckboxGroupClassNamesType
   styles?: CheckboxGroupStylesType
-  'onUpdate:value'?: (value: any[]) => void
 }
 
 export interface CheckboxGroupEmits {
   'change': (checkedValue: any[]) => void
+  'update:value': (value: any[]) => void
 }
 export interface CheckboxGroupEmitsProps {
   onChange?: CheckboxGroupEmits['change']
+  'onUpdate:value'?: CheckboxGroupEmits['update:value']
 }
 
 export interface CheckboxGroupSlots {
@@ -140,7 +141,7 @@ const CheckboxGroup = defineComponent<
           return indexA - indexB
         })
       emit('change', sortVals)
-      props?.['onUpdate:value']?.(sortVals)
+      emit('update:value', sortVals)
       if (props.value === undefined) {
         value.value = newValue
       }

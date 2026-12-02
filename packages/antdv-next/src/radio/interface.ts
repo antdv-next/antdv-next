@@ -40,11 +40,11 @@ export interface RadioGroupProps extends AbstractCheckboxGroupProps {
   labelRender?: (params: { item: CheckboxOptionType, index: number }) => any
   classes?: RadioGroupClassNamesType
   styles?: RadioGroupStylesType
-  'onUpdate:value'?: (value: any) => void
 }
 
 export interface RadioGroupEmits {
   'change': (e: RadioChangeEvent) => void
+  'update:value': (value: any) => void
   'mouseenter': (e: MouseEvent) => void
   'mouseleave': (e: MouseEvent) => void
   'focus': (e: FocusEvent) => void
