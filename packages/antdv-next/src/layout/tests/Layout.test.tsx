@@ -450,6 +450,19 @@ describe('layout', () => {
         ))
         expect(wrapper.find('.ant-layout-sider').attributes('style')).toContain('width: 60px')
       })
+
+      // https://github.com/ant-design/ant-design/pull/60029
+      it('should support string collapsedWidth', () => {
+        const wrapper = mount(() => (
+          <Layout><LayoutSider collapsed collapsedWidth="5rem">Sider</LayoutSider></Layout>
+        ))
+        expect(wrapper.find('.ant-layout-sider').attributes('style')).toContain('width: 5rem')
+
+        const zeroWrapper = mount(() => (
+          <Layout><LayoutSider collapsed collapsedWidth="0px">Sider</LayoutSider></Layout>
+        ))
+        expect(zeroWrapper.find('.ant-layout-sider-zero-width').exists()).toBe(true)
+      })
     })
 
     describe('zero width', () => {
