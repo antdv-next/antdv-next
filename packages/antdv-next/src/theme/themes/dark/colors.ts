@@ -1,10 +1,32 @@
 import type { GenerateColorMap, GenerateNeutralColorMap } from '../ColorMap'
 
-import { generate } from '@ant-design/colors'
+import { generate, presetDarkPalettes, presetPrimaryColors } from '@ant-design/colors'
 import { getAlphaColor, getSolidColor } from './colorAlgorithm'
 
+// `generate` returns the preset dark palette for a preset primary color, so skip regenerating it
+let presetDarkPaletteMap: Map<string, string[]> | undefined
+
+export function generateDarkPalette(baseColor: string): string[] {
+  if (!presetDarkPaletteMap) {
+    presetDarkPaletteMap = new Map<string, string[]>()
+    const map = presetDarkPaletteMap
+    Object.keys(presetPrimaryColors).forEach((colorKey) => {
+      const primaryColor = presetPrimaryColors[colorKey]
+      const darkPalette = presetDarkPalettes[colorKey]
+      // Skip keys without a palette, such as `pink` that `default/index.ts` adds at runtime
+      if (!primaryColor || !darkPalette) {
+        return
+      }
+      const palette = [...darkPalette]
+      map.set(primaryColor, palette)
+      map.set(primaryColor.toLowerCase(), palette)
+    })
+  }
+  return presetDarkPaletteMap.get(baseColor) ?? generate(baseColor, { theme: 'dark' })
+}
+
 export const generateColorPalettes: GenerateColorMap = (baseColor: string) => {
-  const colors = generate(baseColor, { theme: 'dark' })
+  const colors = generateDarkPalette(baseColor)
   return {
     1: colors[0]!,
     2: colors[1]!,
