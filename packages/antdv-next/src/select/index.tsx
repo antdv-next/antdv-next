@@ -10,7 +10,7 @@ import type { SelectSuffixRenderInfo } from './useIcons'
 import VcSelect, { OptGroup, Option } from '@v-c/select'
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef } from 'vue'
 import {
   getAttrStyleAndClass,
   useMergeSemantic,
@@ -312,14 +312,6 @@ const Select = defineComponent<
       styles,
     } = toPropsRefs(props, 'listItemHeight', 'direction', 'variant', 'bordered', 'size', 'classes', 'styles')
     const [,token] = useToken()
-
-    const value = shallowRef(props.value ?? props?.defaultValue)
-    watch(
-      () => props.value,
-      () => {
-        value.value = props.value
-      },
-    )
 
     const listItemHeight = computed(() => customListItemHeight.value ?? token?.value?.controlHeight)
     const rootPrefixCls = computed(() => getPrefixCls())
@@ -650,7 +642,7 @@ const Select = defineComponent<
           placement={memoPlacement.value}
           direction={direction.value}
           prefix={prefix}
-          value={value.value}
+          value={props.value}
           suffix={mergedSuffix}
           menuItemSelectedIcon={itemIcon}
           removeIcon={removeIcon}
