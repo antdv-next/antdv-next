@@ -357,6 +357,52 @@ describe('splitter', () => {
       expect(wrapper.element.querySelector('.ant-splitter-mask')).toBeFalsy()
     })
 
+    it('should dispatch resize events via emit so emitted() records them', async () => {
+      const wrapper = mountSplitter({ items: [{}, {}] })
+
+      await resizeSplitter()
+
+      await mockDrag(wrapper.find('.ant-splitter-bar-dragger').element, 40, wrapper.element)
+
+      const splitter = wrapper.findComponent(Splitter)
+      expect(splitter.emitted('resizeStart')).toHaveLength(1)
+      expect(splitter.emitted('resizeStart')![0]![0]).toEqual([50, 50])
+      expect(splitter.emitted('resize')).toHaveLength(1)
+      expect(splitter.emitted('resize')![0]![0]).toEqual([90, 10])
+      expect(splitter.emitted('resizeEnd')).toHaveLength(1)
+      expect(splitter.emitted('resizeEnd')![0]![0]).toEqual([90, 10])
+    })
+
+    it('should dispatch collapse and update:collapse via emit', async () => {
+      const wrapper = mountSplitter({ items: [{ collapsible: true }, { collapsible: true }] })
+
+      await resizeSplitter()
+
+      ;(document.body.querySelector('.ant-splitter-bar-collapse-bar-start') as HTMLElement).click()
+
+      const splitter = wrapper.findComponent(Splitter)
+      expect(splitter.emitted('collapse')).toHaveLength(1)
+      expect(splitter.emitted('collapse')![0]![0]).toEqual([true, false])
+      expect(splitter.emitted('collapse')![0]![1]).toEqual([0, 100])
+      expect(splitter.emitted('update:collapse')).toHaveLength(1)
+      expect(splitter.emitted('update:collapse')![0]![0]).toEqual([true, false])
+      expect(splitter.emitted('resize')).toHaveLength(1)
+      expect(splitter.emitted('resizeEnd')).toHaveLength(1)
+    })
+
+    it('should dispatch draggerDoubleClick via emit', async () => {
+      const wrapper = mountSplitter({ items: [{}, {}] })
+
+      await resizeSplitter()
+
+      const dragger = wrapper.find('.ant-splitter-bar-dragger').element
+      dragger.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+
+      const splitter = wrapper.findComponent(Splitter)
+      expect(splitter.emitted('draggerDoubleClick')).toHaveLength(1)
+      expect(splitter.emitted('draggerDoubleClick')![0]![0]).toBe(0)
+    })
+
     it('the touchmove should work fine', async () => {
       const onResize = vi.fn()
       const onResizeEnd = vi.fn()
