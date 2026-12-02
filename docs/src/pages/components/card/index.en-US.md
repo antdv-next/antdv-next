@@ -86,7 +86,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | prefixCls | - | string | - | - |
-| hoverable | Lift up when hovering card | boolean | false | - |
+| hoverable | Lift up when hovering card | boolean | true | - |
 
 ### CardMeta
 
