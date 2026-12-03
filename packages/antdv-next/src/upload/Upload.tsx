@@ -452,6 +452,7 @@ const InternalUpload = defineComponent<
             slots.itemRender?.({ originNode, file, fileList, actions })
         : props.itemRender
 
+      // Vue delivers `.once` listeners as `onXxxOnce` keys; both count as listeners.
       return (
         <UploadList
           classes={mergedClassNames.value}
@@ -460,10 +461,10 @@ const InternalUpload = defineComponent<
           listType={listType.value}
           items={mergedFileList.value}
           previewFile={props.previewFile}
-          hasPreview={!!instance?.vnode.props?.onPreview}
+          hasPreview={!!(instance?.vnode.props?.onPreview || instance?.vnode.props?.onPreviewOnce)}
           onPreview={(file: UploadFile) => emit('preview', file)}
           onDownload={(file: UploadFile) => {
-            const hasDownloadListener = !!instance?.vnode.props?.onDownload
+            const hasDownloadListener = !!(instance?.vnode.props?.onDownload || instance?.vnode.props?.onDownloadOnce)
             emit('download', file)
             if (!hasDownloadListener && file.url) {
               window.open(file.url, '_blank', 'noopener')

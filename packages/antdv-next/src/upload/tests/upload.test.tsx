@@ -1081,4 +1081,35 @@ describe('upload', () => {
     expect(wrapper.find('.ant-upload-list-item-name').attributes('role')).toBe('button')
     expect(wrapper.find('.ant-upload-list-item-name').attributes('tabindex')).toBe('0')
   })
+
+  it('should treat once listeners as registered listeners', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const onPreviewOnce = vi.fn()
+    const onDownloadOnce = vi.fn()
+    const onceBindings = { onPreviewOnce, onDownloadOnce } as any
+    const wrapper = mount({
+      render: () => (
+        <Upload
+          defaultFileList={[
+            { uid: '-1', name: 'foo.png', status: 'done' },
+            { uid: '-2', name: 'bar.png', status: 'done', url: 'http://example.com/bar.png' },
+          ]}
+          showUploadList={{ showDownloadIcon: true }}
+          {...onceBindings}
+        />
+      ),
+    })
+
+    const name = wrapper.find('.ant-upload-list-item-name')
+    expect(name.attributes('role')).toBe('button')
+    await name.trigger('click')
+    expect(onPreviewOnce).toHaveBeenCalledTimes(1)
+    await name.trigger('click')
+    expect(onPreviewOnce).toHaveBeenCalledTimes(1)
+
+    await wrapper.findAll('div.ant-upload-list-item .anticon-download')[1]!.trigger('click')
+    expect(onDownloadOnce).toHaveBeenCalledTimes(1)
+    expect(open).not.toHaveBeenCalled()
+    open.mockRestore()
+  })
 })
