@@ -39,7 +39,7 @@ const UploadList = defineComponent<
     const forceUpdate = shallowRef(0)
     const motionAppear = shallowRef(false)
     const instance = getCurrentInstance()
-    const hasPreviewListener = computed(() => !!instance?.vnode.props?.onPreview)
+    const hasPreviewListener = computed(() => props.hasPreview ?? !!instance?.vnode.props?.onPreview)
 
     onMounted(() => {
       motionAppear.value = true

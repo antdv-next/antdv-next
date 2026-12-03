@@ -155,8 +155,6 @@ export interface UploadProps<T = any> {
   /** Config max count of `fileList`. Will replace current one when `maxCount` is 1 */
   maxCount?: number
   onRemove?: (file: UploadFile<T>) => void | boolean | Promise<void | boolean>
-  onPreview?: (file: UploadFile<T>) => void
-  onDownload?: (file: UploadFile<T>) => void
   capture?: string | boolean
   hasControlInside?: boolean
   pastable?: boolean
@@ -174,8 +172,8 @@ export interface UploadEmits<T = any> {
   'change': (info: UploadChangeParam<UploadFile<T>>) => void
   'drop': (event: DragEvent) => void
   'focus': (event: FocusEvent) => void
-  // 'preview': (file: UploadFile<T>) => void
-  // 'download': (file: UploadFile<T>) => void
+  'preview': (file: UploadFile<T>) => void
+  'download': (file: UploadFile<T>) => void
   'update:fileList': (fileList: UploadFile<T>[]) => void
 }
 
@@ -227,6 +225,9 @@ export interface UploadListProps<T = any> {
   onRemove?: (file: UploadFile<T>) => void | boolean
   onPreview?: (file: UploadFile<T>) => void
   onDownload?: (file: UploadFile<T>) => void
+
+  /** @internal Only used internally by Upload to pass whether a preview listener is registered */
+  hasPreview?: boolean
 }
 
 export interface UploadListEmits {
