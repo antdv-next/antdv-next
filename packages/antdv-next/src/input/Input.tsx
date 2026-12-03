@@ -58,6 +58,13 @@ export type InputStylesType = SemanticStylesType<InputProps, InputSemanticStyles
 
 export type InputRef = VcInputRef
 
+export interface InputValueModifiers {
+  trim?: boolean
+  number?: boolean
+  lazy?: boolean
+  [key: string]: boolean | undefined
+}
+
 interface BaseVcInputProps {
   value?: any
   defaultValue?: any
@@ -77,6 +84,7 @@ interface BaseVcInputProps {
   suffix?: VueNode
   allowClear?: AllowClear
   changeOnComposing?: VcInputProps['changeOnComposing']
+  valueModifiers?: InputValueModifiers
   autoFocus?: boolean
   inputMode?: string
 }
