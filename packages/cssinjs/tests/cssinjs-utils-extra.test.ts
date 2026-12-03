@@ -63,6 +63,66 @@ describe('cssinjs-utils helpers', () => {
     expect(warningSpy).toHaveBeenCalledTimes(1)
   })
 
+  it('preserves falsy deprecated token values (0, empty string, false)', () => {
+    const merged = getComponentToken(
+      'Comp' as never,
+      {
+        Comp: {
+          oldPadding: 0,
+          oldBg: '',
+          oldFlag: false,
+        },
+      } as any,
+      {
+        newPadding: 16,
+        newBg: '#fff',
+        newFlag: true,
+        untouched: 8,
+      } as any,
+      {
+        deprecatedTokens: [
+          ['oldPadding', 'newPadding'],
+          ['oldBg', 'newBg'],
+          ['oldFlag', 'newFlag'],
+          ['missingOld', 'untouched'],
+        ] as any,
+      },
+    )
+
+    expect(merged.newPadding).toBe(0)
+    expect(merged.newBg).toBe('')
+    expect(merged.newFlag).toBe(false)
+    expect(merged.untouched).toBe(8)
+    expect(warningSpy).toHaveBeenCalledWith(
+      false,
+      expect.stringContaining('Component Token `oldPadding` of Comp is deprecated'),
+    )
+    expect(warningSpy).toHaveBeenCalledWith(
+      true,
+      expect.stringContaining('Component Token `missingOld` of Comp is deprecated'),
+    )
+  })
+
+  it('prefers falsy new token value over deprecated token value', () => {
+    const merged = getComponentToken(
+      'Comp' as never,
+      {
+        Comp: {
+          oldPadding: 12,
+          newPadding: 0,
+        },
+      } as any,
+      {
+        newPadding: 16,
+      } as any,
+      {
+        deprecatedTokens: [['oldPadding', 'newPadding']] as any,
+      },
+    )
+
+    expect(merged.newPadding).toBe(0)
+  })
+
   it('gets default component token from object and function', () => {
     const token = {
       color: 'red',
