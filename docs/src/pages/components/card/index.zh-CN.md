@@ -87,7 +87,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*5WDvQp_H7LUAAA
 | 属性 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
 | prefixCls | - | string | - | - |
-| hoverable | 鼠标移过时可浮起 | boolean | false | - |
+| hoverable | 鼠标移过时可浮起 | boolean | true | - |
 
 ### CardMeta
 
