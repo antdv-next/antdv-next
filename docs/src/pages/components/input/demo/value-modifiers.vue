@@ -15,7 +15,7 @@ const textAreaValue = ref('')
 
 <template>
   <a-input
-    v-model:value.trim="inputValue"
+    v-model:value.trim.lazy="inputValue"
     allow-clear
     placeholder="Type spaces at either end"
   />
