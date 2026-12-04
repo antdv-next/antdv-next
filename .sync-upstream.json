@@ -59,11 +59,11 @@
           "description": "Ant Design cssinjs-util -> @antdv-next/cssinjs/cssinjs-utils 子模块"
         }
       ],
-      "last_synced_commit": "0c992a1706f0b74de9c57bd348f8c063b72a16f3",
-      "last_synced_commit_short": "0c992a1",
-      "last_synced_at": "2026-09-24T00:00:00Z",
-      "last_synced_tag": "v2.1.2",
-      "sync_count": 1
+      "last_synced_commit": "8943410f9f0ad21fe9f9c98f48409e174c4c9e9b",
+      "last_synced_commit_short": "8943410",
+      "last_synced_at": "2026-12-04T11:41:29Z",
+      "last_synced_tag": "v2.1.3",
+      "sync_count": 2
     }
   ]
 }
