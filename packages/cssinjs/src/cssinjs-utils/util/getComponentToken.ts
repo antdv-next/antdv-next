@@ -31,12 +31,12 @@ function getComponentToken<
     options.deprecatedTokens.forEach(([oldKey, newKey]) => {
       if (process.env.NODE_ENV !== 'production') {
         warning(
-          !customToken?.[oldKey],
+          customToken?.[oldKey] == null,
           `Component Token \`${String(oldKey)}\` of ${String(component)} is deprecated. Please use \`${String(newKey)}\` instead.`,
         )
       }
 
-      if (customToken?.[oldKey] || customToken?.[newKey]) {
+      if (customToken?.[oldKey] != null || customToken?.[newKey] != null) {
         customToken[newKey] ??= customToken?.[oldKey]
       }
     })
