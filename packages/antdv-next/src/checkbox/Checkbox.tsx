@@ -319,6 +319,8 @@ const InternalCheckbox = defineComponent<
               }
               name={!skipGroup && checkboxGroup?.value ? checkboxGroup.value?.name : props.name}
               onClick={onInputClick}
+              onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
+              onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
               checked={mergedChecked.value}
               prefixCls={prefixCls.value}
               class={checkboxClass}
