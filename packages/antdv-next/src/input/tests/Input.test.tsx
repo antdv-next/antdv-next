@@ -28,6 +28,29 @@ describe('input', () => {
     expect(value.value).toBe('test')
   })
 
+  it('should support trim lazy value modifiers', async () => {
+    const value = ref('')
+    const wrapper = mount(() => h(Input, {
+      value: value.value,
+      valueModifiers: { trim: true, lazy: true },
+      'onUpdate:value': (nextValue: string) => {
+        value.value = nextValue
+      },
+    }))
+    const input = wrapper.find('input')
+
+    input.element.value = ' test '
+    await input.trigger('input')
+
+    expect(value.value).toBe('')
+    expect(input.element.value).toBe(' test ')
+
+    await input.trigger('change')
+
+    expect(value.value).toBe('test')
+    expect(input.element.value).toBe('test')
+  })
+
   it('should support defaultValue', () => {
     const wrapper = mount(Input, {
       props: {

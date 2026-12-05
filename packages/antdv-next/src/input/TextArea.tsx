@@ -9,6 +9,7 @@ import type { AllowClear } from '../_util/hooks/useAllowClear'
 import type { InputStatus } from '../_util/statusUtils'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
+import type { InputValueModifiers } from './Input'
 import VcTextArea from '@v-c/textarea'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit/compat'
@@ -89,6 +90,7 @@ export interface TextAreaProps
   maxlength?: number
   minlength?: number
   readonly?: boolean
+  valueModifiers?: InputValueModifiers
   showCount?: InputProps['showCount']
   allowClear?: AllowClear
 }

@@ -19,6 +19,7 @@ demo:
 
 <demo-group>
   <demo src="./demo/basic.vue">基本使用</demo>
+  <demo src="./demo/value-modifiers.vue">修饰符</demo>
   <demo src="./demo/size.vue">三种大小</demo>
   <demo src="./demo/variant.vue" >形态变体</demo>
   <demo src="./demo/subcomponent-variant.vue">子组件变体配置</demo>
@@ -68,6 +69,8 @@ demo:
 | type | 声明 input 类型，同原生 input 标签的 type 属性，见：[MDN](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/input#属性)(请直接使用 `Input.TextArea` 代替 `type="textarea"`) | string | `text` | - | × |
 | value | 输入框内容，支持 `v-model:value` | string | - | - | × |
 | variant | 形态变体 | `outlined` \| `borderless` \| `filled` \| `underlined` | `outlined` | - | ✓ |
+
+Input 和 TextArea 支持 `v-model:value.trim`、`v-model:value.number` 和 `v-model:value.lazy`。使用 `lazy` 时，值会在原生 change 事件触发后更新，适合配合 `trim` 在失焦时统一处理空格。
 
 > 如果 `Input` 在 `Form.Item` 内，并且 `Form.Item` 设置了 `id` 属性，则 `value` `defaultValue` 和 `id` 属性会被自动设置。
 

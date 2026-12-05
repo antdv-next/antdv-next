@@ -7,7 +7,7 @@ import Search from './Search'
 import TextArea from './TextArea'
 
 export type { InputGroupProps } from './Group'
-export type { InputEmits, InputProps, InputRef, InputSlots } from './Input'
+export type { InputEmits, InputProps, InputRef, InputSlots, InputValueModifiers } from './Input'
 export type { OTPEmits, OTPProps, OTPSlots } from './OTP'
 export type { InputPasswordRef, PasswordProps } from './Password'
 export type { InputSearchRef, SearchProps } from './Search'
