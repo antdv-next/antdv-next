@@ -9,7 +9,7 @@ const genFloatButtonStyle: GenerateStyle<FloatButtonToken, CSSObject> = (token) 
   const { componentCls, floatButtonSize, iconCls, antCls, floatButtonIconSize } = token
 
   const [varName, varRef] = genCssVar(antCls, 'float-btn')
-  const [, buttonVarRef] = genCssVar(antCls, 'btn')
+  const [buttonVarName, buttonVarRef] = genCssVar(antCls, 'btn')
 
   const getProgressBackground = (backgroundColor: string) =>
     [
@@ -81,7 +81,7 @@ const genFloatButtonStyle: GenerateStyle<FloatButtonToken, CSSObject> = (token) 
 
         // ========================= Progress =========================
         [`&${antCls}-btn${componentCls}-progress`]: {
-          borderWidth: unit(token.lineWidthBold),
+          [buttonVarName('border-width')]: unit(token.lineWidthBold),
           borderColor: 'transparent',
           backgroundImage: getProgressBackground(buttonVarRef('bg-color')),
           backgroundOrigin: 'border-box',
