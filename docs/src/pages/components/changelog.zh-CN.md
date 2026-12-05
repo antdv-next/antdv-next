@@ -2,6 +2,57 @@
 title: 组件更新日志
 ---
 
+## V1.8.4
+
+发布日期：2026-12-05
+
+本次是补丁版本，以问题修复为主。Input 和 TextArea 支持 `v-model:value.lazy`，可以和 `trim` 搭配使用。Select、DatePicker、Menu、Typography 等组件的根节点能接收父组件 `<style scoped>` 的 scoped id，样式不再静默失效。Checkbox.Group、Radio.Group、Splitter、Upload 的事件改为通过 emit 派发。多选 DatePicker 改为在弹层关闭时提交一次 `change`，升级前请留意。同时包含一批从 Ant Design 同步的修复，以及 `@antdv-next/cssinjs` 1.2.1。
+
+**✨ 新功能 Features**
+
+* feat(input)：Input 和 TextArea 支持 `v-model:value.lazy`。输入过程中不更新绑定值，原生 `change` 事件触发时再提交；与 `trim` 一起使用（`v-model:value.trim.lazy`）时可以正常输入结尾空格（[#1208](https://github.com/antdv-next/antdv-next/pull/1208)）
+
+**🐞 问题修复 Fixes**
+
+* fix(date-picker)：多选 DatePicker 不再在每次点选时提交，也不再重复触发 `change`：点选期间只触发 `calendarChange`，`change` / `update:value` 在弹层关闭时提交一次，清空只触发一次 `null`，与 Ant Design 一致（[#1215](https://github.com/antdv-next/antdv-next/pull/1215)）。注意：依赖点选即触发 `change` 的写法需要改为监听 `calendarChange`
+* fix(calendar, date-picker)：Calendar、DatePicker、RangePicker、TimePicker 的 `locale` 只传部分字段时与 ConfigProvider 的 locale 深合并，不再报错或丢失未覆盖的字段（[#1182](https://github.com/antdv-next/antdv-next/pull/1182)）；Calendar `cellRender`、`fullCellRender` 的 `info` 参数类型改为 `CellRenderInfo`，不再是 `any`（[#1184](https://github.com/antdv-next/antdv-next/pull/1184)）
+* fix(time-picker)：`antdv-next/time-picker/locale/*` 导出 TimePicker 自己的语言片段，不再指向 DatePicker 的完整 locale（[#1173](https://github.com/antdv-next/antdv-next/pull/1173)）。注意：组件的 `locale` 属性仍需要完整的 `PickerLocale`，原来借这个错误入口传值的写法请改从 `date-picker/locale/*` 引入
+* fix：Anchor、AutoComplete、DatePicker 系列、TimePicker、TimeRangePicker、FloatButtonGroup、Image、Masonry、Menu、Pagination、Select、Splitter、TreeSelect 的根节点保留父组件的 scoped CSS id（[#1187](https://github.com/antdv-next/antdv-next/pull/1187)）；Typography 的 Text、Paragraph、Title、Link 同样修复，带省略 Tooltip 时仍需使用 `:deep()`（[#1175](https://github.com/antdv-next/antdv-next/pull/1175)）
+* fix(checkbox, radio)：Checkbox.Group、Radio.Group 通过 emit 派发 `update:value`，`@update:value.once` 可以生效，同时使用 `v-model:value` 和 `@update:value` 时不再报 `Invalid prop` 警告（[#1194](https://github.com/antdv-next/antdv-next/pull/1194)）
+* fix(splitter)：`resizeStart`、`resize`、`resizeEnd`、`collapse`、`update:collapse`、`draggerDoubleClick` 通过 emit 派发，修复 `.once` 修饰符失效，以及同时使用 `v-model:collapse` 和 `@update:collapse` 时的警告（[#1199](https://github.com/antdv-next/antdv-next/pull/1199)）
+* fix(upload)：`preview`、`download` 通过 emit 派发；首次渲染后才绑定 `preview` 监听时，文件名也会变成可点击的预览入口（[#1206](https://github.com/antdv-next/antdv-next/pull/1206)）
+* fix(checkbox)：`keydown`、`keypress` 监听可以正常触发（[#1217](https://github.com/antdv-next/antdv-next/pull/1217)）；Checkbox.Group 中数字和字符串 option 值文本相同时（如 `1` 和 `'1'`），选项不再残留（#60018）
+* fix(select)：只设置 `defaultValue` 时保持非受控，选择和清空可以正常更新（[#1193](https://github.com/antdv-next/antdv-next/pull/1193)）
+* fix(cascader)：`showSearch.searchIcon` 和 ConfigProvider `cascader.searchIcon` 生效（[#1216](https://github.com/antdv-next/antdv-next/pull/1216)）
+* fix(input)：Input.Group 恢复渲染，并与 Ant Design 对齐：新增 `compact` 属性，`size` 只作用于组合本身，不再改变组内控件尺寸（[#1176](https://github.com/antdv-next/antdv-next/pull/1176)）
+* fix(tree)：DirectoryTree 首次挂载时使用受控的 `expandedKeys` 和 `autoExpandParent`，不再被 `defaultExpandAll` 覆盖（[#1167](https://github.com/antdv-next/antdv-next/pull/1167)）
+* fix(form)：Form.Item 的子控件自带 `id` 时，label 的 `for` 指向该 `id`；`htmlFor` 为 `null` 时不关联（#59991）。数据录入组件显式设置 `status=""` 时可以覆盖 Form.Item 的校验状态（#60001）
+* fix(transfer)：放在 `Checkbox.Group` 内时，列表项和全选勾选框不再被外层 Group 接管（#59971）
+* fix(badge)：某一位数字没有变化的更新之后再次变化时，数字滚动方向正确（#59931）
+* fix(card)：ref 通过 `nativeElement` 暴露根元素，并导出 `CardRef` 类型（[#1188](https://github.com/antdv-next/antdv-next/pull/1188)）
+* fix(float-button)：BackTop 进度环在悬停时不再变细（#60058）；滚动 iframe 等自定义目标 window 时保留它的横向滚动位置，Anchor 同样受益（#59482）
+* fix(tour)：开启 hash 或静态提取 CSS 时，左右方位的选择器正确生成（#60026）
+* fix(listy)：`data-*` 等原生属性传到根元素（#60057）；内联 `style` 的优先级高于 `styles.root`（[#1220](https://github.com/antdv-next/antdv-next/pull/1220)）
+* fix(cssinjs)：废弃的组件 token 设置为 `0`、`''`、`false` 等假值时，正确映射到新 token，不再被忽略（ant-design/cssinjs-util#40，[#1210](https://github.com/antdv-next/antdv-next/pull/1210)），随 `@antdv-next/cssinjs` 1.2.1 发布
+* fix(locale)：补充 ko_KR、pt_BR 缺失的清除按钮和 OTP 格子文案（#59978、#60002）；修正 ko_KR 表单校验文案的语序和助词（#59982），以及 pt_BR Transfer、表单校验文案的拼写（#60002）
+
+**📖 文档 Documentation**
+
+* docs(upload)：说明如何从 `UploadFile` 取到原始文件（#60016）
+* docs(layout)：补充 Sider `collapsedWidth` 支持字符串值（#60029）
+* docs(card)：修正 CardGrid `hoverable` 的默认值为 `true`（[#1202](https://github.com/antdv-next/antdv-next/pull/1202)），`size`、`type` 说明与 Ant Design 对齐（[#1212](https://github.com/antdv-next/antdv-next/pull/1212)）
+* docs(calendar)：API 表展开 `CalendarMode`、`SelectInfo`、`HeaderRender` 等类型别名，写出 `info` 的完整结构（[#1184](https://github.com/antdv-next/antdv-next/pull/1184)）
+
+**🛠 重构与维护 Refactor & Maintenance**
+
+* perf(theme)：暗色算法直接复用预设色的暗色色板，不再重复生成（#59979）
+* chore(sync)：ant-design 上游跟踪推进到 `5430a0979`，cssinjs-util 推进到 `8943410`
+
+**🧰 基础设施与依赖 Infrastructure & Dependencies**
+
+* chore(deps)：升级 `@v-c/*`。其中 `@v-c/select` 1.3.5 的搜索框 `autocomplete` 默认改为 `off`，无激活项时按 ↑ 从最后一项开始，值为 `0` 的选项 label 等正常渲染；`@v-c/tree` 1.2.7 让 `<TreeNode>` 子组件写法的 `defaultExpandAll` / `defaultExpandedKeys` 在首次挂载时生效；`@v-c/tabs` 1.4.6 首次挂载时指示条不再带动画，`styles.indicator` 中的尺寸优先于计算值；`@v-c/steps` 1.0.7 在步骤内可聚焦元素上按 Enter / Space 不再切换步骤；`@v-c/pagination` 1.3.3 新增 `tg_TJ` 语言；`@v-c/input-number` 1.2.2 在 `readOnly` / `disabled` 时不再触发 `step`；`@v-c/util` 1.4.4、`@v-c/trigger` 1.1.8 在依赖重复安装时仍共享上下文，修复 Drawer 抢走弹层中输入框焦点、嵌套弹层点击被当作外部点击的问题；`@v-c/util` 1.4.3、`@v-c/resize-observer` 1.1.5、`@v-c/image` 1.1.6 配合上面的 scoped id 修复；`@v-c/input` 1.3.3、`@v-c/textarea` 1.2.2 支持 `lazy` 修饰符；`@v-c/cascader` 1.1.8 修正 `PanelProps` 的类型约束；`@v-c/listy` 1.2.2 把原生属性传到根元素
+* chore(deps)：依赖 `@antdv-next/cssinjs` 1.2.1
+
 ## V1.8.3
 
 发布日期：2026-11-24

@@ -2,6 +2,57 @@
 title: Component Changelog
 ---
 
+## V1.8.4
+
+Release Date: 2026-12-05
+
+This is a patch release that mostly fixes bugs. Input and TextArea support `v-model:value.lazy`, which works together with `trim`. The root elements of Select, DatePicker, Menu, Typography and other components now receive the parent's `<style scoped>` id, so scoped styles no longer fail silently. Checkbox.Group, Radio.Group, Splitter and Upload dispatch their events through emit. A multiple DatePicker now commits `change` once when the popup closes; check this before upgrading. It also includes a round of fixes synced from Ant Design, and `@antdv-next/cssinjs` 1.2.1.
+
+**✨ Features**
+
+* feat(input): Input and TextArea support `v-model:value.lazy`. The bound value is not updated while typing and is committed on the native `change` event; with `trim` (`v-model:value.trim.lazy`) a trailing space can be typed ([#1208](https://github.com/antdv-next/antdv-next/pull/1208))
+
+**🐞 Fixes**
+
+* fix(date-picker): a multiple DatePicker no longer commits on every panel click or emits `change` twice: panel clicks emit only `calendarChange`, `change` / `update:value` commit once when the popup closes, and clearing emits a single `null`, as in Ant Design ([#1215](https://github.com/antdv-next/antdv-next/pull/1215)). Note: code that relied on `change` firing on every click should listen to `calendarChange` instead
+* fix(calendar, date-picker): a partial `locale` on Calendar, DatePicker, RangePicker and TimePicker is deep-merged with the ConfigProvider locale, so it no longer throws or drops the fields it does not set ([#1182](https://github.com/antdv-next/antdv-next/pull/1182)); the `info` argument of Calendar `cellRender` and `fullCellRender` is typed as `CellRenderInfo` instead of `any` ([#1184](https://github.com/antdv-next/antdv-next/pull/1184))
+* fix(time-picker): `antdv-next/time-picker/locale/*` exports the TimePicker locale fragments instead of the full DatePicker locales ([#1173](https://github.com/antdv-next/antdv-next/pull/1173)). Note: the component `locale` prop still expects a full `PickerLocale`; if you passed it from these entries, import from `date-picker/locale/*` instead
+* fix: the root elements of Anchor, AutoComplete, the DatePicker family, TimePicker, TimeRangePicker, FloatButtonGroup, Image, Masonry, Menu, Pagination, Select, Splitter and TreeSelect keep the parent scoped CSS id ([#1187](https://github.com/antdv-next/antdv-next/pull/1187)); the same fix applies to Typography Text, Paragraph, Title and Link, while the built-in ellipsis Tooltip case still needs `:deep()` ([#1175](https://github.com/antdv-next/antdv-next/pull/1175))
+* fix(checkbox, radio): Checkbox.Group and Radio.Group dispatch `update:value` through emit, so `@update:value.once` works and using `v-model:value` together with `@update:value` no longer logs an `Invalid prop` warning ([#1194](https://github.com/antdv-next/antdv-next/pull/1194))
+* fix(splitter): `resizeStart`, `resize`, `resizeEnd`, `collapse`, `update:collapse` and `draggerDoubleClick` are dispatched through emit, fixing the `.once` modifier and the warning when `v-model:collapse` and `@update:collapse` are used together ([#1199](https://github.com/antdv-next/antdv-next/pull/1199))
+* fix(upload): `preview` and `download` are dispatched through emit; a `preview` listener bound after the first render also turns the file name into a clickable preview entry ([#1206](https://github.com/antdv-next/antdv-next/pull/1206))
+* fix(checkbox): `keydown` and `keypress` listeners are called ([#1217](https://github.com/antdv-next/antdv-next/pull/1217)); Checkbox.Group no longer leaves stale options when a number and a string option value have the same text, such as `1` and `'1'` (#60018)
+* fix(select): with only `defaultValue` set, Select stays uncontrolled, so selecting and clearing update it ([#1193](https://github.com/antdv-next/antdv-next/pull/1193))
+* fix(cascader): `showSearch.searchIcon` and ConfigProvider `cascader.searchIcon` take effect ([#1216](https://github.com/antdv-next/antdv-next/pull/1216))
+* fix(input): Input.Group renders again and is aligned with Ant Design: it gains a `compact` prop, and `size` applies to the group only instead of resizing the grouped controls ([#1176](https://github.com/antdv-next/antdv-next/pull/1176))
+* fix(tree): on first mount, DirectoryTree uses the controlled `expandedKeys` and `autoExpandParent` instead of overriding them with `defaultExpandAll` ([#1167](https://github.com/antdv-next/antdv-next/pull/1167))
+* fix(form): when the control inside Form.Item has its own `id`, the label `for` points to it, and `htmlFor` set to `null` removes the association (#59991); an explicit `status=""` on a data entry component overrides the Form.Item validation status (#60001)
+* fix(transfer): inside a `Checkbox.Group`, the item and select-all checkboxes are no longer taken over by the outer group (#59971)
+* fix(badge): digits scroll in the right direction when the count changes again right after an update that left the digit unchanged (#59931)
+* fix(card): the ref exposes the root element as `nativeElement`, and the `CardRef` type is exported ([#1188](https://github.com/antdv-next/antdv-next/pull/1188))
+* fix(float-button): the BackTop progress ring no longer becomes thinner on hover (#60058); scrolling a custom target window such as an iframe keeps its horizontal offset, which also fixes Anchor (#59482)
+* fix(tour): the left and right placement selectors are generated correctly with hashing and in extracted static CSS (#60026)
+* fix(listy): native attributes such as `data-*` reach the root element (#60057); the inline `style` takes precedence over `styles.root` ([#1220](https://github.com/antdv-next/antdv-next/pull/1220))
+* fix(cssinjs): a deprecated component token set to a falsy value such as `0`, `''` or `false` is mapped to its replacement token instead of being ignored (ant-design/cssinjs-util#40, [#1210](https://github.com/antdv-next/antdv-next/pull/1210)), shipped in `@antdv-next/cssinjs` 1.2.1
+* fix(locale): add the missing clear button and OTP cell labels to ko_KR and pt_BR (#59978, #60002); fix the word order and particles of the ko_KR form validation messages (#59982), and typos in the pt_BR Transfer and form validation messages (#60002)
+
+**📖 Documentation**
+
+* docs(upload): explain how to get the original file behind an `UploadFile` (#60016)
+* docs(layout): document that Sider `collapsedWidth` accepts string values (#60029)
+* docs(card): correct the CardGrid `hoverable` default to `true` ([#1202](https://github.com/antdv-next/antdv-next/pull/1202)), and align the `size` and `type` rows with Ant Design ([#1212](https://github.com/antdv-next/antdv-next/pull/1212))
+* docs(calendar): expand type aliases such as `CalendarMode`, `SelectInfo` and `HeaderRender` in the API tables, and spell out the shape of `info` ([#1184](https://github.com/antdv-next/antdv-next/pull/1184))
+
+**🛠 Refactor & Maintenance**
+
+* perf(theme): the dark algorithm reuses the preset dark palettes for preset colors instead of generating them again (#59979)
+* chore(sync): move the ant-design upstream cursor to `5430a0979` and the cssinjs-util cursor to `8943410`
+
+**🧰 Infrastructure & Dependencies**
+
+* chore(deps): upgrade `@v-c/*`. Among them, `@v-c/select` 1.3.5 defaults the search input `autocomplete` to `off`, starts ↑ navigation at the last option when none is active, and renders zero-valued option labels; `@v-c/tree` 1.2.7 applies `defaultExpandAll` / `defaultExpandedKeys` on first mount when nodes are written as `<TreeNode>` children; `@v-c/tabs` 1.4.6 no longer animates the ink bar on mount and lets the size in `styles.indicator` win over the computed one; in `@v-c/steps` 1.0.7, Enter / Space on focusable content inside a step no longer switches steps; `@v-c/pagination` 1.3.3 adds the `tg_TJ` locale; `@v-c/input-number` 1.2.2 no longer emits `step` when `readOnly` or `disabled`; `@v-c/util` 1.4.4 and `@v-c/trigger` 1.1.8 share their contexts even when the packages are installed twice, so Drawer no longer steals focus from inputs in a popup and clicks in a nested popup are no longer treated as outside clicks; `@v-c/util` 1.4.3, `@v-c/resize-observer` 1.1.5 and `@v-c/image` 1.1.6 support the scoped id fix above; `@v-c/input` 1.3.3 and `@v-c/textarea` 1.2.2 support the `lazy` modifier; `@v-c/cascader` 1.1.8 corrects the `PanelProps` type constraint; `@v-c/listy` 1.2.2 forwards native attributes to the root element
+* chore(deps): depend on `@antdv-next/cssinjs` 1.2.1
+
 ## V1.8.3
 
 Release Date: 2026-11-24
