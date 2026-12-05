@@ -26,6 +26,29 @@ describe('textArea', () => {
     expect(value.value).toBe('test content')
   })
 
+  it('should support trim lazy value modifiers', async () => {
+    const value = ref('')
+    const wrapper = mount(() => h(TextArea, {
+      value: value.value,
+      valueModifiers: { trim: true, lazy: true },
+      'onUpdate:value': (nextValue: string) => {
+        value.value = nextValue
+      },
+    }))
+    const textarea = wrapper.find('textarea')
+
+    textarea.element.value = ' test '
+    await textarea.trigger('input')
+
+    expect(value.value).toBe('')
+    expect(textarea.element.value).toBe(' test ')
+
+    await textarea.trigger('change')
+
+    expect(value.value).toBe('test')
+    expect(textarea.element.value).toBe('test')
+  })
+
   it('should support defaultValue', () => {
     const wrapper = mount(TextArea, {
       props: {

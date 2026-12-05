@@ -18,6 +18,7 @@ demo:
 
 <demo-group>
   <demo src="./demo/basic.vue">Basic usage</demo>
+  <demo src="./demo/value-modifiers.vue">Modifiers</demo>
   <demo src="./demo/size.vue">Three sizes of Input</demo>
   <demo src="./demo/variant.vue" >Variants</demo>
   <demo src="./demo/subcomponent-variant.vue">Subcomponent variant config</demo>
@@ -67,6 +68,8 @@ Common props ref：[Common props](/docs/vue/common-props)
 | type | The type of input, see: [MDN](https://developer.mozilla.org/docs/Web/HTML/Element/input#Form_%3Cinput%3E_types)( use `Input.TextArea` instead of `type="textarea"`) | string | `text` | - | × |
 | value | The input content value, support `v-model:value` | string | - | - | × |
 | variant | Variants of Input | `outlined` \| `borderless` \| `filled` \| `underlined` | `outlined` | - | ✓ |
+
+Input and TextArea support `v-model:value.trim`, `v-model:value.number`, and `v-model:value.lazy`. With `lazy`, the value updates after the native change event, which is useful for trimming on blur.
 
 > When `Input` is used in a `Form.Item` context, if the `Form.Item` has the `id` props defined then `value`, `defaultValue`, and `id` props of `Input` are automatically set.
 
