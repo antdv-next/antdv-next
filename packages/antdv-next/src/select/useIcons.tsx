@@ -51,6 +51,8 @@ export default function useIcons({
   removeIcon,
   loading,
   loadingIcon,
+  searchIcon,
+  contextSearchIcon,
   multiple,
   hasFeedback,
   showSuffix,
@@ -65,6 +67,8 @@ export default function useIcons({
   removeIcon?: RenderNode
   loading?: boolean
   loadingIcon?: any
+  searchIcon?: RenderNode
+  contextSearchIcon?: RenderNode
   multiple?: boolean
   hasFeedback?: boolean
   feedbackIcon?: VueNode
@@ -111,7 +115,8 @@ export default function useIcons({
     mergedSuffix = (props: SelectSuffixRenderInfo) => {
       const { open, showSearch } = props
       if (open && showSearch) {
-        return getSuffixNode(<SearchOutlined aria-hidden="true" />)
+        const mergedSearchIcon = fallbackProp<any>(searchIcon, contextSearchIcon, <SearchOutlined aria-hidden="true" />)
+        return getSuffixNode(isFunction(mergedSearchIcon) ? mergedSearchIcon() : mergedSearchIcon)
       }
       const fallbackSuffix = fallbackProp<any>(contextSuffix, <DownOutlined aria-hidden="true" />)
       return getSuffixNode(isFunction(fallbackSuffix) ? fallbackSuffix(props) : fallbackSuffix)

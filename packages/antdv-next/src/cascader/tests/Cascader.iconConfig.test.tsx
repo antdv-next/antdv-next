@@ -230,3 +230,75 @@ describe('cascader icon empty-slot fallback', () => {
     expect(text).not.toContain('=>')
   })
 })
+
+describe('cascader searchIcon', () => {
+  it('should support custom searchIcon', () => {
+    const wrapper = mount(Cascader, {
+      props: {
+        options,
+        open: true,
+        showSearch: { searchIcon: h('span', { class: 'custom-search' }, 'S') },
+      },
+      attachTo: document.body,
+    })
+    expect(wrapper.findAll('.ant-select-suffix .custom-search').length).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('should support ConfigProvider searchIcon', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: {
+        cascader: { searchIcon: h('span', { class: 'cfg-search' }, 'S') },
+      },
+      slots: {
+        default: () => h(Cascader, { options, open: true, showSearch: true }),
+      },
+      attachTo: document.body,
+    })
+    expect(wrapper.findAll('.ant-select-suffix .cfg-search').length).toBe(1)
+    wrapper.unmount()
+  })
+
+  it('should prefer prop searchIcon over ConfigProvider searchIcon', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: {
+        cascader: { searchIcon: h('span', { class: 'cfg-search' }, 'S') },
+      },
+      slots: {
+        default: () =>
+          h(Cascader, {
+            options,
+            open: true,
+            showSearch: { searchIcon: h('span', { class: 'custom-search' }, 'S') },
+          }),
+      },
+      attachTo: document.body,
+    })
+    expect(wrapper.findAll('.ant-select-suffix .custom-search').length).toBe(1)
+    expect(wrapper.find('.ant-select-suffix .cfg-search').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('should invoke a function-typed searchIcon from the prop and ConfigProvider', () => {
+    const wrapper = mount(ConfigProvider, {
+      props: {
+        cascader: { searchIcon: () => h('span', { class: 'cfg-search' }, 'C') },
+      },
+      slots: {
+        default: () =>
+          h('div', [
+            h(Cascader, {
+              options,
+              open: true,
+              showSearch: { searchIcon: () => h('span', { class: 'custom-search' }, 'P') },
+            }),
+            h(Cascader, { options, open: true, showSearch: true }),
+          ]),
+      },
+      attachTo: document.body,
+    })
+    expect(wrapper.findAll('.ant-select-suffix .custom-search').length).toBe(1)
+    expect(wrapper.findAll('.ant-select-suffix .cfg-search').length).toBe(1)
+    wrapper.unmount()
+  })
+})
