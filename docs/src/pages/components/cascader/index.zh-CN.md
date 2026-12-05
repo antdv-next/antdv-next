@@ -67,7 +67,7 @@ demo:
 | placeholder | 输入框占位文本 | string | - | - | × |
 | placement | 浮层预设位置 | `bottomLeft` `bottomRight` `topLeft` `topRight` | `bottomLeft` | - | × |
 | showCheckedStrategy | 定义选中项回填的方式（仅在 `multiple` 为 `true` 时生效）。`Cascader.SHOW_CHILD`: 只显示选中的子节点。`Cascader.SHOW_PARENT`: 只显示父节点（当父节点下所有子节点都选中时）。 | `Cascader.SHOW_PARENT` \| `Cascader.SHOW_CHILD` | `Cascader.SHOW_PARENT` | - | × |
-| showSearch | 在选择框中显示搜索框 | boolean \| [Object](#showsearch) | false | - | × |
+| showSearch | 在选择框中显示搜索框 | boolean \| [Object](#showsearch) | false | - | `searchIcon`: 1.8.4 |
 | size | 输入框大小 | `large` \| `medium` \| `small` | `medium` | - | × |
 | status | 设置校验状态 | 'error' \| 'warning' | - | - | × |
 | suffix | 自定义的选择框后缀。以防止后缀被用于其他交互，替换的后缀默认不会响应展开、收缩事件，可以通过添加 `pointer-events: none` 样式透传 | VueNode \| (info: &#123; open: boolean, searchValue: string, focused: boolean, showSearch?: boolean, loading?: boolean &#125;) =&gt; VueNode | `&lt;DownOutlined /&gt;` | 1.8.0 | 1.8.0 |
@@ -133,6 +133,7 @@ demo:
 | sort | 用于排序 filter 后的选项 | function(a, b, inputValue) | - | - |
 | searchValue | 设置搜索的值，需要与 `showSearch` 配合使用 | string | - | - |
 | onSearch | 监听搜索，返回输入的值 | (search: string) =&gt; void | - | - |
+| searchIcon | 自定义的搜索图标 | VueNode | - | 1.8.4 |
 
 ### Option
 
