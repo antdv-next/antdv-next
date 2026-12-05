@@ -277,6 +277,34 @@ describe('checkbox', () => {
     expect(onBlur).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    ['keydown', 'onKeydown', true],
+    ['keydown', 'onKeydown', false],
+    ['keypress', 'onKeypress', true],
+    ['keypress', 'onKeypress', false],
+  ] as const)('should forward native %s to %s with bubbles=%s', async (eventName, listener, bubbles) => {
+    const onKeyEvent = vi.fn((event: KeyboardEvent) => event.preventDefault())
+    const wrapper = mount(Checkbox, {
+      props: { [listener]: onKeyEvent },
+    })
+    const input = wrapper.find('input').element
+    const event = new KeyboardEvent(eventName, {
+      key: ' ',
+      code: 'Space',
+      bubbles,
+      cancelable: true,
+    })
+
+    input.dispatchEvent(event)
+    await nextTick()
+
+    expect(onKeyEvent).toHaveBeenCalledTimes(1)
+    expect(onKeyEvent.mock.calls[0]![0]).toBe(event)
+    expect(event.target).toBe(input)
+    expect(event.defaultPrevented).toBe(true)
+    expect(wrapper.emitted(eventName)).toEqual([[event]])
+  })
+
   // ============ Mouse events ============
 
   it('should emit mouseenter and mouseleave events', async () => {

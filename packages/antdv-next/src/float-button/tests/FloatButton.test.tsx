@@ -651,6 +651,28 @@ describe('backTop', () => {
     }
   })
 
+  // https://github.com/ant-design/ant-design/pull/60058
+  it('should keep progress ring width on hover via button border-width variable', async () => {
+    Array.from(document.querySelectorAll('style')).forEach((style) => {
+      style.parentNode?.removeChild(style)
+    })
+    mount(BackTop, {
+      props: { visibilityHeight: 0, showProgress: true, target: () => createScrollHolder(500) },
+    })
+    await nextTick()
+
+    const cssText = Array.from(document.querySelectorAll('style'))
+      .map(style => style.innerHTML)
+      .join('\n')
+    const progressRule = cssText
+      .split('}')
+      .find(rule => rule.includes('.ant-btn.ant-float-btn-progress{'))
+
+    expect(progressRule).toBeTruthy()
+    expect(progressRule).toMatch(/--ant-btn-border-width:/)
+    expect(progressRule).not.toMatch(/[{;]border-width:/)
+  })
+
   it('should match snapshot', () => {
     const wrapper = mount(() => (
       <BackTop visibilityHeight={0} />

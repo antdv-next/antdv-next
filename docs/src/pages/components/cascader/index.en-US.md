@@ -66,7 +66,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | placeholder | The input placeholder | string | - | - | × |
 | placement | Use preset popup align config from builtinPlacements | `bottomLeft` `bottomRight` `topLeft` `topRight` | `bottomLeft` | - | × |
 | showCheckedStrategy | The way to show selected items in the box (only effective when `multiple` is `true`). `Cascader.SHOW_CHILD`: just show child treeNode. `Cascader.SHOW_PARENT`: just show parent treeNode (when all child treeNode under the parent treeNode are checked) | `Cascader.SHOW_PARENT` \| `Cascader.SHOW_CHILD` | `Cascader.SHOW_PARENT` | - | × |
-| showSearch | Whether show search input | boolean \| [Object](#showsearch) | false | - | × |
+| showSearch | Whether show search input | boolean \| [Object](#showsearch) | false | - | `searchIcon`: 1.8.4 |
 | size | The input size | `large` \| `medium` \| `small` | `medium` | - | × |
 | status | Set validation status | 'error' \| 'warning' | - | - | × |
 | suffix | The custom suffix. Custom suffixes will not respond to clicks to open, because the replaced suffix may be designed for other interactions. You can use `pointer-events: none` style to bypass | VueNode \| (info: &#123; open: boolean, searchValue: string, focused: boolean, showSearch?: boolean, loading?: boolean &#125;) =&gt; VueNode | `&lt;DownOutlined /&gt;` | 1.8.0 | 1.8.0 |
@@ -132,6 +132,7 @@ Fields for showSearch when it's an object:
 | sort | Used to sort filtered options | function(a, b, inputValue) | - | - |
 | searchValue | Set search value, Need work with `showSearch` | string | - | - |
 | onSearch | The callback function triggered when input changed | (search: string) =&gt; void | - | - |
+| searchIcon | Customize the search icon | VueNode | - | 1.8.4 |
 
 ### Option
 

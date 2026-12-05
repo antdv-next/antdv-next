@@ -22,6 +22,7 @@ import {
   useZIndex,
 } from '../_util/hooks'
 import useAllowClear from '../_util/hooks/useAllowClear'
+import { isPlainObject } from '../_util/is'
 import genPurePanel from '../_util/PurePanel.tsx'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, getSlotPropsFnRunWithFallback, toPropsRefs } from '../_util/tools'
@@ -158,6 +159,7 @@ export interface CascaderProps<
     | 'onPopupVisibleChange'
     | 'popupRender'
     | 'multiple'
+    | 'showSearch'
     | 'value'
   >,
   /* @vue-ignore */
@@ -178,6 +180,7 @@ export interface CascaderProps<
   suffix?: VueNode<[SelectSuffixRenderInfo]>
   /** @deprecated Please use `suffix` instead. */
   suffixIcon?: VueNode
+  showSearch?: boolean | (SearchConfig<OptionType, keyof OptionType> & { searchIcon?: VueNode })
   options?: OptionType[]
   status?: InputStatus
 
@@ -258,7 +261,7 @@ const InternalCascader = defineComponent<
       getPrefixCls,
       expandIcon: contextExpandIcon,
       loadingIcon: contextLoadingIcon,
-      searchIcon: _contextSearchIcon,
+      searchIcon: contextSearchIcon,
       clearIcon: contextClearIcon,
       allowClear: contextAllowClear,
       removeIcon: contextRemoveIcon,
@@ -266,8 +269,6 @@ const InternalCascader = defineComponent<
       suffixIcon: contextSuffixIcon,
     } = useComponentBaseConfig('cascader', props, ['expandIcon', 'loadingIcon', 'searchIcon', 'clearIcon', 'allowClear', 'removeIcon', 'suffix', 'suffixIcon'])
     const getGlobalLocale = useLocaleGetter('global')
-    // contextSearchIcon is consumed downstream by useShowSearch; reserved for future inline search icon wiring
-    void _contextSearchIcon
     const {
       prefixCls: customizePrefixCls,
       direction: propDirection,
@@ -437,6 +438,7 @@ const InternalCascader = defineComponent<
         dropdownMenuColumnStyle,
         popupMenuColumnStyle,
         showArrow,
+        showSearch,
         allowClear,
         expandIcon,
         loadingIcon,
@@ -480,6 +482,8 @@ const InternalCascader = defineComponent<
         showArrow,
         suffix: mergedCustomSuffix,
         contextSuffix: contextSuffix.value !== undefined ? contextSuffix.value : contextSuffixIcon.value,
+        searchIcon: isPlainObject(showSearch) ? showSearch.searchIcon : undefined,
+        contextSearchIcon: contextSearchIcon.value,
         removeIcon: (rest as any).removeIcon ?? contextRemoveIcon.value,
         // Only the deprecated `clearIcon` prop reaches useSelectIcons (which warns about it);
         // the ConfigProvider `cascader.clearIcon` is merged below without a warning.

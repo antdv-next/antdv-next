@@ -47,8 +47,8 @@ Common props ref：[Common props](/docs/vue/common-props)
 | loading | Shows a loading indicator while the contents of the card are being fetched | boolean | false | - | × |
 | hoverable | Lift up when hovering card | boolean | false | - | × |
 | id | - | string | - | - | × |
-| size | Size of card | CardSize | `medium` | - | × |
-| type | Card style type, can be set to `inner` or not set | CardType | - | - | × |
+| size | Size of card | `medium` \| `small` | `medium` | - | × |
+| type | Card style type, can be set to `inner` or not set | string | - | - | × |
 | cover | Card cover | VueNode | - | - | × |
 | actions | The action list, shows at the bottom of the Card | VueNode[] | - | - | × |
 | tabList | List of TabPane's head | CardTabListType[] | - | - | × |
@@ -86,7 +86,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | prefixCls | - | string | - | - |
-| hoverable | Lift up when hovering card | boolean | false | - |
+| hoverable | Lift up when hovering card | boolean | true | - |
 
 ### CardMeta
 
