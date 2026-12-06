@@ -65,4 +65,17 @@ describe('color-picker presets', () => {
     expect(document.querySelector('.custom-panel .ant-color-picker-presets')).toBeTruthy()
     expectPresetBlocksFilled()
   })
+
+  it('shows a focus outline on keyboard focused preset colors', async () => {
+    mount(ColorPicker, {
+      attachTo: document.body,
+      props: { open: true, presets },
+    })
+    await nextTick()
+
+    const css = Array.from(document.querySelectorAll('style')).map(style => style.innerHTML).join('\n')
+    const focusRule = css.match(/\.ant-color-picker-presets-color:focus-visible\{([^}]*)\}/)?.[1]
+    expect(focusRule).toContain('outline:')
+    expect(focusRule).toContain('outline-offset:1px')
+  })
 })
