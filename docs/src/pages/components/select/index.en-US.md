@@ -167,6 +167,7 @@ Fields that support global configuration use component values first, then global
 | optionFilterProp | Which prop value of option will be used for filter if filterOption is true. If options is set, it should be set to label. When a string[] is provided, multiple fields are searched using OR matching | string \| string[] | value | - |
 | searchValue | The current input "search" text | string | - | - |
 | onSearch | Callback function that is fired when input changed | (value: string) =&gt; void | - | - |
+| searchIcon | Customize the search icon | VueNode | `<SearchOutlined />` | - |
 
 ### Option props
 

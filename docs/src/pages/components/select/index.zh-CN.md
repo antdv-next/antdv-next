@@ -168,6 +168,7 @@ demo:
 | optionFilterProp | 搜索时过滤对应的 `option` 属性，如设置为 `children` 表示对内置 `option` 的 `children` 进行搜索。若通过 `options` 属性配置选项内容，建议设置 `optionFilterProp="label"` 来对内容进行搜索。当为字符串数组时，会使用 OR 匹配多个字段 | string \| string[] | value | - |
 | searchValue | 控制搜索文本 | string | - | - |
 | onSearch | 文本框值变化时回调 | (value: string) =&gt; void | - | - |
+| searchIcon | 自定义的搜索图标 | VueNode | `<SearchOutlined />` | - |
 
 ### Option props
 

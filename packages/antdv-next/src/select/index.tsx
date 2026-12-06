@@ -1,4 +1,4 @@
-import type { BaseSelectRef, SelectProps as VcSelectProps } from '@v-c/select'
+import type { BaseSelectRef, SearchConfig, SelectProps as VcSelectProps } from '@v-c/select'
 import type { App, CSSProperties, SlotsType, VNode, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { SelectCommonPlacement } from '../_util/motion'
@@ -62,6 +62,7 @@ export interface InternalSelectProps
   /** @deprecated Please use `suffix` instead. */
   suffixIcon?: VueNode
   size?: SizeType
+  showSearch?: boolean | (SearchConfig & { searchIcon?: VueNode })
   disabled?: boolean
   mode?: 'multiple' | 'tags' | 'SECRET_COMBOBOX_MODE_DO_NOT_USE' | 'combobox'
   /** @deprecated Use `variant` instead. */
@@ -496,6 +497,8 @@ const Select = defineComponent<
         showSuffix,
         showArrow,
         suffix: mergedCustomSuffix,
+        searchIcon: props.showSearch === false ? null : typeof props.showSearch === 'object' ? props.showSearch?.searchIcon : undefined,
+        contextSearchIcon: showSearch.value === false ? null : typeof showSearch.value === 'object' ? showSearch.value?.searchIcon : undefined,
         contextSuffix: contextSuffix.value !== undefined ? contextSuffix.value : contextSuffixIcon.value,
         prefixCls: prefixCls.value,
         componentName: 'Select',
