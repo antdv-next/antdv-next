@@ -115,8 +115,8 @@ export default function useIcons({
     mergedSuffix = (props: SelectSuffixRenderInfo) => {
       const { open, showSearch } = props
       if (open && showSearch) {
-        const mergedSearchIcon = fallbackProp<any>(searchIcon, contextSearchIcon, <SearchOutlined aria-hidden="true" />)
-        return getSuffixNode(isFunction(mergedSearchIcon) ? mergedSearchIcon() : mergedSearchIcon)
+        const mergedSearchIcon = fallbackProp(searchIcon, contextSearchIcon, <SearchOutlined aria-hidden="true" />)
+        return getSuffixNode(getSlotPropsFnRun({}, { searchIcon: mergedSearchIcon }, 'searchIcon'))
       }
       const fallbackSuffix = fallbackProp<any>(contextSuffix, <DownOutlined aria-hidden="true" />)
       return getSuffixNode(isFunction(fallbackSuffix) ? fallbackSuffix(props) : fallbackSuffix)
