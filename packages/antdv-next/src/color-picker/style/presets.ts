@@ -3,6 +3,7 @@ import type { GenerateStyle } from '../../theme/internal'
 
 import type { ColorPickerToken } from './index'
 import { unit } from '@antdv-next/cssinjs'
+import { genFocusOutline } from '../../style'
 
 const genPresetsStyle: GenerateStyle<ColorPickerToken, CSSObject> = (token) => {
   const {
@@ -74,6 +75,10 @@ const genPresetsStyle: GenerateStyle<ColorPickerToken, CSSObject> = (token) => {
           '&:hover::before': {
             borderColor: colorFill,
           },
+
+          // Preset colors are native buttons (keyboard focusable) since `@v-c/color-picker` 1.1.0.
+          // Follows ant-design/ant-design#58235 (not merged yet): reconcile when it lands.
+          '&:focus-visible': genFocusOutline(token),
 
           '&::after': {
             boxSizing: 'border-box',
