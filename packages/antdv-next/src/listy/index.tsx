@@ -28,7 +28,6 @@ interface ListySlots {
 const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlots>>((props, { expose, slots, emit }) => {
   const listyRef = shallowRef<InstanceType<typeof VcListy> & ListyRef>()
   const attrs = useAttrs()
-  const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
   const {
     getPrefixCls,
     direction,
@@ -44,7 +43,10 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
   const [, token] = useToken()
 
   const contextStyleRoot = useSemanticRootStyle(contextStyle)
-  const styleRoot = useSemanticRootStyle(computed(() => style))
+  // `class` / `style` are declared props of Listy, so read them from props
+  // (falling back to attrs) and merge the inline style last: it must win over
+  // `styles.root`, which @v-c/listy applies after its own `style`.
+  const styleRoot = useSemanticRootStyle(computed(() => getAttrStyleAndClass(attrs, undefined, props).style))
 
   const [mergedClassNames, mergedStyles] = useMergeSemantic<
     ListyClassNames,
@@ -68,8 +70,11 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
       virtual,
       rowHoverable = true,
       itemRender = slots.itemRender,
+      class: _class,
+      style: _style,
       ...restProps
     } = props
+    const { className, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
 
     const rootClassNames = clsx(
       contextClassName.value,
