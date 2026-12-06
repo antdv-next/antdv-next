@@ -31,7 +31,7 @@ const RadioButton = defineComponent<
   string,
   SlotsType<CheckboxSlots>
 >(
-  (props, { slots, attrs }) => {
+  (props, { slots, attrs, emit }) => {
     const { prefixCls } = useComponentBaseConfig('radio', props)
     useRadioOptionTypeContextProvider(ref('button'))
     return () => {
@@ -40,6 +40,8 @@ const RadioButton = defineComponent<
           prefixCls={prefixCls.value}
           {...attrs}
           {...props}
+          onKeydown={e => emit('keydown', e)}
+          onKeypress={e => emit('keypress', e)}
           v-slots={slots}
         />
       )

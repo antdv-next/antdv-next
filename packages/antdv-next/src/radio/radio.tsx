@@ -189,6 +189,8 @@ const InternalRadio = defineComponent<
               prefixCls={prefixCls.value}
               ref={innerRef}
               onClick={onInputClick}
+              onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
+              onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
               {
                 ...{
                   'onUpdate:checked': (checked: boolean) => {
