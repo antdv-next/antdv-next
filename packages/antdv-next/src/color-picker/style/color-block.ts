@@ -19,6 +19,12 @@ function genColorBlockStyle(token: ColorPickerToken, size: number): CSSObject {
     = token
   return {
     [`${componentCls}-color-block`]: {
+      // `@v-c/color-picker` renders a clickable block (e.g. preset colors) as a native
+      // `<button>` with a `<span>` inner, so reset the browser button styles here.
+      appearance: 'none',
+      padding: 0,
+      border: 0,
+      backgroundColor: 'transparent',
       position: 'relative',
       borderRadius: borderRadiusSM,
       width: size,
@@ -28,6 +34,7 @@ function genColorBlockStyle(token: ColorPickerToken, size: number): CSSObject {
 
       ...getTransBg('50%', token.colorFillSecondary),
       [`${componentCls}-color-block-inner`]: {
+        display: 'block',
         width: '100%',
         height: '100%',
         boxShadow: `inset 0 0 0 ${unit(lineWidth)} ${colorFillSecondary}`,
