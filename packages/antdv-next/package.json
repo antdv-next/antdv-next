@@ -55,6 +55,11 @@
       "import": "./dist/locale/*.js",
       "default": "./dist/locale/*.js"
     },
+    "./date-picker": {
+      "types": "./dist/date-picker/index.d.ts",
+      "import": "./dist/date-picker/index.js",
+      "default": "./dist/date-picker/index.js"
+    },
     "./date-picker/*": {
       "types": [
         "./dist/date-picker/*.d.ts",
@@ -74,6 +79,41 @@
       "import": "./dist/date-picker/locale/*.js",
       "default": "./dist/date-picker/locale/*.js"
     },
+    "./date-picker/generate": {
+      "types": "./dist/date-picker/generatePicker/index.d.ts",
+      "import": "./dist/date-picker/generatePicker/index.js",
+      "default": "./dist/date-picker/generatePicker/index.js"
+    },
+    "./date-picker/generate/*": {
+      "types": "./dist/date-picker/generatePicker/*.d.ts",
+      "import": "./dist/date-picker/generatePicker/*.js",
+      "default": "./dist/date-picker/generatePicker/*.js"
+    },
+    "./date-picker/generatePicker": {
+      "types": "./dist/date-picker/generatePicker/index.d.ts",
+      "import": "./dist/date-picker/generatePicker/index.js",
+      "default": "./dist/date-picker/generatePicker/index.js"
+    },
+    "./date-picker/generatePicker/*": {
+      "types": "./dist/date-picker/generatePicker/*.d.ts",
+      "import": "./dist/date-picker/generatePicker/*.js",
+      "default": "./dist/date-picker/generatePicker/*.js"
+    },
+    "./date-picker/hooks": {
+      "types": "./dist/date-picker/hooks/index.d.ts",
+      "import": "./dist/date-picker/hooks/index.js",
+      "default": "./dist/date-picker/hooks/index.js"
+    },
+    "./date-picker/style": {
+      "types": "./dist/date-picker/style/index.d.ts",
+      "import": "./dist/date-picker/style/index.js",
+      "default": "./dist/date-picker/style/index.js"
+    },
+    "./time-picker": {
+      "types": "./dist/time-picker/index.d.ts",
+      "import": "./dist/time-picker/index.js",
+      "default": "./dist/time-picker/index.js"
+    },
     "./time-picker/*": {
       "types": [
         "./dist/time-picker/*.d.ts",
@@ -92,25 +132,6 @@
       "types": "./dist/time-picker/locale/*.d.ts",
       "import": "./dist/time-picker/locale/*.js",
       "default": "./dist/time-picker/locale/*.js"
-    },
-    "./date-picker/generate": {
-      "types": "./dist/date-picker/generate/index.d.ts",
-      "import": "./dist/date-picker/generate/index.js",
-      "default": "./dist/date-picker/generate/index.js"
-    },
-    "./date-picker/generate/*": {
-      "types": [
-        "./dist/date-picker/generate/*.d.ts",
-        "./dist/date-picker/generate/*/index.d.ts"
-      ],
-      "import": [
-        "./dist/date-picker/generate/*.js",
-        "./dist/date-picker/generate/*/index.js"
-      ],
-      "default": [
-        "./dist/date-picker/generate/*.js",
-        "./dist/date-picker/generate/*/index.js"
-      ]
     },
     "./global.d.ts": "./global.d.ts",
     "./global": "./global.d.ts",
