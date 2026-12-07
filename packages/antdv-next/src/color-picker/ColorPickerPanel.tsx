@@ -1,6 +1,6 @@
 import type { EmptyEmit } from '../_util/type.ts'
 import type { AggregationColor } from './color'
-import type { ColorPickerProps, ModeType } from './interface'
+import type { ColorFormatType, ColorPickerProps, ModeType } from './interface'
 import { computed, defineComponent } from 'vue'
 import Divider from '../divider'
 import PanelPicker from './components/PanelPicker'
@@ -22,6 +22,7 @@ export interface ColorPickerPanelProps extends ColorPickerProps {
   gradientDragging: boolean
   onGradientDragging: (dragging: boolean) => void
   onClear?: () => void
+  onFormatChange?: (format?: ColorFormatType) => void
   panelRender?: ColorPickerProps['panelRender']
 }
 
