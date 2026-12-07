@@ -133,7 +133,6 @@ export interface BaseStepsProps {
 
   // Render
   iconRender?: IconRenderType
-  onChange?: (current: number) => void
 }
 
 export interface StepsProps extends BaseStepsProps,
@@ -144,9 +143,11 @@ export interface StepsProps extends BaseStepsProps,
 
 export interface StepsEmits {
   'update:current': (current: number) => void
+  'change': (current: number) => void
 }
 export interface StepsEmitsProps {
   'onUpdate:current'?: StepsEmits['update:current']
+  'onChange'?: StepsEmits['change']
 }
 
 const waveEffectClassNames: StepsProps['classes'] = {
@@ -303,7 +304,6 @@ const Steps = defineComponent<
       const variant = mergedVariant.value
       const {
         variant: _variant,
-        onChange,
         offset,
         ellipsis,
         rootClass,
@@ -402,7 +402,13 @@ const Steps = defineComponent<
       }
 
       // ============================ Custom ============================
-      const hasChangeListener = !!(props.onChange || instance?.vnode?.props?.['onUpdate:current'])
+      const vnodeProps = instance?.vnode?.props
+      const hasChangeListener = !!(
+        vnodeProps?.onChange
+        || vnodeProps?.onChangeOnce
+        || vnodeProps?.['onUpdate:current']
+        || vnodeProps?.['onUpdate:currentOnce']
+      )
       const itemRender: VcStepsProps['itemRender'] = (itemNode, itemInfo) => {
         let content = itemNode
         const itemContent = getSlotPropsFnRun({}, itemInfo.item, 'content')
@@ -483,7 +489,7 @@ const Steps = defineComponent<
                 const target = displaySteps.value[displayCurrent]
                 const originIndex = target && target.originIndex >= 0 ? target.originIndex : displayCurrent
                 const next = mergedInitial.value + originIndex
-                onChange?.(next)
+                emit('change', next)
                 emit('update:current', next)
               }
             : undefined}
