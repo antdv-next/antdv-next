@@ -274,6 +274,88 @@ describe('steps', () => {
     expect(wrapper.emitted('update:current')?.[0]).toEqual([1])
   })
 
+  it('should trigger change event when item is clicked', async () => {
+    const wrapper = mount(Steps, {
+      props: {
+        current: 0,
+        onChange: () => {},
+        items: [
+          { title: 'Step 1' },
+          { title: 'Step 2' },
+        ],
+      },
+    })
+    await wrapper.findAll('.ant-steps-item')[1]!.trigger('click')
+    expect(wrapper.emitted('change')?.[0]).toEqual([1])
+    expect(wrapper.emitted('update:current')?.[0]).toEqual([1])
+  })
+
+  it('should support v-model:current', async () => {
+    const current = ref(0)
+    const wrapper = mount(() => (
+      <Steps
+        current={current.value}
+        onUpdate:current={(value) => {
+          current.value = value
+        }}
+        items={[
+          { title: 'Step 1' },
+          { title: 'Step 2' },
+        ]}
+      />
+    ))
+    await wrapper.findAll('.ant-steps-item')[1]!.trigger('click')
+    await nextTick()
+    expect(current.value).toBe(1)
+    expect(wrapper.findAll('.ant-steps-item')[0]!.classes()).toContain('ant-steps-item-finish')
+    expect(wrapper.findAll('.ant-steps-item')[1]!.classes()).toContain('ant-steps-item-process')
+  })
+
+  it('should support once change listener', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(Steps, {
+      props: {
+        current: 0,
+        items: [
+          { title: 'Step 1' },
+          { title: 'Step 2' },
+        ],
+      },
+      attrs: {
+        onChangeOnce: onChange,
+      },
+    })
+    const items = wrapper.findAll('.ant-steps-item')
+    expect(items[1]!.attributes('role')).toBe('button')
+    await items[1]!.trigger('click')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange).toHaveBeenCalledWith(1)
+
+    await wrapper.findAll('.ant-steps-item')[1]!.trigger('click')
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('should support once update:current listener', async () => {
+    const onUpdate = vi.fn()
+    const wrapper = mount(Steps, {
+      props: {
+        current: 0,
+        items: [
+          { title: 'Step 1' },
+          { title: 'Step 2' },
+        ],
+      },
+      attrs: {
+        'onUpdate:currentOnce': onUpdate,
+      },
+    })
+    const items = wrapper.findAll('.ant-steps-item')
+    expect(items[1]!.attributes('role')).toBe('button')
+    await items[1]!.trigger('click')
+    expect(onUpdate).toHaveBeenCalledTimes(1)
+    expect(onUpdate).toHaveBeenCalledWith(1)
+  })
+
   it('should not render clickable semantics without change binding', async () => {
     const wrapper = mount(Steps, {
       props: {
