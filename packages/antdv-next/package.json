@@ -99,11 +99,6 @@
       "import": "./dist/date-picker/generatePicker/*.js",
       "default": "./dist/date-picker/generatePicker/*.js"
     },
-    "./date-picker/hooks": {
-      "types": "./dist/date-picker/hooks/index.d.ts",
-      "import": "./dist/date-picker/hooks/index.js",
-      "default": "./dist/date-picker/hooks/index.js"
-    },
     "./date-picker/style": {
       "types": "./dist/date-picker/style/index.d.ts",
       "import": "./dist/date-picker/style/index.js",
