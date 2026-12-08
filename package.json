@@ -2,6 +2,7 @@
   "name": "antdv-next-workspace",
   "type": "module",
   "version": "0.0.0",
+  "private": true,
   "packageManager": "pnpm@10.34.5",
   "repository": {
     "type": "git",

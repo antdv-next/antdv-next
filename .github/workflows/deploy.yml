@@ -91,31 +91,25 @@ jobs:
       contents: read
 
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-          sparse-checkout: scripts/deploy-1panel.mjs
-          sparse-checkout-cone-mode: false
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: lts/*
-
       - name: Download site artifact
         uses: actions/download-artifact@v8
         with:
           name: site-dist
           path: dist
 
+      # https://github.com/aibayanyu20/deploy-1panel (extracted from the
+      # scripts/deploy-1panel.mjs that used to live here)
       - name: Deploy to 1Panel
-        run: node scripts/deploy-1panel.mjs deploy --dir dist --keep 5
-        env:
-          DEPLOY_TARGET: ${{ matrix.environment }}
-          ONEPANEL_BASE_URL: ${{ secrets.ONEPANEL_BASE_URL }}
-          ONEPANEL_API_KEY: ${{ secrets.ONEPANEL_API_KEY }}
-          ONEPANEL_KEY_ID: ${{ secrets.ONEPANEL_KEY_ID }}
-          ONEPANEL_SITE: ${{ vars.ONEPANEL_SITE }}
-          ONEPANEL_VERIFY_URL: ${{ vars.ONEPANEL_VERIFY_URL }}
-          ONEPANEL_SIGNATURE: ${{ vars.ONEPANEL_SIGNATURE }}
-          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+        uses: aibayanyu20/deploy-1panel@v1
+        with:
+          base-url: ${{ secrets.ONEPANEL_BASE_URL }}
+          api-key: ${{ secrets.ONEPANEL_API_KEY }}
+          key-id: ${{ secrets.ONEPANEL_KEY_ID }}
+          site: ${{ vars.ONEPANEL_SITE }}
+          signature: ${{ vars.ONEPANEL_SIGNATURE }}
+          verify-url: ${{ vars.ONEPANEL_VERIFY_URL }}
+          dir: dist
+          keep: 5
+          # Under workflow_run, GITHUB_SHA is the head of main, not the tested commit.
+          sha: ${{ github.event.workflow_run.head_sha }}
+          target: ${{ matrix.environment }}
