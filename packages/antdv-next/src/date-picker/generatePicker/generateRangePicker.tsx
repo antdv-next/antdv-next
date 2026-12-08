@@ -105,7 +105,6 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         'styles',
         'rootClass',
         'bordered',
-        'separator',
       )
 
       const pickerType = computed(() => (props.picker === TIME ? 'timePicker' : 'datePicker'))
@@ -118,7 +117,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         class: contextClassName,
         style: contextStyle,
         separator: contextSeparator,
-      } = useComponentBaseConfig('rangePicker' as any, props as any, ['separator'], 'picker')
+      } = useComponentBaseConfig('rangePicker', props, ['separator'], 'picker')
 
       // suffix / allowClear / clearIcon come from the datePicker / timePicker config, not rangePicker (upstream parity)
       const {
@@ -126,7 +125,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         suffixIcon: contextSuffixIcon,
         allowClear: contextAllowClear,
         clearIcon: contextClearIcon,
-      } = useComponentBaseConfig(pickerType.value as any, props as any, ['suffix', 'suffixIcon', 'allowClear', 'clearIcon'], 'picker')
+      } = useComponentBaseConfig(pickerType.value, props, ['suffix', 'suffixIcon', 'allowClear', 'clearIcon'], 'picker')
 
       const { compactSize, compactItemClassnames } = useCompactItemContext(prefixCls, direction)
       const mergedSize = useSize<SizeType>(ctx => customizeSize.value ?? compactSize.value ?? ctx)
@@ -147,9 +146,9 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
       const popupStyle = computed(() => props.popupStyle)
 
       const [mergedClassNames, mergedStyles] = useMergedPickerSemantic<DateRangePickerProps>(
-        pickerType.value as any,
-        classes as any,
-        styles as any,
+        pickerType.value,
+        classes,
+        styles,
         popupClassName,
         popupStyle,
         mergedProps,
@@ -309,8 +308,8 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
           },
           getStatusClassNames(prefixCls.value, mergedStatus, hasFeedback),
           compactItemClassnames.value,
-          contextClassName?.value,
           className,
+          contextClassName?.value,
         )
 
         const mergedStyle = {
@@ -344,8 +343,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
           separator: contextSeparator?.value,
         }, 'separator', false)
         const separator = getSlotPropsFnRun(slots, props, 'separator', false) || _contextSeparator
-        const mergedSeparator = separator ?? _contextSeparator
-        const hasCustomSeparator = isNonNullable(mergedSeparator)
+        const hasCustomSeparator = isNonNullable(separator)
 
         return (
           <ContextIsolator space>
@@ -359,7 +357,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
                   aria-hidden={hasCustomSeparator ? undefined : true}
                   class={`${prefixCls.value}-separator`}
                 >
-                  {hasCustomSeparator ? mergedSeparator : <SwapRightOutlined />}
+                  {hasCustomSeparator ? separator : <SwapRightOutlined />}
                 </span>
               )}
               disabled={mergedDisabled.value}

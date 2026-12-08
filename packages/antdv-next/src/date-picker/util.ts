@@ -4,6 +4,7 @@ import type { VueNode } from '../_util/type'
 import type { PickerLocale, PickerProps } from './generatePicker'
 import { cloneVNode, isVNode } from 'vue'
 import useAllowClear from '../_util/hooks/useAllowClear'
+import { isNonNullable } from '../_util/is'
 import useSelectIcons from '../select/useIcons'
 
 export function getPlaceholder(
@@ -11,7 +12,7 @@ export function getPlaceholder(
   picker?: PickerMode,
   customizePlaceholder?: string,
 ): string {
-  if (customizePlaceholder !== undefined) {
+  if (isNonNullable(customizePlaceholder)) {
     return customizePlaceholder
   }
 
@@ -38,7 +39,7 @@ export function getRangePlaceholder(
   picker?: PickerMode,
   customizePlaceholder?: [string, string],
 ) {
-  if (customizePlaceholder !== undefined) {
+  if (isNonNullable(customizePlaceholder)) {
     return customizePlaceholder
   }
 

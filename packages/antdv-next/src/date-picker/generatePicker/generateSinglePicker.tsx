@@ -140,7 +140,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
           suffixIcon: contextSuffixIcon,
           allowClear: contextAllowClear,
           clearIcon: contextClearIcon,
-        } = useComponentBaseConfig(pickerType as any, props as any, ['suffix', 'suffixIcon', 'allowClear', 'clearIcon'], 'picker')
+        } = useComponentBaseConfig(pickerType, props, ['suffix', 'suffixIcon', 'allowClear', 'clearIcon'], 'picker')
 
         const { compactSize, compactItemClassnames } = useCompactItemContext(prefixCls, direction)
 
@@ -161,9 +161,9 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
         const popupStyle = computed(() => props.popupStyle)
 
         const [mergedClassNames, mergedStyles] = useMergedPickerSemantic<P>(
-          pickerType as any,
-          classes as any,
-          styles as any,
+          pickerType,
+          classes,
+          styles,
           popupClassName,
           popupStyle,
           mergedProps,
@@ -189,7 +189,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
           showToday: true,
         }
 
-        const mergedPicker = computed(() => props.picker || picker)
+        const mergedPicker = computed(() => picker || props.picker)
 
         const [contextLocale] = useLocale('DatePicker', enUS)
         const locale = computed(() => merge(contextLocale?.value, props.locale || {}))
@@ -203,7 +203,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
 
         const handleCalendarChange = (date: DateType | DateType[], dateStr: string | string[], info: any) => {
           emit('calendarChange', date, dateStr, info)
-          if (picker === TIME && !(props as any).multiple) {
+          if (picker === TIME && !props.multiple) {
             const selectedDate = Array.isArray(date) ? date[0] : date
             if (selectedDate) {
               emit('select', selectedDate)
@@ -319,7 +319,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
           const [mergedAllowClear, removeIcon] = useIcons({
             allowClear,
             clearIcon,
-            removeIcon: (props as any).removeIcon,
+            removeIcon: props.removeIcon,
           }, prefixCls.value, {
             allowClear: contextAllowClear?.value,
             clearIcon: contextClearIcon?.value,
