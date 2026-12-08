@@ -71,7 +71,7 @@ jobs:
     # One job per server, each deploying on its own: a server that fails does
     # not hold back the others. The servers are the GitHub Environments listed
     # in the repository variable DEPLOY_TARGETS, a JSON array such as
-    # ["docs","docs-cn"]; adding or moving a server is a settings change, not
+    # ["production","production-cn"]; adding or moving a server is a settings change, not
     # a code change. Every environment holds its server's settings under the
     # same names (Settings → Environments):
     #   secrets: ONEPANEL_BASE_URL, ONEPANEL_API_KEY, ONEPANEL_KEY_ID (optional)
@@ -79,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        environment: ${{ fromJSON(vars.DEPLOY_TARGETS || '["docs"]') }}
+        environment: ${{ fromJSON(vars.DEPLOY_TARGETS || '["production"]') }}
 
     name: deploy (${{ matrix.environment }})
 
