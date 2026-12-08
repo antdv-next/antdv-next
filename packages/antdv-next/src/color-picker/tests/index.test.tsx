@@ -302,6 +302,42 @@ describe('color-picker', () => {
     expect(wrapper.find('.ant-color-picker-trigger-text').text()).toBe('hsb(215, 91%, 100%)')
   })
 
+  it('fires formatChange and update:format when picking a format in the panel dropdown', async () => {
+    const onFormatChange = vi.fn()
+    const onUpdateFormat = vi.fn()
+    mount(ColorPicker, {
+      attachTo: document.body,
+      props: {
+        open: true,
+        defaultValue: '#1677ff',
+        showText: true,
+        onFormatChange,
+        'onUpdate:format': onUpdateFormat,
+      },
+    })
+    await flushColorPickerTimer()
+
+    const triggerText = () => document.querySelector('.ant-color-picker-trigger-text')?.textContent
+    expect(triggerText()).toBe('#1677FF')
+
+    document.querySelector('.ant-color-picker-format-select')?.dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true }),
+    )
+    await flushColorPickerTimer()
+
+    const rgbOption = Array.from(document.querySelectorAll<HTMLElement>('.ant-select-dropdown .ant-select-item-option'))
+      .find(option => option.textContent === 'RGB')
+    expect(rgbOption).toBeTruthy()
+    rgbOption?.click()
+    await flushColorPickerTimer()
+
+    expect(onFormatChange).toHaveBeenCalledTimes(1)
+    expect(onFormatChange).toHaveBeenCalledWith('rgb')
+    expect(onUpdateFormat).toHaveBeenCalledTimes(1)
+    expect(onUpdateFormat).toHaveBeenCalledWith('rgb')
+    expect(triggerText()).toBe('rgb(22,119,255)')
+  })
+
   it('supports size classes', () => {
     const lg = mount(ColorPicker, { props: { size: 'large' } })
     expect(lg.find('.ant-color-picker-lg').exists()).toBe(true)
