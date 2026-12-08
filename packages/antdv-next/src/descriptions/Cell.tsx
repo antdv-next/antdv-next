@@ -45,6 +45,8 @@ const Cell = defineComponent<CellProps>(
               },
               type === 'label' ? descriptionsClassNames?.label : undefined,
               type === 'content' ? descriptionsClassNames?.content : undefined,
+              type === 'label' ? classes?.label : undefined,
+              type === 'content' ? classes?.content : undefined,
             )}
             colSpan={span}
             {

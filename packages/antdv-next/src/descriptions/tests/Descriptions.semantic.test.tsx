@@ -1,6 +1,6 @@
 import type { DescriptionsProps } from '../index'
 import { describe, expect, it, vi } from 'vitest'
-import Descriptions from '..'
+import Descriptions, { DescriptionsItem } from '..'
 import ConfigProvider from '../../config-provider'
 import { expectSemanticRootStylePriority, semanticRootStylePriority } from '/@tests/shared/semanticStylePriority'
 import { mount } from '/@tests/utils'
@@ -69,6 +69,51 @@ describe('descriptions.Semantic', () => {
     expect(contentSpan.exists()).toBe(true)
     expect(labelSpan.attributes('style')).toContain('color: blue')
     expect(contentSpan.attributes('style')).toContain('color: green')
+  })
+
+  describe.each(['horizontal', 'vertical'] as const)('item classes with %s layout', (layout) => {
+    it.each([false, true])('merges item classes when bordered=%s', (bordered) => {
+      const wrapper = mount(() => (
+        <ConfigProvider descriptions={{ classes: { label: 'ctx-label', content: 'ctx-content' } }}>
+          <Descriptions
+            layout={layout}
+            bordered={bordered}
+            classes={{ label: 'comp-label', content: 'comp-content' }}
+            items={[
+              { key: '1', label: 'Name', content: 'Zhou', classes: { label: 'item-label', content: 'item-content' } },
+              { key: '2', label: 'Billing', content: 'Prepaid' },
+            ]}
+          />
+        </ConfigProvider>
+      ))
+
+      for (const type of ['label', 'content']) {
+        const cells = wrapper.findAll(`.ant-descriptions-item-${type}`)
+        expect(cells).toHaveLength(2)
+        expect(cells[0]!.classes()).toEqual(expect.arrayContaining([
+          `ctx-${type}`,
+          `comp-${type}`,
+          `item-${type}`,
+        ]))
+        expect(cells[0]!.classes()).not.toContain(type === 'label' ? 'item-content' : 'item-label')
+        expect(cells[1]!.classes()).toEqual(expect.arrayContaining([`ctx-${type}`, `comp-${type}`]))
+        expect(cells[1]!.classes()).not.toContain(`item-${type}`)
+      }
+      wrapper.unmount()
+    })
+  })
+
+  it('supports item classes from the default slot', () => {
+    const wrapper = mount(() => (
+      <Descriptions>
+        <DescriptionsItem label="Name" classes={{ label: 'item-label', content: 'item-content' }}>
+          Zhou
+        </DescriptionsItem>
+      </Descriptions>
+    ))
+    expect(wrapper.find('.ant-descriptions-item-label').classes()).toContain('item-label')
+    expect(wrapper.find('.ant-descriptions-item-content').classes()).toContain('item-content')
+    wrapper.unmount()
   })
 
   it('should support classes and styles as functions', () => {
