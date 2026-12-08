@@ -339,11 +339,7 @@ const ColorPicker = defineComponent<
             gradientDragging={gradientDragging.value}
             onGradientDragging={val => (gradientDragging.value = val)}
             format={formatValue.value}
-            {
-              ...{
-                onFormatChange: triggerFormatChange,
-              }
-            }
+            onFormatChange={triggerFormatChange}
             classes={mergedClassNames.value as any}
             styles={mergedStyles.value as any}
           />
