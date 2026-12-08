@@ -226,6 +226,7 @@ const ProviderChildren = defineComponent<
       const baseConfig = {
         csp: csp.value,
         getPrefixCls,
+        iconPrefixCls: iconPrefixCls.value,
         theme: mergedTheme.value,
         direction: props.direction,
         virtual: props.virtual,
