@@ -172,7 +172,7 @@ catalogs:
     '@v-c/tour': ^1.1.7
     '@v-c/tree': ^1.2.7
     '@v-c/tree-select': ^1.1.4
-    '@v-c/trigger': ^1.1.8
+    '@v-c/trigger': ^1.1.9
     '@v-c/upload': ^1.1.3
     '@v-c/util': ^1.4.4
     '@v-c/virtual-list': ^1.1.8
