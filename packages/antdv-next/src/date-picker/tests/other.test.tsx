@@ -158,7 +158,7 @@ describe('date-picker.other', () => {
     const single = mount({ render: () => h(DatePicker as any, { placeholder: null }) })
     expect(single.find('input').attributes('placeholder')).toBe('Select date')
     const range = mount({ render: () => h(DatePicker.RangePicker as any, { placeholder: null }) })
-    expect(range.findAll('input')[0].attributes('placeholder')).toBe('Start date')
+    expect(range.find('input').attributes('placeholder')).toBe('Start date')
   })
 
   it('RangePicker user class should come before ConfigProvider rangePicker class', () => {
