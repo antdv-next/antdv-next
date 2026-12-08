@@ -393,7 +393,7 @@ import { theme } from 'antdv-next'
 
 const { darkAlgorithm, compactAlgorithm } = theme
 
-const theme = {
+const config = {
   algorithm: [darkAlgorithm, compactAlgorithm],
 }
 ```
