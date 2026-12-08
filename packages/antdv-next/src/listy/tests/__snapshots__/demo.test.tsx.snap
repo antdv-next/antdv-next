@@ -2177,7 +2177,7 @@ exports[`listy demo > renders group correctly 1`] = `
 exports[`listy demo > renders horizontal correctly 1`] = `
 <div
   class="ant-listy ant-listy-hoverable css-var-root ant-listy-css-var"
-  style="position: relative;"
+  style="position: relative; max-width: 600px;"
 >
   <div
     class="ant-listy-holder"
