@@ -30,6 +30,7 @@ function renderCells(
       prefixCls: itemPrefixCls = prefixCls,
       span = 1,
       key,
+      classes,
       styles,
       style,
     } = item
@@ -59,6 +60,7 @@ function renderCells(
         <Cell
           key={`${type}-${mergedKey}`}
           class={className}
+          classes={classes}
           style={style}
           styles={{
             label: {
@@ -96,6 +98,7 @@ function renderCells(
       <Cell
         key={`label-${mergedKey}`}
         class={className}
+        classes={classes}
         style={style}
         styles={mergedStyles}
         span={1}
@@ -109,6 +112,7 @@ function renderCells(
       <Cell
         key={`content-${mergedKey}`}
         class={className}
+        classes={classes}
         style={style}
         styles={mergedStyles}
         span={span * 2 - 1}
