@@ -146,4 +146,29 @@ describe('date-picker.other', () => {
     await nextTick()
     wrapper.unmount()
   })
+
+  it('fixed-type picker should not be overridden by picker prop', () => {
+    const wrapper = mount({
+      render: () => h(DatePicker.TimePicker as any, { picker: 'date' }),
+    })
+    expect(wrapper.find('input').attributes('placeholder')).toBe('Select time')
+  })
+
+  it('should fallback to locale placeholder when placeholder is null', () => {
+    const single = mount({ render: () => h(DatePicker as any, { placeholder: null }) })
+    expect(single.find('input').attributes('placeholder')).toBe('Select date')
+    const range = mount({ render: () => h(DatePicker.RangePicker as any, { placeholder: null }) })
+    expect(range.find('input').attributes('placeholder')).toBe('Start date')
+  })
+
+  it('RangePicker user class should come before ConfigProvider rangePicker class', () => {
+    const wrapper = mount({
+      render: () => h(ConfigProvider, { rangePicker: { class: 'ctx-cls' } } as any, {
+        default: () => h(DatePicker.RangePicker as any, { class: 'user-cls' }),
+      }),
+    })
+    const cls = wrapper.find('.ant-picker').attributes('class')!
+    expect(cls.indexOf('user-cls')).toBeGreaterThan(-1)
+    expect(cls.indexOf('user-cls')).toBeLessThan(cls.indexOf('ctx-cls'))
+  })
 })
