@@ -30,6 +30,7 @@ const items = Array.from<any, Item>({ length: 1000 }, (_, index) => ({
     :items="items"
     :height="400"
     :scroll-width="1000"
+    style="max-width: 600px"
     row-key="id"
     sticky
     :group="{

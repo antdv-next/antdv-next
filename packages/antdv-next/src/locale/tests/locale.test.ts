@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import csCZ from '../cs_CZ'
 import esUS from '../es_US'
+import idID from '../id_ID'
 import koKR from '../ko_KR'
 import neNP from '../ne_NP'
 import ptBR from '../pt_BR'
@@ -20,6 +21,20 @@ describe('locale zh_TW', () => {
   it('uses Taiwan terminology for picker controls', () => {
     expect(zhTW.DatePicker?.lang.ok).toBe('確定')
     expect(zhTW.ColorPicker?.gradientColor).toBe('漸層色')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60084
+describe('locale id_ID', () => {
+  it('uses natural Indonesian wording for collapse and validation messages', () => {
+    expect(idID.Table?.filterReset).toBe('Atur ulang')
+    expect(idID.Table?.collapse).toBe('Ciutkan baris')
+    expect(idID.Table?.collapseAll).toBe('Ciutkan semua baris')
+    expect((idID as any).Text?.collapse).toBe('Ciutkan')
+
+    const messages = idID.Form?.defaultValidateMessages as any
+    expect(messages.required).toBe('Silakan masukkan ${label}')
+    expect(messages.date.format).toBe('Format tanggal ${label} tidak valid')
   })
 })
 
