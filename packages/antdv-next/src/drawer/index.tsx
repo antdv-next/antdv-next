@@ -18,8 +18,8 @@ import { ZIndexProvider } from '../_util/zindexContext.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { usePanelRef } from '../watermark/context.ts'
 import DrawerPanel from './DrawerPanel'
-
 import useStyle from './style'
+
 import useFocusable from './useFocusable.ts'
 
 const _SizeTypes = ['default', 'large'] as const

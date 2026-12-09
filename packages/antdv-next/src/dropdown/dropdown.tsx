@@ -22,8 +22,8 @@ import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import Menu from '../menu'
 import { OverrideProvider } from '../menu/OverrideContext.tsx'
-
 import { useToken } from '../theme/internal'
+
 import useStyle from './style'
 
 const _Placements = [

@@ -12,8 +12,8 @@ import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
 import { useSize } from '../config-provider/hooks/useSize.ts'
-
 import Tooltip from '../tooltip'
+
 import useStyle from './style'
 
 function isTooltipProps(item: TooltipProps | string): item is TooltipProps {

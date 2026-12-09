@@ -13,8 +13,8 @@ import { toPropsRefs } from '../_util/tools'
 import { cloneIfVNode } from '../_util/vueNode'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context'
 import { genCssVar } from '../theme/util/genStyleUtils'
-
 import { useGroupContext } from './context'
+
 import FloatButton, { floatButtonPrefixCls } from './FloatButton'
 import useScroll from './hooks/useScroll'
 

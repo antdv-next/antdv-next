@@ -27,8 +27,8 @@ import { useSize } from '../config-provider/hooks/useSize'
 import { useFormItemInputContext } from '../form/context.tsx'
 import useVariant from '../form/hooks/useVariant'
 import { useCompactItemContext } from '../space/Compact.tsx'
-
 import { useSharedStyle } from './style'
+
 import useStyle from './style/textarea'
 
 export type TextAreaSemanticName = keyof TextAreaSemanticClassNames & keyof TextAreaSemanticStyles

@@ -5,8 +5,8 @@ import type { CopyConfig } from '../interface'
 import { CheckOutlined, CopyOutlined, LoadingOutlined } from '@antdv-next/icons'
 import { classNames } from '@v-c/util'
 import { defineComponent } from 'vue'
-
 import Tooltip from '../../tooltip'
+
 import { getNode, toList } from './util'
 
 export interface CopyBtnProps extends Omit<CopyConfig, 'onCopy'>,

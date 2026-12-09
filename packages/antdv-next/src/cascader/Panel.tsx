@@ -14,8 +14,8 @@ import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import useBase from './hooks/useBase'
 import useCheckable from './hooks/useCheckable'
 import useIcons from './hooks/useIcons'
-
 import useStyle from './style'
+
 import usePanelStyle from './style/panel'
 
 export type PanelPickType

@@ -7,8 +7,8 @@ import { unrefElement } from '@vueuse/core'
 import { cloneVNode, computed, defineComponent, isVNode, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useConfig } from '../../config-provider/context.ts'
 import { useStyleToken } from '../../theme/util/genStyleUtils'
-
 import useStyle from './style'
+
 import useWave from './useWave'
 
 export interface WaveProps extends

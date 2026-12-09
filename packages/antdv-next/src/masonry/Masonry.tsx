@@ -24,8 +24,8 @@ import { genCssVar } from '../theme/util/genStyleUtils'
 import useDelay from './hooks/useDelay'
 import usePositions from './hooks/usePositions'
 import useRefs from './hooks/useRefs'
-
 import MasonryItem from './MasonryItem'
+
 import useStyle from './style'
 
 export type Gap = number | undefined

@@ -6,8 +6,8 @@ import raf from '@v-c/util/dist/raf'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, onMounted, shallowRef, watch } from 'vue'
 import { cloneElement } from '../_util/vueNode.ts'
-
 import Statistic from './Statistic.tsx'
+
 import { formatCounter } from './utils.ts'
 
 export type TimerType = 'countdown' | 'countup'
