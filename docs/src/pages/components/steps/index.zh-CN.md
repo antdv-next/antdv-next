@@ -48,7 +48,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*cFsBQLA0b7UAAA
 | orientation | 指定步骤条方向。目前支持水平（`horizontal`）和竖直（`vertical`）两种方向 | `horizontal` \| `vertical` | `horizontal` | - | × |
 | percent | 当前 `process` 步骤显示的进度条进度（只对基本类型的 Steps 生效） | number | - | - | × |
 | progressDot | 点状步骤条，可以设置为一个 function，`titlePlacement` 将强制为 `vertical` | boolean \| (iconDot, &#123; index, status, title, content &#125;) =&gt; VueNode | false | - | × |
-| responsive | 当屏幕宽度小于 `532px` 时自动变为垂直模式 | boolean | true | - | × |
+| responsive | 当屏幕宽度小于 `xs` 断点（默认 `576px`）时自动变为垂直模式 | boolean | true | - | × |
 | size | 指定大小，目前支持普通（`medium`）和迷你（`small`） | `medium` \| `small` | `medium` | - | × |
 | status | 指定当前步骤的状态，可选 `wait` `process` `finish` `error` | `wait` \| `process` \| `finish` \| `error` | `process` | - | × |
 | styles | 用于自定义组件内部各语义化结构的行内 style，支持对象或函数 | StepsStylesType | - | - | ✓ |
