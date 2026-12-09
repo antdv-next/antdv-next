@@ -2,6 +2,42 @@
 title: 组件更新日志
 ---
 
+## V1.8.5
+
+发布日期：2026-12-08
+
+本次是补丁版本，以问题修复为主。Select 支持自定义搜索图标。ColorPicker 的预设颜色恢复填充显示，在面板中切换格式时会触发 `formatChange`。Steps 派发文档所述的 `change` 事件，Radio 的键盘事件监听可以触发，`date-picker` / `time-picker` 的子路径导出可以正常解析。ConfigProvider 将 `iconPrefixCls` 写入配置上下文，自定义前缀时组件样式指向的图标类名会随之变化，升级前请留意。同时包含一批从 Ant Design 同步的修复。
+
+**✨ 新功能 Features**
+
+* feat(select)：Select 支持通过 `showSearch.searchIcon` 和 ConfigProvider 自定义搜索图标（[#1224](https://github.com/antdv-next/antdv-next/pull/1224)）
+
+**🐞 问题修复 Fixes**
+
+* fix(config-provider)：`iconPrefixCls` 写入配置上下文，`useConfig()` 和嵌套的 ConfigProvider 能拿到配置的值，不再始终是默认的 `anticon`（[#1236](https://github.com/antdv-next/antdv-next/pull/1236)）。注意：组件样式读取的是同一个值，自定义 `iconPrefixCls` 时样式会指向配置的图标类名，不再是 `.anticon`，与 Ant Design 一致
+* fix(color-picker)：预设颜色恢复填充显示，不再只剩透明棋盘格，键盘聚焦时显示焦点轮廓（[#1222](https://github.com/antdv-next/antdv-next/pull/1222)）；在面板中切换格式时触发 `formatChange` / `update:format`，`v-model:format` 可以生效，`showText` 的触发器文字跟随所选格式（[#1230](https://github.com/antdv-next/antdv-next/pull/1230)）
+* fix(steps)：Steps 派发文档所述的 `change` 事件，`@change.once` 监听可以触发，只绑定 `.once` 监听时步骤项保持可点击（[#1225](https://github.com/antdv-next/antdv-next/pull/1225)）
+* fix(radio)：Radio 和 Radio.Button 的 `keydown`、`keypress` 监听可以正常触发（[#1223](https://github.com/antdv-next/antdv-next/pull/1223)）
+* fix(date-picker)：TimePicker、WeekPicker 等固定类型的选择器传入 `picker` 属性时保持自身类型；`placeholder` 为 `null` 时回退到语言包的占位符；RangePicker 根节点的类名顺序改为用户类名在前、ConfigProvider 类名在后，与 Ant Design 一致（[#1231](https://github.com/antdv-next/antdv-next/pull/1231)）
+* fix(exports)：`antdv-next/date-picker/generate` 指向实际构建出的 `generatePicker` 产物，不再报 `ERR_MODULE_NOT_FOUND`；`antdv-next/date-picker`、`antdv-next/time-picker`、`antdv-next/date-picker/generatePicker`、`antdv-next/date-picker/style` 可以作为子路径引入（[#1227](https://github.com/antdv-next/antdv-next/pull/1227)）
+* fix(descriptions)：条目上设置的 `classes.label`、`classes.content` 生效（[#1233](https://github.com/antdv-next/antdv-next/pull/1233)）
+* fix(layout)：Sider 设置 `breakpoint="xxxl"` 时在 1920px 以下折叠，不再是 1840px 以下（#60092）
+* fix(locale)：优化 id_ID 中 Table 筛选重置、行折叠，以及 Form `required`、日期格式校验的文案（#60084，[#1232](https://github.com/antdv-next/antdv-next/pull/1232)）
+
+**📖 文档 Documentation**
+
+* docs(theme)：修复「定制主题」Algorithm 示例中 `theme` 变量重复声明的问题（#60083，[#1228](https://github.com/antdv-next/antdv-next/pull/1228)）
+* docs(listy)：横向滚动示例限制 `max-width: 600px`，保证横向滚动可见（#60081，[#1232](https://github.com/antdv-next/antdv-next/pull/1232)）
+
+**🛠 重构与维护 Refactor & Maintenance**
+
+* chore(sync)：ant-design 上游跟踪推进到 `cbcc26bf6`
+
+**🧰 基础设施与依赖 Infrastructure & Dependencies**
+
+* chore(deps)：升级 `@v-c/trigger` 至 1.1.9。Dropdown 等弹层使用 `bottomRight` 类 placement 且宽度为小数时不再落在半像素上，内容不再偏移约 1px 并发虚（[#1234](https://github.com/antdv-next/antdv-next/pull/1234)）
+* ci(deploy)：文档站改为通过 1Panel API 部署
+
 ## V1.8.4
 
 发布日期：2026-12-05

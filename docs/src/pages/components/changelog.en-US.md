@@ -2,6 +2,42 @@
 title: Component Changelog
 ---
 
+## V1.8.5
+
+Release Date: 2026-12-08
+
+This is a patch release that mostly fixes bugs. Select supports a configurable search icon. ColorPicker preset colors are filled again, and `formatChange` fires when the format is switched in the panel. Steps emits the documented `change` event, Radio calls keyboard listeners, and the `date-picker` / `time-picker` subpath exports resolve. ConfigProvider exposes `iconPrefixCls` through the config context, which changes the icon class that component styles target under a custom prefix; check this before upgrading. It also includes fixes synced from Ant Design.
+
+**✨ Features**
+
+* feat(select): Select supports customizing the search icon through `showSearch.searchIcon` and ConfigProvider ([#1224](https://github.com/antdv-next/antdv-next/pull/1224))
+
+**🐞 Fixes**
+
+* fix(config-provider): `iconPrefixCls` is exposed through the config context, so `useConfig()` and nested ConfigProviders get the configured value instead of the default `anticon` ([#1236](https://github.com/antdv-next/antdv-next/pull/1236)). Note: component styles read the same value, so under a custom `iconPrefixCls` they now target the configured icon class instead of `.anticon`, as in Ant Design
+* fix(color-picker): preset colors show their fill again instead of only the transparent checkerboard, and show a focus outline when focused with the keyboard ([#1222](https://github.com/antdv-next/antdv-next/pull/1222)); `formatChange` / `update:format` fire when the format is switched in the panel, so `v-model:format` works and the `showText` trigger text follows the selected format ([#1230](https://github.com/antdv-next/antdv-next/pull/1230))
+* fix(steps): Steps emits the documented `change` event, `@change.once` listeners are called, and steps stay clickable when only a `.once` listener is bound ([#1225](https://github.com/antdv-next/antdv-next/pull/1225))
+* fix(radio): `keydown` and `keypress` listeners on Radio and Radio.Button are called ([#1223](https://github.com/antdv-next/antdv-next/pull/1223))
+* fix(date-picker): single-type pickers such as TimePicker and WeekPicker keep their own type when a `picker` prop is passed; a `placeholder` set to `null` falls back to the locale placeholder; the RangePicker root puts the user class before the ConfigProvider class, as in Ant Design ([#1231](https://github.com/antdv-next/antdv-next/pull/1231))
+* fix(exports): `antdv-next/date-picker/generate` resolves to the built `generatePicker` files instead of failing with `ERR_MODULE_NOT_FOUND`, and `antdv-next/date-picker`, `antdv-next/time-picker`, `antdv-next/date-picker/generatePicker` and `antdv-next/date-picker/style` resolve as subpaths ([#1227](https://github.com/antdv-next/antdv-next/pull/1227))
+* fix(descriptions): `classes.label` and `classes.content` set on an item take effect ([#1233](https://github.com/antdv-next/antdv-next/pull/1233))
+* fix(layout): a Sider with `breakpoint="xxxl"` collapses below 1920px instead of below 1840px (#60092)
+* fix(locale): improve the id_ID copy of the Table filter reset and row collapse labels and of the Form `required` and date format messages (#60084, [#1232](https://github.com/antdv-next/antdv-next/pull/1232))
+
+**📖 Documentation**
+
+* docs(theme): fix the duplicate `theme` declaration in the Algorithm example of the Customize Theme page (#60083, [#1228](https://github.com/antdv-next/antdv-next/pull/1228))
+* docs(listy): limit the horizontal demo to `max-width: 600px` so that the horizontal scrolling is visible (#60081, [#1232](https://github.com/antdv-next/antdv-next/pull/1232))
+
+**🛠 Refactor & Maintenance**
+
+* chore(sync): move the ant-design upstream cursor to `cbcc26bf6`
+
+**🧰 Infrastructure & Dependencies**
+
+* chore(deps): upgrade `@v-c/trigger` to 1.1.9. Popups with `bottomRight`-style placements, such as Dropdown, no longer land on a half pixel when their width is fractional, which shifted and blurred the content by about 1px ([#1234](https://github.com/antdv-next/antdv-next/pull/1234))
+* ci(deploy): the docs site is deployed through the 1Panel API
+
 ## V1.8.4
 
 Release Date: 2026-12-05
