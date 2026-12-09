@@ -1,6 +1,6 @@
 import type { CSSProperties, SlotsType, StyleValue } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { BadgeProps } from '../badge'
 import type { ButtonHTMLType, ButtonSemanticName } from '../button'
 import type { ButtonSemanticClassNames, ButtonSemanticStyles } from '../button/Button.tsx'
@@ -73,13 +73,13 @@ export interface FloatButtonSlots {
   tooltip?: () => any
 }
 
-export interface FloatButtonEmits {
+export type FloatButtonEmits = EmitsMap<{
   click: (e: MouseEvent) => void
   mouseenter: (e: MouseEvent) => void
   mouseleave: (e: MouseEvent) => void
   focus: (e: FocusEvent) => void
   blur: (e: FocusEvent) => void
-}
+}>
 export interface FloatButtonEmitsProps {
   onClick?: FloatButtonEmits['click']
   onMouseenter?: FloatButtonEmits['mouseenter']

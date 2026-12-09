@@ -1,7 +1,7 @@
 import type { CheckboxChangeEvent } from '@v-c/checkbox'
 import type { DataNode } from '@v-c/tree'
 import type { Ref } from 'vue'
-import type { AnyObject } from '../../_util/type.ts'
+import type { AnyObject, EmitsMap } from '../../_util/type.ts'
 import type {
   ColumnsType,
   ColumnType,
@@ -38,10 +38,10 @@ interface SelectionMenuProps {
   label: string
 }
 
-interface SelectionMenuEmits {
+type SelectionMenuEmits = EmitsMap<{
   menuClick: (info: any) => void
   [key: string]: (...args: any[]) => void
-}
+}>
 
 const SelectionMenu = defineComponent<SelectionMenuProps, SelectionMenuEmits>(
   (props, { emit }) => {

@@ -1,4 +1,5 @@
 import type { SlotsType } from 'vue'
+import type { EmitsMap } from '../../_util/type.ts'
 import type { ComponentBaseProps } from '../../config-provider/context'
 import type { FormFieldRegister } from '../context.tsx'
 import type { FormItemLayout } from '../Form'
@@ -20,8 +21,8 @@ import useStyle from '../style'
 import { getFieldId, initialValueFormat, toArray, toNamePathStr } from '../util.ts'
 import { validateRules } from '../utils/validateUtil.ts'
 import { getNamePath, getValue, setValue } from '../utils/valueUtil.ts'
-import ItemHolder from './ItemHolder.tsx'
 
+import ItemHolder from './ItemHolder.tsx'
 import StatusProvider from './StatusProvider.tsx'
 
 const NAME_SPLIT = '__SPLIT__'
@@ -65,8 +66,7 @@ export type FormItemProps<Values = any> = BaseFormItemProps<Values>
     layout?: FormItemLayout
   }
 
-export interface FormItemEmits {
-}
+export type FormItemEmits = EmitsMap<Record<never, never>>
 export interface FormItemEmitsProps {
 }
 

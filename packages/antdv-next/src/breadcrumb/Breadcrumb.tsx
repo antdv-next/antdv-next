@@ -1,7 +1,7 @@
 import type { Key } from '@v-c/util/dist/type'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { AnyObject, VueNode } from '../_util/type'
+import type { AnyObject, EmitsMap, VueNode } from '../_util/type'
 import type { DropdownProps } from '../dropdown'
 import type { BreadcrumbItemProps, MenuItem } from './BreadcrumbItem'
 import { DownOutlined } from '@antdv-next/icons'
@@ -103,10 +103,10 @@ export interface BreadcrumbRef {
   nativeElement: HTMLElement
 }
 
-export interface BreadcrumbEmits {
+export type BreadcrumbEmits = EmitsMap<{
   clickItem: (item: ItemType, event: MouseEvent) => void
   [keys: string]: (...args: any[]) => any
-}
+}>
 export interface BreadcrumbEmitsProps {
   onClickItem?: BreadcrumbEmits['clickItem']
 }

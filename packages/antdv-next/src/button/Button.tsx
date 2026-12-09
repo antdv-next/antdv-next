@@ -1,6 +1,6 @@
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { RenderNodeFn, VueNode } from '../_util/type.ts'
+import type { EmitsMap, RenderNodeFn, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { ButtonColorType, ButtonHTMLType, ButtonShape, ButtonType, ButtonVariantType } from './buttonHelper.tsx'
@@ -137,9 +137,9 @@ const ButtonTypeMap: Partial<Record<ButtonType, ColorVariantPairType>> = {
   text: ['default', 'text'],
 }
 
-export interface ButtonEmits {
+export type ButtonEmits = EmitsMap<{
   click: (e: MouseEvent) => void
-}
+}>
 
 export interface ButtonSlots {
   default?: () => any

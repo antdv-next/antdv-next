@@ -1,4 +1,5 @@
 import type { App, SlotsType } from 'vue'
+import type { EmitsMap } from '../_util/type'
 import type { ListyClassNames, ListyProps, ListyRef, ListyScrollToConfig, ListyStyles } from './interface'
 import VcListy from '@v-c/listy'
 import { clsx } from '@v-c/util'
@@ -18,9 +19,9 @@ export type {
   ScrollAlign,
 } from './interface'
 
-interface ListyEmits {
+type ListyEmits = EmitsMap<{
   scroll: (event: Event) => void
-}
+}>
 interface ListySlots {
   itemRender: (item: any) => any
 }

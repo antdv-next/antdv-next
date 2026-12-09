@@ -1,7 +1,7 @@
 import type { GetIndicatorSize, MoreProps, TabsProps as VcTabsProps, Tab as VcTabType } from '@v-c/tabs'
 import type { App, CSSProperties, PublicProps, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { CloseOutlined, EllipsisOutlined, PlusOutlined } from '@antdv-next/icons'
@@ -96,13 +96,13 @@ export interface BaseTabsProps<Item extends Tab = TabItem> extends ComponentBase
   items?: Item[]
 }
 
-export interface TabsEmits {
+export type TabsEmits = EmitsMap<{
   'edit': (e: MouseEvent | KeyboardEvent | string, action: 'add' | 'remove') => void
   'change': NonNullable<VcTabsProps['onChange']>
   'tabClick': NonNullable<VcTabsProps['onTabClick']>
   'tabScroll': NonNullable<VcTabsProps['onTabScroll']>
   'update:activeKey': (activeKey: string) => void
-}
+}>
 export interface TabsEmitsProps {
   onEdit?: TabsEmits['edit']
   onChange?: TabsEmits['change']

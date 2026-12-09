@@ -1,7 +1,7 @@
 import type { PickerMode, PickerRef } from '@v-c/picker'
 import type { GenerateConfig } from '@v-c/picker/generate'
 import type { SlotsType } from 'vue'
-import type { AnyObject, VueNode } from '../../_util/type'
+import type { AnyObject, EmitsMap, VueNode } from '../../_util/type'
 import type { SizeType } from '../../config-provider/SizeContext'
 import type { RangePickerProps } from './interface'
 import { SwapRightOutlined } from '@antdv-next/icons'
@@ -32,7 +32,7 @@ import { TIME } from './constant'
 import useComponents from './useComponents'
 import useSuffix from './useSuffix'
 
-export interface RangePickerEmits<DateType = AnyObject> {
+export type RangePickerEmits<DateType = AnyObject> = EmitsMap<{
   'change': (dates: DateType[] | null, dateStrings: [string, string]) => void
   'update:value': (dates: DateType[] | null) => void
   'calendarChange': (dates: DateType[], dateStrings: [string, string], info: any) => void
@@ -43,7 +43,7 @@ export interface RangePickerEmits<DateType = AnyObject> {
   'focus': (e: FocusEvent, info: any) => void
   'blur': (e: FocusEvent, info: any) => void
   'keydown': (e: KeyboardEvent, preventDefault: VoidFunction) => void
-}
+}>
 
 export interface RangePickerSlots<CurrentType = AnyObject> {
   suffix?: () => any

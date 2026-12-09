@@ -3,7 +3,7 @@ import type { App, CSSProperties, SlotsType, VNode, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { SelectCommonPlacement } from '../_util/motion'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { SelectSuffixRenderInfo } from './useIcons'
@@ -209,7 +209,7 @@ const omitKeys = [
   'notFoundContent',
 ]
 
-export interface SelectEmits {
+export type SelectEmits = EmitsMap<{
   'openChange': (open: boolean) => void
   'dropdownVisibleChange': (open: boolean) => void
   'clear': NonNullable<VcSelectProps['onClear']>
@@ -229,7 +229,7 @@ export interface SelectEmits {
   'popupScroll': NonNullable<VcSelectProps['onPopupScroll']>
   'select': NonNullable<VcSelectProps['onSelect']>
   'search': NonNullable<VcSelectProps['onSearch']>
-}
+}>
 export interface SelectEmitsProps {
   onOpenChange?: SelectEmits['openChange']
   onDropdownVisibleChange?: SelectEmits['dropdownVisibleChange']

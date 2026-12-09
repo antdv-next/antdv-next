@@ -1,7 +1,7 @@
 import type { StepsProps as VcStepsProps } from '@v-c/steps'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { CheckOutlined, CloseOutlined } from '@antdv-next/icons'
 import VcSteps from '@v-c/steps'
@@ -141,10 +141,10 @@ export interface StepsProps extends BaseStepsProps,
   prefixCls?: string
 }
 
-export interface StepsEmits {
+export type StepsEmits = EmitsMap<{
   'update:current': (current: number) => void
   'change': (current: number) => void
-}
+}>
 export interface StepsEmitsProps {
   'onUpdate:current'?: StepsEmits['update:current']
   'onChange'?: StepsEmits['change']

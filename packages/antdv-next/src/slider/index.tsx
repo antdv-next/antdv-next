@@ -1,6 +1,7 @@
 import type { SliderProps as VcSliderProps } from '@v-c/slider'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { Orientation, SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type'
 import type { TooltipPlacement, TriggerCommonApi } from '../tooltip'
 import VcSlider from '@v-c/slider'
 import { clsx } from '@v-c/util'
@@ -133,11 +134,11 @@ export interface SliderInternalProps extends SliderBaseProps,
   railStyle?: CSSProperties
 }
 
-export interface SliderEmits {
+export type SliderEmits = EmitsMap<{
   'change': (value: any) => void
   'update:value': (value: any) => void
   'changeComplete': (value: any) => void
-}
+}>
 export interface SliderEmitsProps {
   onChange?: SliderEmits['change']
   'onUpdate:value'?: SliderEmits['update:value']

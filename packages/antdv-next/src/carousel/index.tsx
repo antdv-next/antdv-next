@@ -1,6 +1,6 @@
 import type { SlickProps as Settings } from '@v-c/slick'
 import type { App, ButtonHTMLAttributes, CSSProperties, SlotsType } from 'vue'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import SlickCarousel from '@v-c/slick'
 import { clsx } from '@v-c/util'
@@ -40,14 +40,14 @@ export interface CarouselSlots {
   nextArrow: () => any
 }
 
-export interface CarouselEmits {
+export type CarouselEmits = EmitsMap<{
   init: NonNullable<Settings['onInit']>
   reInit: NonNullable<Settings['onReInit']>
   edge: NonNullable<Settings['onEdge']>
   swipe: NonNullable<Settings['onSwipe']>
   lazyLoad: NonNullable<Settings['onLazyLoad']>
   lazyLoadError: NonNullable<Settings['onLazyLoadError']>
-}
+}>
 export interface CarouselEmitsProps {
   onInit?: CarouselEmits['init']
   onReInit?: CarouselEmits['reInit']

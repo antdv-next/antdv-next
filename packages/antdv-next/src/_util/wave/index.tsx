@@ -1,4 +1,5 @@
 import type { SlotsType, VNode, VNodeChild } from 'vue'
+import type { EmitsMap } from '../type.ts'
 import type { WaveColorSource, WaveComponent } from './interface'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
@@ -6,8 +7,8 @@ import { unrefElement } from '@vueuse/core'
 import { cloneVNode, computed, defineComponent, isVNode, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useConfig } from '../../config-provider/context.ts'
 import { useStyleToken } from '../../theme/util/genStyleUtils'
-import useStyle from './style'
 
+import useStyle from './style'
 import useWave from './useWave'
 
 export interface WaveProps extends
@@ -18,8 +19,7 @@ export interface WaveProps extends
   colorSource?: WaveColorSource
 }
 
-export interface WaveEmits {
-}
+export type WaveEmits = EmitsMap<Record<never, never>>
 export interface WaveEmitsProps {
 }
 

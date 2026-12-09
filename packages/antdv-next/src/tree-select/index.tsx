@@ -3,7 +3,7 @@ import type { App, CSSProperties, PublicProps, SlotsType, VNode, VNodeChild } fr
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { SelectCommonPlacement } from '../_util/motion'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { SelectSuffixRenderInfo } from '../select/useIcons'
@@ -188,7 +188,7 @@ export interface TreeSelectProps<ValueType = any, OptionType extends DataNode = 
   variant?: Variant
 }
 
-export interface TreeSelectEmits<ValueType = any, OptionType extends DataNode = DataNode> {
+export type TreeSelectEmits<ValueType = any, OptionType extends DataNode = DataNode> = EmitsMap<{
   'focus': (e: FocusEvent) => void
   'blur': (e: FocusEvent) => void
   'keydown': NonNullable<VcTreeSelectProps['onKeyDown']>
@@ -209,7 +209,7 @@ export interface TreeSelectEmits<ValueType = any, OptionType extends DataNode = 
   'deselect': NonNullable<VcTreeSelectProps<ValueType, OptionType>['onDeselect']>
   'popupScroll': NonNullable<VcTreeSelectProps<ValueType, OptionType>['onPopupScroll']>
   'search': NonNullable<VcTreeSelectProps<ValueType, OptionType>['onSearch']>
-}
+}>
 export interface TreeSelectEmitsProps<ValueType = any, OptionType extends DataNode = DataNode> {
   onFocus?: TreeSelectEmits['focus']
   onBlur?: TreeSelectEmits['blur']

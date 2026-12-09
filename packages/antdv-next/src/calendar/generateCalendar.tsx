@@ -3,7 +3,7 @@ import type { CellRenderInfo } from '@v-c/picker/dist/interface'
 import type { GenerateConfig } from '@v-c/picker/generate/index'
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { AnyObject, VueNode } from '../_util/type'
+import type { AnyObject, EmitsMap, VueNode } from '../_util/type'
 import { PickerPanel } from '@v-c/picker'
 import { clsx, merge } from '@v-c/util'
 import { computed, defineComponent, ref, shallowRef, watch } from 'vue'
@@ -127,12 +127,12 @@ export interface CalendarSlots<DateType = AnyObject> {
   [key: string]: any
 }
 
-export interface CalendarEmits<DateType = AnyObject> {
+export type CalendarEmits<DateType = AnyObject> = EmitsMap<{
   'change': (date: DateType) => void
   'update:value': (date: DateType) => void
   'panelChange': (date: DateType, mode: CalendarMode) => void
   'select': (date: DateType, selectInfo: SelectInfo) => void
-}
+}>
 export interface CalendarEmitsProps<DateType = AnyObject> {
   onChange?: CalendarEmits<DateType>['change']
   'onUpdate:value'?: CalendarEmits<DateType>['update:value']

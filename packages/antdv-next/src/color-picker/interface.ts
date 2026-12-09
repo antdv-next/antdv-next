@@ -6,7 +6,7 @@ import type {
 import type { Key } from '@v-c/util/dist/type'
 import type { CSSProperties } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { PopoverProps } from '../popover'
 import type { TooltipPlacement } from '../tooltip'
@@ -121,7 +121,7 @@ export type ColorPickerProps
     'getPopupContainer' | 'autoAdjustOverflow' | 'destroyOnHidden'
   >
 
-export interface ColorPickerEmits {
+export type ColorPickerEmits = EmitsMap<{
   'change': (value: AggregationColor, css: string) => void
   'clear': () => void
   'changeComplete': (value: AggregationColor) => void
@@ -130,7 +130,7 @@ export interface ColorPickerEmits {
   'formatChange': (format?: ColorFormatType) => void
   'update:value': (value: ColorValueType) => void
   'update:format': (format: ColorFormatType) => void
-}
+}>
 
 export interface ColorPickerSlots {
   panelRender: (params: { panel: any, extra: { components: { Picker: any, Presets: any } } }) => any

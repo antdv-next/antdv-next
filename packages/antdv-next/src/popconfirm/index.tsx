@@ -1,6 +1,6 @@
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ButtonProps, LegacyButtonType } from '../button'
 import type { PopoverProps, PopoverSemanticClassNames, PopoverSemanticName, PopoverSemanticStyles } from '../popover'
 import type { TooltipEmits, TooltipRef } from '../tooltip'
@@ -51,12 +51,12 @@ export interface PopconfirmProps extends Omit<PopoverProps, 'title' | 'content' 
 
 export interface PopconfirmRef extends TooltipRef {}
 
-export interface PopconfirmEmits extends TooltipEmits {
+export type PopconfirmEmits = EmitsMap<TooltipEmits & {
   openChange: (open: boolean, e?: MouseEvent | KeyboardEvent) => void
   confirm: (e?: MouseEvent) => void
   cancel: (e?: MouseEvent) => void
   popupClick: (e: MouseEvent) => void
-}
+}>
 export interface PopconfirmEmitsProps {
   onOpenChange?: PopconfirmEmits['openChange']
   onConfirm?: PopconfirmEmits['confirm']

@@ -1,7 +1,7 @@
 import type { Key } from '@v-c/util/dist/type'
 import type { App, CSSProperties, SlotsType, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { SlotsDefineType } from '../_util/type.ts'
+import type { EmitsMap, SlotsDefineType } from '../_util/type.ts'
 import type { AffixProps } from '../affix'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { AnchorLinkBaseProps } from './AnchorLink'
@@ -80,10 +80,10 @@ export interface AnchorProps extends ComponentBaseProps,
   replace?: boolean
 }
 
-export interface AnchorEmits {
+export type AnchorEmits = EmitsMap<{
   click: (e: MouseEvent, link: { title: VNodeChild, href: string }) => any
   change: (currentActiveLink: string) => any
-}
+}>
 
 export interface AnchorEmitsProps {
   onClick?: AnchorEmits['click']

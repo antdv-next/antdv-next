@@ -1,4 +1,5 @@
 import type { App, CSSProperties, SlotsType } from 'vue'
+import type { EmitsMap } from '../_util/type.ts'
 import type { WatermarkContextProps } from './context.ts'
 import { useMutateObserver } from '@v-c/mutate-observer'
 import canUseDom from '@v-c/util/dist/Dom/canUseDom'
@@ -49,9 +50,9 @@ export interface WatermarkProps extends
   inherit?: boolean
 }
 
-export interface WatermarkEmits {
+export type WatermarkEmits = EmitsMap<{
   remove: () => void
-}
+}>
 
 export interface WatermarkSlots {
   default?: () => any

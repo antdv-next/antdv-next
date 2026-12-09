@@ -1,5 +1,6 @@
 import type { DefaultOptionType, CascaderProps as VcCascaderProps } from '@v-c/cascader'
 import type { SlotsType } from 'vue'
+import type { EmitsMap } from '../_util/type'
 import type { CascaderProps } from './index'
 import { Panel as VcCascaderPanel } from '@v-c/cascader'
 import { clsx } from '@v-c/util'
@@ -13,8 +14,8 @@ import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import useBase from './hooks/useBase'
 import useCheckable from './hooks/useCheckable'
 import useIcons from './hooks/useIcons'
-import useStyle from './style'
 
+import useStyle from './style'
 import usePanelStyle from './style/panel'
 
 export type PanelPickType
@@ -44,10 +45,10 @@ export interface CascaderPanelProps<
   /* @vue-ignore */
   CascaderPanelEmitsProps {}
 
-export interface CascaderPanelEmits {
+export type CascaderPanelEmits = EmitsMap<{
   'change': NonNullable<VcCascaderProps['onChange']>
   'update:value': (value: any) => void
-}
+}>
 export interface CascaderPanelEmitsProps {
   onChange?: CascaderPanelEmits['change']
   'onUpdate:value'?: CascaderPanelEmits['update:value']

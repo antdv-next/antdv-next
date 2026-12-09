@@ -1,11 +1,12 @@
 import type { App, CSSProperties, SlotsType } from 'vue'
+import type { EmitsMap } from '../../_util/type'
 import type { Locale } from '../../locale'
 import type { CopyConfig } from '../interface'
 import { CheckOutlined, CopyOutlined, LoadingOutlined } from '@antdv-next/icons'
 import { classNames } from '@v-c/util'
 import { defineComponent } from 'vue'
-import Tooltip from '../../tooltip'
 
+import Tooltip from '../../tooltip'
 import { getNode, toList } from './util'
 
 export interface CopyBtnProps extends Omit<CopyConfig, 'onCopy'>,
@@ -20,9 +21,9 @@ export interface CopyBtnProps extends Omit<CopyConfig, 'onCopy'>,
   style?: CSSProperties
 }
 
-export interface CopyBtnEmits {
+export type CopyBtnEmits = EmitsMap<{
   copy: (e: MouseEvent) => void
-}
+}>
 export interface CopyBtnEmitsProps {
   onCopy?: CopyBtnEmits['copy']
 }

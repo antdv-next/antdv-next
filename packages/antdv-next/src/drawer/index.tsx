@@ -2,6 +2,7 @@ import type { DrawerProps as VcDrawerProps } from '@v-c/drawer'
 import type { CSSMotionProps } from '@v-c/util/dist/utils/transition'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { MaskType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type.ts'
 import type { DrawerClassNamesType, DrawerPanelProps, DrawerStylesType } from './DrawerPanel'
 import type { FocusableConfig, OmitFocusType } from './useFocusable.ts'
 import VcDrawer from '@v-c/drawer'
@@ -17,8 +18,8 @@ import { ZIndexProvider } from '../_util/zindexContext.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { usePanelRef } from '../watermark/context.ts'
 import DrawerPanel from './DrawerPanel'
-import useStyle from './style'
 
+import useStyle from './style'
 import useFocusable from './useFocusable.ts'
 
 const _SizeTypes = ['default', 'large'] as const
@@ -57,7 +58,7 @@ export interface DrawerProps
   focusable?: FocusableConfig
 }
 
-export interface DrawerEmits {
+export type DrawerEmits = EmitsMap<{
   'update:open': (open: boolean) => void
   'close': (e: MouseEvent | KeyboardEvent) => void
   'keydown': (e: KeyboardEvent) => void
@@ -66,7 +67,7 @@ export interface DrawerEmits {
   'mouseleave': (e: MouseEvent) => void
   'mouseover': (e: MouseEvent) => void
   'click': (e: MouseEvent) => void
-}
+}>
 export interface DrawerEmitsProps {
   'onUpdate:open'?: DrawerEmits['update:open']
   onClose?: DrawerEmits['close']

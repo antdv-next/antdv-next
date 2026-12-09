@@ -1,7 +1,7 @@
 import type { AriaAttributes, CSSProperties, SlotsType } from 'vue'
 import type { SemanticType } from '../_util/hooks'
 import type { ClosableType } from '../_util/hooks/useClosable'
-import type { SlotsDefineType, VueNode } from '../_util/type.ts'
+import type { EmitsMap, SlotsDefineType, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context'
 import { CheckCircleFilled, CloseCircleFilled, CloseOutlined, ExclamationCircleFilled, InfoCircleFilled } from '@antdv-next/icons'
 import { classNames, clsx } from '@v-c/util'
@@ -91,13 +91,13 @@ export type AlertSlots = SlotsDefineType<{
   title?: () => any
 }>
 
-export interface AlertEmits {
+export type AlertEmits = EmitsMap<{
   /** Callback when close Alert */
   close: (e: any) => any
   mouseenter: (e: any) => any
   mouseleave: (e: any) => any
   click: (e: any) => any
-}
+}>
 export interface AlertEmitsProps {
   onClose?: AlertEmits['close']
   onMouseenter?: AlertEmits['mouseenter']

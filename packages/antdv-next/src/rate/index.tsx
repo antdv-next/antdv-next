@@ -1,5 +1,6 @@
 import type { RateProps as VcRateProps } from '@v-c/rate'
 import type { App } from 'vue'
+import type { EmitsMap } from '../_util/type.ts'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import type { TooltipProps } from '../tooltip'
 import { StarFilled } from '@antdv-next/icons'
@@ -11,8 +12,8 @@ import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
 import { useSize } from '../config-provider/hooks/useSize.ts'
-import Tooltip from '../tooltip'
 
+import Tooltip from '../tooltip'
 import useStyle from './style'
 
 function isTooltipProps(item: TooltipProps | string): item is TooltipProps {
@@ -33,7 +34,7 @@ export interface RateProps extends Omit<
   tooltips?: (TooltipProps | string)[]
 }
 
-export interface RateEmits {
+export type RateEmits = EmitsMap<{
   'update:value': (value: number) => void
   'change': (value: number) => void
   'hoverChange': (value: number) => void
@@ -41,7 +42,7 @@ export interface RateEmits {
   'blur': () => void
   'keydown': (e: KeyboardEvent) => void
   'mouseleave': (e: FocusEvent) => void
-}
+}>
 export interface RateEmitsProps {
   'onUpdate:value'?: RateEmits['update:value']
   onChange?: RateEmits['change']

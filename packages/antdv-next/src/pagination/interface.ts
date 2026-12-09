@@ -1,7 +1,7 @@
 import type { PaginationOnChangeInfo, PaginationProps as VcPaginationProps } from '@v-c/pagination'
 import type { Component, CSSProperties } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { SelectProps } from '../select'
 
@@ -100,12 +100,12 @@ export interface PaginationConfig extends Omit<PaginationProps, 'rootClass'> {
   position?: PaginationPosition
 }
 
-export interface PaginationEmits {
+export type PaginationEmits = EmitsMap<{
   'change': (page: number, pageSize: number, info?: PaginationOnChangeInfo) => void
   'showSizeChange': (current: number, size: number) => void
   'update:current': (page: number) => void
   'update:pageSize': (size: number) => void
-}
+}>
 
 export interface PaginationSlots {
   itemRender?: (ctx: { page: number, type: 'page' | 'prev' | 'next' | 'jump-prev' | 'jump-next', element: VueNode }) => any

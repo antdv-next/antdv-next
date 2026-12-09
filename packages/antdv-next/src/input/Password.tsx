@@ -1,5 +1,5 @@
 import type { SlotsType } from 'vue'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { InputEmits as BaseInputEmits, InputProps as BaseInputProps, InputRef } from './Input'
 import { EyeInvisibleOutlined, EyeOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
@@ -28,9 +28,9 @@ export interface PasswordProps extends Omit<BaseInputProps, 'type'>,
   iconVisible?: boolean
 }
 
-export interface PasswordEmits extends BaseInputEmits {
+export type PasswordEmits = EmitsMap<BaseInputEmits & {
   'update:iconVisible': (visible: boolean) => void
-}
+}>
 export interface PasswordEmitsProps {
   'onUpdate:iconVisible'?: PasswordEmits['update:iconVisible']
 }

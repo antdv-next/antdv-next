@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'vue'
 import type { SemanticClassNames, SemanticStyles } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { computed, defineComponent, shallowRef } from 'vue'
@@ -47,10 +47,10 @@ export interface CheckableTagGroupRef {
   nativeElement: HTMLDivElement
 }
 
-export interface CheckableTagGroupEmits<CheckableTagValue = CheckableTagDefaultValue> {
+export type CheckableTagGroupEmits<CheckableTagValue = CheckableTagDefaultValue> = EmitsMap<{
   'change': (value: CheckableTagValue | CheckableTagValue[] | null) => void
   'update:value': (value: CheckableTagValue | CheckableTagValue[] | null) => void
-}
+}>
 export interface CheckableTagGroupEmitsProps<CheckableTagValue = CheckableTagDefaultValue> {
   onChange?: CheckableTagGroupEmits<CheckableTagValue>['change']
   'onUpdate:value'?: CheckableTagGroupEmits<CheckableTagValue>['update:value']

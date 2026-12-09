@@ -1,7 +1,7 @@
 import type { CheckboxChangeEvent } from '@v-c/checkbox'
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { CheckboxGroupContext } from './GroupContext.tsx'
 import { clsx } from '@v-c/util'
@@ -62,10 +62,10 @@ export interface CheckboxGroupProps extends AbstractCheckboxGroupProps,
   styles?: CheckboxGroupStylesType
 }
 
-export interface CheckboxGroupEmits {
+export type CheckboxGroupEmits = EmitsMap<{
   'change': (checkedValue: any[]) => void
   'update:value': (value: any[]) => void
-}
+}>
 export interface CheckboxGroupEmitsProps {
   onChange?: CheckboxGroupEmits['change']
   'onUpdate:value'?: CheckboxGroupEmits['update:value']

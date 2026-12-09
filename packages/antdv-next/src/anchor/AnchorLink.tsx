@@ -1,5 +1,5 @@
 import type { VNodeChild } from 'vue'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import { classNames } from '@v-c/util'
 import { computed, defineComponent, nextTick, watch } from 'vue'
@@ -19,9 +19,9 @@ export interface AnchorLinkBaseProps extends ComponentBaseProps {
   targetOffset?: number
 }
 
-export interface AnchorLinkEmits {
+export type AnchorLinkEmits = EmitsMap<{
   click: (e: MouseEvent, link: { title: VNodeChild, href: string }) => any
-}
+}>
 
 export interface AnchorLinkEmitsProps {
   onClick?: AnchorLinkEmits['click']

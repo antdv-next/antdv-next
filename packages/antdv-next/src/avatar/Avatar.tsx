@@ -1,6 +1,6 @@
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { Breakpoint, ScreenSizeMap } from '../_util/responsiveObserver'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { AvatarSize } from './AvatarContext'
 import ResizeObserver from '@v-c/resize-observer'
@@ -45,11 +45,11 @@ export interface AvatarProps extends ComponentBaseProps,
   onError?: () => boolean
 }
 
-export interface AvatarEmits {
+export type AvatarEmits = EmitsMap<{
   click: (e: MouseEvent) => void
 
   // error: () => boolean
-}
+}>
 export interface AvatarEmitsProps {
   onClick?: AvatarEmits['click']
 }

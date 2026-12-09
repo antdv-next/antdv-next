@@ -2,7 +2,7 @@ import type { BaseSelectRef, SelectProps as VcSelectProps } from '@v-c/select'
 import type { App, CSSProperties, SlotsType, VNode, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type {
   InternalSelectProps,
   SearchConfig,
@@ -118,7 +118,7 @@ export interface AutoCompleteProps extends
   showSearch?: boolean | Pick<SearchConfig, 'filterOption' | 'onSearch'>
 }
 
-export interface AutoCompleteEmits {
+export type AutoCompleteEmits = EmitsMap<{
   'openChange': (open: boolean) => void
   'dropdownVisibleChange': (open: boolean) => void
   'clear': NonNullable<VcSelectProps['onClear']>
@@ -138,7 +138,7 @@ export interface AutoCompleteEmits {
   'popupScroll': NonNullable<VcSelectProps['onPopupScroll']>
   'select': NonNullable<VcSelectProps['onSelect']>
   'search': NonNullable<VcSelectProps['onSearch']>
-}
+}>
 export interface AutoCompleteEmitsProps {
   onOpenChange?: AutoCompleteEmits['openChange']
   onDropdownVisibleChange?: AutoCompleteEmits['dropdownVisibleChange']

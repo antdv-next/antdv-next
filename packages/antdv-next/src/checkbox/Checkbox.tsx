@@ -1,6 +1,7 @@
 import type { CheckboxChangeEvent } from '@v-c/checkbox'
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context'
 import VcCheckbox from '@v-c/checkbox'
 import { clsx } from '@v-c/util'
@@ -19,8 +20,8 @@ import { useDisabledContext } from '../config-provider/DisabledContext'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import { useFormItemContext, useFormItemInputContext } from '../form/context'
 import { useGroupContext } from './GroupContext'
-import useStyle from './style'
 
+import useStyle from './style'
 import useBubbleLock from './useBubbleLock.ts'
 
 export type CheckedValueType = boolean | string | number | object
@@ -48,7 +49,7 @@ export interface AbstractCheckboxProps extends ComponentBaseProps {
   unCheckedValue?: CheckedValueType
 }
 
-export interface CheckboxEmits {
+export type CheckboxEmits = EmitsMap<{
   'change': (checked: CheckboxChangeEvent) => void
   'update:checked': (checked: any) => void
   'update:value': (value: any) => void
@@ -59,7 +60,7 @@ export interface CheckboxEmits {
   'focus': (event: FocusEvent) => void
   'blur': (event: FocusEvent) => void
   'click': (event: MouseEvent) => void
-}
+}>
 export interface CheckboxEmitsProps {
   onChange?: CheckboxEmits['change']
   'onUpdate:checked'?: CheckboxEmits['update:checked']

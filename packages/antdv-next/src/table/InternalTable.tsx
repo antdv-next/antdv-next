@@ -2,7 +2,7 @@ import type { Reference, TableProps as VcTableProps } from '@v-c/table'
 import type { CSSProperties, InjectionKey, Ref, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { Breakpoint } from '../_util/responsiveObserver.ts'
-import type { AnyObject, VueNode } from '../_util/type.ts'
+import type { AnyObject, EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { PaginationSemanticClassNames, PaginationSemanticStyles } from '../pagination/interface.ts'
@@ -75,9 +75,9 @@ const HeaderTableContextKey: InjectionKey<Ref<HeaderTableContextValue>> = Symbol
 
 export interface HeaderTableProps {}
 
-export interface HeaderTableEmits {
+export type HeaderTableEmits = EmitsMap<{
   [key: string]: (...args: any[]) => void
-}
+}>
 
 export interface HeaderTableSlots {
   default?: () => any
@@ -218,7 +218,7 @@ export interface InternalTableProps<RecordType = AnyObject> extends TableProps<R
   _renderTimes: number
 }
 
-export interface TableEmits<RecordType = AnyObject> {
+export type TableEmits<RecordType = AnyObject> = EmitsMap<{
   'change': (
     pagination: TablePaginationConfig,
     filters: Record<string, FilterValue | null>,
@@ -229,7 +229,7 @@ export interface TableEmits<RecordType = AnyObject> {
   'scroll': NonNullable<VcTableProps['onScroll']>
   /** Fired once per drag on a `resizable` column. `columnKey` is the key the width is tracked by (the column `key`, or its position when unset). */
   'resizeColumn': (width: number, column: ColumnType<RecordType>, columnKey: Key) => void
-}
+}>
 
 export interface TableExpose extends Reference {}
 export interface TableEmitsProps<RecordType = AnyObject> {

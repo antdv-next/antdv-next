@@ -1,5 +1,6 @@
 import type { App, CSSProperties } from 'vue'
 import type throttleByAnimationFrame from '../_util/throttleByAnimationFrame'
+import type { EmitsMap } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
@@ -38,9 +39,9 @@ export interface AffixProps extends ComponentBaseProps,
   target?: () => Window | HTMLElement | null
 }
 
-export interface AffixEmits {
+export type AffixEmits = EmitsMap<{
   change: (affixed: boolean) => void
-}
+}>
 export interface AffixEmitsProps {
   onChange?: AffixEmits['change']
 }

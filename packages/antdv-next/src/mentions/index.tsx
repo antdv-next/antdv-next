@@ -7,7 +7,7 @@ import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { AllowClear } from '../_util/hooks/useAllowClear'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import VcMentions, { Option } from '@v-c/mentions'
@@ -100,7 +100,7 @@ export interface MentionProps extends
   disabled?: boolean
 }
 
-export interface MentionsEmits {
+export type MentionsEmits = EmitsMap<{
   'focus': (event: FocusEvent) => void
   'blur': (event: FocusEvent) => void
   'change': (value: string) => void
@@ -108,7 +108,7 @@ export interface MentionsEmits {
   'popupScroll': (event: Event) => void
   'search': (text: string, prefix: string) => void
   'update:value': (value: string) => void
-}
+}>
 export interface MentionsEmitsProps {
   onFocus?: MentionsEmits['focus']
   onBlur?: MentionsEmits['blur']
