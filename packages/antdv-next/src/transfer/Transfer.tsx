@@ -528,7 +528,7 @@ const Transfer = defineComponent<
             footer={mergedFooter.value as any}
             onScroll={handleLeftScroll}
             disabled={mergedDisabled.value}
-            direction={direction.value === 'rtl' ? 'right' : 'left'}
+            direction="left"
             showSelectAll={mergedShowSelectAll.value}
             selectAllLabel={mergedSelectAllLabels.value[0]}
             pagination={mergedPagination.value as any}
@@ -571,7 +571,7 @@ const Transfer = defineComponent<
             footer={mergedFooter.value as any}
             onScroll={handleRightScroll}
             disabled={mergedDisabled.value}
-            direction={direction.value === 'rtl' ? 'left' : 'right'}
+            direction="right"
             showSelectAll={mergedShowSelectAll.value}
             selectAllLabel={mergedSelectAllLabels.value[1]}
             showRemove={props.oneWay}

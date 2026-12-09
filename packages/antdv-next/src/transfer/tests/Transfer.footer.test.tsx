@@ -1,6 +1,7 @@
 import type { TransferDirection } from '../interface'
 import { describe, expect, it, vi } from 'vitest'
 import Transfer from '..'
+import ConfigProvider from '../../config-provider'
 import { mount } from '/@tests/utils'
 
 const dataSource = [
@@ -43,5 +44,45 @@ describe('transfer footer direction', () => {
 
     const footers = wrapper.findAll('.ant-transfer-list-footer')
     expect(footers.map(f => f.text())).toEqual(['left', 'right'])
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60085
+describe('transfer direction in RTL', () => {
+  it('describes the source list as left and the target list as right', () => {
+    const wrapper = mount({
+      render: () => (
+        <ConfigProvider direction="rtl">
+          <Transfer
+            dataSource={dataSource}
+            targetKeys={['b']}
+            footer={(_: any, info?: { direction: TransferDirection }) => info?.direction}
+            v-slots={{
+              default: ({ direction, filteredItems }: any) => `${direction}: ${filteredItems[0]?.key}`,
+            }}
+          />
+        </ConfigProvider>
+      ),
+    })
+
+    const [source, target] = wrapper.findAll('.ant-transfer-section')
+    expect(source!.text()).toContain('left: a')
+    expect(source!.find('.ant-transfer-list-footer').text()).toBe('left')
+    expect(target!.text()).toContain('right: b')
+    expect(target!.find('.ant-transfer-list-footer').text()).toBe('right')
+  })
+
+  it('keeps the order of notFoundContent', () => {
+    const wrapper = mount({
+      render: () => (
+        <ConfigProvider direction="rtl">
+          <Transfer dataSource={[]} locale={{ notFoundContent: ['No source', 'No target'] }} />
+        </ConfigProvider>
+      ),
+    })
+
+    const [source, target] = wrapper.findAll('.ant-transfer-section')
+    expect(source!.text()).toContain('No source')
+    expect(target!.text()).toContain('No target')
   })
 })
