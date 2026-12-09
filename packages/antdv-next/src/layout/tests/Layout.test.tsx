@@ -579,6 +579,24 @@ describe('layout', () => {
         vi.unstubAllGlobals()
       })
 
+      it('should collapse below the 1920px xxxl breakpoint', () => {
+        const matchMediaMock = vi.fn().mockReturnValue({
+          matches: false,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        })
+        vi.stubGlobal('matchMedia', matchMediaMock)
+
+        mount(() => (
+          <Layout>
+            <LayoutSider breakpoint="xxxl">Sider</LayoutSider>
+          </Layout>
+        ))
+        expect(matchMediaMock).toHaveBeenCalledWith('screen and (max-width: 1919.98px)')
+
+        vi.unstubAllGlobals()
+      })
+
       it('should register and cleanup media query listener', () => {
         const addEventListener = vi.fn()
         const removeEventListener = vi.fn()
