@@ -1,6 +1,6 @@
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { Tab, TabsSlots } from '../tabs'
@@ -87,10 +87,10 @@ export interface CardProps extends ComponentBaseProps,
   variant?: 'borderless' | 'outlined'
 }
 
-export interface CardEmits {
+export type CardEmits = EmitsMap<{
   'tabChange': (key: string) => void
   'update:activeTabKey': (key: string) => void
-}
+}>
 export interface CardEmitsProps {
   onTabChange?: CardEmits['tabChange']
   'onUpdate:activeTabKey'?: CardEmits['update:activeTabKey']

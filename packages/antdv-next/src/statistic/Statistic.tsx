@@ -1,6 +1,6 @@
 import type { CSSProperties, SlotsType, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { FormatConfig, valueType } from './utils.ts'
 import { classNames } from '@v-c/util'
@@ -64,10 +64,10 @@ type StatisticRectProps = FormatConfig & ComponentBaseProps & {
 
 export type StatisticProps = StatisticRectProps
 
-export interface StatisticEmits {
+export type StatisticEmits = EmitsMap<{
   mouseenter: (e: MouseEvent) => void
   mouseleave: (e: MouseEvent) => void
-}
+}>
 
 export interface StatisticRef {
   nativeElement: HTMLDivElement | null

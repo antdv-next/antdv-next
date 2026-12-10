@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'vue'
 import type { Orientation, SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type'
 import type { AbstractCheckboxProps, CheckboxEmits } from '../checkbox/Checkbox.tsx'
 import type { AbstractCheckboxGroupProps, CheckboxOptionType } from '../checkbox/Group.tsx'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
@@ -42,14 +43,14 @@ export interface RadioGroupProps extends AbstractCheckboxGroupProps {
   styles?: RadioGroupStylesType
 }
 
-export interface RadioGroupEmits {
+export type RadioGroupEmits = EmitsMap<{
   'change': (e: RadioChangeEvent) => void
   'update:value': (value: any) => void
   'mouseenter': (e: MouseEvent) => void
   'mouseleave': (e: MouseEvent) => void
   'focus': (e: FocusEvent) => void
   'blur': (e: FocusEvent) => void
-}
+}>
 
 export interface RadioGroupSlots {
   default: () => any
@@ -103,9 +104,7 @@ export interface RadioProps extends AbstractCheckboxProps {
   styles?: RadioStylesType
 }
 
-export interface RadioEmits extends CheckboxEmits {
-
-}
+export type RadioEmits = EmitsMap<CheckboxEmits>
 
 export interface RadioSlots {
   default?: () => any

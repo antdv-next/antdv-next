@@ -14,8 +14,10 @@ export type EmitsArrToEvent<T extends Record<string, any>> = {
 
 export type EmitsType<T extends Record<string, any>> = EmitsArrToEvent<T>
 
-export interface EmptyEmit {
-}
+/** Emits must stay a type alias: interfaces lack the implicit string index signature required by Vue's `EmitsOptions`. */
+export type EmitsMap<Emits> = Emits
+
+export type EmptyEmit = Record<never, never>
 export type SlotsDefineType<T extends Record<string, any> = Record<string, any>> = {
   default?: () => any
 } & T

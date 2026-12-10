@@ -6,6 +6,7 @@ import type {
 } from '@v-c/upload'
 import type { CSSProperties, ImgHTMLAttributes, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type'
 import type { ProgressAriaProps, ProgressProps } from '../progress'
 
 export type UploadFileStatus = 'error' | 'done' | 'uploading' | 'removed'
@@ -168,14 +169,14 @@ export interface UploadProps<T = any> {
 // progress: VcUploadProps['onProgress']
 // mouseenter: VcUploadProps['onMouseEnter']
 // mouseleave: VcUploadProps['onMouseLeave']
-export interface UploadEmits<T = any> {
+export type UploadEmits<T = any> = EmitsMap<{
   'change': (info: UploadChangeParam<UploadFile<T>>) => void
   'drop': (event: DragEvent) => void
   'focus': (event: FocusEvent) => void
   'preview': (file: UploadFile<T>) => void
   'download': (file: UploadFile<T>) => void
   'update:fileList': (fileList: UploadFile<T>[]) => void
-}
+}>
 
 export interface UploadSlots<T = any> {
   default?: () => any
@@ -230,8 +231,7 @@ export interface UploadListProps<T = any> {
   hasPreview?: boolean
 }
 
-export interface UploadListEmits {
-}
+export type UploadListEmits = EmitsMap<Record<never, never>>
 
 export interface UploadListSlots<T = any> {
   iconRender?: (props: { file: UploadFile<T>, listType?: UploadListType }) => VNodeChild

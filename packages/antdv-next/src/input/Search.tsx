@@ -1,6 +1,6 @@
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNames, SemanticClassNamesType, SemanticSchema, SemanticStyles, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ButtonSemanticName } from '../button'
 import type { ButtonSemanticClassNames, ButtonSemanticStyles } from '../button/Button.tsx'
 import type { ComponentBaseProps } from '../config-provider/context'
@@ -78,9 +78,9 @@ export interface SearchProps extends Omit<BaseInputProps, 'class' | 'style' | 'r
   styles?: InputSearchStylesType
 }
 
-export interface SearchEmits extends BaseInputEmits {
+export type SearchEmits = EmitsMap<BaseInputEmits & {
   search: (value: string, event?: Event | MouseEvent | KeyboardEvent, info?: { source?: 'clear' | 'input' }) => void
-}
+}>
 export interface SearchEmitsProps {
   onSearch?: SearchEmits['search']
 }

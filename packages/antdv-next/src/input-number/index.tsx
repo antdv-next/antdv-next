@@ -3,7 +3,7 @@ import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { AllowClear } from '../_util/hooks/useAllowClear'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import { DownOutlined, MinusOutlined, PlusOutlined, UpOutlined } from '@antdv-next/icons'
@@ -92,7 +92,7 @@ export interface InputNumberProps
   type?: 'number' | 'text'
 }
 
-export interface InputNumberEmits {
+export type InputNumberEmits = EmitsMap<{
   'change': (value: any) => void
   'update:value': (value: any) => void
   'input': (text: string) => void
@@ -113,7 +113,7 @@ export interface InputNumberEmits {
   'compositionstart': (e: CompositionEvent) => void
   'compositionend': (e: CompositionEvent) => void
   'beforeinput': (e: InputEvent) => void
-}
+}>
 export interface InputNumberEmitsProps {
   onChange?: InputNumberEmits['change']
   'onUpdate:value'?: InputNumberEmits['update:value']

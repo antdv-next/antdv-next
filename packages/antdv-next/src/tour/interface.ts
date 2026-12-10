@@ -9,7 +9,7 @@ import type {
   SemanticStyles,
   SemanticStylesType,
 } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ButtonProps } from '../button'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 
@@ -74,14 +74,14 @@ export interface TourProps extends ComponentBaseProps, Omit<
   // style?: CSSProperties
 }
 
-export interface TourEmits {
+export type TourEmits = EmitsMap<{
   'change': (current: number) => void
   'close': (current: number) => void
   'finish': () => void
   'update:open': (open: boolean) => void
   'update:current': (current: number) => void
   'popupAlign': (el: HTMLElement, info: any) => void
-}
+}>
 
 export interface TourSlots {
   actionsRender: (originNode: any, info: { current: number, total: number }) => any

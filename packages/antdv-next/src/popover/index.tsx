@@ -1,6 +1,6 @@
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { TooltipEmits, TooltipProps, TooltipRef, TooltipSemanticClassNames, TooltipSemanticStyles } from '../tooltip'
 import { clsx } from '@v-c/util'
 import KeyCode from '@v-c/util/dist/KeyCode'
@@ -50,9 +50,9 @@ export interface PopoverProps extends Omit<TooltipProps, 'onOpenChange'>,
 export interface PopoverRef extends TooltipRef {
 
 }
-export interface PopoverEmits extends TooltipEmits {
+export type PopoverEmits = EmitsMap<TooltipEmits & {
   openChange: (open: boolean, e?: MouseEvent | KeyboardEvent) => void
-}
+}>
 export interface PopoverEmitsProps {
   onOpenChange?: PopoverEmits['openChange']
 }

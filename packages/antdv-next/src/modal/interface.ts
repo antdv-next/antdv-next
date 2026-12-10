@@ -3,7 +3,7 @@ import type { AppContext, CSSProperties } from 'vue'
 import type { MaskType, SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { ClosableType } from '../_util/hooks/useClosable'
 import type { Breakpoint } from '../_util/responsiveObserver'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ButtonProps, LegacyButtonType } from '../button'
 import type { DirectionType } from '../config-provider/context'
 import type { FocusableConfig, OmitFocusType } from '../drawer/useFocusable.ts'
@@ -129,13 +129,13 @@ export interface ModalProps extends ModalCommonProps {
   focusable?: FocusableConfig
 }
 
-export interface ModalEmits {
+export type ModalEmits = EmitsMap<{
   /** Specify a function that will be called when a user clicks the OK button */
   'ok': (e: MouseEvent) => void
   /** Specify a function that will be called when a user clicks mask, close button on top right or Cancel button, or presses Esc key */
   'cancel': (e: MouseEvent | KeyboardEvent) => void
   'update:open': (open: boolean) => void
-}
+}>
 
 export interface ModalSlots {
   title?: () => any

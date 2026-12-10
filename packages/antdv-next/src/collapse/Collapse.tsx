@@ -1,7 +1,7 @@
 import type { ItemType } from '@v-c/collapse'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import type { CollapsibleType } from './CollapsePanel.tsx'
 import { RightOutlined } from '@antdv-next/icons'
@@ -78,10 +78,10 @@ export interface CollapseProps extends
   items?: CollapseItemType[]
 }
 
-export interface CollapseEmits {
+export type CollapseEmits = EmitsMap<{
   'update:activeKey': (key: string[]) => void
   change: (key: string[]) => void
-}
+}>
 export interface CollapseEmitsProps {
   'onUpdate:activeKey'?: CollapseEmits['update:activeKey']
   onChange?: CollapseEmits['change']

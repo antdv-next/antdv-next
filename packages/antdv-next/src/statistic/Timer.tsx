@@ -1,4 +1,5 @@
 import type { SlotsType } from 'vue'
+import type { EmitsMap } from '../_util/type.ts'
 import type { StatisticProps, StatisticSlots } from './Statistic.tsx'
 import type { FormatConfig, valueType } from './utils.ts'
 import raf from '@v-c/util/dist/raf'
@@ -16,13 +17,13 @@ export type StatisticTimerProps = FormatConfig & StatisticProps & {
   format?: string
 }
 
-export interface StatisticTimeEmits {
+export type StatisticTimeEmits = EmitsMap<{
   /**
    * Only to be called when the type is `countdown`.
    */
   finish: () => void
   change: (value: number) => void
-}
+}>
 
 function getTime(value?: valueType) {
   return new Date(value as valueType).getTime()

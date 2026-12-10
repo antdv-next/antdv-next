@@ -7,6 +7,7 @@ import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { AllowClear } from '../_util/hooks/useAllowClear'
 import type { InputStatus } from '../_util/statusUtils'
+import type { EmitsMap } from '../_util/type'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { InputValueModifiers } from './Input'
@@ -95,7 +96,7 @@ export interface TextAreaProps
   allowClear?: AllowClear
 }
 
-export interface TextAreaEmits {
+export type TextAreaEmits = EmitsMap<{
   'pressEnter': NonNullable<VcTextAreaProps['onPressEnter']>
   'change': NonNullable<VcTextAreaProps['onChange']>
   'focus': (e: FocusEvent) => void
@@ -106,7 +107,7 @@ export interface TextAreaEmits {
   'compositionend': (e: CompositionEvent) => void
   'mousedown': (e: MouseEvent) => void
   'update:value': (value?: string | number) => void
-}
+}>
 export interface TextAreaEmitsProps {
   onPressEnter?: TextAreaEmits['pressEnter']
   onChange?: TextAreaEmits['change']

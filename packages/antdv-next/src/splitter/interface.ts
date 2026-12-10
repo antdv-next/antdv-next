@@ -5,7 +5,7 @@ import type {
   SemanticClassNamesType,
   SemanticStylesType,
 } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { ShowCollapsibleIconMode } from './SplitBar'
 
@@ -87,14 +87,14 @@ export interface SplitterProps extends ComponentBaseProps {
   lazy?: boolean
 }
 
-export interface SplitterEmits {
+export type SplitterEmits = EmitsMap<{
   'resizeStart': (sizes: number[]) => void
   'resize': (sizes: number[]) => void
   'resizeEnd': (sizes: number[]) => void
   'collapse': (collapsed: boolean[], sizes: number[]) => void
   'update:collapse': (collapsed: boolean[]) => void
   'draggerDoubleClick': (index: number) => void
-}
+}>
 export interface SplitterEmitsProps {
   onDraggerDoubleClick?: SplitterEmits['draggerDoubleClick']
   onResizeStart?: SplitterEmits['resizeStart']

@@ -1,6 +1,6 @@
 import type { MenuInfo, MenuItemProps, RenderIconInfo, SelectInfo, MenuProps as VcMenuProps } from '@v-c/menu'
 import type { CSSProperties, SlotsType } from 'vue'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { TooltipProps } from '../tooltip'
 import type { ItemType } from './interface.ts'
 import type { MenuContextProps, MenuTheme } from './MenuContext'
@@ -175,14 +175,14 @@ type InternalMenuProps = MenuProps
     collapsedWidth?: string | number
   }
 
-export interface MenuEmits {
+export type MenuEmits = EmitsMap<{
   'click': (info: MenuInfo) => void
   'select': (info: SelectInfo) => void
   'deselect': (info: SelectInfo) => void
   'openChange': (openKeys: string[]) => void
   'update:openKeys': (openKeys: string[]) => void
   'update:selectedKeys': (selectedKeys: string[]) => void
-}
+}>
 
 export interface MenuEmitsProps {
   onClick?: MenuEmits['click']

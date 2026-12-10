@@ -1,7 +1,7 @@
 import type { CSSProperties, InjectionKey, Ref, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { Breakpoint } from '../_util/responsiveObserver'
-import type { VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import { BarsOutlined, LeftOutlined, RightOutlined } from '@antdv-next/icons'
 import { classNames } from '@v-c/util'
 import canUseDom from '@v-c/util/dist/Dom/canUseDom'
@@ -81,11 +81,11 @@ export interface SiderProps extends
   styles?: SiderStylesType
 }
 
-export interface SiderEmits {
+export type SiderEmits = EmitsMap<{
   'collapse': (collapsed: boolean, type: CollapseType) => void
   'update:collapsed': (collapsed: boolean) => void
   'breakpoint': (broken: boolean) => void
-}
+}>
 export interface SiderEmitsProps {
   onCollapse?: SiderEmits['collapse']
   'onUpdate:collapsed'?: SiderEmits['update:collapsed']

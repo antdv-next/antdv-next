@@ -1,7 +1,7 @@
 import type { ImageProps as VcImageProps } from '@v-c/image'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { MaskType, SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { PreviewGroupProps } from './PreviewGroup'
 import VcImage from '@v-c/image'
 import { clsx } from '@v-c/util'
@@ -112,10 +112,10 @@ export interface ImageProps extends Omit<
   rootClass?: string
 }
 
-export interface ImageEmits {
+export type ImageEmits = EmitsMap<{
   error: NonNullable<VcImageProps['onError']>
   click: NonNullable<VcImageProps['onClick']>
-}
+}>
 export interface ImageEmitsProps {
   onError?: ImageEmits['error']
   onClick?: ImageEmits['click']

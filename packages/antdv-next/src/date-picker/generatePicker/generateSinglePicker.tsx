@@ -3,7 +3,7 @@ import type { PanelMode } from '@v-c/picker/dist/interface'
 import type { GenerateConfig } from '@v-c/picker/generate'
 import type { VueNode as VcVueNode } from '@v-c/util/dist/type'
 import type { SlotsType } from 'vue'
-import type { AnyObject, VueNode } from '../../_util/type'
+import type { AnyObject, EmitsMap, VueNode } from '../../_util/type'
 import type { GenericTimePickerProps, PickerProps } from './interface'
 import Picker from '@v-c/picker'
 import { clsx, merge } from '@v-c/util'
@@ -43,7 +43,7 @@ import {
 import useComponents from './useComponents'
 import useSuffix from './useSuffix'
 
-export interface DatePickerEmits<DateType = AnyObject> {
+export type DatePickerEmits<DateType = AnyObject> = EmitsMap<{
   'change': (date: DateType | DateType[] | null, dateString: string | string[]) => void
   'update:value': (date: DateType | DateType[] | null) => void
   'calendarChange': (date: DateType | DateType[], dateString: string | string[], info: any) => void
@@ -55,7 +55,7 @@ export interface DatePickerEmits<DateType = AnyObject> {
   'focus': (e: FocusEvent, info: any) => void
   'blur': (e: FocusEvent, info: any) => void
   'keydown': (e: KeyboardEvent, preventDefault: VoidFunction) => void
-}
+}>
 
 export interface DatePickerSlots {
   suffix?: () => any

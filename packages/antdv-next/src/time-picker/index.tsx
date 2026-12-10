@@ -6,7 +6,7 @@ import type {
   SemanticStylesType,
 } from '../_util/hooks'
 import type { InputStatus } from '../_util/statusUtils'
-import type { AnyObject, VueNode } from '../_util/type'
+import type { AnyObject, EmitsMap, VueNode } from '../_util/type'
 import type {
   PickerProps,
   RangePickerProps,
@@ -102,7 +102,7 @@ export interface TimeRangePickerProps extends BaseTimeRangePickerProps,
   popupStyle?: CSSProperties
 }
 
-export interface TimeRangePickerEmits<DateType = Dayjs> {
+export type TimeRangePickerEmits<DateType = Dayjs> = EmitsMap<{
   'change': (dates: DateType[] | null, dateStrings: [string, string]) => void
   'update:value': (dates: DateType[] | null) => void
   'calendarChange': (dates: DateType[], dateStrings: [string, string], info: any) => void
@@ -113,7 +113,7 @@ export interface TimeRangePickerEmits<DateType = Dayjs> {
   'focus': (e: FocusEvent, info: any) => void
   'blur': (e: FocusEvent, info: any) => void
   'keydown': (e: KeyboardEvent, preventDefault: VoidFunction) => void
-}
+}>
 
 export interface TimeRangePickerSlots extends RangePickerSlots<number> {}
 
@@ -227,7 +227,7 @@ export interface TimePickerSlots {
   [key: string]: any
 }
 
-export interface TimePickerEmits<DateType = Dayjs> {
+export type TimePickerEmits<DateType = Dayjs> = EmitsMap<{
   'change': (date: DateType | DateType[] | null, dateString: string | string[]) => void
   'update:value': (date: DateType | DateType[] | null) => void
   'calendarChange': (date: DateType | DateType[], dateString: string | string[], info: any) => void
@@ -239,7 +239,7 @@ export interface TimePickerEmits<DateType = Dayjs> {
   'focus': (e: FocusEvent, info: any) => void
   'blur': (e: FocusEvent, info: any) => void
   'keydown': (e: KeyboardEvent, preventDefault: VoidFunction) => void
-}
+}>
 export interface TimeRangePickerEmitsProps<DateType = Dayjs> {
   onChange?: TimeRangePickerEmits<DateType>['change']
   'onUpdate:value'?: TimeRangePickerEmits<DateType>['update:value']

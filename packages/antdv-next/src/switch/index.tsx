@@ -1,7 +1,7 @@
 import type { SwitchChangeEventHandler, SwitchClickEventHandler } from '@v-c/switch'
 import type { App, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { LoadingOutlined } from '@antdv-next/icons'
@@ -76,12 +76,12 @@ export interface SwitchProps extends ComponentBaseProps,
   styles?: SwitchStylesType
 }
 
-export interface SwitchEmits {
+export type SwitchEmits = EmitsMap<{
   'change': SwitchChangeEventHandler
   'click': SwitchClickEventHandler
   'update:checked': (checked: CheckedValueType) => void
   'update:value': (checked: CheckedValueType) => void
-}
+}>
 export interface SwitchEmitsProps {
   onChange?: SwitchEmits['change']
   onClick?: SwitchEmits['click']

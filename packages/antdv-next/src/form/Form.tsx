@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type.ts'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import type { ColProps } from '../grid'
@@ -155,7 +156,7 @@ export interface FormProps<Values = Record<string, any>> extends ComponentBasePr
   tooltip?: FormTooltipProps
 }
 
-export interface FormEmits<Values = any> {
+export type FormEmits<Values = any> = EmitsMap<{
   finish: (values: FormValues<Values>) => void
   finishFailed: (errorInfo: ValidateErrorEntity<FormValues<Values>>) => void
   submit: (e: Event) => void
@@ -163,7 +164,7 @@ export interface FormEmits<Values = any> {
   validate: (name: InternalNamePath, status: boolean, errors: any[] | null) => void
   valuesChange: (changedValues: Record<string, any>, values: FormValues<Values>) => void
   fieldsChange: (changedFields: FieldData[], allFields: FieldData[]) => void
-}
+}>
 export interface FormEmitsProps<Values = any> {
   onFinish?: FormEmits<Values>['finish']
   onFinishFailed?: FormEmits<Values>['finishFailed']

@@ -1,4 +1,5 @@
 import type { SlotsType } from 'vue'
+import type { EmitsMap } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { FloatButtonProps, FloatButtonRef, FloatButtonShape } from './FloatButton'
 import { VerticalAlignTopOutlined } from '@antdv-next/icons'
@@ -30,9 +31,9 @@ export interface BackTopProps extends Omit<FloatButtonProps, 'target'>, Componen
 
 export interface FloatButtonBackTopProps extends BackTopProps {}
 
-export interface BackTopEmits {
+export type BackTopEmits = EmitsMap<{
   click: (e: MouseEvent) => void
-}
+}>
 export interface BackTopEmitsProps {
   onClick?: BackTopEmits['click']
 }

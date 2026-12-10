@@ -1,6 +1,7 @@
 import type { QRProps } from '@v-c/qrcode'
 import type { CSSProperties } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
+import type { EmitsMap } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { Locale } from '../locale'
 
@@ -53,6 +54,6 @@ export interface QRCodeSlots {
   statusRender?: (info: StatusRenderInfo) => any
 }
 
-export interface QRCodeEmits {
+export type QRCodeEmits = EmitsMap<{
   refresh: () => void
-}
+}>

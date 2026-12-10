@@ -1,4 +1,5 @@
 import type { SlotsType } from 'vue'
+import type { EmitsMap } from '../../_util/type.ts'
 import type { ComponentBaseProps } from '../../config-provider/context'
 import type { FormFieldRegister } from '../context.tsx'
 import type { FormItemLayout } from '../Form'
@@ -65,8 +66,7 @@ export type FormItemProps<Values = any> = BaseFormItemProps<Values>
     layout?: FormItemLayout
   }
 
-export interface FormItemEmits {
-}
+export type FormItemEmits = EmitsMap<Record<never, never>>
 export interface FormItemEmitsProps {
 }
 

@@ -28,6 +28,20 @@ const config = antfu(
     ],
   },
   {
+    files: ['packages/antdv-next/src/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        'TSEnumDeclaration[const=true]',
+        'TSExportAssignment',
+        {
+          selector: 'TSInterfaceDeclaration[id.name=/Emits$/]',
+          message: 'Emits must be declared as `type XxxEmits = EmitsMap<{ ... }>` (see packages/antdv-next/src/_util/type.ts)',
+        },
+      ],
+    },
+  },
+  {
     files: [
       'docs/**/*',
       'tests/**/*',

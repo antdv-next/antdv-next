@@ -1,5 +1,6 @@
 import type { BasicDataNode, DataNode, EventDataNode, Key } from '@v-c/tree'
 import type { EmitFn, PublicProps, SlotsType } from 'vue'
+import type { EmitsMap } from '../_util/type.ts'
 import type { AntdTreeNodeAttribute, TreeEmits, TreeProps, TreeSlots } from './Tree.tsx'
 import { FileOutlined, FolderOpenOutlined, FolderOutlined } from '@antdv-next/icons'
 import { conductExpandParent, convertDataToEntities, convertTreeToData } from '@v-c/tree'
@@ -21,9 +22,9 @@ export interface DirectoryTreeProps<T extends BasicDataNode = DataNode> extends 
   expandAction?: ExpandAction
 }
 
-export interface DirectoryTreeEmits<T extends BasicDataNode = DataNode> extends TreeEmits<T> {
+export type DirectoryTreeEmits<T extends BasicDataNode = DataNode> = EmitsMap<TreeEmits<T> & {
 
-}
+}>
 export type DirectoryTreeEmitsProps<T extends BasicDataNode = DataNode> = {
   [K in keyof DirectoryTreeEmits<T> as `on${Capitalize<string & K>}`]?: DirectoryTreeEmits<T>[K]
 }

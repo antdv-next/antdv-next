@@ -1,6 +1,6 @@
 import type { CSSProperties, SlotsType, StyleValue } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { GroupContextProps } from './context'
 import type { FloatButtonGroupTrigger, FloatButtonProps, FloatButtonShape } from './FloatButton'
@@ -86,11 +86,11 @@ export interface FloatButtonGroupSlots {
   icon?: () => any
 }
 
-export interface FloatButtonGroupEmits {
+export type FloatButtonGroupEmits = EmitsMap<{
   'openChange': (open: boolean) => void
   'update:open': (open: boolean) => void
   'click': (e: MouseEvent) => void
-}
+}>
 export interface FloatButtonGroupEmitsProps {
   onOpenChange?: FloatButtonGroupEmits['openChange']
   'onUpdate:open'?: FloatButtonGroupEmits['update:open']

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'vue'
 import type { Resolvable } from '../_util/hooks/useMergeSemantic'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 
 export type TransferKey = string | number
@@ -215,14 +215,14 @@ export interface TransferProps<RecordType = any> extends ComponentBaseProps {
   selectionsIcon?: VueNode
 }
 
-export interface TransferEmits {
+export type TransferEmits = EmitsMap<{
   'change': (targetKeys: TransferKey[], direction: TransferDirection, moveKeys: TransferKey[]) => void
   'selectChange': (sourceSelectedKeys: TransferKey[], targetSelectedKeys: TransferKey[]) => void
   'search': (direction: TransferDirection, value: string) => void
   'scroll': (direction: TransferDirection, e: Event) => void
   'update:targetKeys': (targetKeys: TransferKey[]) => void
   'update:selectedKeys': (selectedKeys: TransferKey[]) => void
-}
+}>
 
 export interface TransferSlots<RecordType = any> {
   default?: (props: TransferCustomListBodyProps<RecordType>) => any

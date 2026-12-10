@@ -1,6 +1,7 @@
 import type { CSSProperties, PublicProps, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { Breakpoint } from '../_util/responsiveObserver'
+import type { EmitsMap } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { RowProps } from '../grid'
 import type { ItemHeightData } from './hooks/usePositions'
@@ -69,9 +70,9 @@ export interface MasonryProps<T = any> extends ComponentBaseProps,
 
 }
 
-export interface MasonryEmits {
+export type MasonryEmits = EmitsMap<{
   layoutChange: (sortInfo: { key: Key, column: number }[]) => void
-}
+}>
 export interface MasonryEmitsProps {
   onLayoutChange?: MasonryEmits['layoutChange']
 }

@@ -3,7 +3,7 @@ import type { App, CSSProperties, PublicProps, SlotsType, VNode, VNodeChild } fr
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { SelectCommonPlacement } from '../_util/motion'
 import type { InputStatus } from '../_util/statusUtils'
-import type { VueNode } from '../_util/type'
+import type { EmitsMap, VueNode } from '../_util/type'
 import type { Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext'
 import type { SelectPopupSemanticClassNames, SelectPopupSemanticStyles } from '../select'
@@ -219,18 +219,18 @@ export interface CascaderSlots<OptionType extends DefaultOptionType = DefaultOpt
   default?: () => any
 }
 
-export interface CascaderEmits<
+export type CascaderEmits<
   OptionType extends DefaultOptionType = DefaultOptionType,
   ValueField extends keyof OptionType = keyof OptionType,
   Multiple extends boolean = boolean,
-> {
+> = EmitsMap<{
   'openChange': (open: boolean) => void
   'dropdownVisibleChange': (visible: boolean) => void
   'popupVisibleChange': (visible: boolean) => void
   'change': NonNullable<VcCascaderProps<OptionType, ValueField, Multiple>['onChange']>
   'update:value': (value: any) => void
   'search': NonNullable<VcCascaderProps<OptionType, ValueField, Multiple>['onSearch']>
-}
+}>
 export interface CascaderEmitsProps<
   OptionType extends DefaultOptionType = DefaultOptionType,
   ValueField extends keyof OptionType = keyof OptionType,
