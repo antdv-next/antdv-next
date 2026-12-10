@@ -335,8 +335,9 @@ const Dropdown = defineComponent<
                 <span class={`${prefixCls.value}-menu-submenu-arrow`}>
                   {direction.value === 'rtl'
                     ? (
-                        <LeftOutlined class={`${prefixCls.value}-menu-submenu-arrow-icon`}></LeftOutlined>)
-                    : <RightOutlined class={`${prefixCls.value}-menu-submenu-arrow-icon`}></RightOutlined>}
+                        <LeftOutlined class={`${prefixCls.value}-menu-submenu-arrow-icon`} />
+                      )
+                    : <RightOutlined class={`${prefixCls.value}-menu-submenu-arrow-icon`} />}
                 </span>
               ),
               mode: 'vertical',
