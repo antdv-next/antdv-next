@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import bnBD from '../bn_BD'
 import csCZ from '../cs_CZ'
 import esUS from '../es_US'
 import idID from '../id_ID'
@@ -14,6 +15,14 @@ describe('locale es_US', () => {
     expect(esUS.DatePicker?.lang.locale).toBe('en_US')
     expect(esUS.Calendar?.lang.locale).toBe('en_US')
     expect(esUS.Table?.filterTitle).toBe('Filtrar menú')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60100
+describe('locale bn_BD', () => {
+  it('provides Bengali clear and OTP cell labels', () => {
+    expect(bnBD.global?.clear).toBe('পরিষ্কার করুন')
+    expect(bnBD.Input?.otpCell).toBe('${total}টি অক্ষরের মধ্যে ${index} নম্বর অক্ষর')
   })
 })
 
