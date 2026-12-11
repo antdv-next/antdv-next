@@ -209,7 +209,6 @@ const ProviderChildren = defineComponent<
     }
     const iconPrefixCls = computed(() => props.iconPrefixCls ?? props?.parentContext?.iconPrefixCls ?? defaultIconPrefixCls)
     const csp = computed(() => props.csp ?? props?.parentContext?.csp)
-    useStyle(iconPrefixCls, csp)
     const mergedTheme = useTheme(
       theme,
       parentTheme,
@@ -219,6 +218,10 @@ const ProviderChildren = defineComponent<
         }
       }),
     )
+    // Same as `genStyleHooks`: read `zeroRuntime` once, the hook can not be registered conditionally later.
+    if (!mergedTheme.value?.zeroRuntime) {
+      useStyle(iconPrefixCls, csp)
+    }
     const memoedConfig = computed(() => {
       const parentConfig = {
         ...props.parentContext,
