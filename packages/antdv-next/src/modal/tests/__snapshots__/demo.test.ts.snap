@@ -2117,7 +2117,9 @@ exports[`modal demo > renders render-panel correctly 1`] = `
         class="ant-modal-header"
       >
         <div
+          aria-level="2"
           class="ant-modal-title"
+          role="heading"
         >
           Hello World!
         </div>
@@ -2419,7 +2421,9 @@ exports[`modal demo > renders render-panel correctly 1`] = `
         class="ant-modal-header"
       >
         <div
+          aria-level="2"
           class="ant-modal-title"
+          role="heading"
         >
           Custom Footer Render
         </div>
