@@ -92,6 +92,23 @@ describe('tree-select', () => {
     })
   })
 
+  it('should apply dropdown tree prefix with a custom prefixCls', async () => {
+    const treeData = [{ value: 'leaf', title: 'Leaf' }]
+    const wrapper = mount({
+      render: () => (
+        <TreeSelect open prefixCls="demo-select" treeData={treeData} />
+      ),
+    }, { attachTo: document.body })
+    await nextTick()
+
+    expect(document.querySelector('.demo-select-tree')).toBeTruthy()
+    expect(document.querySelector('.demo-select-tree-treenode')).toBeTruthy()
+    const styleText = Array.from(document.querySelectorAll('style')).map(style => style.innerHTML).join('\n')
+    expect(styleText).toContain('.demo-select-tree-list-holder-inner')
+    expect(styleText).not.toContain('.demo-select-list-holder-inner')
+    wrapper.unmount()
+  })
+
   it('should pass TreeSelect to ConfigProvider renderEmpty', async () => {
     const renderEmpty = vi.fn((name: string) => name === 'TreeSelect' && <span>tree empty</span>)
     const wrapper = mount({

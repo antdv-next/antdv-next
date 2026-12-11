@@ -371,7 +371,7 @@ const InternalTreeSelect = defineComponent<
     }
 
     const prefixCls = computed<string>(() => getPrefixCls('select', customizePrefixCls.value))
-    const treePrefixCls = computed(() => getPrefixCls('select-tree', customizePrefixCls.value))
+    const treePrefixCls = computed(() => `${prefixCls.value}-tree`)
     const { compactSize, compactItemClassnames } = useCompactItemContext(prefixCls, direction)
     const rootCls = useCSSVarCls(prefixCls)
     const treeSelectRootCls = useCSSVarCls(treeSelectPrefixCls)
