@@ -164,11 +164,12 @@ const InternalFloatButton = defineComponent<
       if (slotContent.length) {
         contentNodes = slotContent
       }
-      else if (props.content !== undefined) {
-        contentNodes = props.content
-      }
-      else if (props.description !== undefined) {
-        contentNodes = props.description
+      else {
+        const contentKey = props.content !== undefined ? 'content' : 'description'
+        const contentProp = props[contentKey]
+        contentNodes = typeof contentProp === 'function'
+          ? getSlotPropsFnRun({}, props, contentKey)
+          : contentProp
       }
 
       const hasContent = Array.isArray(contentNodes)

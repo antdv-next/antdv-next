@@ -103,6 +103,23 @@ describe('floatButton', () => {
     expect(wrapper.text()).toContain('Desc')
   })
 
+  it.each(['content', 'description'] as const)('should invoke %s render function', (key) => {
+    const wrapper = mount(FloatButton, {
+      props: { [key]: () => h('b', 'Bold') },
+    })
+    expect(wrapper.find('b').exists()).toBe(true)
+    expect(wrapper.text()).toBe('Bold')
+  })
+
+  it('should stay icon-only when content render function returns nothing', () => {
+    const wrapper = mount(FloatButton, {
+      props: { content: () => null },
+    })
+    expect(wrapper.find('.ant-float-btn-icon-only').exists()).toBe(true)
+    expect(wrapper.find('.anticon-file-text').exists()).toBe(true)
+    expect(wrapper.text()).toBe('')
+  })
+
   it('should show icon-only class when no content', () => {
     const wrapper = mount(FloatButton)
     expect(wrapper.find('.ant-float-btn-icon-only').exists()).toBe(true)
