@@ -225,6 +225,38 @@ describe('upload', () => {
     expect(done).toHaveBeenCalled()
   })
 
+  it('keeps the paths and modification dates of files selected for manual directory upload', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount({
+      render: () => (
+        <Upload directory beforeUpload={() => false} onChange={onChange}>
+          <button type="button">upload</button>
+        </Upload>
+      ),
+    })
+    const paths = ['project/en/messages.json', 'project/fr/messages.json']
+    const files = paths.map((path, index) => {
+      const file = new File(['{}'], 'messages.json', { lastModified: 1000 + index })
+      Object.defineProperty(file, 'webkitRelativePath', { value: path })
+      return file
+    })
+
+    const input = wrapper.find('input').element as HTMLInputElement
+    Object.defineProperty(input, 'files', {
+      value: files,
+      writable: true,
+    })
+    await wrapper.find('input').trigger('change')
+    await waitFakeTimer()
+
+    expect(
+      onChange.mock.calls.map(([{ file }]) => [file.webkitRelativePath, file.lastModified]),
+    ).toEqual([
+      [paths[0], 1000],
+      [paths[1], 1001],
+    ])
+  })
+
   it('should not stop upload when return value of beforeUpload is not false', async () => {
     const done = vi.fn()
     const data = vi.fn()
