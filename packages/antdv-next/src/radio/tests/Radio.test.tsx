@@ -545,6 +545,34 @@ describe('radio group', () => {
     expect(wrapper.findAll('input[type="radio"]').length).toBe(3)
   })
 
+  it('should remove options whose number and string values share the same text', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const onChange = vi.fn()
+    const wrapper = mount(RadioGroup, {
+      props: {
+        options: [
+          { label: 'Number 1', value: 1 },
+          { label: 'String 1', value: '1' },
+        ],
+        onChange,
+      },
+    })
+
+    await wrapper.setProps({ options: [{ label: 'Two', value: 2 }] })
+    expect(wrapper.findAll('.ant-radio-label').map(node => node.text())).toEqual(['Two'])
+
+    await wrapper.find('input').trigger('change')
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.calls[0]![0].target.value).toBe(2)
+
+    await wrapper.setProps({ options: [1, '1'] })
+    await wrapper.setProps({ options: [2] })
+    expect(wrapper.findAll('.ant-radio-label').map(node => node.text())).toEqual(['2'])
+
+    expect(warnSpy.mock.calls.some(args => String(args[0]).includes('Duplicate keys'))).toBe(false)
+    warnSpy.mockRestore()
+  })
+
   it('should render from object options', () => {
     const wrapper = mount(RadioGroup, {
       props: {
