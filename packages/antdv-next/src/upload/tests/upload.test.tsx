@@ -257,6 +257,55 @@ describe('upload', () => {
     ])
   })
 
+  it('keeps file metadata when the File constructor is unavailable for manual upload', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount({
+      render: () => (
+        <Upload directory beforeUpload={() => false} onChange={onChange}>
+          <button type="button">upload</button>
+        </Upload>
+      ),
+    })
+    const modifiedDate = new Date(2000)
+    const fileWithDate = new File(['{}'], 'a.json', { lastModified: 2000 })
+    Object.defineProperty(fileWithDate, 'webkitRelativePath', { value: 'project/a.json' })
+    Object.defineProperty(fileWithDate, 'lastModifiedDate', { value: modifiedDate })
+    const fileWithoutDate = new File(['{}'], 'b.json')
+    Object.defineProperty(fileWithoutDate, 'lastModified', { value: undefined })
+
+    const OriginFile = globalThis.File
+    vi.stubGlobal('File', class extends OriginFile {
+      constructor(...args: ConstructorParameters<typeof File>) {
+        if (args[0]?.[0] instanceof OriginFile) {
+          throw new TypeError('File constructor is not supported')
+        }
+        super(...args)
+      }
+    })
+
+    try {
+      const input = wrapper.find('input').element as HTMLInputElement
+      Object.defineProperty(input, 'files', {
+        value: [fileWithDate, fileWithoutDate],
+        writable: true,
+      })
+      await wrapper.find('input').trigger('change')
+      await waitFakeTimer()
+    }
+    finally {
+      vi.unstubAllGlobals()
+    }
+
+    const [first, second] = onChange.mock.calls.map(([{ file }]) => file)
+    expect(first.name).toBe('a.json')
+    expect(first.webkitRelativePath).toBe('project/a.json')
+    expect(first.lastModified).toBe(2000)
+    expect(first.lastModifiedDate).toBe(modifiedDate)
+    expect(second.name).toBe('b.json')
+    expect(typeof second.lastModified).toBe('number')
+    expect(second.lastModifiedDate.getTime()).toBe(second.lastModified)
+  })
+
   it('should not stop upload when return value of beforeUpload is not false', async () => {
     const done = vi.fn()
     const data = vi.fn()
