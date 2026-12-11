@@ -266,8 +266,7 @@
     "@vueuse/core": "catalog:prod",
     "dayjs": "catalog:prod",
     "es-toolkit": "catalog:prod",
-    "scroll-into-view-if-needed": "catalog:prod",
-    "throttle-debounce": "catalog:prod"
+    "scroll-into-view-if-needed": "catalog:prod"
   },
   "web-types": "web-types.json",
   "browserslist": [
@@ -276,7 +275,6 @@
     "not op_mini all"
   ],
   "devDependencies": {
-    "@types/throttle-debounce": "catalog:types",
     "@v-c/portal": "catalog:vc",
     "csstype": "catalog:prod"
   }

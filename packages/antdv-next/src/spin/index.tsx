@@ -5,7 +5,6 @@ import type { ComponentBaseProps } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { debounce } from 'throttle-debounce'
 import { computed, defineComponent, shallowRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -125,15 +124,11 @@ const Spin = defineComponent<
       [() => props.delay, () => props.spinning],
       (_, _p, onCleanup) => {
         if (props.spinning) {
-          const showSpinning = debounce(
-            props?.delay ?? 0,
-            () => {
-              spinning.value = true
-            },
-          )
-          showSpinning()
+          const timer = setTimeout(() => {
+            spinning.value = true
+          }, props?.delay ?? 0)
           onCleanup(() => {
-            showSpinning?.cancel?.()
+            clearTimeout(timer)
           })
           return
         }
