@@ -162,7 +162,7 @@ const RadioGroup = defineComponent<
             const _label = labelRender ? labelRender({ item: { label: option, value: option }, index }) : option
             return (
               <Radio
-                key={option.toString()}
+                key={`${typeof option}:${String(option)}`}
                 prefixCls={prefixCls.value}
                 disabled={disabled}
                 value={option}
@@ -176,7 +176,7 @@ const RadioGroup = defineComponent<
 
           return (
             <Radio
-              key={`radio-group-value-options-${option.value}`}
+              key={`radio-group-value-options-${typeof option.value}:${String(option.value)}`}
               prefixCls={prefixCls.value}
               disabled={option.disabled || disabled}
               value={option.value}
