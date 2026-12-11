@@ -423,8 +423,8 @@ catalogs:
       specifier: ^1.0.2
       version: 1.0.2
     '@v-c/table':
-      specifier: ^1.3.8
-      version: 1.3.8
+      specifier: ^1.3.9
+      version: 1.3.9
     '@v-c/tabs':
       specifier: ^1.4.6
       version: 1.4.6
@@ -923,7 +923,7 @@ importers:
         version: 1.0.2(vue@3.5.42(typescript@5.9.3))
       '@v-c/table':
         specifier: catalog:vc
-        version: 1.3.8(vue@3.5.42(typescript@5.9.3))
+        version: 1.3.9(vue@3.5.42(typescript@5.9.3))
       '@v-c/tabs':
         specifier: catalog:vc
         version: 1.4.6(vue@3.5.42(typescript@5.9.3))
@@ -3387,6 +3387,11 @@ packages:
 
   '@v-c/table@1.3.8':
     resolution: {integrity: sha512-UlWMyEbVBLHhBddkuUqK+kPtTwyAHMosa7nV/Q62EkgH0bsMBLjU2tWk7BAmFLcUBLE4bAm8vKLv+TdHTH4mpw==}
+    peerDependencies:
+      vue: ^3.0.0
+
+  '@v-c/table@1.3.9':
+    resolution: {integrity: sha512-41GP6+1Ka0lt/vKoEgtRJvxg8R5sSpCJ3mAAGhui8LHzjsFIEGpETcoYJdHZwKsXz1U2u896LuBpZ9WlYtHJQg==}
     peerDependencies:
       vue: ^3.0.0
 
@@ -9464,6 +9469,13 @@ snapshots:
       vue: 3.5.42(typescript@5.9.3)
 
   '@v-c/table@1.3.8(vue@3.5.42(typescript@5.9.3))':
+    dependencies:
+      '@v-c/resize-observer': 1.1.5(vue@3.5.42(typescript@5.9.3))
+      '@v-c/util': 1.4.4(vue@3.5.42(typescript@5.9.3))
+      '@v-c/virtual-list': 1.1.8(vue@3.5.42(typescript@5.9.3))
+      vue: 3.5.42(typescript@5.9.3)
+
+  '@v-c/table@1.3.9(vue@3.5.42(typescript@5.9.3))':
     dependencies:
       '@v-c/resize-observer': 1.1.5(vue@3.5.42(typescript@5.9.3))
       '@v-c/util': 1.4.4(vue@3.5.42(typescript@5.9.3))
