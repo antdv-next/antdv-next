@@ -132,6 +132,21 @@ describe('spin', () => {
       expect(wrapper.find(`.${prefixCls}-spinning`).exists()).toBe(false)
     })
 
+    it('should clear timer when unmount', () => {
+      const clearTimeoutSpy = vi.spyOn(globalThis, 'clearTimeout')
+      const wrapper = mount(Spin, {
+        props: { spinning: true, delay: 100 },
+      })
+
+      expect(clearTimeoutSpy).not.toHaveBeenCalled()
+
+      wrapper.unmount()
+
+      expect(clearTimeoutSpy).toHaveBeenCalled()
+
+      clearTimeoutSpy.mockRestore()
+    })
+
     it('should not delay when delay=0', () => {
       const wrapper = mount(Spin, {
         props: { spinning: true, delay: 0 },
