@@ -6,16 +6,15 @@ import IconWrapper from './IconWrapper.tsx'
 
 interface InnerLoadingIconProps {
   prefixCls: string
-  iconClassName?: string
 }
 const InnerLoadingIcon = defineComponent<InnerLoadingIconProps>(
   (props) => {
     return () => {
-      const { prefixCls, iconClassName } = props
+      const { prefixCls } = props
       const mergedIconCls = classNames(`${prefixCls}-loading-icon`)
       return (
         <IconWrapper prefixCls={prefixCls} class={mergedIconCls}>
-          <LoadingOutlined class={iconClassName} />
+          <LoadingOutlined />
         </IconWrapper>
       )
     }
