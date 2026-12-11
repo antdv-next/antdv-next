@@ -45,7 +45,8 @@ demo:
 | --- | --- | --- | --- | --- | --- |
 | shape | 设置包含的 FloatButton 按钮形状 | `circle` \| `square` | `circle` | - | × |
 | trigger | 触发方式（有触发方式为菜单模式） | `click` \| `hover` | - | - | × |
-| open | 受控展开，需配合 trigger 一起使用 | boolean | - | - | × |
+| open | 受控展开，支持 `v-model:open`，需配合 `trigger` 一起使用 | boolean | - | - | × |
+| defaultOpen | 默认是否展开，需配合 `trigger` 一起使用 | boolean | false | - | × |
 | closeIcon | 自定义关闭按钮 | VueNode | `<CloseOutlined />` | - | ✓ |
 | placement | 自定义菜单弹出位置 | `top` \| `left` \| `right` \| `bottom` | `top` | - | × |
 | classes | 用于自定义组件内部各语义化结构的 class，支持对象或函数 | Record&lt;[SemanticDOM](#semantic-dom), string&gt; \| (info: &#123; props &#125;)=&gt; Record&lt;[SemanticDOM](#semantic-dom), string&gt; | - | - | ✓ |
@@ -56,6 +57,7 @@ demo:
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
 | click | 点击按钮时的回调（仅在菜单模式中有效） | (e: MouseEvent) =&gt; void | - |
+| openChange | 非受控模式下展开状态变化时的回调，需配合 `trigger` 一起使用 | (open: boolean) =&gt; void | - |
 
 #### 插槽 {#floatbuttongroup-slots}
 
@@ -96,7 +98,7 @@ demo:
 | --- | --- | --- | --- |
 | default | 按钮内容 | () =&gt; any | - |
 | icon | 自定义图标 | () =&gt; any | - |
-| tooltip | 气泡卡片的内容 | (props?: TooltipProps) =&gt; any | - |
+| tooltip | 气泡卡片的内容 | () =&gt; any | - |
 
 ### FloatBackTop {#floatbacktop}
 
@@ -108,7 +110,6 @@ demo:
 | showProgress | 在 BackTop 按钮边缘展示当前滚动进度环 | boolean | false | - |
 | target | 设置需要监听其滚动事件的元素 | () =&gt; HTMLElement | () =&gt; window | - |
 | visibilityHeight | 滚动高度达到此参数值才出现 BackTop | number | 400 | - |
-| target | 相当于 a 标签的 target 属性，href 存在时生效 | '_self' \| '_blank' \| '_parent' \| '_top' \| string | - | - |
 | badge | 带徽标数字的悬浮按钮（不支持 `status` 以及相关属性） | FloatButtonBadgeProps & &#123; class?: string &#125; | - | - |
 | htmlType | 设置 `button` 原生的 `type` 值，可选值请参考 [HTML 标准](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Element/button#type) | ButtonHTMLType | `button` | - |
 | ariaLabel | - | string | - | - |
