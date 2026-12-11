@@ -3,7 +3,7 @@ import type { UploadFile, UploadListEmits, UploadListProps, UploadListSlots, Upl
 import { FileOutlined, LoadingOutlined, PaperClipOutlined, PictureOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import { getTransitionGroupProps } from '@v-c/util/dist/utils/transition'
-import { cloneVNode, computed, defineComponent, getCurrentInstance, isVNode, onMounted, shallowRef, TransitionGroup, watch } from 'vue'
+import { cloneVNode, computed, defineComponent, getCurrentInstance, isVNode, onMounted, shallowRef, toRaw, TransitionGroup, watch } from 'vue'
 import { resolveStyleOrClass } from '../../_util/hooks'
 import Button from '../../button'
 import { isImageUrl, previewImage } from '../utils'
@@ -179,7 +179,8 @@ const UploadList = defineComponent<
     }
 
     return () => {
-      const items = props.items ?? []
+      const rawProps = toRaw(props)
+      const items = rawProps.items ?? []
       const listClassNames = clsx(
         `${prefixCls.value}-list`,
         `${prefixCls.value}-list-${listType.value}`,
@@ -192,25 +193,25 @@ const UploadList = defineComponent<
       }
 
       let appendAction = null
-      if (props.appendAction && props.appendActionVisible) {
-        appendAction = isVNode(props.appendAction)
-          ? cloneVNode(props.appendAction, { key: APPEND_ACTION_KEY })
-          : props.appendAction
+      if (rawProps.appendAction && rawProps.appendActionVisible) {
+        appendAction = isVNode(rawProps.appendAction)
+          ? cloneVNode(rawProps.appendAction, { key: APPEND_ACTION_KEY })
+          : rawProps.appendAction
       }
 
       const itemRender = slots.itemRender
         ? (originNode: any, file: UploadFile, fileList: UploadFile[], actions: any) =>
             slots.itemRender?.({ originNode, file, fileList, actions })
-        : props.itemRender
+        : rawProps.itemRender
       const removeIcon = slots.removeIcon
         ? (file: UploadFile) => slots.removeIcon?.({ file })
-        : props.removeIcon
+        : rawProps.removeIcon
       const downloadIcon = slots.downloadIcon
         ? (file: UploadFile) => slots.downloadIcon?.({ file })
-        : props.downloadIcon
+        : rawProps.downloadIcon
       const previewIcon = slots.previewIcon
         ? (file: UploadFile) => slots.previewIcon?.({ file })
-        : props.previewIcon
+        : rawProps.previewIcon
 
       return (
         <TransitionGroup

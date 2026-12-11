@@ -5,7 +5,7 @@ import VcTour from '@v-c/tour'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { pureAttrs, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import getPlacements from '../_util/placements'
 import { toPropsRefs } from '../_util/tools'
@@ -135,11 +135,12 @@ const Tour = defineComponent<
     // ============================ zIndex ============================
     const [zIndex, contextZIndex] = useZIndex('Tour', computed(() => props.zIndex))
     return () => {
+      const rawProps = toRaw(props)
       const {
         rootClass,
         type,
         closeIcon,
-      } = props
+      } = rawProps
       const mergedRootClassName = clsx(
         {
           [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
@@ -152,8 +153,8 @@ const Tour = defineComponent<
         (attrs as any).class,
       )
 
-      const indicatorsRender = slots?.indicatorsRender ?? props?.indicatorsRender
-      const actionsRender = slots?.actionsRender ?? props?.actionsRender
+      const indicatorsRender = slots?.indicatorsRender ?? rawProps?.indicatorsRender
+      const actionsRender = slots?.actionsRender ?? rawProps?.actionsRender
 
       const mergedRenderPanel: VcTourProps['renderPanel'] = (stepProps, stepCurrent) => {
         return (
@@ -173,7 +174,7 @@ const Tour = defineComponent<
           />
         )
       }
-      const restProps = omit(props, [
+      const restProps = omit(rawProps, [
         'prefixCls',
         'type',
         'indicatorsRender',

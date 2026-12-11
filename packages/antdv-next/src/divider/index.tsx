@@ -4,7 +4,7 @@ import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, toRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef } from 'vue'
 import { pureAttrs, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
@@ -142,12 +142,13 @@ const Divider = defineComponent<DividerProps>(
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const mergedVariant = variant.value
       const {
         dashed,
         plain,
         rootClass,
-      } = props
+      } = rawProps
       const children = filterEmpty(slots?.default?.())
       const hasChildren = children.length > 0
       const railCls = `${prefixCls.value}-rail`

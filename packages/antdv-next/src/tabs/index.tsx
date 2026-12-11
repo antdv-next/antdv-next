@@ -8,7 +8,7 @@ import { CloseOutlined, EllipsisOutlined, PlusOutlined } from '@antdv-next/icons
 import VcTabs from '@v-c/tabs'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef, toRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -311,10 +311,11 @@ const InternalTabs = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const { className: attrClassName, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
-      const addIcon = (getSlotPropsFnRun(slots, props, 'addIcon') ?? contextAddIcon.value) || <PlusOutlined />
-      const removeIcon = getSlotPropsFnRun(slots, props, 'removeIcon') ?? contextRemoveIcon.value ?? <CloseOutlined />
-      const moreIcon = getSlotPropsFnRun(slots, props, 'moreIcon')
+      const addIcon = (getSlotPropsFnRun(slots, rawProps, 'addIcon') ?? contextAddIcon.value) || <PlusOutlined />
+      const removeIcon = getSlotPropsFnRun(slots, rawProps, 'removeIcon') ?? contextRemoveIcon.value ?? <CloseOutlined />
+      const moreIcon = getSlotPropsFnRun(slots, rawProps, 'moreIcon')
       const editableFn = () => {
         if (type.value !== 'editable-card') {
           return undefined
@@ -356,7 +357,7 @@ const InternalTabs = defineComponent<
 
       const editable = editableFn()
       const restProps = omit(
-        props,
+        rawProps,
         [
           'items',
           'styles',
@@ -382,7 +383,7 @@ const InternalTabs = defineComponent<
         ],
       )
       const rootClassName = clsx(
-        props.rootClass,
+        rawProps.rootClass,
         contextClassName.value,
         mergedClassNames.value.root,
         {
@@ -411,14 +412,14 @@ const InternalTabs = defineComponent<
         ...attrStyle,
       }
       let renderTabBar: any | undefined
-      if (slots.renderTabBar || props.renderTabBar) {
+      if (slots.renderTabBar || rawProps.renderTabBar) {
         renderTabBar = (tabBarProps: any, TabNavListComponent: any) => {
           return getSlotPropsFnRun(slots, props, 'renderTabBar', true, { props: tabBarProps, TabNavListComponent })
         }
       }
       let tabBarExtraContent: any
-      if (props.tabBarExtraContent) {
-        tabBarExtraContent = props.tabBarExtraContent
+      if (rawProps.tabBarExtraContent) {
+        tabBarExtraContent = rawProps.tabBarExtraContent
       }
       else {
         const leftExtra = getSlotPropsFnRun(slots, {}, 'leftExtra')
@@ -461,11 +462,11 @@ const InternalTabs = defineComponent<
           animated={mergedAnimated.value}
           indicator={mergedIndicator.value}
           scrollPosition={mergedScrollPosition.value}
-          destroyOnHidden={props.destroyOnHidden ?? props.destroyInactiveTabPane}
+          destroyOnHidden={rawProps.destroyOnHidden ?? rawProps.destroyInactiveTabPane}
           tabPosition={mergedPlacement.value}
           // must stay after the spreads: `restProps` carries `direction: undefined`
           // (inherited VcTabs prop) which would clobber the context-derived value (#883)
-          direction={props.direction ?? direction.value}
+          direction={rawProps.direction ?? direction.value}
           onChange={onInternalChange}
           onTabClick={onInternalTabClick}
           onTabScroll={onInternalTabScroll}

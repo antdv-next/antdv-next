@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'vue'
-import { defineComponent, shallowRef, useAttrs, useSlots, watch } from 'vue'
+import { defineComponent, shallowRef, toRaw, useAttrs, useSlots, watch } from 'vue'
 import ConfigProvider from '../config-provider'
 import { useBaseConfig } from '../config-provider/context.ts'
 import { normalizeStyle } from './styleUtils'
@@ -84,9 +84,10 @@ function genPurePanel(
         },
       )
       return () => {
-        const { style } = props
+        const rawProps = toRaw(props)
+        const { style } = rawProps
         let mergedProps: any = {
-          ...props,
+          ...rawProps,
           style: {
             ...(normalizeStyle(style) || {}),
             margin: 0,

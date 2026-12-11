@@ -1,5 +1,5 @@
 import type { AggregationColor } from '../color'
-import { defineComponent, shallowRef, watch } from 'vue'
+import { defineComponent, shallowRef, toRaw, watch } from 'vue'
 import Input from '../../input/Input'
 import { toHexFormat } from '../color'
 import { generateColor } from '../util'
@@ -37,15 +37,18 @@ export default defineComponent<ColorHexInputProps>(
       }
     }
 
-    return () => (
-      <Input
-        class={`${props.prefixCls}-hex-input`}
-        value={hexValue.value}
-        prefix="#"
-        onChange={handleHexChange}
-        size="small"
-      />
-    )
+    return () => {
+      const rawProps = toRaw(props)
+      return (
+        <Input
+          class={`${rawProps.prefixCls}-hex-input`}
+          value={hexValue.value}
+          prefix="#"
+          onChange={handleHexChange}
+          size="small"
+        />
+      )
+    }
   },
   {
     name: 'ColorHexInput',

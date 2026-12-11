@@ -4,7 +4,7 @@ import type { ProgressProps, ProgressSemanticClassNames, ProgressSemanticStyles 
 import { Circle as VCCircle } from '@v-c/progress'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import Tooltip from '../tooltip'
@@ -66,6 +66,7 @@ const Circle = defineComponent<
       }
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         trailColor,
         railColor,
@@ -76,10 +77,10 @@ const Circle = defineComponent<
         styles,
         strokeLinecap,
         steps,
-      } = props
+      } = rawProps
       const mergedRailColor = railColor ?? trailColor
       const [width, height] = getSize(size.value, 'circle')
-      let strokeWidth = props?.strokeWidth
+      let strokeWidth = rawProps?.strokeWidth
       if (strokeWidth === undefined) {
         strokeWidth = Math.max(getMinPercent(width), 6)
       }
@@ -91,8 +92,8 @@ const Circle = defineComponent<
 
       // using className to style stroke color
       const isGradient = Object.prototype.toString.call(customStrokeColor) === '[object Object]'
-      const strokeColor = getStrokeColor({ success, strokeColor: props.strokeColor })
-      const percentArray = getPercentage(props)
+      const strokeColor = getStrokeColor({ success, strokeColor: rawProps.strokeColor })
+      const percentArray = getPercentage(rawProps)
 
       const wrapperClassName = clsx(
         `${prefixCls}-body`,

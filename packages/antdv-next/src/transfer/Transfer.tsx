@@ -11,7 +11,7 @@ import type {
 } from './interface'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useMultipleSelect, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -480,6 +480,7 @@ const Transfer = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const mergedClassName = clsx(
         prefixCls.value,
@@ -515,7 +516,7 @@ const Transfer = defineComponent<
             styles={mergeSideStyles('source')}
             titleText={leftTitle}
             dataSource={leftDataSource.value as any}
-            filterOption={props.filterOption}
+            filterOption={rawProps.filterOption}
             checkedKeys={sourceSelectedKeys.value}
             handleFilter={leftFilter}
             handleClear={handleLeftClear}
@@ -523,7 +524,7 @@ const Transfer = defineComponent<
             onItemSelectAll={onLeftItemSelectAll as any}
             render={mergedRender.value}
             labelRender={mergedLabelRender.value}
-            showSearch={props.showSearch}
+            showSearch={rawProps.showSearch}
             renderList={renderList.value}
             footer={mergedFooter.value as any}
             onScroll={handleLeftScroll}
@@ -543,12 +544,12 @@ const Transfer = defineComponent<
             actions={mergedActions.value}
             moveToLeft={moveToLeft}
             style={{
-              ...props.operationStyle,
+              ...rawProps.operationStyle,
               ...mergedStyles.value.actions,
             }}
             disabled={mergedDisabled.value}
             direction={direction.value}
-            oneWay={props.oneWay}
+            oneWay={rawProps.oneWay}
           />
           <Section
             prefixCls={prefixCls.value}
@@ -557,7 +558,7 @@ const Transfer = defineComponent<
             styles={mergeSideStyles('target')}
             titleText={rightTitle}
             dataSource={rightDataSource.value as any}
-            filterOption={props.filterOption}
+            filterOption={rawProps.filterOption}
             checkedKeys={targetSelectedKeys.value}
             handleFilter={rightFilter}
             handleClear={handleRightClear}
@@ -566,7 +567,7 @@ const Transfer = defineComponent<
             onItemRemove={onRightItemRemove}
             render={mergedRender.value}
             labelRender={mergedLabelRender.value}
-            showSearch={props.showSearch}
+            showSearch={rawProps.showSearch}
             renderList={renderList.value}
             footer={mergedFooter.value as any}
             onScroll={handleRightScroll}
@@ -574,7 +575,7 @@ const Transfer = defineComponent<
             direction="right"
             showSelectAll={mergedShowSelectAll.value}
             selectAllLabel={mergedSelectAllLabels.value[1]}
-            showRemove={props.oneWay}
+            showRemove={rawProps.oneWay}
             pagination={mergedPagination.value as any}
             selectionsIcon={mergedSelectionsIcon.value}
             {...listLocale.value}

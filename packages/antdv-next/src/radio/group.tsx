@@ -10,7 +10,7 @@ import type {
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, ref, toRef, useId, watch } from 'vue'
+import { computed, defineComponent, ref, toRaw, toRef, useId, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useOrientation, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { checkRenderNode } from '../_util/vueNode.ts'
@@ -132,7 +132,8 @@ const RadioGroup = defineComponent<
     useRadioGroupContextProvider(memoizedValue)
 
     return () => {
-      const { buttonStyle, block, rootClass, id, options, disabled } = props
+      const rawProps = toRaw(props)
+      const { buttonStyle, block, rootClass, id, options, disabled } = rawProps
       const children = checkRenderNode(filterEmpty(slots?.default?.() ?? []))
       const { className, restAttrs, style } = getAttrStyleAndClass(attrs)
 
@@ -154,7 +155,7 @@ const RadioGroup = defineComponent<
       )
       let childrenToRender: any = children
 
-      const labelRender = slots?.labelRender ?? props?.labelRender
+      const labelRender = slots?.labelRender ?? rawProps?.labelRender
       // If exists options, render options
       if (options && options.length) {
         childrenToRender = options.map((option, index) => {

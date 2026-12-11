@@ -4,7 +4,7 @@ import type { SubMenuType } from './interface.ts'
 import { useFullPath, SubMenu as VcSubMenu } from '@v-c/menu'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, createVNode, defineComponent, isVNode, Text } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, Text, toRaw } from 'vue'
 import { pureAttrs, useZIndex } from '../_util/hooks'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import { useMenuContext, useMenuContextProvider } from './MenuContext.tsx'
@@ -41,12 +41,13 @@ const SubMenu = defineComponent<
     // ============================ zIndex ============================
     const [zIndex] = useZIndex('Menu')
     return () => {
-      const { popupClassName, theme: customTheme } = props
+      const rawProps = toRaw(props)
+      const { popupClassName, theme: customTheme } = rawProps
 
       const { inlineCollapsed, prefixCls, theme: contextTheme, classes, styles = {} as any } = menuContext.value
       let titleNode: any
-      const title = getSlotPropsFnRun(slots, props, 'title')
-      const icon = getSlotPropsFnRun(slots, props, 'icon')
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
       const titleText = isVNode(title) && title.type === Text ? title.children : title
       if (!icon) {
         titleNode = inlineCollapsed && !parentPath.value?.length && typeof titleText === 'string' && titleText
@@ -74,7 +75,7 @@ const SubMenu = defineComponent<
       return (
         <VcSubMenu
           {...pureAttrs(attrs)}
-          {...omit(props, ['icon'])}
+          {...omit(rawProps, ['icon'])}
           title={titleNode}
           classes={{
             list: classes?.subMenu?.list,
@@ -89,7 +90,7 @@ const SubMenu = defineComponent<
           }
           popupStyle={{
             zIndex: zIndex.value,
-            ...props?.popupStyle,
+            ...rawProps?.popupStyle,
             ...styles?.popup?.root,
           }}
         >

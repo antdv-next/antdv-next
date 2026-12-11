@@ -6,7 +6,7 @@ import SlickCarousel from '@v-c/slick'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, onMounted, shallowRef, watch } from 'vue'
+import { computed, defineComponent, onMounted, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -213,6 +213,7 @@ const Carousel = defineComponent<
       },
     }
     return () => {
+      const rawProps = toRaw(props)
       const {
         dots,
         rootClass,
@@ -222,8 +223,8 @@ const Carousel = defineComponent<
         arrows,
         draggable,
         waitForAnimate,
-      } = props
-      const otherProps = omit(props, omitKeys)
+      } = rawProps
+      const otherProps = omit(rawProps, omitKeys)
       const enableDots = !!dots
       const dsClass = clsx(
         dotsClass,
@@ -270,8 +271,8 @@ const Carousel = defineComponent<
         count.value = childNodes.length
       }
 
-      const prevArrow = getSlotPropsFnRun(slots, props, 'prevArrow')
-      const nextArrow = getSlotPropsFnRun(slots, props, 'nextArrow')
+      const prevArrow = getSlotPropsFnRun(slots, rawProps, 'prevArrow')
+      const nextArrow = getSlotPropsFnRun(slots, rawProps, 'nextArrow')
       return (
         <div ref={nativeElementRef} {...omit(restAttrs, ignoredAttrKeys)} class={className} id={id} style={dotDurationStyle}>
           <SlickCarousel

@@ -1,5 +1,5 @@
 import { clsx } from '@v-c/util'
-import { defineComponent, shallowRef } from 'vue'
+import { defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { useBaseConfig } from '../config-provider/context.ts'
 
@@ -26,10 +26,11 @@ const CardGrid = defineComponent<CardGridProps>(
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const prefix = `${prefixCls.value}-grid`
       const { className, restAttrs, style } = getAttrStyleAndClass(attrs)
       const classString = clsx(prefix, className, {
-        [`${prefix}-hoverable`]: props.hoverable,
+        [`${prefix}-hoverable`]: rawProps.hoverable,
       })
       return (
         <div ref={nativeElementRef} {...restAttrs} class={classString} style={style}>

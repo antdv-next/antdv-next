@@ -2,7 +2,7 @@ import type { SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type.ts'
 import type { ProgressProps, ProgressSemanticClassNames, ProgressSemanticStyles } from './progress'
 import { clsx } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { getSize } from './utils.ts'
 
 export interface ProgressStepsProps extends Omit<ProgressProps, 'classes' | 'styles'> {
@@ -27,6 +27,7 @@ const Steps = defineComponent<
 >(
   (props, { slots }) => {
     return () => {
+      const rawProps = toRaw(props)
       const {
         classes,
         styles,
@@ -39,7 +40,7 @@ const Steps = defineComponent<
         railColor,
         trailColor,
         prefixCls,
-      } = props
+      } = rawProps
 
       const current = rounding(steps * (percent / 100))
       const stepWidth = size === 'small' ? 2 : 14

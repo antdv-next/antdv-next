@@ -10,7 +10,7 @@ import type {
 } from './interface'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import genPurePanel from '../_util/PurePanel.tsx'
@@ -277,6 +277,7 @@ const ColorPicker = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         rootClass,
         trigger,
@@ -284,11 +285,11 @@ const ColorPicker = defineComponent<
         getPopupContainer,
         autoAdjustOverflow,
         destroyOnHidden,
-      } = props
-      const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, props as any)
+      } = rawProps
+      const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, rawProps as any)
       const children = filterEmpty(slots?.default?.() ?? [])
-      const showText = slots?.showText ?? props?.showText
-      const panelRender = slots?.panelRender ?? props?.panelRender
+      const showText = slots?.showText ?? rawProps?.showText
+      const panelRender = slots?.panelRender ?? rawProps?.panelRender
       const rtlCls = {
         [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
       }

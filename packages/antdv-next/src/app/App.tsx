@@ -2,7 +2,7 @@ import type { App as AppVue } from 'vue'
 import type { ComponentBaseProps } from '../config-provider/context'
 import type { AppConfig } from './context'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, Fragment } from 'vue'
+import { computed, defineComponent, Fragment, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { devUseWarning } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -55,7 +55,8 @@ const App = defineComponent<AppProps>(
     })
 
     return () => {
-      const { rootClass } = props
+      const rawProps = toRaw(props)
+      const { rootClass } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const hasRootProps = Boolean(
         className || rootClass || style || contextClassName.value || contextStyle.value,
@@ -70,7 +71,7 @@ const App = defineComponent<AppProps>(
           [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
         },
       )
-      const { component = 'div' } = props
+      const { component = 'div' } = rawProps
 
       // https://github.com/ant-design/ant-design/issues/48802#issuecomment-2097813526
       // https://github.com/ant-design/ant-design/issues/58876

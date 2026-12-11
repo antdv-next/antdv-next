@@ -8,7 +8,7 @@ import type { GenericTimePickerProps, PickerProps } from './interface'
 import Picker from '@v-c/picker'
 import { clsx, merge } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { ContextIsolator } from '../../_util/ContextIsolator'
 import fallbackProp from '../../_util/fallbackProp'
 import { getAttrStyleAndClass, useScopeIdOnElement, useZIndex } from '../../_util/hooks'
@@ -283,6 +283,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
         })
 
         return () => {
+          const rawProps = toRaw(props)
           const {
             placeholder,
             components,
@@ -308,9 +309,9 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
             autoComplete,
             autocomplete,
             ...restProps
-          } = props as P
+          } = rawProps as P
 
-          const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
+          const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, rawProps)
 
           const customSuffix = getSlotPropsFnRun(slots, { suffix }, 'suffix', false)
           const customSuffixIcon = getSlotPropsFnRun(slots, { suffixIcon }, 'suffixIcon', false)
@@ -319,7 +320,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
           const [mergedAllowClear, removeIcon] = useIcons({
             allowClear,
             clearIcon,
-            removeIcon: props.removeIcon,
+            removeIcon: rawProps.removeIcon,
           }, prefixCls.value, {
             allowClear: contextAllowClear?.value,
             clearIcon: contextClearIcon?.value,
@@ -354,30 +355,30 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
             ...style,
           }
 
-          const cellRender = slots.cellRender || (props as any).cellRender
+          const cellRender = slots.cellRender || (rawProps as any).cellRender
             ? (current: AnyObject, info: any) => resolveRender('cellRender', [current, info], { current, info })
             : undefined
 
-          const dateRender = slots.dateRender || (props as any).dateRender
+          const dateRender = slots.dateRender || (rawProps as any).dateRender
             ? (date: AnyObject, today: AnyObject) => resolveRender('dateRender', [date, today], { date, today })
             : undefined
 
-          const monthCellRender = slots.monthCellRender || (props as any).monthCellRender
+          const monthCellRender = slots.monthCellRender || (rawProps as any).monthCellRender
             ? (date: AnyObject, localeInfo: any) => resolveRender('monthCellRender', [date, localeInfo], {
                 date,
                 locale: localeInfo,
               })
             : undefined
 
-          const renderExtraFooter = slots.renderExtraFooter || (props as any).renderExtraFooter
+          const renderExtraFooter = slots.renderExtraFooter || (rawProps as any).renderExtraFooter
             ? (mode: PanelMode) => resolveRender('renderExtraFooter', [mode], mode)
             : undefined
 
-          const panelRender = slots.panelRender || (props as any).panelRender
+          const panelRender = slots.panelRender || (rawProps as any).panelRender
             ? (panel: VcVueNode) => resolveRender('panelRender', [panel], panel)
             : undefined
 
-          const inputRender = slots.inputRender || (props as any).inputRender
+          const inputRender = slots.inputRender || (rawProps as any).inputRender
             ? (inputProps: Record<string, any>) => resolveRender('inputRender', [inputProps], inputProps)
             : undefined
           return (

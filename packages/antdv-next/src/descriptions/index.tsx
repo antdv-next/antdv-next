@@ -8,7 +8,7 @@ import type { SizeType } from '../config-provider/SizeContext.tsx'
 import type { DescriptionsItemProps } from './Item.tsx'
 import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import {
 
   useMergeSemantic,
@@ -207,13 +207,14 @@ const Descriptions = defineComponent<
     })
 
     return () => {
-      const { bordered, rootClass, colon, layout } = props
-      const title = getSlotPropsFnRun(slots, props, 'title')
-      const extra = getSlotPropsFnRun(slots, props, 'extra')
+      const rawProps = toRaw(props)
+      const { bordered, rootClass, colon, layout } = rawProps
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
       const hasTitle = isRenderable(title)
       const hasExtra = isRenderable(extra)
-      const labelRender = slots?.labelRender ?? props?.labelRender
-      const contentRender = slots?.contentRender ?? props?.contentRender
+      const labelRender = slots?.labelRender ?? rawProps?.labelRender
+      const contentRender = slots?.contentRender ?? rawProps?.contentRender
       return (
         <div
           ref={nativeElementRef}
@@ -232,7 +233,7 @@ const Descriptions = defineComponent<
             hashId.value,
             cssVarCls.value,
           )}
-          id={props.id}
+          id={rawProps.id}
           style={[mergedStyles.value.root, (attrs as any).style]}
           {...omit(attrs, ['class', 'style'])}
         >

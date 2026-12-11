@@ -7,7 +7,7 @@ import Dialog from '@v-c/dialog'
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergedMask, useMergeSemantic, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable.tsx'
@@ -259,6 +259,7 @@ const Modal = defineComponent<
       }
     }
     return () => {
+      const rawProps = toRaw(props)
       const {
         wrapClassName,
         centered,
@@ -267,7 +268,7 @@ const Modal = defineComponent<
         destroyOnHidden,
         destroyOnClose,
         getContainer: customizeGetContainer,
-      } = props
+      } = rawProps
       const { className, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
       const wrapClassNameExtended = clsx(wrapClassName, {
         [`${prefixCls.value}-centered`]: centered ?? contextCentered.value,
@@ -295,18 +296,18 @@ const Modal = defineComponent<
           )
         : undefined
 
-      const mergedOkButtonProps = { ...contextOkButtonProps.value, ...props.okButtonProps }
-      const mergedCancelButtonProps = { ...contextCancelButtonProps.value, ...props.cancelButtonProps }
+      const mergedOkButtonProps = { ...contextOkButtonProps.value, ...rawProps.okButtonProps }
+      const mergedCancelButtonProps = { ...contextCancelButtonProps.value, ...rawProps.cancelButtonProps }
 
-      const footer = slots?.footer ?? props?.footer
-      const okText = slots?.okText ?? props?.okText
-      const cancelText = slots?.cancelText ?? props?.cancelText
+      const footer = slots?.footer ?? rawProps?.footer
+      const okText = slots?.okText ?? rawProps?.okText
+      const cancelText = slots?.cancelText ?? rawProps?.cancelText
 
-      const dialogFooter = props.footer !== null && !loading
+      const dialogFooter = rawProps.footer !== null && !loading
         ? (
             <Footer
               confirmLoading={confirmLoading}
-              okType={props.okType}
+              okType={rawProps.okType}
               okText={okText}
               cancelText={cancelText}
               okButtonProps={mergedOkButtonProps}
@@ -318,7 +319,7 @@ const Modal = defineComponent<
           )
         : null
 
-      const restProps = omit(props as any, [
+      const restProps = omit(rawProps as any, [
         'open',
         'prefixCls',
         'rootClass',
@@ -349,7 +350,7 @@ const Modal = defineComponent<
         '_renderSemanticContent',
       ] as any)
 
-      const { _semanticOmit, _renderSemanticContent } = props as InternalModalProps
+      const { _semanticOmit, _renderSemanticContent } = rawProps as InternalModalProps
       const dialogClassNames = (
         _semanticOmit ? omit(mergedClassNames.value, _semanticOmit as any[]) : mergedClassNames.value
       ) as typeof mergedClassNames.value
@@ -365,7 +366,7 @@ const Modal = defineComponent<
           })
         : slots.default?.()
 
-      const titleNode = getSlotPropsFnRun(slots, props, 'title')
+      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
       const mergedClassName = clsx(hashId.value, contextClassName.value, className)
       const mergedRootClassName = clsx(
         hashId.value,

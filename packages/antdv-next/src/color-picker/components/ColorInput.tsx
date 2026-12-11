@@ -1,7 +1,7 @@
 import type { EmptyEmit } from '../../_util/type.ts'
 import type { AggregationColor } from '../color'
 import type { ColorFormatType } from '../interface'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import Select from '../../select'
 import { FORMAT_HEX, FORMAT_HSB, FORMAT_RGB } from '../interface'
 import ColorAlphaInput from './ColorAlphaInput'
@@ -58,11 +58,12 @@ export default defineComponent<
     })
 
     return () => {
-      const prefixCls = props.prefixCls
+      const rawProps = toRaw(props)
+      const prefixCls = rawProps.prefixCls
 
       return (
         <div class={`${prefixCls}-input-container`}>
-          {!props.disabledFormat && (
+          {!rawProps.disabledFormat && (
             <Select
               value={colorFormat.value}
               variant="borderless"
@@ -78,8 +79,8 @@ export default defineComponent<
           <div class={`${prefixCls}-input`}>
             {steppersNode.value}
           </div>
-          {!props.disabledAlpha && (
-            <ColorAlphaInput prefixCls={prefixCls} value={props.value} onChange={props.onChange} />
+          {!rawProps.disabledAlpha && (
+            <ColorAlphaInput prefixCls={prefixCls} value={rawProps.value} onChange={rawProps.onChange} />
           )}
         </div>
       )

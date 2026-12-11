@@ -1,6 +1,6 @@
 import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 
 type WidthUnit = number | string
 
@@ -30,7 +30,8 @@ const defaults = {
 const Paragraph = defineComponent<SkeletonParagraphProps>(
   (props = defaults, { attrs }) => {
     return () => {
-      const { prefixCls, rootClass, rows = 0 } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, rootClass, rows = 0 } = rawProps
       const rowList = Array.from({ length: rows }).map((_, index) => (
         <li key={index} style={{ width: getWidth(index, props) }} />
       ))

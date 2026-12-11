@@ -2,7 +2,7 @@ import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { EmptyEmit, VueNode } from '../_util/type.ts'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -84,6 +84,7 @@ const CardMeta = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const rootClassNames = clsx(
         metaPrefixCls.value,
@@ -103,9 +104,9 @@ const CardMeta = defineComponent<
       const descriptionClassNames = clsx(`${metaPrefixCls.value}-description`, mergedClassNames.value?.description)
 
       const sectionClassNames = clsx(`${metaPrefixCls.value}-section`, mergedClassNames.value?.section)
-      const avatar = getSlotPropsFnRun(slots, props, 'avatar')
-      const title = getSlotPropsFnRun(slots, props, 'title')
-      const description = getSlotPropsFnRun(slots, props, 'description')
+      const avatar = getSlotPropsFnRun(slots, rawProps, 'avatar')
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const description = getSlotPropsFnRun(slots, rawProps, 'description')
       const avatarDom = isRenderable(avatar)
         ? (
             <div class={avatarClassNames} style={mergedStyles.value.avatar}>{avatar}</div>

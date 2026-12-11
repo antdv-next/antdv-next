@@ -2,7 +2,7 @@ import type { CSSProperties, SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type.ts'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { cloneVNode, computed, defineComponent } from 'vue'
+import { cloneVNode, computed, defineComponent, toRaw } from 'vue'
 import { useConfig } from '../config-provider/context.ts'
 import SingleNumber from './SingleNumber.tsx'
 
@@ -29,7 +29,8 @@ export default defineComponent<
     const prefixCls = computed(() => configContext.value.getPrefixCls('scroll-number', props.prefixCls))
 
     return () => {
-      const { component = 'sup', count, show, title } = props
+      const rawProps = toRaw(props)
+      const { component = 'sup', count, show, title } = rawProps
       const { class: attrClass, style: attrStyle, ...restAttrs } = attrs as any
       const children = filterEmpty(slots.default?.() ?? [])
 

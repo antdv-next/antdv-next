@@ -8,7 +8,7 @@ import { useUnstableProvider } from '@v-c/steps/dist/UnstableContext.js'
 import { classNames as clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, ref, toRef, toRefs } from 'vue'
+import { computed, defineComponent, ref, toRaw, toRef, toRefs } from 'vue'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import isNonNullable from '../_util/isNonNullable.ts'
 import { toPropsRefs } from '../_util/tools'
@@ -229,7 +229,8 @@ const Timeline = defineComponent<
     )
 
     return () => {
-      const { titleSpan } = props
+      const rawProps = toRaw(props)
+      const { titleSpan } = rawProps
 
       // ==================== Styles ======================
       const stepStyle: CSSProperties = {}
@@ -246,7 +247,7 @@ const Timeline = defineComponent<
       return (
         <Steps
           {...omit(attrs, ['class', 'style'])}
-          {...omit(props, ['items', 'prefixCls', 'titleSpan', 'mode', 'reverse', 'pending', 'pendingDot', 'dotRender', 'labelRender', 'contentRender'])}
+          {...omit(rawProps, ['items', 'prefixCls', 'titleSpan', 'mode', 'reverse', 'pending', 'pendingDot', 'dotRender', 'labelRender', 'contentRender'])}
           class={clsx(
             contextClassName.value,
             timeline.value?.class,

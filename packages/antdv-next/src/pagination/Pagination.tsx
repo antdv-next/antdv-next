@@ -13,7 +13,7 @@ import VcPagination from '@v-c/pagination'
 import enUS from '@v-c/pagination/locale/en_US'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, h } from 'vue'
+import { computed, defineComponent, h, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useScopeIdAttrs, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
@@ -261,7 +261,8 @@ const Pagination = defineComponent<
     }
 
     return () => {
-      const { rootClass, align } = props
+      const rawProps = toRaw(props)
+      const { rootClass, align } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
       const extendedClassName = clsx(
@@ -287,7 +288,7 @@ const Pagination = defineComponent<
         ...style,
       }
 
-      const restProps = omit(props, omitKeys)
+      const restProps = omit(rawProps, omitKeys)
 
       return (
         <>

@@ -5,7 +5,7 @@ import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { FormatConfig, valueType } from './utils.ts'
 import { classNames } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import {
 
   useMergeSemantic,
@@ -140,6 +140,7 @@ const Statistic = defineComponent<
       emit('mouseleave', e)
     }
     return () => {
+      const rawProps = toRaw(props)
       const {
         decimalSeparator,
         groupSeparator,
@@ -150,10 +151,10 @@ const Statistic = defineComponent<
         loading,
         valueStyle,
         valueRender,
-      } = props
-      const title = getSlotPropsFnRun(slots, props, 'title')
-      const prefix = getSlotPropsFnRun(slots, props, 'prefix')
-      const suffix = getSlotPropsFnRun(slots, props, 'suffix')
+      } = rawProps
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const prefix = getSlotPropsFnRun(slots, rawProps, 'prefix')
+      const suffix = getSlotPropsFnRun(slots, rawProps, 'suffix')
       const mergedFormatter: StatisticProps['formatter'] = slots.formatter
         ? (v: valueType) => getSlotPropsFnRun(slots, {}, 'formatter', true, { value: v })
         : formatter

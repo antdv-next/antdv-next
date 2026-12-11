@@ -879,13 +879,14 @@ const InternalForm = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       currentModel = model.value
-      currentClearOnDestroy = props.clearOnDestroy
+      currentClearOnDestroy = rawProps.clearOnDestroy
       const {
         layout,
         rootClass,
         name,
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const formClassName = clsx(
         prefixCls.value,

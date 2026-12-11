@@ -3,7 +3,7 @@ import type { ComponentBaseProps, DirectionType } from '../config-provider/conte
 import type { SizeType } from '../config-provider/SizeContext'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, inject, provide, ref, shallowRef, toRefs } from 'vue'
+import { computed, defineComponent, inject, provide, ref, shallowRef, toRaw, toRefs } from 'vue'
 import { useOrientation } from '../_util/hooks/useOrientation.ts'
 import { useConfig } from '../config-provider/context.ts'
 import { useSize } from '../config-provider/hooks/useSize.ts'
@@ -96,7 +96,8 @@ const Compact = defineComponent<SpaceCompactProps>(
     })
 
     return () => {
-      const { rootClass, block } = props
+      const rawProps = toRaw(props)
+      const { rootClass, block } = rawProps
 
       const directionConfig = configContext.value?.direction
       const clx = classNames(

@@ -6,7 +6,7 @@ import type { FormLabelAlign } from './interface'
 import { QuestionCircleOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import convertToTooltipProps from '../_util/convertToTooltipProps.ts'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
@@ -45,6 +45,7 @@ const FormItemLabel = defineComponent<
     const [formLocale] = useLocale('Form')
     const formContext = useFormContext()
     return () => {
+      const rawProps = toRaw(props)
       const {
         labelCol,
         labelAlign,
@@ -55,7 +56,7 @@ const FormItemLabel = defineComponent<
         tooltip,
         requiredMark,
         htmlFor,
-      } = props
+      } = rawProps
       const {
         labelAlign: contextLabelAlign,
         labelCol: contextLabelCol,
@@ -65,7 +66,7 @@ const FormItemLabel = defineComponent<
         styles: contextStyles,
         tooltip: contextTooltip,
       } = formContext.value
-      const label = getSlotPropsFnRun(slots, props, 'label')
+      const label = getSlotPropsFnRun(slots, rawProps, 'label')
       if (!isRenderable(label)) {
         return null
       }

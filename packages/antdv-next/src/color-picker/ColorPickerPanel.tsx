@@ -1,7 +1,7 @@
 import type { EmptyEmit } from '../_util/type.ts'
 import type { AggregationColor } from './color'
 import type { ColorFormatType, ColorPickerProps, ModeType } from './interface'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import Divider from '../divider'
 import PanelPicker from './components/PanelPicker'
 import PanelPresets from './components/PanelPresets'
@@ -44,10 +44,11 @@ export default defineComponent<
     usePanelPresetsProvider(computed(() => props as any))
     usePanelPickerProvider(computed(() => props as any))
     return () => {
+      const rawProps = toRaw(props)
       return (
         <div class={colorPickerPanelPrefix}>
-          {typeof props.panelRender === 'function'
-            ? props.panelRender({
+          {typeof rawProps.panelRender === 'function'
+            ? rawProps.panelRender({
                 panel: innerPanel(),
                 extra: { components: {
                   Picker: PanelPicker,

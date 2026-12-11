@@ -7,7 +7,7 @@ import {
   MinusSquareOutlined,
   PlusSquareOutlined,
 } from '@antdv-next/icons'
-import { createVNode, defineComponent, isVNode } from 'vue'
+import { createVNode, defineComponent, isVNode, toRaw } from 'vue'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
 
 interface SwitcherIconProps {
@@ -21,8 +21,9 @@ interface SwitcherIconProps {
 const SwitcherIconCom = defineComponent<SwitcherIconProps>(
   (props, { slots }) => {
     return () => {
-      const { prefixCls, switcherIcon, treeNodeProps, showLine } = props
-      const switcherLoadingIcon = getSlotPropsFnRun(slots, props, 'switcherLoadingIcon')
+      const rawProps = toRaw(props)
+      const { prefixCls, switcherIcon, treeNodeProps, showLine } = rawProps
+      const switcherLoadingIcon = getSlotPropsFnRun(slots, rawProps, 'switcherLoadingIcon')
       const { isLeaf, expanded, loading } = treeNodeProps
       if (loading) {
         if (isVNode(switcherLoadingIcon)) {

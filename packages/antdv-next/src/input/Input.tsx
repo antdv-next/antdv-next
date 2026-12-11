@@ -9,7 +9,7 @@ import type { SizeType } from '../config-provider/SizeContext'
 import VcInput from '@v-c/input'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import {
   getAttrStyleAndClass,
@@ -317,14 +317,15 @@ const InternalInput = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs, {
         omit: ['onCompositionStart', 'onCompositionEnd', 'class'],
       })
 
-      const prefixNode = getSlotPropsFnRun(slots, props, 'prefix')
-      const suffixSlotNode = getSlotPropsFnRun(slots, props, 'suffix')
-      const addonBeforeNode = getSlotPropsFnRun(slots, props, 'addonBefore')
-      const addonAfterNode = getSlotPropsFnRun(slots, props, 'addonAfter')
+      const prefixNode = getSlotPropsFnRun(slots, rawProps, 'prefix')
+      const suffixSlotNode = getSlotPropsFnRun(slots, rawProps, 'suffix')
+      const addonBeforeNode = getSlotPropsFnRun(slots, rawProps, 'addonBefore')
+      const addonAfterNode = getSlotPropsFnRun(slots, rawProps, 'addonAfter')
 
       const mergedSuffix = (hasFeedback.value || suffixSlotNode)
         ? (
@@ -346,7 +347,7 @@ const InternalInput = defineComponent<
         )
       }
 
-      const restProps = omit(props, omitKeys)
+      const restProps = omit(rawProps, omitKeys)
 
       const classesValue = clsx(
         contextClassName.value,
@@ -413,8 +414,8 @@ const InternalInput = defineComponent<
         <VcInput
           {...restAttrs}
           {...restProps}
-          maxLength={props.maxlength}
-          readOnly={props.readonly}
+          maxLength={rawProps.maxlength}
+          readOnly={rawProps.readonly}
           ref={inputRef as any}
           prefixCls={prefixCls.value}
           class={classesValue}
@@ -441,8 +442,8 @@ const InternalInput = defineComponent<
           onKeyUp={handleKeyUp}
           onCompositionStart={handleCompositionStart}
           onCompositionEnd={handleCompositionEnd}
-          dataAttrs={props.dataAttrs}
-          components={props.components}
+          dataAttrs={rawProps.dataAttrs}
+          components={rawProps.components}
           v-slots={{
             clearIcon: slots.clearIcon,
           }}

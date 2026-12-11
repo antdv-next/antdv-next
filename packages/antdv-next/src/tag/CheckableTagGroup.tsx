@@ -3,7 +3,7 @@ import type { SemanticClassNames, SemanticStyles } from '../_util/hooks'
 import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { clsx } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
@@ -117,7 +117,8 @@ const CheckableTagGroup = defineComponent<
     nativeElement: divRef,
   })
   return () => {
-    const { rootClass, disabled, id, multiple } = props
+    const rawProps = toRaw(props)
+    const { rootClass, disabled, id, multiple } = rawProps
     // ================================ ARIA ================================
     const ariaProps = pickAttrs(attrs, {
       aria: true,

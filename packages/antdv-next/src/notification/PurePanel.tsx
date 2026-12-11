@@ -9,7 +9,7 @@ import { CheckCircleFilled, CloseCircleFilled, CloseOutlined, ExclamationCircleF
 import { Notification } from '@v-c/notification'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, createVNode, defineComponent } from 'vue'
+import { computed, createVNode, defineComponent, toRaw } from 'vue'
 import {
   pureAttrs,
   useMergeSemantic,
@@ -88,6 +88,7 @@ const defaults = {
 export const PureContent = defineComponent<PureContentProps>(
   (props = defaults) => {
     return () => {
+      const rawProps = toRaw(props)
       const {
         prefixCls,
         icon,
@@ -98,7 +99,7 @@ export const PureContent = defineComponent<PureContentProps>(
         role = 'alert',
         styles,
         classes: pureContentCls,
-      } = props
+      } = rawProps
       let iconNode: any
       if (isRenderable(icon)) {
         iconNode = (
@@ -243,23 +244,24 @@ const PurePanel = defineComponent<PurePanelProps>(
         : false
     })
     return () => {
+      const rawProps = toRaw(props)
       const noticePrefixCls = `${prefixCls.value}-notice`
       const notificationClassName = (attrs as any).class
       const style = (attrs as any).style
-      const restProps = omit(props, omitKeys as any)
+      const restProps = omit(rawProps, omitKeys as any)
       // slot > prop > null
-      const actions = getSlotPropsFnRun(slots, props, 'actions')
-      const titleNode = getSlotPropsFnRun(slots, props, 'title')
-      const descriptionNode = getSlotPropsFnRun(slots, props, 'description')
-      const slotIcon = getSlotPropsFnRun(slots, props, 'icon')
+      const actions = getSlotPropsFnRun(slots, rawProps, 'actions')
+      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
+      const descriptionNode = getSlotPropsFnRun(slots, rawProps, 'description')
+      const slotIcon = getSlotPropsFnRun(slots, rawProps, 'icon')
       const mergedNcs = mergedClassNames.value as PureContentProps['classes']
       const mergedNss = mergedStyles.value as PureContentProps['styles']
       const { root: rootClassName, ...contentClassNames } = mergedNcs
       const { root: rootStyle, ...contentStyles } = mergedNss
-      const mergedIcon = slotIcon ?? props.icon
-      const iconNode = resolveIconNode(mergedIcon, props.type)
+      const mergedIcon = slotIcon ?? rawProps.icon
+      const iconNode = resolveIconNode(mergedIcon, rawProps.type)
       const iconWrapperClass = clsx(
-        getIconWrapperClassName(noticePrefixCls, props.type, mergedIcon),
+        getIconWrapperClassName(noticePrefixCls, rawProps.type, mergedIcon),
         mergedNcs?.icon,
       )
       return (
@@ -285,7 +287,7 @@ const PurePanel = defineComponent<PurePanelProps>(
             prefixCls={prefixCls.value}
             duration={null}
             closable={mergedClosable.value}
-            role={props.role}
+            role={rawProps.role}
             class={clsx(
               notificationClassName,
               contextClassName.value,

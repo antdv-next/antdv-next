@@ -8,7 +8,7 @@ import type { FocusableConfig, OmitFocusType } from './useFocusable.ts'
 import VcDrawer from '@v-c/drawer'
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, shallowRef, useId } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, useId } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergedMask, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
@@ -226,6 +226,7 @@ const Drawer = defineComponent<
       useToProps(mergedProps),
     )
     return () => {
+      const rawProps = toRaw(props)
       const {
         rootClass,
         maskStyle,
@@ -242,7 +243,7 @@ const Drawer = defineComponent<
         destroyOnHidden,
         size,
         ...rest
-      } = props
+      } = rawProps
       const { className, restAttrs } = getAttrStyleAndClass(attrs)
       // =========================== Motion ===========================
       const maskMotion: CSSMotionProps = {
@@ -373,11 +374,12 @@ export const PurePanel = defineComponent<Omit<DrawerPanelProps, 'prefixCls'> & P
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const { restAttrs, className, style } = getAttrStyleAndClass(attrs)
       const {
         placement = 'right',
         ...restProps
-      } = props
+      } = rawProps
       const cls = clsx(
         prefixCls.value,
         `${prefixCls.value}-pure`,

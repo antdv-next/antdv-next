@@ -3,7 +3,7 @@ import type { EmptyEmit } from '../_util/type.ts'
 import type { DescriptionsContextProps } from './DescriptionsContext.ts'
 import type { InternalDescriptionsItemType, RenderDescriptionsItem } from './index.tsx'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import Cell from './Cell.tsx'
 import { useDescriptionsCtx } from './DescriptionsContext.ts'
@@ -149,7 +149,8 @@ const Row = defineComponent<
   (props) => {
     const descContext = useDescriptionsCtx()
     return () => {
-      const { prefixCls, vertical, row, index, bordered } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, vertical, row, index, bordered } = rawProps
 
       if (vertical) {
         return (
@@ -157,7 +158,7 @@ const Row = defineComponent<
             <tr key={`label-${index}`} class={`${prefixCls}-row`}>
               {renderCells(
                 row,
-                props,
+                rawProps,
                 {
                   component: 'th',
                   type: 'label',
@@ -169,7 +170,7 @@ const Row = defineComponent<
             <tr key={`content-${index}`} class={`${prefixCls}-row`}>
               {renderCells(
                 row,
-                props,
+                rawProps,
                 {
                   component: 'td',
                   type: 'content',
@@ -186,7 +187,7 @@ const Row = defineComponent<
         <tr key={index} class={`${prefixCls}-row`}>
           {renderCells(
             row,
-            props,
+            rawProps,
             {
               component: bordered ? ['th', 'td'] : 'td',
               type: 'item',

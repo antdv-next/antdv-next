@@ -4,7 +4,7 @@ import type { PopoverProps } from '../popover'
 import type { AvatarSize } from './AvatarContext'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, createVNode, defineComponent, isVNode, shallowRef } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
@@ -53,7 +53,8 @@ const AvatarGroup = defineComponent<AvatarGroupProps>(
     })
 
     return () => {
-      const { rootClass, max } = props
+      const rawProps = toRaw(props)
+      const { rootClass, max } = rawProps
       const children = filterEmpty(slots?.default?.() ?? [])
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const cls = clsx(

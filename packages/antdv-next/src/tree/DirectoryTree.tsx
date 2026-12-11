@@ -7,7 +7,7 @@ import { conductExpandParent, convertDataToEntities, convertTreeToData } from '@
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import Tree from './Tree.tsx'
@@ -218,11 +218,12 @@ const DirectoryTree = defineComponent<
       },
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         showIcon = true,
         expandAction = 'click',
         ...otherProps
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
       const connectClassName = clsx(
@@ -301,8 +302,8 @@ const DirectoryTree = defineComponent<
           {...restAttrs}
           {...omit(otherProps, ['prefixCls', 'defaultExpandAll'])}
           {...onAttrs as any}
-          icon={props?.icon ?? getIcon}
-          blockNode={props?.blockNode ?? true}
+          icon={rawProps?.icon ?? getIcon}
+          blockNode={rawProps?.blockNode ?? true}
           showIcon={showIcon}
           expandAction={expandAction}
           prefixCls={prefixCls.value}

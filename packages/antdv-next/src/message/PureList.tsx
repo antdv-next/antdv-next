@@ -7,7 +7,7 @@ import type {
 } from './interface'
 import { NotificationList } from '@v-c/notification'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import { resolveMessageIcon } from './PurePanel'
@@ -48,10 +48,11 @@ const PureList = defineComponent<
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const noticePrefixCls = `${prefixCls.value}-notice`
-      const classes = (props.classes ?? {}) as MessageSemanticClassNames
+      const classes = (rawProps.classes ?? {}) as MessageSemanticClassNames
 
-      const configList = props.items.map((item) => {
+      const configList = rawProps.items.map((item) => {
         const { content, duration, key, type } = item
         const typeIconCls = type ? `${noticePrefixCls}-icon-${type}` : undefined
         return {
@@ -81,7 +82,7 @@ const PureList = defineComponent<
             icon: classes.icon,
             root: classes.root,
           } as any}
-          style={props.style}
+          style={rawProps.style}
           stack={false}
         />
       )

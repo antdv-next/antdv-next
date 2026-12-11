@@ -9,7 +9,7 @@ import VcMenu from '@v-c/menu'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, createVNode, defineComponent, isVNode, shallowRef } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw } from 'vue'
 import { useMergeSemantic, useScopeIdOnElement, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import initCollapseMotion from '../_util/motion.ts'
 import { toPropsRefs } from '../_util/tools.ts'
@@ -347,19 +347,20 @@ const InternalMenu = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const mergedExpandIcon = getMergedExpandIcon()
-      const _getPopupContainer = props?.getPopupContainer ?? getPopupContainer
+      const _getPopupContainer = rawProps?.getPopupContainer ?? getPopupContainer
       const {
         theme,
         overflowedIndicatorPopupClassName,
         rootClass,
-      } = props
-      const passedProps = omit(props, omitPropKeys)
+      } = rawProps
+      const passedProps = omit(rawProps, omitPropKeys)
       const menuClassName = clsx(`${prefixCls.value}-${theme}`, contextClassName.value, (attrs as any).class)
-      const itemIcon = slots?.itemIcon ?? props?.itemIcon
-      const labelRender = slots?.labelRender ?? props?.labelRender
-      const extraRender = slots?.extraRender ?? props?.extraRender
-      const iconRender = slots?.iconRender ?? props?.iconRender
+      const itemIcon = slots?.itemIcon ?? rawProps?.itemIcon
+      const labelRender = slots?.labelRender ?? rawProps?.labelRender
+      const extraRender = slots?.extraRender ?? rawProps?.extraRender
+      const iconRender = slots?.iconRender ?? rawProps?.iconRender
       // ========================= Render ==========================
       return (
         <OverrideProvider value={null}>

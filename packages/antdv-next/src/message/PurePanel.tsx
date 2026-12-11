@@ -11,7 +11,7 @@ import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, InfoCirc
 import { Notification } from '@v-c/notification'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { pureAttrs, useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { toPropsRefs } from '../_util/tools'
@@ -56,7 +56,8 @@ export function resolveMessageIcon(
 export const PureContent = defineComponent<PureContentProps>(
   (props, { slots }) => {
     return () => {
-      const { prefixCls, type, icon } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, type, icon } = rawProps
       const iconNode = resolveMessageIcon(prefixCls, icon, type)
       return (
         <>
@@ -127,10 +128,11 @@ const PurePanel = defineComponent<PurePanelProps>(
     )
 
     return () => {
-      const restProps = omit(props, omitKeys)
+      const rawProps = toRaw(props)
+      const restProps = omit(rawProps, omitKeys)
       const noticePrefixCls = `${prefixCls.value}-notice`
-      const iconNode = resolveMessageIcon(prefixCls.value, props.icon, props.type)
-      const typeIconCls = props.type ? `${noticePrefixCls}-icon-${props.type}` : undefined
+      const iconNode = resolveMessageIcon(prefixCls.value, rawProps.icon, rawProps.type)
+      const typeIconCls = rawProps.type ? `${noticePrefixCls}-icon-${rawProps.type}` : undefined
 
       return (
         <Notification
@@ -139,7 +141,7 @@ const PurePanel = defineComponent<PurePanelProps>(
           prefixCls={prefixCls.value}
           duration={null}
           classNames={{
-            wrapper: clsx(props.type && `${prefixCls.value}-${props.type}`, mergedClassNames.value?.wrapper),
+            wrapper: clsx(rawProps.type && `${prefixCls.value}-${rawProps.type}`, mergedClassNames.value?.wrapper),
             icon: clsx(typeIconCls, mergedClassNames.value?.icon),
             title: mergedClassNames.value?.title,
           }}
@@ -151,12 +153,12 @@ const PurePanel = defineComponent<PurePanelProps>(
           class={clsx(
             contextClassName.value,
             mergedClassNames.value?.root,
-            props.class,
+            rawProps.class,
             hashId.value,
             cssVarCls.value,
             rootCls.value,
             `${prefixCls.value}-notice-pure-panel`,
-            props.type && `${noticePrefixCls}-${props.type}`,
+            rawProps.type && `${noticePrefixCls}-${rawProps.type}`,
           )}
           style={{
             ...mergedStyles.value.root,
@@ -164,7 +166,7 @@ const PurePanel = defineComponent<PurePanelProps>(
             ...(attrs as any).style,
           }}
           icon={iconNode}
-          title={props.content}
+          title={rawProps.content}
         />
       )
     }

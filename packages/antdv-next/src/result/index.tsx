@@ -6,7 +6,7 @@ import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, WarningF
 import { classNames } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, createVNode, defineComponent, shallowRef } from 'vue'
+import { computed, createVNode, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
 import { clsx, getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -91,8 +91,9 @@ const defaultIconProps = {
 const Icon = defineComponent<IconProps>(
   (props = defaultIconProps, { slots, attrs }) => {
     return () => {
-      const { status } = props
-      const icon = getSlotPropsFnRun(slots, props, 'icon', false)
+      const rawProps = toRaw(props)
+      const { status } = rawProps
+      const icon = getSlotPropsFnRun(slots, rawProps, 'icon', false)
       if (ExceptionStatus.includes(`${status}`)) {
         const SVGComponent = ExceptionMap[status as ExceptionStatusType]
         return (
@@ -127,7 +128,8 @@ const defaultExtraProps = {
 const Extra = defineComponent<ExtraProps>(
   (props = defaultExtraProps, { slots, attrs }) => {
     return () => {
-      const extra = getSlotPropsFnRun(slots, props, 'extra')
+      const rawProps = toRaw(props)
+      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
       if (!isRenderable(extra)) {
         return null
       }
@@ -193,7 +195,8 @@ const Result = defineComponent<
     })
 
     return () => {
-      const { status, rootClass } = props
+      const rawProps = toRaw(props)
+      const { status, rootClass } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const rootClassNames = classNames(
         prefixCls.value,
@@ -206,10 +209,10 @@ const Result = defineComponent<
         cssVarCls.value,
         mergedClassNames.value.root,
       )
-      const subTitle = getSlotPropsFnRun(slots, props, 'subTitle')
-      const title = getSlotPropsFnRun(slots, props, 'title')
-      const extra = getSlotPropsFnRun(slots, props, 'extra')
-      const icon = getSlotPropsFnRun(slots, props, 'icon', false)
+      const subTitle = getSlotPropsFnRun(slots, rawProps, 'subTitle')
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
+      const icon = getSlotPropsFnRun(slots, rawProps, 'icon', false)
       const children = filterEmpty(slots?.default?.())
       const rootStyles = [mergedStyles.value.root, style]
 

@@ -1,6 +1,6 @@
 import type { HSB } from '@v-c/color-picker'
 import type { AggregationColor } from '../color'
-import { defineComponent, shallowRef } from 'vue'
+import { defineComponent, shallowRef, toRaw } from 'vue'
 import { generateColor, getRoundNumber } from '../util'
 import ColorSteppers from './ColorSteppers'
 
@@ -26,7 +26,8 @@ export default defineComponent<ColorHsbInputProps>(
     }
 
     return () => {
-      const prefix = props.prefixCls
+      const rawProps = toRaw(props)
+      const prefix = rawProps.prefixCls
       const hsb = hsbValue().toHsb()
 
       return (

@@ -2,7 +2,7 @@ import type { CSSProperties } from 'vue'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext'
 import { classNames } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks/useMergeSemantic'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 
@@ -35,7 +35,8 @@ const Element = defineComponent<SkeletonElementProps>(
     }
 
     return () => {
-      const { prefixCls, size, shape, classes, styles } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, size, shape, classes, styles } = rawProps
       const { className, style } = getAttrStyleAndClass(attrs)
       const sizeCls = classNames({
         [`${prefixCls}-lg`]: size === 'large',

@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { pureAttrs } from '../_util/hooks'
 import { clsx, getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context.ts'
@@ -78,8 +78,9 @@ const CheckableTag = defineComponent<
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const tag = configCtx.value.tag
-      const { checked } = props
+      const { checked } = rawProps
       const cls = clsx(
         prefixCls.value,
         `${prefixCls.value}-checkable`,
@@ -92,7 +93,7 @@ const CheckableTag = defineComponent<
         hashId.value,
         cssVarCls.value,
       )
-      const icon = getSlotPropsFnRun(slots, props, 'icon')
+      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
 
       return (
         <span

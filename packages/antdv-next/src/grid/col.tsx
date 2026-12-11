@@ -2,7 +2,7 @@
 import type { LiteralUnion } from '@v-c/util/dist/type'
 import type { App, CSSProperties } from 'vue'
 import { classNames } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { responsiveArrayReversed } from '../_util/responsiveObserver'
 import { useConfig } from '../config-provider/context.ts'
@@ -68,7 +68,8 @@ const Col = defineComponent<ColProps>(
     const [hashId, cssVarCls] = useColStyle(prefixCls)
 
     return () => {
-      const { span, order, offset, push, pull, flex } = props
+      const rawProps = toRaw(props)
+      const { span, order, offset, push, pull, flex } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
       // ===================== Size ======================

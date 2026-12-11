@@ -10,7 +10,7 @@ import type { RibbonProps, RibbonRef } from './Ribbon.tsx'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { getTransitionProps } from '@v-c/util/dist/utils/transition'
-import { cloneVNode, computed, defineComponent, shallowRef, Transition, watchEffect } from 'vue'
+import { cloneVNode, computed, defineComponent, shallowRef, toRaw, Transition, watchEffect } from 'vue'
 import { isPresetColor } from '../_util/colors.ts'
 
 import {
@@ -221,6 +221,7 @@ const InternalBadge = defineComponent<
     const isInternalColor = computed(() => isPresetColor(props.color, false))
 
     return () => {
+      const rawProps = toRaw(props)
       const { class: attrClass, style: attrStyle, ...restAttrs } = attrs
       const children = childrenNodes.value
       let livingCount: any = countCacheRef.value
@@ -228,14 +229,14 @@ const InternalBadge = defineComponent<
         livingCount = livingCount()
       }
       const fallbackTitleNode = typeof livingCount === 'string' || typeof livingCount === 'number' ? livingCount : undefined
-      const titleNode = props.title === null || props.title === false ? undefined : (props.title ?? fallbackTitleNode)
+      const titleNode = rawProps.title === null || rawProps.title === false ? undefined : (rawProps.title ?? fallbackTitleNode)
 
       const statusCls = clsx(
         mergedClassNames.value.indicator,
         {
           [`${prefixCls.value}-status-dot`]: hasStatus.value,
-          [`${prefixCls.value}-status-${props.status}`]: !!props.status,
-          [`${prefixCls.value}-color-${props.color}`]: isInternalColor.value,
+          [`${prefixCls.value}-status-${rawProps.status}`]: !!rawProps.status,
+          [`${prefixCls.value}-color-${rawProps.color}`]: isInternalColor.value,
         },
       )
 
@@ -247,7 +248,7 @@ const InternalBadge = defineComponent<
           [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
         },
         (attrs as any).class,
-        props.rootClass,
+        rawProps.rootClass,
         contextClassName.value,
         mergedClassNames.value?.root,
         hashId.value,
@@ -255,9 +256,9 @@ const InternalBadge = defineComponent<
       )
 
       const statusStyle: CSSProperties = {}
-      if (props.color && !isInternalColor.value) {
-        statusStyle.background = props.color
-        statusStyle.color = props.color
+      if (rawProps.color && !isInternalColor.value) {
+        statusStyle.background = rawProps.color
+        statusStyle.color = rawProps.color
       }
 
       const renderStatusText = (style?: CSSProperties) => {
@@ -294,14 +295,14 @@ const InternalBadge = defineComponent<
         {
           [`${prefixCls.value}-dot`]: isDotRef.value,
           [`${prefixCls.value}-count`]: !isDotRef.value,
-          [`${prefixCls.value}-count-sm`]: props.size === 'small',
+          [`${prefixCls.value}-count-sm`]: rawProps.size === 'small',
           [`${prefixCls.value}-multiple-words`]: !isDotRef.value && displayCount.value && displayCount.value.toString().length > 1,
-          [`${prefixCls.value}-status-${props.status}`]: !!props.status,
-          [`${prefixCls.value}-color-${props.color}`]: isInternalColor.value,
+          [`${prefixCls.value}-status-${rawProps.status}`]: !!rawProps.status,
+          [`${prefixCls.value}-color-${rawProps.color}`]: isInternalColor.value,
         },
       )
 
-      const scrollNumberPrefixCls = getPrefixCls('scroll-number', props.scrollNumberPrefixCls)
+      const scrollNumberPrefixCls = getPrefixCls('scroll-number', rawProps.scrollNumberPrefixCls)
 
       const livingVNode = (livingCount && typeof livingCount === 'object') ? livingCount as VNode : null
       const clonedNode = livingVNode
@@ -310,8 +311,8 @@ const InternalBadge = defineComponent<
           })
         : undefined
       const scrollNumberStyle: CSSProperties = {}
-      if (props.color && !isInternalColor.value) {
-        scrollNumberStyle.background = props.color
+      if (rawProps.color && !isInternalColor.value) {
+        scrollNumberStyle.background = rawProps.color
       }
 
       return (

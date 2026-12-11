@@ -5,7 +5,7 @@ import type { MenuProps as BaseMenuProps, MenuEmits, MenuEmitsProps, MenuSlots }
 import type { MenuItemProps } from './MenuItem'
 import type { MenuItemGroupProps } from './MenuItemGroup'
 import type { SubMenuProps } from './SubMenu'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { useSiderCtx } from '../layout/Sider.tsx'
 import InternalMenu from './menu'
 import MenuDivider from './MenuDivider'
@@ -46,6 +46,7 @@ const Menu = defineComponent<
       },
     })
     return () => {
+      const rawProps = toRaw(props)
       const events = {
         'onClick': (info: MenuInfo) => emit('click', info),
         'onSelect': (info: SelectInfo) => emit('select', info),
@@ -58,7 +59,7 @@ const Menu = defineComponent<
         <InternalMenu
           ref={menuRef}
           {...attrs}
-          {...props}
+          {...rawProps}
           {...events}
           siderCollapsed={siderCollapsed?.value as any}
           v-slots={slots}

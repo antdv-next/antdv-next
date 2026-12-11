@@ -11,7 +11,7 @@ import { QRCodeCanvas, QRCodeSVG } from '@v-c/qrcode'
 import { classNames } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, getCurrentInstance, shallowRef } from 'vue'
+import { computed, defineComponent, getCurrentInstance, shallowRef, toRaw } from 'vue'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { normalizeStyle } from '../_util/styleUtils'
 import { toPropsRefs } from '../_util/tools.ts'
@@ -105,6 +105,7 @@ const QRCode = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         type,
         value,
@@ -117,8 +118,8 @@ const QRCode = defineComponent<
         rootClass,
         status,
         marginSize,
-      } = props
-      const statusRender = slots?.statusRender ?? props?.statusRender
+      } = rawProps
+      const statusRender = slots?.statusRender ?? rawProps?.statusRender
       const hasRefreshListener = !!instance?.vnode?.props?.onRefresh
       const a11yProps = pickAttrs(attrs, true)
       const restProps = omit(attrs, Object.keys(a11yProps))

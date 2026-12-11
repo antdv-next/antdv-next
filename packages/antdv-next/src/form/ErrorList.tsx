@@ -3,7 +3,7 @@ import type { VueNode } from '../_util/type'
 import type { ValidateStatus } from './FormItem'
 import { clsx } from '@v-c/util'
 import { getTransitionGroupProps, getTransitionProps } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, Transition, TransitionGroup } from 'vue'
+import { computed, defineComponent, toRaw, Transition, TransitionGroup } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import isNonNullable from '../_util/isNonNullable.ts'
 import initCollapseMotion from '../_util/motion.ts'
@@ -60,13 +60,14 @@ const ErrorList = defineComponent<
     // We have to debounce here again since somewhere use ErrorList directly still need no shaking
     // ref: https://github.com/ant-design/ant-design/issues/36336
     return () => {
+      const rawProps = toRaw(props)
       const {
         fieldId,
         errors,
         warnings,
         helpStatus,
-      } = props
-      const help = getSlotPropsFnRun({}, props, 'help')
+      } = rawProps
+      const help = getSlotPropsFnRun({}, rawProps, 'help')
 
       const debounceErrors = errors || EMPTY_LIST
       const debouncedWarnings = warnings || EMPTY_LIST

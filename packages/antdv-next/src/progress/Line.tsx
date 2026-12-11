@@ -11,7 +11,7 @@ import type {
 } from './progress'
 import { presetPrimaryColors } from '@ant-design/colors'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { isString } from '../_util/is.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 import { LineStrokeColorVar } from './style'
@@ -96,6 +96,7 @@ const Line = defineComponent<
     )
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         prefixCls,
         classes,
@@ -109,7 +110,7 @@ const Line = defineComponent<
         trailColor,
         percentPosition,
         success,
-      } = props
+      } = rawProps
 
       const { align: infoAlign, type: infoPosition } = percentPosition
 
@@ -141,7 +142,7 @@ const Line = defineComponent<
         ...backgroundProps,
       }
 
-      const successPercent = getSuccessPercent(props)
+      const successPercent = getSuccessPercent(rawProps)
       const successTrackStyle = {
         width: `${validProgress(successPercent)}%`,
         height,

@@ -12,7 +12,7 @@ import type {
 import ResizeObserver from '@v-c/resize-observer'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, Fragment, shallowRef } from 'vue'
+import { computed, defineComponent, Fragment, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -186,6 +186,7 @@ const Splitter = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         rootClass,
         lazy,
@@ -193,7 +194,7 @@ const Splitter = defineComponent<
         collapsible,
         collapsibleIcon,
         destroyOnHidden,
-      } = props
+      } = rawProps
       const mergedCollapsibleIcon = collapsible?.icon ?? collapsibleIcon
 
       // Update items from slots in render function for reactivity

@@ -4,7 +4,7 @@ import type { CSSProperties, Ref } from 'vue'
 import type { CalendarMode, SelectInfo } from './generateCalendar'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, ref } from 'vue'
+import { computed, defineComponent, ref, toRaw } from 'vue'
 import { useFormItemInputContext, useFormItemInputContextProvider } from '../form/context'
 import { RadioButton, RadioGroup } from '../radio'
 import Select from '../select'
@@ -26,7 +26,8 @@ interface SharedProps<DateType> {
 const YearSelect = defineComponent<SharedProps<any>>(
   (props) => {
     return () => {
-      const { fullscreen, validRange, generateConfig, locale, prefixCls, value, onChange, divRef } = props
+      const rawProps = toRaw(props)
+      const { fullscreen, validRange, generateConfig, locale, prefixCls, value, onChange, divRef } = rawProps
       const year = generateConfig.getYear(value || generateConfig.getNow())
 
       let start = year - YEAR_SELECT_OFFSET
@@ -86,7 +87,8 @@ const YearSelect = defineComponent<SharedProps<any>>(
 const MonthSelect = defineComponent<SharedProps<any>>(
   (props) => {
     return () => {
-      const { prefixCls, fullscreen, validRange, value, generateConfig, locale, onChange, divRef } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, fullscreen, validRange, value, generateConfig, locale, onChange, divRef } = rawProps
       const month = generateConfig.getMonth(value || generateConfig.getNow())
 
       let start = 0
@@ -139,7 +141,8 @@ interface ModeSwitchProps<DateType> extends Omit<SharedProps<DateType>, 'onChang
 
 const ModeSwitch = defineComponent<ModeSwitchProps<any>>((props) => {
   return () => {
-    const { prefixCls, locale, mode, fullscreen, onModeChange } = props
+    const rawProps = toRaw(props)
+    const { prefixCls, locale, mode, fullscreen, onModeChange } = rawProps
     return (
       <RadioGroup
         onChange={(e: any) => {
@@ -187,10 +190,11 @@ const CalendarHeader = defineComponent<CalendarHeaderProps<any>>(
     useFormItemInputContextProvider(mergedFormItemInputContext)
 
     return () => {
-      const { prefixCls, fullscreen, mode, onChange, onModeChange, className, style } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, fullscreen, mode, onChange, onModeChange, className, style } = rawProps
 
       const sharedProps = {
-        ...props,
+        ...rawProps,
         fullscreen,
         divRef,
       }

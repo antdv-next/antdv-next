@@ -13,6 +13,7 @@ import {
   onBeforeUnmount,
   onMounted,
   shallowRef,
+  toRaw,
   watch,
   watchEffect,
 } from 'vue'
@@ -516,6 +517,7 @@ const Base = defineComponent<
     ))
 
     return () => {
+      const rawProps = toRaw(props)
       const { className: attrClass, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
       const children = filterEmpty(slots?.default?.())
       childrenNodes.value = children
@@ -557,10 +559,10 @@ const Base = defineComponent<
               emit('edit:end')
             }}
             prefixCls={prefixCls.value}
-            className={classNames(attrClass, props.rootClass, contextClassName.value)}
+            className={classNames(attrClass, rawProps.rootClass, contextClassName.value)}
             style={attrStyle as any}
             direction={mergedDirection.value}
-            component={props.component as any}
+            component={rawProps.component as any}
             maxLength={editConfig.value.maxLength}
             autoSize={editConfig.value.autoSize}
             enterIcon={editConfig.value.enterIcon}

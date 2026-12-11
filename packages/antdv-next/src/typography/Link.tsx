@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { BlockProps, TypographyBaseEmits, TypographySlots } from './interface'
 import { omit } from 'es-toolkit'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { devUseWarning, isDev } from '../_util/warning'
 
 import Base from './Base'
@@ -44,9 +44,10 @@ const Link = defineComponent<
     }
 
     return () => {
-      const rel = props.rel === undefined && (props.target || (attrs as any).target) === '_blank'
+      const rawProps = toRaw(props)
+      const rel = rawProps.rel === undefined && (rawProps.target || (attrs as any).target) === '_blank'
         ? 'noopener noreferrer'
-        : props.rel
+        : rawProps.rel
       const restAttrs = omit(attrs as any, [
         'onClick',
         'onCopy',
@@ -62,9 +63,9 @@ const Link = defineComponent<
       return (
         <Base
           {...(restAttrs as any)}
-          {...props}
+          {...rawProps}
           rel={rel}
-          ellipsis={!!props.ellipsis}
+          ellipsis={!!rawProps.ellipsis}
           component="a"
           v-slots={slots}
           {...listeners}

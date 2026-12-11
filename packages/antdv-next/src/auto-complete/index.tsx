@@ -16,7 +16,7 @@ import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { toArray } from 'es-toolkit/compat'
-import { computed, defineComponent, getCurrentInstance, isVNode, shallowRef, Text } from 'vue'
+import { computed, defineComponent, getCurrentInstance, isVNode, shallowRef, Text, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import genPurePanel from '../_util/PurePanel.tsx'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -246,6 +246,7 @@ const InternalAutoComplete = defineComponent<
     )
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const forwardedAttrs = omit(restAttrs, ['onOpenChange', 'onDropdownVisibleChange'])
       const childNodes = toArray(filterEmpty(slots.default?.() ?? []))
@@ -266,17 +267,17 @@ const InternalAutoComplete = defineComponent<
       const forwardedSlots = Object.fromEntries(
         Object.entries(slots).filter(([key]) => key !== 'default' && key !== 'suffix' && key !== 'suffixIcon'),
       ) as Omit<AutoCompleteSlots, 'default' | 'suffix' | 'suffixIcon'>
-      const customSuffix = getCustomSuffix(slots, props)
+      const customSuffix = getCustomSuffix(slots, rawProps)
       const mergedSuffix = customSuffix !== undefined
         ? customSuffix
-        : (getSlotPropsFnRun(slots, props, 'suffixIcon', false) ?? null)
+        : (getSlotPropsFnRun(slots, rawProps, 'suffixIcon', false) ?? null)
 
       let optionChildren: any = []
       if (hasSelectOptions) {
         optionChildren = childNodes
       }
-      else if (props.dataSource) {
-        optionChildren = props.dataSource.map((item) => {
+      else if (rawProps.dataSource) {
+        optionChildren = rawProps.dataSource.map((item) => {
           if (isVNode(item)) {
             return item
           }
@@ -305,7 +306,7 @@ const InternalAutoComplete = defineComponent<
       if (isDev) {
         const warning = devUseWarning('AutoComplete')
         warning(
-          !(customizeInput && props.size !== undefined),
+          !(customizeInput && rawProps.size !== undefined),
           'usage',
           'You need to control style self instead of setting `size` when using customize input.',
         )
@@ -326,8 +327,8 @@ const InternalAutoComplete = defineComponent<
         warning.deprecated(!slots.suffixIcon, 'suffixIcon', 'suffix')
       }
 
-      const mergedPopupRender = props.popupRender ?? props.dropdownRender
-      const mergedPopupMatchSelectWidth = props.popupMatchSelectWidth ?? props.dropdownMatchSelectWidth
+      const mergedPopupRender = rawProps.popupRender ?? rawProps.dropdownRender
+      const mergedPopupMatchSelectWidth = rawProps.popupMatchSelectWidth ?? rawProps.dropdownMatchSelectWidth
 
       const finalClassNames = {
         root: clsx(
@@ -345,8 +346,8 @@ const InternalAutoComplete = defineComponent<
         clear: mergedClassNames.value.clear,
         popup: {
           root: clsx(
-            props.popupClassName,
-            props.dropdownClassName,
+            rawProps.popupClassName,
+            rawProps.dropdownClassName,
             mergedClassNames.value.popup?.root,
           ),
           list: mergedClassNames.value.popup?.list,
@@ -363,7 +364,7 @@ const InternalAutoComplete = defineComponent<
         clear: mergedStyles.value.clear,
         popup: {
           root: {
-            ...props.dropdownStyle,
+            ...rawProps.dropdownStyle,
             ...mergedStyles?.value?.popup?.root,
           },
           list: mergedStyles.value.popup?.list,
@@ -371,7 +372,7 @@ const InternalAutoComplete = defineComponent<
         },
       }
 
-      const selectProps: Record<string, any> = omit(props, omitKeys)
+      const selectProps: Record<string, any> = omit(rawProps, omitKeys)
       if (selectProps.placeholder === undefined && customizeInputPlaceholder !== undefined) {
         selectProps.placeholder = customizeInputPlaceholder
       }

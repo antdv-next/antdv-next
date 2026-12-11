@@ -1,6 +1,6 @@
 import type { KeyWiseTransferItem, RenderedItem, TransferListBodyProps } from './interface'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, ref, watch } from 'vue'
+import { computed, defineComponent, ref, toRaw, watch } from 'vue'
 import Pagination from '../pagination'
 import ListItem from './ListItem'
 
@@ -87,6 +87,7 @@ const TransferListBody = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         classes = {},
         styles = {},
@@ -97,7 +98,7 @@ const TransferListBody = defineComponent<
         onScroll,
         selectedKeys,
         remove,
-      } = props
+      } = rawProps
       const paginationNode = mergedPagination.value
         ? (
             <Pagination

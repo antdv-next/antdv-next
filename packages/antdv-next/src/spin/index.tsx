@@ -5,7 +5,7 @@ import type { ComponentBaseProps } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -167,21 +167,22 @@ const Spin = defineComponent<
     })
 
     return () => {
-      const { fullscreen, size, rootClass, wrapperClassName } = props
+      const rawProps = toRaw(props)
+      const { fullscreen, size, rootClass, wrapperClassName } = rawProps
       const children = filterEmpty(slots?.default?.() || [])
-      const indicator = getSlotPropsFnRun(slots, props, 'indicator')
+      const indicator = getSlotPropsFnRun(slots, rawProps, 'indicator')
       const contextIndicator = getSlotPropsFnRun({}, componentCtx.value, 'indicator')
       const hasChildren = children.length > 0
       const isNested = hasChildren || fullscreen
-      const description = getSlotPropsFnRun(slots, props, 'description')
-      const tip = getSlotPropsFnRun(slots, props, 'tip')
+      const description = getSlotPropsFnRun(slots, rawProps, 'description')
+      const tip = getSlotPropsFnRun(slots, rawProps, 'tip')
       const mergedDescription = description ?? tip
       const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
 
       // ======================== Warning =========================
       if (isDev) {
         warning.deprecated(size !== 'default', 'size="default"', 'size="medium"')
-        warning.deprecated(!props.tip && !slots.tip, 'tip', 'description')
+        warning.deprecated(!rawProps.tip && !slots.tip, 'tip', 'description')
         warning.deprecated(!wrapperClassName, 'wrapperClassName', 'classes.root')
 
         warning.deprecated(

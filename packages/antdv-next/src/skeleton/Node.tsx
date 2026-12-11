@@ -2,7 +2,7 @@ import type { SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type.ts'
 import type { SkeletonElementProps } from './Element'
 import { classNames } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useStyle from './style'
@@ -26,7 +26,8 @@ const SkeletonNode = defineComponent<SkeletonNodeProps, EmptyEmit, string, Slots
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
-      const { active, rootClass, internalClassName, classes, styles } = props
+      const rawProps = toRaw(props)
+      const { active, rootClass, internalClassName, classes, styles } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const cls = classNames(
         prefixCls.value,

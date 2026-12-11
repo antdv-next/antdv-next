@@ -21,7 +21,7 @@ import { FilterFilled } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import isEqual from '@v-c/util/dist/isEqual'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import extendsObject from '../../../_util/extendsObject.ts'
 import { toPropsRefs } from '../../../_util/tools.ts'
 import { devUseWarning, isDev } from '../../../_util/warning.ts'
@@ -392,7 +392,8 @@ const FilterDropdown = defineComponent<
     })
 
     return () => {
-      const { dropdownPrefixCls, prefixCls, tablePrefixCls } = props
+      const rawProps = toRaw(props)
+      const { dropdownPrefixCls, prefixCls, tablePrefixCls } = rawProps
       const renderEmpty = config.value.renderEmpty
 
       const getDropdownContent = () => {
@@ -623,7 +624,7 @@ const FilterDropdown = defineComponent<
       }
       const dropdownContent = getDropdownContent()
       const dropdownRootClassName = clsx(
-        props.rootClassName,
+        rawProps.rootClassName,
         filterDropdownProps.value.rootClassName,
         filterDropdownProps.value.rootClass,
       )
@@ -631,8 +632,8 @@ const FilterDropdown = defineComponent<
         {
           trigger: ['click'],
           placement: direction.value === 'rtl' ? 'bottomLeft' : 'bottomRight',
-          getPopupContainer: props.getPopupContainer,
-          prefixCls: props.dropdownPrefixCls,
+          getPopupContainer: rawProps.getPopupContainer,
+          prefixCls: rawProps.dropdownPrefixCls,
           rootClass: dropdownRootClassName,
         },
         {

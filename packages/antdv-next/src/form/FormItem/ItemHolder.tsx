@@ -3,7 +3,7 @@ import type { Meta } from '../types'
 import type { FormItemProps } from './index'
 import { clsx } from '@v-c/util'
 import isVisible from '@v-c/util/dist/Dom/isVisible'
-import { computed, defineComponent, nextTick, shallowRef, watch } from 'vue'
+import { computed, defineComponent, nextTick, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import isNonNullable from '../../_util/isNonNullable.ts'
 import { Row } from '../../grid'
@@ -60,6 +60,7 @@ const ItemHolder = defineComponent<ItemHolderProps>(
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const mergedValidateStatus = getValidateState()
       const {
         prefixCls,
@@ -73,10 +74,10 @@ const ItemHolder = defineComponent<ItemHolderProps>(
         help,
         onSubItemMetaChange,
         name,
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const debounceErrors = props?.errors
-      const debounceWarnings = props?.warnings
+      const debounceErrors = rawProps?.errors
+      const debounceWarnings = rawProps?.warnings
 
       // ======================== Render ========================
       const itemClassName = clsx(

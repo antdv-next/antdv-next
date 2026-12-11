@@ -2,7 +2,7 @@ import type { SlotsType } from 'vue'
 import type { EmptyEmit } from '../../_util/type.ts'
 import type { ConfigUpdate } from '../confirm.tsx'
 import type { ModalFuncProps } from '../interface.ts'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { useBaseConfig } from '../../config-provider/context'
 import defaultLocale from '../../locale/en_US'
 import useLocale from '../../locale/useLocale'
@@ -55,6 +55,7 @@ const HookModal = defineComponent<
     const [contextLocale] = useLocale('Modal', defaultLocale.Modal)
 
     return () => {
+      const rawProps = toRaw(props)
       return (
         <ConfirmDialog
           {...innerConfig.value}
@@ -66,8 +67,8 @@ const HookModal = defineComponent<
           cancelText={innerConfig.value.cancelText ?? contextLocale?.value?.cancelText}
           prefixCls={prefixCls.value}
           rootPrefixCls={rootPrefixCls.value}
-          onConfirm={props.onConfirm}
-          isSilent={props.isSilent}
+          onConfirm={rawProps.onConfirm}
+          isSilent={rawProps.isSilent}
         />
       )
     }

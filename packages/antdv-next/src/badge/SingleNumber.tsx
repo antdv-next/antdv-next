@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'vue'
 import { classNames } from '@v-c/util'
-import { computed, defineComponent, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { computed, defineComponent, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
 
 export interface SingleNumberProps {
   prefixCls: string
@@ -64,7 +64,8 @@ export default defineComponent<SingleNumberProps>(
     })
 
     return () => {
-      const prefixCls = props.prefixCls
+      const rawProps = toRaw(props)
+      const prefixCls = rawProps.prefixCls
       const value = valueNumber.value
       const count = countNumber.value
       const previousValue = prevValue.value
@@ -95,7 +96,7 @@ export default defineComponent<SingleNumberProps>(
       let offsetStyle: CSSProperties | undefined
 
       if (isUnchanged.value) {
-        unitNodes = [renderUnit(props.value, 0, true, value)]
+        unitNodes = [renderUnit(rawProps.value, 0, true, value)]
         offsetStyle = { transition: 'none' }
       }
       else {

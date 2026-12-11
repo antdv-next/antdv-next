@@ -3,7 +3,7 @@ import type { SlotsType } from 'vue'
 import type { EmptyEmit, VueNode } from '../_util/type.ts'
 import { MenuItemGroup as VcMenuItemGroup } from '@v-c/menu'
 import { omit } from 'es-toolkit'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { pureAttrs } from '../_util/hooks'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 
@@ -24,11 +24,12 @@ const MenuItemGroup = defineComponent<
 >(
   (props, { slots, attrs }) => {
     return () => {
-      const title = getSlotPropsFnRun(slots, props, 'title')
+      const rawProps = toRaw(props)
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
       return (
         <VcMenuItemGroup
           {...pureAttrs(attrs)}
-          {...omit(props, ['title'])}
+          {...omit(rawProps, ['title'])}
           title={title}
         >
           {slots?.default?.()}

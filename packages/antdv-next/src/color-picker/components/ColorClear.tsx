@@ -1,5 +1,5 @@
 import type { AggregationColor } from '../color'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import { generateColor } from '../util'
 
@@ -31,17 +31,18 @@ export default defineComponent<ColorClearProps>(
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style } = getAttrStyleAndClass(attrs)
       return (
         <div
           role="button"
           aria-label="Clear color"
-          aria-disabled={props.disabled ? 'true' : undefined}
-          tabindex={props.disabled ? -1 : 0}
+          aria-disabled={rawProps.disabled ? 'true' : undefined}
+          tabindex={rawProps.disabled ? -1 : 0}
           class={[
-            `${props.prefixCls}-clear`,
+            `${rawProps.prefixCls}-clear`,
             className,
-            { [`${props.prefixCls}-clear-disabled`]: props.disabled },
+            { [`${rawProps.prefixCls}-clear-disabled`]: rawProps.disabled },
           ]}
           style={style}
           onClick={handleClick}

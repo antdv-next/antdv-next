@@ -4,7 +4,7 @@ import type { ModalClassNamesType, ModalFuncProps, ModalStylesType } from './int
 import { Panel } from '@v-c/dialog'
 import { clsx } from '@v-c/util'
 import { toPropsRefs } from '@v-c/util/dist/props-util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { withPureRenderTheme } from '../_util/PurePanel'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
@@ -69,10 +69,11 @@ const PurePanel = defineComponent<
     const confirmPrefixCls = computed(() => `${prefixCls.value}-confirm`)
 
     return () => {
+      const rawProps = toRaw(props)
       const { className: attrClassName, restAttrs, style: attrStyle } = getAttrStyleAndClass(attrs)
-      const { type, closable, closeIcon } = props
-      const footer = slots.footer ?? props.footer
-      const title = getSlotPropsFnRun(slots, props, 'title', false)
+      const { type, closable, closeIcon } = rawProps
+      const footer = slots.footer ?? rawProps.footer
+      const title = getSlotPropsFnRun(slots, rawProps, 'title', false)
       // Choose target props by confirm mark
       let additionalProps: Partial<DialogProps> = {}
       if (type) {
@@ -82,7 +83,7 @@ const PurePanel = defineComponent<
           footer: '',
           children: (
             <ConfirmContent
-              {...props as any}
+              {...rawProps as any}
               prefixCls={prefixCls.value}
               confirmPrefixCls={confirmPrefixCls.value}
               rootPrefixCls={rootPrefixCls.value}
@@ -95,7 +96,7 @@ const PurePanel = defineComponent<
         additionalProps = {
           closable: closable ?? true,
           title,
-          footer: props.footer !== null && <Footer {...props} footer={footer} />,
+          footer: rawProps.footer !== null && <Footer {...rawProps} footer={footer} />,
           children: slots.default?.(),
         }
       }
@@ -111,7 +112,7 @@ const PurePanel = defineComponent<
             contextClassName.value,
             cssVarCls.value,
             rootCls.value,
-            props.rootClass,
+            rawProps.rootClass,
             mergedClassNames.value?.root,
           )}
           animationVisible={true}

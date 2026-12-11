@@ -1,6 +1,6 @@
 import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 
 export interface SkeletonTitleProps {
   prefixCls?: string
@@ -11,7 +11,8 @@ export interface SkeletonTitleProps {
 const Title = defineComponent<SkeletonTitleProps>(
   (props, { attrs }) => {
     return () => {
-      const { prefixCls, rootClass, width } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, rootClass, width } = rawProps
       return (
         <h3
           class={classNames(prefixCls, rootClass, (attrs as any)?.class)}

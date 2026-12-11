@@ -11,7 +11,7 @@ import { DownOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, isVNode, ref } from 'vue'
+import { computed, defineComponent, isVNode, ref, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import { normalizeStyle } from '../_util/styleUtils'
 import { groupKeysMap } from '../_util/transKeys'
@@ -238,10 +238,11 @@ const TransferSection = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const checkBox = (
         <Checkbox
           skipGroup
-          disabled={!filteredItems.value.filterItems.some(d => !d.disabled) || props.disabled}
+          disabled={!filteredItems.value.filterItems.some(d => !d.disabled) || rawProps.disabled}
           checked={checkStatus.value === 'all'}
           indeterminate={checkStatus.value === 'part'}
           class={`${listPrefixCls.value}-checkbox`}
@@ -256,26 +257,26 @@ const TransferSection = defineComponent<
       )
 
       // Always forward `direction`; sniffing the callback arity is unreliable
-      const footerDom = props.footer?.(props, { direction: props.direction })
+      const footerDom = rawProps.footer?.(props, { direction: rawProps.direction })
 
       const listFooter = footerDom
         ? (
-            <div class={clsx(`${listPrefixCls.value}-footer`, props.classes?.footer)} style={props.styles?.footer}>
+            <div class={clsx(`${listPrefixCls.value}-footer`, rawProps.classes?.footer)} style={rawProps.styles?.footer}>
               {footerDom}
             </div>
           )
         : null
 
-      const checkAllCheckbox = !props.showRemove && !props.pagination && checkBox
+      const checkAllCheckbox = !rawProps.showRemove && !rawProps.pagination && checkBox
 
       let items: MenuProps['items']
 
-      if (props.showRemove) {
+      if (rawProps.showRemove) {
         items = [
-          props.pagination
+          rawProps.pagination
             ? {
                 key: 'removeCurrent',
-                label: props.removeCurrent,
+                label: rawProps.removeCurrent,
                 onClick() {
                   const pageKeys = getEnabledItemKeys(
                     (listBodyRef.value?.items || []).map(entity => entity.item),
@@ -286,7 +287,7 @@ const TransferSection = defineComponent<
             : null,
           {
             key: 'removeAll',
-            label: props.removeAll,
+            label: rawProps.removeAll,
             onClick() {
               props.onItemRemove?.(getEnabledItemKeys(filteredItems.value.filterItems))
             },
@@ -297,7 +298,7 @@ const TransferSection = defineComponent<
         items = [
           {
             key: 'selectAll',
-            label: checkStatus.value === 'all' ? props.deselectAll : props.selectAll,
+            label: checkStatus.value === 'all' ? rawProps.deselectAll : rawProps.selectAll,
             onClick() {
               const keys = getEnabledItemKeys(filteredItems.value.filterItems)
               // Compare against the rendered check state, not the key counts:
@@ -306,10 +307,10 @@ const TransferSection = defineComponent<
               props.onItemSelectAll?.(keys, checkStatus.value !== 'all')
             },
           },
-          props.pagination
+          rawProps.pagination
             ? {
                 key: 'selectCurrent',
-                label: props.selectCurrent,
+                label: rawProps.selectCurrent,
                 onClick() {
                   const pageItems = listBodyRef.value?.items || []
                   props.onItemSelectAll?.(getEnabledItemKeys(pageItems.map(entity => entity.item)), true)
@@ -318,7 +319,7 @@ const TransferSection = defineComponent<
             : null,
           {
             key: 'selectInvert',
-            label: props.selectInvert,
+            label: rawProps.selectInvert,
             onClick() {
               const availablePageItemKeys = getEnabledItemKeys(
                 (listBodyRef.value?.items || []).map(entity => entity.item),
@@ -340,21 +341,21 @@ const TransferSection = defineComponent<
       }
 
       const dropdown = (
-        <Dropdown class={`${listPrefixCls.value}-header-dropdown`} menu={{ items }} disabled={props.disabled}>
+        <Dropdown class={`${listPrefixCls.value}-header-dropdown`} menu={{ items }} disabled={rawProps.disabled}>
           {isValidIcon(props.selectionsIcon) ? props.selectionsIcon : <DownOutlined />}
         </Dropdown>
       )
 
       return (
         <div
-          class={clsx(sectionPrefixCls.value, props.classes?.section, {
-            [`${sectionPrefixCls.value}-with-pagination`]: !!props.pagination,
+          class={clsx(sectionPrefixCls.value, rawProps.classes?.section, {
+            [`${sectionPrefixCls.value}-with-pagination`]: !!rawProps.pagination,
             [`${sectionPrefixCls.value}-with-footer`]: !!footerDom,
           })}
-          style={{ ...(normalizeStyle(props.style) || {}), ...props.styles?.section }}
+          style={{ ...(normalizeStyle(rawProps.style) || {}), ...rawProps.styles?.section }}
         >
-          <div class={clsx(`${listPrefixCls.value}-header`, props.classes?.header)} style={props.styles?.header}>
-            {props.showSelectAll
+          <div class={clsx(`${listPrefixCls.value}-header`, rawProps.classes?.header)} style={rawProps.styles?.header}>
+            {rawProps.showSelectAll
               ? (
                   <>
                     {checkAllCheckbox}
@@ -365,8 +366,8 @@ const TransferSection = defineComponent<
             <span class={`${listPrefixCls.value}-header-selected`}>
               {getSelectAllLabel(checkedActiveItems.value.length, filteredItems.value.filterItems.length)}
             </span>
-            <span class={clsx(`${listPrefixCls.value}-header-title`, props.classes?.title)} style={props.styles?.title}>
-              {props.titleText}
+            <span class={clsx(`${listPrefixCls.value}-header-title`, rawProps.classes?.title)} style={rawProps.styles?.title}>
+              {rawProps.titleText}
             </span>
           </div>
           {renderListBody()}

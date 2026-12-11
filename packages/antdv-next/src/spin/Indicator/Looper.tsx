@@ -1,5 +1,5 @@
 import { classNames } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import Progress from './Progress'
 
 export interface IndicatorProps {
@@ -10,7 +10,8 @@ export interface IndicatorProps {
 export const Looper = defineComponent<IndicatorProps>(
   (props, { attrs }) => {
     return () => {
-      const { prefixCls, percent = 0 } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, percent = 0 } = rawProps
       const dotClassName = `${prefixCls}-dot`
       const holderClassName = `${dotClassName}-holder`
       const hideClassName = `${holderClassName}-hidden`

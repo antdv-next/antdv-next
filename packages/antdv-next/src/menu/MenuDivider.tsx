@@ -1,6 +1,6 @@
 import { Divider } from '@v-c/menu'
 import { clsx } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { pureAttrs } from '../_util/hooks'
 import { useBaseConfig } from '../config-provider/context.ts'
 
@@ -13,8 +13,9 @@ const MenuDivider = defineComponent<MenuDividerProps>(
   (props, { attrs }) => {
     const { prefixCls } = useBaseConfig('menu', props)
     return () => {
+      const rawProps = toRaw(props)
       const classString = clsx({
-        [`${prefixCls.value}-item-divider-dashed`]: !!props.dashed,
+        [`${prefixCls.value}-item-divider-dashed`]: !!rawProps.dashed,
       }, (attrs as any).class)
       return <Divider class={classString} style={(attrs as any).style} {...pureAttrs(attrs)} />
     }

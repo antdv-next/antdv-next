@@ -8,7 +8,7 @@ import { SwapRightOutlined } from '@antdv-next/icons'
 import { RangePicker } from '@v-c/picker'
 import { clsx, merge } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { ContextIsolator } from '../../_util/ContextIsolator'
 import fallbackProp from '../../_util/fallbackProp'
 import { getAttrStyleAndClass, useScopeIdOnElement, useZIndex } from '../../_util/hooks'
@@ -249,6 +249,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
       })
 
       return () => {
+        const rawProps = toRaw(props)
         const {
           placeholder,
           components,
@@ -274,9 +275,9 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
           autoComplete,
           autocomplete,
           ...restProps
-        } = props as DateRangePickerProps
+        } = rawProps as DateRangePickerProps
 
-        const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
+        const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, rawProps)
 
         const customSuffix = getSlotPropsFnRun(slots, { suffix }, 'suffix', false)
         const customSuffixIcon = getSlotPropsFnRun(slots, { suffixIcon }, 'suffixIcon', false)
@@ -295,7 +296,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         const mergedStatus = getMergedStatus(contextStatus, customStatus.value)
 
         const mergedSuffix = useSuffix({
-          picker: props.picker,
+          picker: rawProps.picker,
           hasFeedback,
           feedbackIcon,
           suffix: fallbackProp(customSuffix, customSuffixIcon, contextSuffix?.value, contextSuffixIcon?.value),
@@ -316,33 +317,33 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
           ...style,
         }
 
-        const cellRender = slots.cellRender || (props as any).cellRender
+        const cellRender = slots.cellRender || (rawProps as any).cellRender
           ? (current: AnyObject, info: any) => resolveRender('cellRender', [current, info], { current, info })
           : undefined
 
-        const dateRender = slots.dateRender || (props as any).dateRender
+        const dateRender = slots.dateRender || (rawProps as any).dateRender
           ? (date: AnyObject, today: AnyObject) => resolveRender('dateRender', [date, today], { date, today })
           : undefined
 
-        const monthCellRender = slots.monthCellRender || (props as any).monthCellRender
+        const monthCellRender = slots.monthCellRender || (rawProps as any).monthCellRender
           ? (date: AnyObject, localeInfo: any) => resolveRender('monthCellRender', [date, localeInfo], { date, locale: localeInfo })
           : undefined
 
-        const renderExtraFooter = slots.renderExtraFooter || (props as any).renderExtraFooter
+        const renderExtraFooter = slots.renderExtraFooter || (rawProps as any).renderExtraFooter
           ? (mode: PickerMode) => resolveRender('renderExtraFooter', [mode], mode)
           : undefined
 
-        const panelRender = slots.panelRender || (props as any).panelRender
+        const panelRender = slots.panelRender || (rawProps as any).panelRender
           ? (panel: VueNode) => resolveRender('panelRender', [panel], panel)
           : undefined
 
-        const inputRender = slots.inputRender || (props as any).inputRender
+        const inputRender = slots.inputRender || (rawProps as any).inputRender
           ? (inputProps: Record<string, any>) => resolveRender('inputRender', [inputProps], inputProps)
           : undefined
         const _contextSeparator = getSlotPropsFnRun({}, {
           separator: contextSeparator?.value,
         }, 'separator', false)
-        const separator = getSlotPropsFnRun(slots, props, 'separator', false) || _contextSeparator
+        const separator = getSlotPropsFnRun(slots, rawProps, 'separator', false) || _contextSeparator
         const hasCustomSeparator = isNonNullable(separator)
 
         return (

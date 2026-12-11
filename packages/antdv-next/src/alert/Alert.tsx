@@ -7,7 +7,7 @@ import { CheckCircleFilled, CloseCircleFilled, CloseOutlined, ExclamationCircleF
 import { classNames, clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, toRef, Transition } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef, Transition } from 'vue'
 import { getAttrStyleAndClass, pureAttrs, useMergeSemanticNoRef } from '../_util/hooks'
 import { isPlainObject, isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -120,12 +120,13 @@ const alertDefaultProps = {
 const IconNode = defineComponent<IconNodeProps>(
   (props, { attrs }) => {
     return () => {
-      const { type } = props
-      const successIcon = getSlotPropsFnRun({}, props, 'successIcon')
-      const icon = getSlotPropsFnRun({}, props, 'icon')
-      const infoIcon = getSlotPropsFnRun({}, props, 'infoIcon')
-      const warningIcon = getSlotPropsFnRun({}, props, 'warningIcon')
-      const errorIcon = getSlotPropsFnRun({}, props, 'errorIcon')
+      const rawProps = toRaw(props)
+      const { type } = rawProps
+      const successIcon = getSlotPropsFnRun({}, rawProps, 'successIcon')
+      const icon = getSlotPropsFnRun({}, rawProps, 'icon')
+      const infoIcon = getSlotPropsFnRun({}, rawProps, 'infoIcon')
+      const warningIcon = getSlotPropsFnRun({}, rawProps, 'warningIcon')
+      const errorIcon = getSlotPropsFnRun({}, rawProps, 'errorIcon')
       const { className, style } = getAttrStyleAndClass(attrs)
       const iconMapFilled = {
         success: successIcon ?? <CheckCircleFilled />,
@@ -155,9 +156,10 @@ interface CloseIconProps {
 const CloseIconNode = defineComponent<CloseIconProps>(
   (props, { slots, attrs }) => {
     return () => {
-      const { isClosable, disabled, prefixCls, handleClose, ariaProps } = props
+      const rawProps = toRaw(props)
+      const { isClosable, disabled, prefixCls, handleClose, ariaProps } = rawProps
       const { className, style } = getAttrStyleAndClass(attrs)
-      const closeIcon = getSlotPropsFnRun(slots, props, 'closeIcon', false)
+      const closeIcon = getSlotPropsFnRun(slots, rawProps, 'closeIcon', false)
       const mergedCloseIcon = closeIcon === true || closeIcon === undefined ? <CloseOutlined /> : closeIcon
       return isClosable
         ? (
@@ -232,7 +234,8 @@ const Alert = defineComponent<
       }
     }
     return () => {
-      const { closable, banner, showIcon, rootClass } = props
+      const rawProps = toRaw(props)
+      const { closable, banner, showIcon, rootClass } = rawProps
       const { className, style } = getAttrStyleAndClass(attrs)
       // closeable when closeText or closeIcon is assigned
       const isClosableFn = () => {
@@ -257,19 +260,19 @@ const Alert = defineComponent<
         return !!contextClosable.value
       }
       const isClosable = isClosableFn()
-      const message = getSlotPropsFnRun(slots, props, 'message')
-      const title = getSlotPropsFnRun(slots, props, 'title')
+      const message = getSlotPropsFnRun(slots, rawProps, 'message')
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
       const mergedTitle = title ?? message
-      const description = getSlotPropsFnRun(slots, props, 'description')
-      const action = getSlotPropsFnRun(slots, props, 'action')
-      const icon = getSlotPropsFnRun(slots, props, 'icon')
+      const description = getSlotPropsFnRun(slots, rawProps, 'description')
+      const action = getSlotPropsFnRun(slots, rawProps, 'action')
+      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
       // banner mode defaults to Icon
       const isShowIcon = banner && showIcon === undefined ? true : showIcon
 
       // =========== Merged Props for Semantic ==========
       const mergedVariant = variant.value
       const mergedProps: AlertProps = {
-        ...props,
+        ...rawProps,
         variant: mergedVariant,
         prefixCls: prefixCls.value,
         type: type.value,

@@ -2,7 +2,7 @@ import type { VNodeChild } from 'vue'
 import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import { classNames } from '@v-c/util'
-import { computed, defineComponent, nextTick, watch } from 'vue'
+import { computed, defineComponent, nextTick, toRaw, watch } from 'vue'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import { useBaseConfig } from '../config-provider/context.ts'
 import { useAnchorContext } from './context.ts'
@@ -79,7 +79,8 @@ const AnchorLink = defineComponent<
     }
     const active = computed(() => activeLink?.value === props.href)
     return () => {
-      const { href, target } = props
+      const rawProps = toRaw(props)
+      const { href, target } = rawProps
       const wrapperClassName = classNames(
         `${prefixCls.value}-link`,
         (attrs as any).class,
@@ -96,7 +97,7 @@ const AnchorLink = defineComponent<
           [`${prefixCls.value}-link-title-active`]: active.value,
         },
       )
-      const title = getSlotPropsFnRun(slots, props, 'title')
+      const title = getSlotPropsFnRun(slots, rawProps, 'title')
 
       return (
         <div class={[wrapperClassName]} style={mergedStyles?.value?.item}>

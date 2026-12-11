@@ -1,7 +1,7 @@
 import type { Locale } from '../locale'
 import type { QRCodeProps, StatusRenderInfo } from './interface.ts'
 import { ReloadOutlined } from '@antdv-next/icons'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { cloneIfVNode } from '../_util/vueNode'
 import Button from '../button'
 import Spin from '../spin'
@@ -18,7 +18,8 @@ const defaultSpin = <Spin />
 const QRcodeStatus = defineComponent<QRcodeStatusProps>(
   (props) => {
     return () => {
-      const { prefixCls, locale, onRefresh, statusRender, status } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, locale, onRefresh, statusRender, status } = rawProps
 
       const defaultExpiredNode = (
         <>

@@ -1,6 +1,6 @@
 import type { VNode } from 'vue'
 import type { ModalFuncProps } from './interface'
-import { createVNode, defineComponent, render, watch } from 'vue'
+import { createVNode, defineComponent, render, toRaw, watch } from 'vue'
 import { getVueInstance } from '../_util/instance'
 import { devUseWarning, isDev } from '../_util/warning'
 import ConfigProvider, { globalConfig } from '../config-provider'
@@ -24,7 +24,10 @@ export type ModalStaticFunctions = Record<NonNullable<ModalFuncProps['type']>, M
 
 const ConfirmDialogWrapper = defineComponent<ModalFuncProps>(
   (props) => {
-    return () => <ConfirmDialog {...props as any} />
+    return () => {
+      const rawProps = toRaw(props)
+      return <ConfirmDialog {...rawProps as any} />
+    }
   },
 )
 

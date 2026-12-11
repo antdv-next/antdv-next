@@ -6,7 +6,7 @@ import type { ComponentBaseProps } from '../config-provider/context'
 import VcCheckbox from '@v-c/checkbox'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, nextTick, shallowRef, toRef, watch } from 'vue'
+import { computed, defineComponent, nextTick, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isValueEqual } from '../_util/isEqual'
 import isNonNullable from '../_util/isNonNullable.ts'
@@ -247,7 +247,8 @@ const InternalCheckbox = defineComponent<
       input: computed(() => checkboxRef.value?.input),
     })
     return () => {
-      const { skipGroup, rootClass, indeterminate } = props
+      const rawProps = toRaw(props)
+      const { skipGroup, rootClass, indeterminate } = rawProps
       const children = checkRenderNode(slots?.default?.() ?? [])
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 

@@ -1,7 +1,7 @@
 import type { CSSProperties, SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type.ts'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { useSpaceContext } from './context.ts'
 
 export interface ItemProps {
@@ -25,7 +25,8 @@ const Item = defineComponent<ItemProps, EmptyEmit, string, SlotsType<ItemSlots>>
   (props, { slots, attrs }) => {
     const spaceContext = useSpaceContext()
     return () => {
-      const { index, className, prefix, classes, styles } = props
+      const rawProps = toRaw(props)
+      const { index, className, prefix, classes, styles } = rawProps
       const { latestIndex } = spaceContext.value
       const children = filterEmpty(slots?.default?.())
       const separator = filterEmpty(slots?.separator?.())

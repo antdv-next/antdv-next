@@ -1,6 +1,6 @@
 import type { TooltipProps } from '../tooltip'
 import raf from '@v-c/util/dist/raf'
-import { computed, defineComponent, nextTick, onUnmounted, shallowRef, watch } from 'vue'
+import { computed, defineComponent, nextTick, onUnmounted, shallowRef, toRaw, watch } from 'vue'
 import Tooltip from '../tooltip'
 
 export type SliderTooltipProps = TooltipProps & {
@@ -45,8 +45,9 @@ const SliderTooltip = defineComponent<
       cancelKeepAlign()
     })
     return () => {
+      const rawProps = toRaw(props)
       return (
-        <Tooltip {...props} open={mergedOpen.value} ref={innerRef}>
+        <Tooltip {...rawProps} open={mergedOpen.value} ref={innerRef}>
           {slots?.default?.()}
         </Tooltip>
       )

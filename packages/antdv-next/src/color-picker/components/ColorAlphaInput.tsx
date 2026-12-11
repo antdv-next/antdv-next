@@ -1,5 +1,5 @@
 import type { AggregationColor } from '../color'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { generateColor, getColorAlpha } from '../util'
 import ColorSteppers from './ColorSteppers'
 
@@ -33,7 +33,8 @@ export default defineComponent<ColorAlphaInputProps>(
     }
 
     return () => {
-      const { prefixCls } = props
+      const rawProps = toRaw(props)
+      const { prefixCls } = rawProps
       return (
         <ColorSteppers
           value={getColorAlpha(alphaValue.value)}

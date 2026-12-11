@@ -5,7 +5,7 @@ import type { DropdownProps } from '../dropdown'
 import type { ItemType } from './Breadcrumb'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import isNonNullable from '../_util/isNonNullable'
 import { getSlotPropsFnRun } from '../_util/tools'
@@ -91,7 +91,8 @@ export const InternalBreadcrumbItem = defineComponent<
       return breadcrumbItem
     }
     return () => {
-      const { separator = '/', prefixCls, onClick } = props
+      const rawProps = toRaw(props)
+      const { separator = '/', prefixCls, onClick } = rawProps
       const children = checkRenderNode(filterEmpty(slots?.default?.() ?? []))
       const { classes: mergedClassNames, styles: mergedStyles } = breadcrumbContext.value
       // wrap to dropDown
@@ -120,7 +121,8 @@ const BreadcrumbItem = defineComponent<Omit<BreadcrumbItemProps, 'key'>>(
   (props, { slots }) => {
     const { prefixCls } = useBaseConfig('breadcrumb', props)
     return () => {
-      const { href, ...restProps } = props
+      const rawProps = toRaw(props)
+      const { href, ...restProps } = rawProps
 
       const children = checkRenderNode(filterEmpty(slots?.default?.() ?? []))
 

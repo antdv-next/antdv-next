@@ -1,6 +1,6 @@
 import type { SlotsType } from 'vue'
 import type { AbstractCheckboxProps, CheckboxEmits, CheckboxSlots } from '../checkbox/Checkbox'
-import { defineComponent, ref } from 'vue'
+import { defineComponent, ref, toRaw } from 'vue'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useRadioOptionTypeContextProvider } from './context'
 
@@ -35,11 +35,12 @@ const RadioButton = defineComponent<
     const { prefixCls } = useComponentBaseConfig('radio', props)
     useRadioOptionTypeContextProvider(ref('button'))
     return () => {
+      const rawProps = toRaw(props)
       return (
         <Radio
           prefixCls={prefixCls.value}
           {...attrs}
-          {...props}
+          {...rawProps}
           onKeydown={e => emit('keydown', e)}
           onKeypress={e => emit('keypress', e)}
           v-slots={slots}
