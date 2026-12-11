@@ -96,6 +96,17 @@ describe('button', () => {
     expect(wrapper.html()).toContain('ant-btn-loading-icon-motion-enter-start')
   })
 
+  it('should render the default loading icon without extra icon class names', () => {
+    const wrapper = mount(Button, {
+      props: { loading: true },
+      slots: { default: () => 'Loading' },
+    })
+
+    const icon = wrapper.find('.ant-btn-loading-icon .anticon-loading')
+    expect(icon.exists()).toBe(true)
+    expect(icon.classes().filter(cls => !cls.startsWith('anticon'))).toEqual([])
+  })
+
   it('should handle icon placement end with loading state', () => {
     const wrapper = mount(Button, {
       props: {
