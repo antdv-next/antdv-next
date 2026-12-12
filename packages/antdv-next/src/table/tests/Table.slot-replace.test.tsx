@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
 import Table from '..'
+import Card from '../../card'
 import { mount } from '/@tests/utils'
 
 const columns = [
@@ -50,6 +51,80 @@ describe.each([false, true])('table slot replacement (virtual: %s)', (virtual) =
     await nextTick()
     expect(slots.bodyCell).not.toHaveBeenCalled()
     expect(slots.headerCell).not.toHaveBeenCalled()
+  })
+
+  // Each render of a template passes new slot functions, Vue keeps the stable ones
+  it.each(['div', 'ACard'])('does not re-render cells of a template slot when only other props change, inside %s', async (container) => {
+    const loading = ref(false)
+    const hit = vi.fn((text: any) => text)
+    const wrapper = mount(defineComponent({
+      components: { ATable: Table, ACard: Card },
+      setup: () => ({ props, loading, hit }),
+      template: `
+        <${container}><ATable v-bind="props" :loading="loading">
+          <template #bodyCell="{ text }"><b>{{ hit(text) }}</b></template>
+          <template #headerCell="{ column }"><i>{{ hit(column.title) }}</i></template>
+        </ATable></${container}>
+      `,
+    } as any))
+    await nextTick()
+    await nextTick()
+    expect(hit).toHaveBeenCalled()
+    hit.mockClear()
+
+    loading.value = true
+    await nextTick()
+    await nextTick()
+    expect(wrapper.find('.ant-spin').exists()).toBe(true)
+    expect(hit).not.toHaveBeenCalled()
+  })
+
+  it('renders each cell once when a conditional slot and the data change together', async () => {
+    const list = shallowRef(data)
+    const hit = vi.fn((text: any) => text)
+    const wrapper = mount(defineComponent({
+      components: { ATable: Table },
+      setup: () => ({ props, list, hit }),
+      template: `
+        <ATable v-bind="props" :data-source="list">
+          <template v-if="true" #bodyCell="{ text }"><b>{{ hit(text) }}</b></template>
+        </ATable>
+      `,
+    } as any))
+    await nextTick()
+    await nextTick()
+    hit.mockClear()
+
+    list.value = data.map(item => ({ ...item, name: `${item.name}-next` }))
+    await nextTick()
+    await nextTick()
+    expect(wrapper.find('b').text()).toBe('John-next')
+    expect(hit).toHaveBeenCalledTimes(4)
+  })
+
+  it('refreshes template slots that read a `v-for` item or switch with `v-if`', async () => {
+    const list = shallowRef([{ id: 1, status: 'first' }])
+    const wrapper = mount(defineComponent({
+      components: { ATable: Table },
+      setup: () => ({ props, list }),
+      template: `
+        <div>
+          <ATable v-for="item in list" :key="item.id" v-bind="props">
+            <template v-if="item.status === 'first'" #headerCell><i>if</i></template>
+            <template v-else #headerCell><i>else</i></template>
+            <template #bodyCell><b>{{ item.status }}</b></template>
+          </ATable>
+        </div>
+      `,
+    } as any))
+    await nextTick()
+    const read = () => [wrapper.find('i').text(), wrapper.find('b').text()]
+    expect(read()).toEqual(['if', 'first'])
+
+    list.value = [{ id: 1, status: 'second' }]
+    await nextTick()
+    await nextTick()
+    expect(read()).toEqual(['else', 'second'])
   })
 })
 
