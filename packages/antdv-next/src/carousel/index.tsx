@@ -224,7 +224,7 @@ const Carousel = defineComponent<
         draggable,
         waitForAnimate,
       } = rawProps
-      const otherProps = omit(props, omitKeys)
+      const otherProps = omit(rawProps, omitKeys)
       const enableDots = !!dots
       const dsClass = clsx(
         dotsClass,

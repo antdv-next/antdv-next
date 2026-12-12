@@ -248,7 +248,7 @@ const PurePanel = defineComponent<PurePanelProps>(
       const noticePrefixCls = `${prefixCls.value}-notice`
       const notificationClassName = (attrs as any).class
       const style = (attrs as any).style
-      const restProps = omit(props, omitKeys as any)
+      const restProps = omit(rawProps, omitKeys as any)
       // slot > prop > null
       const actions = getSlotPropsFnRun(slots, props, 'actions')
       const titleNode = getSlotPropsFnRun(slots, props, 'title')

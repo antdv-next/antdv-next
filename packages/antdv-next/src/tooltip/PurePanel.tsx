@@ -2,7 +2,7 @@ import type { TooltipClassNamesType, TooltipProps, TooltipStylesType } from '.'
 import { Popup } from '@v-c/tooltip'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit/compat'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -61,7 +61,7 @@ const PurePanel = defineComponent<PurePanelProps>(
         <div class={rootClassName} style={arrowContentStyle}>
           <div class={`${prefixCls.value}-arrow`} />
           <Popup
-            {...omit(props, ['class'])}
+            {...omit(toRaw(props), ['class'])}
             className={hashId.value}
             prefixCls={prefixCls.value}
             classNames={mergedClassNames.value}

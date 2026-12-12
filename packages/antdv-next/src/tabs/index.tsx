@@ -357,7 +357,7 @@ const InternalTabs = defineComponent<
 
       const editable = editableFn()
       const restProps = omit(
-        props,
+        rawProps,
         [
           'items',
           'styles',

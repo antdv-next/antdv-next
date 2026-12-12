@@ -429,7 +429,7 @@ const Tree = defineComponent<
         />
       )
       const newProps = {
-        ...omit(props, ['icon']),
+        ...omit(rawProps, ['icon']),
         disabled: mergedDisabled.value,
         showLine: Boolean(showLine),
         dropIndicatorRender,

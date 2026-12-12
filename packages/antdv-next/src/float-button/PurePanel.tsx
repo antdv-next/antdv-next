@@ -33,7 +33,7 @@ const PureFloatButton = defineComponent<PureFloatButtonProps>(
         return (
           <BackTop
             {...attrs as any}
-            {...omit(props, ['backTop'])}
+            {...omit(rawProps, ['backTop'])}
             visibilityHeight={0}
             v-slots={slots}
           />
@@ -41,7 +41,7 @@ const PureFloatButton = defineComponent<PureFloatButtonProps>(
       }
       return (
         <FloatButton
-          {...omit(props, ['backTop'])}
+          {...omit(rawProps, ['backTop'])}
           v-slots={slots}
           {...attrs as any}
         />
@@ -75,7 +75,7 @@ const PurePanel = defineComponent<PurePanelProps>(
         return (
           <FloatButtonGroup
             {...pureAttrs(attrs)}
-            {...omit(props, ['items', 'classes', 'styles'])}
+            {...omit(rawProps, ['items', 'classes', 'styles'])}
             class={clsx((attrs as any).class, pureCls.value)}
             classes={rawProps.classes as FloatButtonGroupProps['classes']}
             styles={rawProps.styles as FloatButtonGroupProps['styles']}
@@ -87,7 +87,7 @@ const PurePanel = defineComponent<PurePanelProps>(
       return (
         <PureFloatButton
           {...pureAttrs(attrs)}
-          {...omit(props, ['items'])}
+          {...omit(rawProps, ['items'])}
           class={clsx((attrs as any).class, pureCls.value)}
           classes={rawProps.classes as FloatButtonProps['classes']}
           styles={rawProps.styles as FloatButtonProps['styles']}

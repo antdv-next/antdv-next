@@ -207,7 +207,7 @@ const InternalPopconfirm = defineComponent<
       const iconNode = cloneIfVNode(getSlotPropsFnRun(slots, props, 'icon') ?? defaultIcon)
       const okTextNode = getSlotPropsFnRun(slots, props, 'okText')
       const cancelTextNode = getSlotPropsFnRun(slots, props, 'cancelText')
-      const restProps = omit(props, OMITTED_PROP_KEYS)
+      const restProps = omit(rawProps, OMITTED_PROP_KEYS)
 
       const content = (
         <Overlay

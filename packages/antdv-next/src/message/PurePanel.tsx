@@ -129,7 +129,7 @@ const PurePanel = defineComponent<PurePanelProps>(
 
     return () => {
       const rawProps = toRaw(props)
-      const restProps = omit(props, omitKeys)
+      const restProps = omit(rawProps, omitKeys)
       const noticePrefixCls = `${prefixCls.value}-notice`
       const iconNode = resolveMessageIcon(prefixCls.value, rawProps.icon, rawProps.type)
       const typeIconCls = rawProps.type ? `${noticePrefixCls}-icon-${rawProps.type}` : undefined

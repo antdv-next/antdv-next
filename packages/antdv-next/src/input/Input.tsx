@@ -347,7 +347,7 @@ const InternalInput = defineComponent<
         )
       }
 
-      const restProps = omit(props, omitKeys)
+      const restProps = omit(rawProps, omitKeys)
 
       const classesValue = clsx(
         contextClassName.value,

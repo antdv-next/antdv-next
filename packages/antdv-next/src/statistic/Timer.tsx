@@ -106,7 +106,7 @@ const StatisticTimer = defineComponent<
       return (
         <Statistic
           {...attrs}
-          {...omit(props, ['value', 'format', 'type'])}
+          {...omit(rawProps, ['value', 'format', 'type'])}
           value={rawProps.value}
           valueRender={valueRender}
           formatter={formatter}

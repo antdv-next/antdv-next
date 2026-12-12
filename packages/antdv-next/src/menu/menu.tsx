@@ -355,7 +355,7 @@ const InternalMenu = defineComponent<
         overflowedIndicatorPopupClassName,
         rootClass,
       } = rawProps
-      const passedProps = omit(props, omitPropKeys)
+      const passedProps = omit(rawProps, omitPropKeys)
       const menuClassName = clsx(`${prefixCls.value}-${theme}`, contextClassName.value, (attrs as any).class)
       const itemIcon = slots?.itemIcon ?? rawProps?.itemIcon
       const labelRender = slots?.labelRender ?? rawProps?.labelRender
