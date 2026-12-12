@@ -1,6 +1,5 @@
 import type { DOMWindow } from 'jsdom'
 
-import util from 'node:util'
 import { vi } from 'vitest'
 
 const originConsoleErr = console.error
@@ -54,8 +53,11 @@ export function fillWindowEnv(window: Window | DOMWindow) {
 
   // ref: https://jestjs.io/docs/manual-mocks#mocking-methods-which-are-not-implemented-in-jsdom
   // ref: https://github.com/jsdom/jsdom/issues/2524
-  Object.defineProperty(win, 'TextEncoder', { writable: true, value: util.TextEncoder })
-  Object.defineProperty(win, 'TextDecoder', { writable: true, value: util.TextDecoder })
+  // Node's own globals, not `node:util`: jsdom test files resolve imports like
+  // a browser, so a `node:*` import breaks the run under NODE_ENV=production
+  // (Vite drops the builtin name from the browser-external id there).
+  Object.defineProperty(win, 'TextEncoder', { writable: true, value: globalThis.TextEncoder })
+  Object.defineProperty(win, 'TextDecoder', { writable: true, value: globalThis.TextDecoder })
 
   // Mock getComputedStyle to handle pseudoElt parameter
   const originalGetComputedStyle = win.getComputedStyle
