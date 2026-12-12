@@ -25,8 +25,12 @@ export type ModalStaticFunctions = Record<NonNullable<ModalFuncProps['type']>, M
 const ConfirmDialogWrapper = defineComponent<ModalFuncProps>(
   (props) => {
     return () => {
-      const rawProps = toRaw(props)
-      return <ConfirmDialog {...rawProps as any} />
+      // Copy the raw props: a lone `{...rawProps}` compiles to
+      // `createVNode(ConfirmDialog, rawProps)`, and Vue only clones proxies. The vnode
+      // would share the object Vue updates in place, so old and new props would always
+      // compare equal and the dialog would stop updating.
+      const dialogProps = { ...toRaw(props) }
+      return <ConfirmDialog {...dialogProps as any} />
     }
   },
 )
