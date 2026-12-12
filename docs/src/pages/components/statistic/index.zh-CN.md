@@ -45,7 +45,7 @@ demo:
 | styles | 用于自定义 Statistic 组件内部各语义化结构的行内 style，支持对象或函数 | StatisticStylesType | - | - | ✓ |
 | suffix | 设置数值的后缀 | VueNode | - | - | × |
 | title | 数值的标题 | VueNode | - | - | × |
-| value | 数值内容 | string \| number | - | - | × |
+| value | 数值内容 | string \| number | 0 | - | × |
 | valueStyle | 设置数值区域的样式 | CSSProperties | - | - | × |
 
 #### 插槽 {#statistic-slots}

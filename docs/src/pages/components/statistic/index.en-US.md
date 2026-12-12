@@ -44,7 +44,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | styles | Customize inline style for each semantic structure inside the Statistic component. Supports object or function | StatisticStylesType | - | - | ✓ |
 | suffix | The suffix node of value | VueNode | - | - | × |
 | title | Display title | VueNode | - | - | × |
-| value | Display value | string \| number | - | - | × |
+| value | Display value | string \| number | 0 | - | × |
 | valueStyle | Set value section style | CSSProperties | - | - | × |
 
 #### Slots {#statistic-slots}
