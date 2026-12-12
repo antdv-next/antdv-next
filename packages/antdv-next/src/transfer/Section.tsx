@@ -171,7 +171,7 @@ const TransferSection = defineComponent<
         : null
 
       const listProps = {
-        ...omit(props, [...OmitProps]),
+        ...omit(toRaw(props), [...OmitProps]),
         filteredItems: filteredItems.value.filterItems,
         filteredRenderItems: filteredItems.value.filterRenderItems,
         selectedKeys: props.checkedKeys,
