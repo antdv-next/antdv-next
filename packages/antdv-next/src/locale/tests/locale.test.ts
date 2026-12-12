@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import bnBD from '../bn_BD'
 import csCZ from '../cs_CZ'
 import esUS from '../es_US'
+import hiIN from '../hi_IN'
 import idID from '../id_ID'
 import koKR from '../ko_KR'
 import neNP from '../ne_NP'
@@ -34,6 +35,30 @@ describe('locale zh_TW', () => {
 })
 
 // https://github.com/ant-design/ant-design/pull/60084
+// https://github.com/ant-design/ant-design/pull/60115
+describe('locale hi_IN', () => {
+  it('uses corrected Hindi translations', () => {
+    expect(hiIN.Table?.filterTitle).toBe('फ़िल्टर मेनू')
+    expect(hiIN.Table?.filterConfirm).toBe('ठीक है')
+    expect(hiIN.Table?.selectInvert).toBe('वर्तमान पृष्ठ का चयन उलटें')
+    expect(hiIN.Table?.sortTitle).toBe('क्रमबद्ध करें')
+    expect(hiIN.Tour?.Next).toBe('अगला')
+    expect(hiIN.Modal?.okText).toBe('ठीक है')
+    expect(hiIN.Modal?.cancelText).toBe('रद्द करें')
+    expect(hiIN.Modal?.justOkText).toBe('ठीक है')
+    expect(hiIN.Popconfirm?.okText).toBe('ठीक है')
+    expect(hiIN.Popconfirm?.cancelText).toBe('रद्द करें')
+    expect(hiIN.Transfer?.itemUnit).toBe('आइटम')
+    expect(hiIN.Transfer?.itemsUnit).toBe('आइटम')
+    expect(hiIN.Transfer?.remove).toBe('हटाएं')
+    expect(hiIN.Transfer?.selectInvert).toBe('वर्तमान पृष्ठ का चयन उलटें')
+    expect((hiIN as any).Text?.copy).toBe('कॉपी करें')
+    expect((hiIN as any).Text?.expand).toBe('विस्तार करें')
+    expect((hiIN as any).Text?.collapse).toBe('संक्षिप्त करें')
+    expect((hiIN as any).ColorPicker?.gradientColor).toBe('ग्रेडिएंट रंग')
+  })
+})
+
 describe('locale id_ID', () => {
   it('uses natural Indonesian wording for collapse and validation messages', () => {
     expect(idID.Table?.filterReset).toBe('Atur ulang')
