@@ -229,6 +229,9 @@ const ConfirmDialog = defineComponent<ConfirmDialogProps>(
         type,
         maskClosable: customMaskClosable,
         mask,
+        // JSX merges `on*` listeners instead of overriding them, so leaving it in
+        // `restProps` would call it on top of the `close` below.
+        onCancel: _onCancel,
         ...restProps
       } = rawProps
 
