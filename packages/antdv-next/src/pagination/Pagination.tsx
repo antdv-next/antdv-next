@@ -218,28 +218,13 @@ const Pagination = defineComponent<
       </a>
     ))
 
-    const mergedPrevIcon = computed(() => getSlotPropsFnRun(slots, props, 'prevIcon', false) ?? defaultPrevIcon.value)
-    const mergedNextIcon = computed(() => getSlotPropsFnRun(slots, props, 'nextIcon', false) ?? defaultNextIcon.value)
-    const mergedJumpPrevIcon = computed(() => getSlotPropsFnRun(slots, props, 'jumpPrevIcon', false) ?? defaultJumpPrevIcon.value)
-    const mergedJumpNextIcon = computed(() => getSlotPropsFnRun(slots, props, 'jumpNextIcon', false) ?? defaultJumpNextIcon.value)
+    // `slots` is not reactive: whether a slot exists has to be decided in render,
+    // a computed would keep the first answer.
+    const slotItemRender: VcPaginationProps['itemRender'] = (page, type, element) =>
+      getSlotPropsFnRun(slots, {}, 'itemRender', true, { page, type, element })
 
-    const mergedItemRender = computed<VcPaginationProps['itemRender']>(() => {
-      if (slots.itemRender) {
-        return (page, type, element) => {
-          return getSlotPropsFnRun(slots, {}, 'itemRender', true, { page, type, element })
-        }
-      }
-      return props.itemRender
-    })
-
-    const mergedShowTotal = computed<VcPaginationProps['showTotal']>(() => {
-      if (slots.showTotal) {
-        return (total, range) => {
-          return getSlotPropsFnRun(slots, {}, 'showTotal', true, { total, range })
-        }
-      }
-      return props.showTotal
-    })
+    const slotShowTotal: VcPaginationProps['showTotal'] = (total, range) =>
+      getSlotPropsFnRun(slots, {}, 'showTotal', true, { total, range })
 
     const handleChange: NonNullable<VcPaginationProps['onChange']> = (page, pageSize, info) => {
       if (props.current !== page) {
@@ -307,12 +292,12 @@ const Pagination = defineComponent<
             pageSizeOptions={mergedPageSizeOptions.value}
             showSizeChanger={mergedShowSizeChanger.value}
             sizeChangerRender={sizeChangerRender}
-            prevIcon={mergedPrevIcon.value as VueNode}
-            nextIcon={mergedNextIcon.value as VueNode}
-            jumpPrevIcon={mergedJumpPrevIcon.value as VueNode}
-            jumpNextIcon={mergedJumpNextIcon.value as VueNode}
-            itemRender={mergedItemRender.value}
-            showTotal={mergedShowTotal.value}
+            prevIcon={(getSlotPropsFnRun(slots, rawProps, 'prevIcon', false) ?? defaultPrevIcon.value) as VueNode}
+            nextIcon={(getSlotPropsFnRun(slots, rawProps, 'nextIcon', false) ?? defaultNextIcon.value) as VueNode}
+            jumpPrevIcon={(getSlotPropsFnRun(slots, rawProps, 'jumpPrevIcon', false) ?? defaultJumpPrevIcon.value) as VueNode}
+            jumpNextIcon={(getSlotPropsFnRun(slots, rawProps, 'jumpNextIcon', false) ?? defaultJumpNextIcon.value) as VueNode}
+            itemRender={slots.itemRender ? slotItemRender : rawProps.itemRender}
+            showTotal={slots.showTotal ? slotShowTotal : rawProps.showTotal}
             onChange={handleChange}
             onShowSizeChange={handleShowSizeChange}
           />
