@@ -647,13 +647,14 @@ export function useBaseConfig<K extends string>(suffixCls?: K, props?: Component
   const config = useConfig()
   // `toRef(getter)` refs are plain getters: no ComputedRefImpl / Dep / Link per
   // instance, while reads inside render or computed still track `config`.
+  // `prefixCls` is the exception, see `useComponentBaseConfig`.
   return {
     result: toRef(() => config.value?.result),
     modal: toRef(() => config.value?.modal),
     timeline: toRef(() => config.value?.timeline),
     notification: toRef(() => config.value?.notification),
     getPrefixCls: (suffixCls?: string, prefixCls?: string) => config.value?.getPrefixCls(suffixCls, prefixCls),
-    prefixCls: toRef(() => config.value?.getPrefixCls(suffixCls, props?.prefixCls)),
+    prefixCls: computed(() => config.value?.getPrefixCls(suffixCls, props?.prefixCls)),
     direction: toRef(() => config.value?.direction),
     getPopupContainer: ((...args: Parameters<NonNullable<ConfigConsumerProps['getPopupContainer']>>) =>
       config.value?.getPopupContainer?.(...args)) as NonNullable<ConfigConsumerProps['getPopupContainer']>,
@@ -720,7 +721,10 @@ export function useComponentBaseConfig<
   return {
     ...refsData,
     direction: toRef(() => context.value.direction),
-    prefixCls: toRef(() => context.value?.getPrefixCls(suffixCls ?? propName, props?.prefixCls)),
+    // A computed, unlike the getters above: renders read `prefixCls.value` many
+    // times (18 in Button), and a getter would call `getPrefixCls` and build the
+    // string again on every read of every re-render.
+    prefixCls: computed(() => context.value?.getPrefixCls(suffixCls ?? propName, props?.prefixCls)),
     rootPrefixCls: toRef(() => context.value?.getPrefixCls()),
     getPopupContainer: ((...args: Parameters<NonNullable<ConfigConsumerProps['getPopupContainer']>>) =>
       context.value?.getPopupContainer?.(...args)) as NonNullable<ConfigConsumerProps['getPopupContainer']>,
