@@ -244,7 +244,7 @@ const Switch = defineComponent<
         ...style,
       }
 
-      const restProps = omit(props, keys)
+      const restProps = omit(rawProps, keys)
       return (
         <Wave component="Switch" disabled={mergedDisabled.value}>
           <VcSwitch

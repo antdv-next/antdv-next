@@ -246,7 +246,7 @@ const InternalSearch = defineComponent<
         delete inputAttrs[key]
       })
 
-      const restInputProps = omit(props, omitInputKeys)
+      const restInputProps = omit(rawProps, omitInputKeys)
 
       const mergedClassName = clsx(
         prefixCls.value,

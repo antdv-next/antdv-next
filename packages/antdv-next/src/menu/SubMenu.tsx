@@ -75,7 +75,7 @@ const SubMenu = defineComponent<
       return (
         <VcSubMenu
           {...pureAttrs(attrs)}
-          {...omit(props, ['icon'])}
+          {...omit(rawProps, ['icon'])}
           title={titleNode}
           classes={{
             list: classes?.subMenu?.list,

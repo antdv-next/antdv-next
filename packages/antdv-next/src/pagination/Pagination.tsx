@@ -288,7 +288,7 @@ const Pagination = defineComponent<
         ...style,
       }
 
-      const restProps = omit(props, omitKeys)
+      const restProps = omit(rawProps, omitKeys)
 
       return (
         <>

@@ -474,7 +474,7 @@ const InternalTreeSelect = defineComponent<
         showCheckedStrategy,
         treeCheckStrictly,
       } = rawProps
-      const restProps = omit(props, omitKeys)
+      const restProps = omit(rawProps, omitKeys)
       const treeTitleRender = slots?.treeTitleRender ?? rawProps.treeTitleRender
       const mergedPopupClassName = clsx(
         popupClassName || dropdownClassName,

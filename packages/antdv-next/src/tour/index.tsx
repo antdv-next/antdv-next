@@ -174,7 +174,7 @@ const Tour = defineComponent<
           />
         )
       }
-      const restProps = omit(props, [
+      const restProps = omit(rawProps, [
         'prefixCls',
         'type',
         'indicatorsRender',

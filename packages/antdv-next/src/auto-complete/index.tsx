@@ -372,7 +372,7 @@ const InternalAutoComplete = defineComponent<
         },
       }
 
-      const selectProps: Record<string, any> = omit(props, omitKeys)
+      const selectProps: Record<string, any> = omit(rawProps, omitKeys)
       if (selectProps.placeholder === undefined && customizeInputPlaceholder !== undefined) {
         selectProps.placeholder = customizeInputPlaceholder
       }
