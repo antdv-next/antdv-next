@@ -9,7 +9,7 @@ import type { InternalNamePath, Meta, NamePath, Rule, RuleError, RuleObject, Tri
 import type { ItemHolderProps } from './ItemHolder.tsx'
 import { clsx, omit } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, createVNode, defineComponent, isVNode, onBeforeUnmount, shallowRef, watch } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
 import { isRenderable } from '../../_util/is.ts'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
 import { devUseWarning, isDev } from '../../_util/warning'
@@ -742,7 +742,7 @@ const InternalFormItem = defineComponent<
 
       return (
         <ItemHolder
-          {...omit(props, ['preserve'])}
+          {...omit(toRaw(props), ['preserve'])}
           htmlFor={mergedHtmlFor}
           tooltip={mergedTooltip}
           label={getSlotPropsFnRun(slots, props, 'label')}
