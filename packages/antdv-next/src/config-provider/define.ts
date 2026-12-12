@@ -122,7 +122,7 @@ export interface ConfigProviderProps {
    * @default true
    */
   virtual?: boolean
-  popupMatchSelectWidth?: boolean
+  popupMatchSelectWidth?: boolean | number
   popupOverflow?: PopupOverflow
   theme?: ThemeConfig
   warning?: WarningContextProps
