@@ -61,6 +61,17 @@ describe('pagination', () => {
     expect(wrapper.find('.prev').exists()).toBe(false)
   })
 
+  it.each(['showTotal', 'itemRender'])('should refresh when only the %s slot is replaced', async (name) => {
+    const second = ref(false)
+    const slots = ['first', 'second'].map(text => ({ [name]: () => <b class="probe">{text}</b> }))
+    const wrapper = mount(() => <Pagination total={50} v-slots={slots[second.value ? 1 : 0]} />)
+    expect(wrapper.find('.probe').text()).toBe('first')
+
+    second.value = true
+    await nextTick()
+    expect(wrapper.find('.probe').text()).toBe('second')
+  })
+
   it('should use en_US as default locale', () => {
     const wrapper = mount(() => (
       <Pagination total={50} showQuickJumper />

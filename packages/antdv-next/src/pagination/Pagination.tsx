@@ -15,6 +15,7 @@ import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, h, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useScopeIdAttrs, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useSlotSource } from '../_util/hooks/useSlotSource'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -218,13 +219,20 @@ const Pagination = defineComponent<
       </a>
     ))
 
-    // `slots` is not reactive: whether a slot exists has to be decided in render,
-    // a computed would keep the first answer.
-    const slotItemRender: VcPaginationProps['itemRender'] = (page, type, element) =>
-      getSlotPropsFnRun(slots, {}, 'itemRender', true, { page, type, element })
+    // `slots` is not reactive: whether a slot exists has to be decided in render, a
+    // computed would keep the first answer. The render functions keep one identity, so
+    // they read the slot source for `@v-c/pagination` to notice a replaced slot.
+    const itemRenderSource = useSlotSource('itemRender')
+    const slotItemRender: VcPaginationProps['itemRender'] = (page, type, element) => {
+      void itemRenderSource.value
+      return getSlotPropsFnRun(slots, {}, 'itemRender', true, { page, type, element })
+    }
 
-    const slotShowTotal: VcPaginationProps['showTotal'] = (total, range) =>
-      getSlotPropsFnRun(slots, {}, 'showTotal', true, { total, range })
+    const showTotalSource = useSlotSource('showTotal')
+    const slotShowTotal: VcPaginationProps['showTotal'] = (total, range) => {
+      void showTotalSource.value
+      return getSlotPropsFnRun(slots, {}, 'showTotal', true, { total, range })
+    }
 
     const handleChange: NonNullable<VcPaginationProps['onChange']> = (page, pageSize, info) => {
       if (props.current !== page) {
