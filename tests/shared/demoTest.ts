@@ -1,11 +1,11 @@
-import { readdirSync } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+/// <reference types="vite/client" />
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mount } from '../utils'
 
-const testDir = dirname(fileURLToPath(import.meta.url))
-const rootDir = resolve(testDir, '../..')
+// Listed with `import.meta.glob` rather than `node:fs`: jsdom test files resolve
+// imports like a browser, so a `node:*` import breaks the run under
+// NODE_ENV=production (Vite drops the builtin name from the browser-external id).
+const demoModules = import.meta.glob('../../docs/src/pages/components/*/demo/*.vue')
 
 interface DemoTestOptions {
   /** Skip all demos or specific demo names (without .vue extension) */
@@ -13,15 +13,12 @@ interface DemoTestOptions {
 }
 
 export default function demoTest(component: string, options: DemoTestOptions = {}) {
-  const demoDir = resolve(rootDir, 'docs/src/pages/components', component, 'demo')
+  const prefix = `../../docs/src/pages/components/${component}/demo/`
 
-  let files: string[] = []
-  try {
-    files = readdirSync(demoDir).filter((f: string) => f.endsWith('.vue')).sort()
-  }
-  catch {
-    // No demo directory found
-  }
+  const files = Object.keys(demoModules)
+    .filter(key => key.startsWith(prefix))
+    .map(key => key.slice(prefix.length))
+    .sort()
 
   if (options.skip === true || files.length === 0) {
     describe.skip(`${component} demo`, () => {
@@ -38,12 +35,12 @@ export default function demoTest(component: string, options: DemoTestOptions = {
     }, 60000)
 
     files.forEach((file) => {
-      const name = basename(file, '.vue')
+      const name = file.replace(/\.vue$/, '')
       const shouldSkip = Array.isArray(options.skip) && options.skip.includes(name)
       const testFn = shouldSkip ? it.skip : it
 
       testFn(`renders ${name} correctly`, async () => {
-        const { default: Demo } = await import(/* @vite-ignore */ resolve(demoDir, file))
+        const { default: Demo } = await (demoModules[prefix + file] as () => Promise<any>)()
 
         const wrapper = mount(Demo, {
           global: {
