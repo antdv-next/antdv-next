@@ -162,8 +162,8 @@ const InternalPopover = defineComponent<
         content: _content,
         ...restProps
       } = rawProps
-      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
-      const contentNode = getSlotPropsFnRun(slots, rawProps, 'content')
+      const titleNode = getSlotPropsFnRun(slots, props, 'title')
+      const contentNode = getSlotPropsFnRun(slots, props, 'content')
       const rootClassNames = clsx(
         hashId.value,
         cssVarCls.value,

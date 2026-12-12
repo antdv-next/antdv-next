@@ -521,7 +521,7 @@ const InternalUpload = defineComponent<
         onError,
         onProgress,
         onSuccess,
-        ...omit(rawProps, ['classes', 'styles', 'rootClass', 'locale', 'maxCount', 'beforeUpload', 'onRemove', 'onPreview', 'onDownload']),
+        ...omit(props, ['classes', 'styles', 'rootClass', 'locale', 'maxCount', 'beforeUpload', 'onRemove', 'onPreview', 'onDownload']),
         customRequest: customRequest.value,
         data: rawProps.data ?? {},
         multiple: multiple ?? false,

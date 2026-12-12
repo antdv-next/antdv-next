@@ -202,12 +202,12 @@ const InternalPopconfirm = defineComponent<
 
     return () => {
       const rawProps = toRaw(props)
-      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
-      const descriptionNode = getSlotPropsFnRun(slots, rawProps, 'description')
-      const iconNode = cloneIfVNode(getSlotPropsFnRun(slots, rawProps, 'icon') ?? defaultIcon)
-      const okTextNode = getSlotPropsFnRun(slots, rawProps, 'okText')
-      const cancelTextNode = getSlotPropsFnRun(slots, rawProps, 'cancelText')
-      const restProps = omit(rawProps, OMITTED_PROP_KEYS)
+      const titleNode = getSlotPropsFnRun(slots, props, 'title')
+      const descriptionNode = getSlotPropsFnRun(slots, props, 'description')
+      const iconNode = cloneIfVNode(getSlotPropsFnRun(slots, props, 'icon') ?? defaultIcon)
+      const okTextNode = getSlotPropsFnRun(slots, props, 'okText')
+      const cancelTextNode = getSlotPropsFnRun(slots, props, 'cancelText')
+      const restProps = omit(props, OMITTED_PROP_KEYS)
 
       const content = (
         <Overlay

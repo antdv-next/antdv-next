@@ -222,13 +222,13 @@ const Card = defineComponent<
       } = rawProps
       const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
       const children = filterEmpty(slots?.default?.() ?? [])
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
-      let actions = getSlotPropsFnRun(slots, rawProps, 'actions')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const extra = getSlotPropsFnRun(slots, props, 'extra')
+      let actions = getSlotPropsFnRun(slots, props, 'actions')
       if (actions) {
         actions = filterEmpty(Array.isArray(actions) ? actions : [actions])
       }
-      const cover = getSlotPropsFnRun(slots, rawProps, 'cover')
+      const cover = getSlotPropsFnRun(slots, props, 'cover')
 
       const isContainGrid = children.some(child => isVNode(child) && (child.type as any)?.name === 'ACardGrid')
 
@@ -243,7 +243,7 @@ const Card = defineComponent<
         [hasActiveTabKey ? 'activeKey' : 'defaultActiveKey']: hasActiveTabKey
           ? activeTabKey
           : defaultActiveTabKey ?? tabProps?.defaultActiveKey,
-        tabBarExtraContent: getSlotPropsFnRun(slots, rawProps, 'tabBarExtraContent'),
+        tabBarExtraContent: getSlotPropsFnRun(slots, props, 'tabBarExtraContent'),
       }
 
       let head: any

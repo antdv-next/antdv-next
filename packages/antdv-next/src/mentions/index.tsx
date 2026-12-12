@@ -394,7 +394,7 @@ const InternalMentions = defineComponent<
       const popupRender = slots?.popupRender ?? rawProps?.popupRender
       const mergedPopupRender = usePopupRender(popupRender)
 
-      const restProps = omit(rawProps, omitKeys as any)
+      const restProps = omit(props, omitKeys as any)
       return (
         <VcMentions
           ref={mentionsRef as any}

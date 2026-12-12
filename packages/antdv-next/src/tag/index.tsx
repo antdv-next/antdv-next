@@ -250,7 +250,7 @@ const InternalTag = defineComponent<
       const children = filterEmpty(slots?.default?.())
       // ====================== Render ======================
       const isNeedWave = (children.length === 1 && children[0].type === 'a') || typeof rawProps.onClick === 'function'
-      const iconNode = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const iconNode = getSlotPropsFnRun(slots, props, 'icon')
       let iconNodes = iconNode
       if (iconNode) {
         iconNodes = createVNode(iconNode, {

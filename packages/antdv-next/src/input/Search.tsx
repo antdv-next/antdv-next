@@ -246,7 +246,7 @@ const InternalSearch = defineComponent<
         delete inputAttrs[key]
       })
 
-      const restInputProps = omit(rawProps, omitInputKeys)
+      const restInputProps = omit(props, omitInputKeys)
 
       const mergedClassName = clsx(
         prefixCls.value,
@@ -276,7 +276,7 @@ const InternalSearch = defineComponent<
       const enterButtonValue = rawProps.enterButton ?? false
       const isBooleanEnterButton = typeof enterButtonValue === 'boolean'
       // Slot > prop > config > default SearchOutlined.
-      const searchIconFromSlot = getSlotPropsFnRun(slots, rawProps, 'searchIcon', false)
+      const searchIconFromSlot = getSlotPropsFnRun(slots, props, 'searchIcon', false)
       const searchIcon = isBooleanEnterButton
         ? fallbackProp(searchIconFromSlot, contextSearchIcon.value, <SearchOutlined />)
         : null

@@ -30,8 +30,8 @@ export const Overlay = defineComponent<OverlayProps>(
     return () => {
       const rawProps = toRaw(props)
       const { prefixCls, classes, styles } = rawProps
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const content = getSlotPropsFnRun(slots, rawProps, 'content')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const content = getSlotPropsFnRun(slots, props, 'content')
       if (!isRenderable(title) && !isRenderable(content)) {
         return null
       }
@@ -78,8 +78,8 @@ export const RawPurePanel = defineComponent<RawPurePanelProps>(
     >(useToArr(classes), useToArr(styles), useToProps(mergedProps))
     return () => {
       const rawProps = toRaw(props)
-      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
-      const contentNode = getSlotPropsFnRun(slots, rawProps, 'content')
+      const titleNode = getSlotPropsFnRun(slots, props, 'title')
+      const contentNode = getSlotPropsFnRun(slots, props, 'content')
       const children = filterEmpty(slots?.default?.() ?? [])
       const { hashId, prefixCls, placement } = rawProps
       const rootClassName = clsx(
@@ -122,7 +122,7 @@ const PurePanel = defineComponent<PurePanelProps>(
 
     return () => {
       const rawProps = toRaw(props)
-      const content = getSlotPropsFnRun(slots, rawProps, 'content')
+      const content = getSlotPropsFnRun(slots, props, 'content')
       return (
         <RawPurePanel
           {...omit(attrs, ['class'])}

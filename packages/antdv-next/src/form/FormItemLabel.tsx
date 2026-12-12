@@ -66,7 +66,7 @@ const FormItemLabel = defineComponent<
         styles: contextStyles,
         tooltip: contextTooltip,
       } = formContext.value
-      const label = getSlotPropsFnRun(slots, rawProps, 'label')
+      const label = getSlotPropsFnRun(slots, props, 'label')
       if (!isRenderable(label)) {
         return null
       }

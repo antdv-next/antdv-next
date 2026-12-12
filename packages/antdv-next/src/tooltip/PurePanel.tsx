@@ -2,7 +2,7 @@ import type { TooltipClassNamesType, TooltipProps, TooltipStylesType } from '.'
 import { Popup } from '@v-c/tooltip'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit/compat'
-import { computed, defineComponent, toRaw } from 'vue'
+import { computed, defineComponent } from 'vue'
 import { useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -45,9 +45,8 @@ const PurePanel = defineComponent<PurePanelProps>(
     >(useToArr(classes), useToArr(innerStyles, styles as any), useToProps(mergedProps))
 
     return () => {
-      const rawProps = toRaw(props)
       const arrowContentStyle = colorInfo.value.arrowStyle
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const title = getSlotPropsFnRun(slots, props, 'title')
       const rootClassName = clsx(
         rootCls.value,
         hashId.value,
@@ -62,7 +61,7 @@ const PurePanel = defineComponent<PurePanelProps>(
         <div class={rootClassName} style={arrowContentStyle}>
           <div class={`${prefixCls.value}-arrow`} />
           <Popup
-            {...omit(rawProps, ['class'])}
+            {...omit(props, ['class'])}
             className={hashId.value}
             prefixCls={prefixCls.value}
             classNames={mergedClassNames.value}

@@ -152,9 +152,9 @@ const Statistic = defineComponent<
         valueStyle,
         valueRender,
       } = rawProps
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const prefix = getSlotPropsFnRun(slots, rawProps, 'prefix')
-      const suffix = getSlotPropsFnRun(slots, rawProps, 'suffix')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const prefix = getSlotPropsFnRun(slots, props, 'prefix')
+      const suffix = getSlotPropsFnRun(slots, props, 'suffix')
       const mergedFormatter: StatisticProps['formatter'] = slots.formatter
         ? (v: valueType) => getSlotPropsFnRun(slots, {}, 'formatter', true, { value: v })
         : formatter

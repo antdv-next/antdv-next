@@ -93,7 +93,7 @@ const Circle = defineComponent<
       // using className to style stroke color
       const isGradient = Object.prototype.toString.call(customStrokeColor) === '[object Object]'
       const strokeColor = getStrokeColor({ success, strokeColor: rawProps.strokeColor })
-      const percentArray = getPercentage(rawProps)
+      const percentArray = getPercentage(props)
 
       const wrapperClassName = clsx(
         `${prefixCls}-body`,

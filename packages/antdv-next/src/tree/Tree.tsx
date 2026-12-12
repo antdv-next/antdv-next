@@ -391,7 +391,7 @@ const Tree = defineComponent<
         tabindex,
       } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const draggableIcon = getSlotPropsFnRun(slots, rawProps, 'draggableIcon')
+      const draggableIcon = getSlotPropsFnRun(slots, props, 'draggableIcon')
       const draggableConfigFn = () => {
         if (!draggable) {
           return false
@@ -418,7 +418,7 @@ const Tree = defineComponent<
       }
       const draggableConfig = draggableConfigFn()
       const switcherIcon = slots?.switcherIcon ?? rawProps?.switcherIcon
-      const switcherLoadingIcon = getSlotPropsFnRun(slots, rawProps, 'switcherLoadingIcon')
+      const switcherLoadingIcon = getSlotPropsFnRun(slots, props, 'switcherLoadingIcon')
       const renderSwitcherIcon = (nodeProps: AntTreeNodeProps) => (
         <SwitcherIconCom
           prefixCls={prefixCls.value}
@@ -429,7 +429,7 @@ const Tree = defineComponent<
         />
       )
       const newProps = {
-        ...omit(rawProps, ['icon']),
+        ...omit(props, ['icon']),
         disabled: mergedDisabled.value,
         showLine: Boolean(showLine),
         dropIndicatorRender,

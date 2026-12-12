@@ -77,10 +77,10 @@ const FormItemInput = defineComponent<
         fieldId,
         onErrorVisibleChanged,
       } = rawProps
-      const label = getSlotPropsFnRun({}, rawProps, 'label')
-      const extra = getSlotPropsFnRun({}, rawProps, 'extra')
+      const label = getSlotPropsFnRun({}, props, 'label')
+      const extra = getSlotPropsFnRun({}, props, 'extra')
       const hasExtra = isRenderable(extra)
-      const help = getSlotPropsFnRun({}, rawProps, 'help')
+      const help = getSlotPropsFnRun({}, props, 'help')
       const children = filterEmpty(slots?.default?.() ?? [])
       const mergedWrapperColFn = () => {
         let mergedWrapper: ColPropsWithClass = { ...(wrapperCol || formContext.value?.wrapperCol || {}) } as ColPropsWithClass

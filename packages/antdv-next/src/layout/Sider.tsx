@@ -221,7 +221,7 @@ const Sider = defineComponent<
       theme,
       collapsible,
     } = rawProps
-    const trigger = getSlotPropsFnRun(slots, rawProps, 'trigger', !!slots.trigger)
+    const trigger = getSlotPropsFnRun(slots, props, 'trigger', !!slots.trigger)
     // special trigger when collapsedWidth == 0
     const zeroWidthTrigger = Number.parseFloat(String(collapsedWidth || 0)) === 0
       ? (

@@ -62,9 +62,9 @@ const MenuItem = defineComponent<
 
     return () => {
       const rawProps = toRaw(props)
-      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
-      const title = getSlotPropsFnRun(slots, rawProps, 'title', false)
+      const extra = getSlotPropsFnRun(slots, props, 'extra')
+      const icon = getSlotPropsFnRun(slots, props, 'icon')
+      const title = getSlotPropsFnRun(slots, props, 'title', false)
       const { className, style } = getAttrStyleAndClass(attrs)
       const { danger } = rawProps
       const { prefixCls, firstLevel, direction, disableMenuItemTitleTooltip, tooltip, inlineCollapsed: isInlineCollapsed, styles, classes } = menuContext.value

@@ -231,7 +231,7 @@ const Collapse = defineComponent<
         <VcCollapse
           openMotion={openMotion.value}
           {...omit(attrs, ['class', 'style'])}
-          {...omit(rawProps, ['rootClass', 'items', 'expandIconPlacement', 'classes', 'styles']) as any}
+          {...omit(props, ['rootClass', 'items', 'expandIconPlacement', 'classes', 'styles']) as any}
           class={collapseClassName}
           prefixCls={prefixCls.value}
           style={[mergedStyles.value.root, (attrs as any).style]}

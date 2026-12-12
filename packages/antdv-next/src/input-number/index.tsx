@@ -379,10 +379,10 @@ const InputNumber = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { restAttrs } = getAttrStyleAndClass(attrs)
-      const restProps = omit(rawProps, omitKeys)
+      const restProps = omit(props, omitKeys)
       const { min, max, step } = rawProps
-      const prefixNode = getSlotPropsFnRun(slots, rawProps, 'prefix')
-      const suffixSlot = getSlotPropsFnRun(slots, rawProps, 'suffix')
+      const prefixNode = getSlotPropsFnRun(slots, props, 'prefix')
+      const suffixSlot = getSlotPropsFnRun(slots, props, 'suffix')
       const mergedSuffixFn = () => {
         if (hasFeedback.value) {
           return (

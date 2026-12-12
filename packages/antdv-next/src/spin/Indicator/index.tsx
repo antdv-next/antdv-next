@@ -21,7 +21,7 @@ const Indicator = defineComponent<IndicatorProps>(
       const rawProps = toRaw(props)
       const { prefixCls, percent } = rawProps
       const dotClassName = `${prefixCls}-dot`
-      const indicator = getSlotPropsFnRun(slots, rawProps, 'indicator')
+      const indicator = getSlotPropsFnRun(slots, props, 'indicator')
       const { style, className } = getAttrStyleAndClass(attrs)
 
       if (indicator && isVNode(indicator)) {

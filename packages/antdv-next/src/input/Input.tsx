@@ -322,10 +322,10 @@ const InternalInput = defineComponent<
         omit: ['onCompositionStart', 'onCompositionEnd', 'class'],
       })
 
-      const prefixNode = getSlotPropsFnRun(slots, rawProps, 'prefix')
-      const suffixSlotNode = getSlotPropsFnRun(slots, rawProps, 'suffix')
-      const addonBeforeNode = getSlotPropsFnRun(slots, rawProps, 'addonBefore')
-      const addonAfterNode = getSlotPropsFnRun(slots, rawProps, 'addonAfter')
+      const prefixNode = getSlotPropsFnRun(slots, props, 'prefix')
+      const suffixSlotNode = getSlotPropsFnRun(slots, props, 'suffix')
+      const addonBeforeNode = getSlotPropsFnRun(slots, props, 'addonBefore')
+      const addonAfterNode = getSlotPropsFnRun(slots, props, 'addonAfter')
 
       const mergedSuffix = (hasFeedback.value || suffixSlotNode)
         ? (
@@ -347,7 +347,7 @@ const InternalInput = defineComponent<
         )
       }
 
-      const restProps = omit(rawProps, omitKeys)
+      const restProps = omit(props, omitKeys)
 
       const classesValue = clsx(
         contextClassName.value,

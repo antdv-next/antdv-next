@@ -311,7 +311,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
             ...restProps
           } = rawProps as P
 
-          const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, rawProps)
+          const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
 
           const customSuffix = getSlotPropsFnRun(slots, { suffix }, 'suffix', false)
           const customSuffixIcon = getSlotPropsFnRun(slots, { suffixIcon }, 'suffixIcon', false)

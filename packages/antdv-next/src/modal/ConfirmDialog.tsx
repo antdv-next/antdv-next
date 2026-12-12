@@ -118,9 +118,9 @@ export const ConfirmContent = defineComponent<
         contentClassName,
         contentStyle,
       } = rawProps
-      const content = getSlotPropsFnRun({}, rawProps, 'content', false)
-      const icon = getSlotPropsFnRun({}, rawProps, 'icon', false)
-      const title = getSlotPropsFnRun({}, rawProps, 'title', false)
+      const content = getSlotPropsFnRun({}, props, 'content', false)
+      const icon = getSlotPropsFnRun({}, props, 'icon', false)
+      const title = getSlotPropsFnRun({}, props, 'title', false)
       let mergedIcon = icon as any
       if (icon === undefined) {
         switch (mergedType.value) {

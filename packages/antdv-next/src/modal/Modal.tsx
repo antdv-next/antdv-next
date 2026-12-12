@@ -366,7 +366,7 @@ const Modal = defineComponent<
           })
         : slots.default?.()
 
-      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
+      const titleNode = getSlotPropsFnRun(slots, props, 'title')
       const mergedClassName = clsx(hashId.value, contextClassName.value, className)
       const mergedRootClassName = clsx(
         hashId.value,

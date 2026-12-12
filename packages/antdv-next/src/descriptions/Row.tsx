@@ -158,7 +158,7 @@ const Row = defineComponent<
             <tr key={`label-${index}`} class={`${prefixCls}-row`}>
               {renderCells(
                 row,
-                rawProps,
+                props,
                 {
                   component: 'th',
                   type: 'label',
@@ -170,7 +170,7 @@ const Row = defineComponent<
             <tr key={`content-${index}`} class={`${prefixCls}-row`}>
               {renderCells(
                 row,
-                rawProps,
+                props,
                 {
                   component: 'td',
                   type: 'content',
@@ -187,7 +187,7 @@ const Row = defineComponent<
         <tr key={index} class={`${prefixCls}-row`}>
           {renderCells(
             row,
-            rawProps,
+            props,
             {
               component: bordered ? ['th', 'td'] : 'td',
               type: 'item',

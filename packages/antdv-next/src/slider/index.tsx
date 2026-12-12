@@ -289,7 +289,7 @@ const Slider = defineComponent<
       )
 
       const restProps: Record<string, any> = {
-        ...omit(rawProps, [
+        ...omit(props, [
           'prefixCls',
           'range',
           'rootClass',

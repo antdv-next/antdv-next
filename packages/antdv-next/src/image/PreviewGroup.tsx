@@ -16,7 +16,7 @@ import {
 import { PreviewGroup as VcPreviewGroup } from '@v-c/image'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, toRaw } from 'vue'
+import { computed, defineComponent } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -164,8 +164,7 @@ const InternalPreviewGroup = defineComponent<
       }),
     )
     return () => {
-      const rawProps = toRaw(props)
-      const otherProps = omit(rawProps, ['previewPrefixCls', 'preview', 'classNames', 'classes', 'styles'])
+      const otherProps = omit(props, ['previewPrefixCls', 'preview', 'classNames', 'classes', 'styles'])
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       return (
         <VcPreviewGroup

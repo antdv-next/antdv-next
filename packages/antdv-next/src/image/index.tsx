@@ -6,7 +6,7 @@ import type { PreviewGroupProps } from './PreviewGroup'
 import VcImage from '@v-c/image'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, ref, toRaw } from 'vue'
+import { computed, defineComponent, ref } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
@@ -239,14 +239,13 @@ const Image = defineComponent<
       }),
     )
     return () => {
-      const rawProps = toRaw(props)
-      const mergedFallback = getSlotPropsFnRun(slots, rawProps, 'fallback') ?? contextFallback.value
-      const placeholder = getSlotPropsFnRun(slots, rawProps, 'placeholder', false)
+      const mergedFallback = getSlotPropsFnRun(slots, props, 'fallback') ?? contextFallback.value
+      const placeholder = getSlotPropsFnRun(slots, props, 'placeholder', false)
       const { className, restAttrs } = getAttrStyleAndClass(attrs)
       const mergedClassName = clsx(className, hashId.value, contextClassName.value)
 
       const { image: mergedImageStyle, ...restMergedStyles } = mergedStyles.value
-      const otherProps = omit(rawProps, [
+      const otherProps = omit(props, [
         'prefixCls',
         'preview',
         'styles',

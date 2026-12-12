@@ -277,7 +277,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
           ...restProps
         } = rawProps as DateRangePickerProps
 
-        const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, rawProps)
+        const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
 
         const customSuffix = getSlotPropsFnRun(slots, { suffix }, 'suffix', false)
         const customSuffixIcon = getSlotPropsFnRun(slots, { suffixIcon }, 'suffixIcon', false)
@@ -343,7 +343,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         const _contextSeparator = getSlotPropsFnRun({}, {
           separator: contextSeparator?.value,
         }, 'separator', false)
-        const separator = getSlotPropsFnRun(slots, rawProps, 'separator', false) || _contextSeparator
+        const separator = getSlotPropsFnRun(slots, props, 'separator', false) || _contextSeparator
         const hasCustomSeparator = isNonNullable(separator)
 
         return (

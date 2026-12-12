@@ -178,9 +178,9 @@ const DrawerPanel = defineComponent<DrawerPanelProps>(
         loading,
         footerStyle,
       } = rawProps
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const footer = getSlotPropsFnRun(slots, rawProps, 'footer')
-      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const footer = getSlotPropsFnRun(slots, props, 'footer')
+      const extra = getSlotPropsFnRun(slots, props, 'extra')
       const [mergedClosable, mergedCloseIcon, closeBtnIsDisabled] = closableInfo.value!
       const mergedCloseButton = cloneElement(mergedCloseIcon as VNodeChild, { disabled: closeBtnIsDisabled })
       const hasTitle = isRenderable(title)

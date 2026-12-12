@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { BlockProps, TypographyBaseEmits, TypographySlots } from './interface'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, toRaw, watchEffect } from 'vue'
+import { computed, defineComponent, watchEffect } from 'vue'
 import { devUseWarning, isDev } from '../_util/warning'
 
 import Base from './Base'
@@ -53,7 +53,6 @@ const Title = defineComponent<
     }
 
     return () => {
-      const rawProps = toRaw(props)
       const restAttrs = omit(attrs as any, [
         'onClick',
         'onCopy',
@@ -65,7 +64,7 @@ const Title = defineComponent<
         'onUpdate:expanded',
         'onUpdate:editing',
       ])
-      const restProps = omit(rawProps, ['level']) as Record<string, any>
+      const restProps = omit(props, ['level']) as Record<string, any>
       return (
         <Base
           {...(restAttrs as any)}

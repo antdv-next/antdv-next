@@ -194,7 +194,7 @@ const CheckboxGroup = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { rootClass, role } = rawProps
-      const restProps = omit(rawProps, ['options', 'rootClass', 'defaultValue', 'prefixCls', 'classes', 'styles'])
+      const restProps = omit(props, ['options', 'rootClass', 'defaultValue', 'prefixCls', 'classes', 'styles'])
       const children = slots?.default?.()
       const { restAttrs, className, style } = getAttrStyleAndClass(attrs)
 

@@ -273,7 +273,7 @@ const InternalTextArea = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const restProps = omit(rawProps, omitKeys)
+      const restProps = omit(props, omitKeys)
 
       const textareaAttrs = {
         ...restAttrs,

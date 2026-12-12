@@ -28,8 +28,8 @@ const Cell = defineComponent<CellProps>(
       const { component, bordered, type, itemPrefixCls, span, styles, classes, colon } = rawProps
       const { classes: descriptionsClassNames } = descContext.value
       const Component = component as any
-      const label = getSlotPropsFnRun(slots, rawProps, 'label')
-      const content = getSlotPropsFnRun(slots, rawProps, 'content')
+      const label = getSlotPropsFnRun(slots, props, 'label')
+      const content = getSlotPropsFnRun(slots, props, 'content')
       if (bordered) {
         let typeStyle: CellSemanticStyles['label']
         if (type === 'label')

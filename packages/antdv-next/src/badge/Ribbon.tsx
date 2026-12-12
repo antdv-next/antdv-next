@@ -127,7 +127,7 @@ export default defineComponent<
         cornerColorStyle.color = rawProps.color
       }
 
-      const textNodes = getSlotPropsFnRun(slots, rawProps, 'text')
+      const textNodes = getSlotPropsFnRun(slots, props, 'text')
       const children = slots.default?.()
 
       return (

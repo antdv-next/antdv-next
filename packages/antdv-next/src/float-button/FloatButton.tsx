@@ -169,7 +169,7 @@ const InternalFloatButton = defineComponent<
         const contentKey = rawProps.content !== undefined ? 'content' : 'description'
         const contentProp = rawProps[contentKey]
         contentNodes = typeof contentProp === 'function'
-          ? getSlotPropsFnRun({}, rawProps, contentKey)
+          ? getSlotPropsFnRun({}, props, contentKey)
           : contentProp
       }
 
@@ -177,7 +177,7 @@ const InternalFloatButton = defineComponent<
         ? contentNodes.length > 0
         : isRenderable(contentNodes)
 
-      const iconNode = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const iconNode = getSlotPropsFnRun(slots, props, 'icon')
       const mergedIcon = iconNode ?? rawProps.icon ?? (!hasContent ? <FileTextOutlined /> : null)
 
       const tooltipSlotNodes = filterEmpty(slots.tooltip?.() ?? [])

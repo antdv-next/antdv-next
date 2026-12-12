@@ -93,7 +93,7 @@ const CheckableTag = defineComponent<
         hashId.value,
         cssVarCls.value,
       )
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const icon = getSlotPropsFnRun(slots, props, 'icon')
 
       return (
         <span

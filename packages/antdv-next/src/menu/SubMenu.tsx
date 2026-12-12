@@ -46,8 +46,8 @@ const SubMenu = defineComponent<
 
       const { inlineCollapsed, prefixCls, theme: contextTheme, classes, styles = {} as any } = menuContext.value
       let titleNode: any
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const icon = getSlotPropsFnRun(slots, props, 'icon')
       const titleText = isVNode(title) && title.type === Text ? title.children : title
       if (!icon) {
         titleNode = inlineCollapsed && !parentPath.value?.length && typeof titleText === 'string' && titleText
@@ -75,7 +75,7 @@ const SubMenu = defineComponent<
       return (
         <VcSubMenu
           {...pureAttrs(attrs)}
-          {...omit(rawProps, ['icon'])}
+          {...omit(props, ['icon'])}
           title={titleNode}
           classes={{
             list: classes?.subMenu?.list,

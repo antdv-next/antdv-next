@@ -23,7 +23,7 @@ const SwitcherIconCom = defineComponent<SwitcherIconProps>(
     return () => {
       const rawProps = toRaw(props)
       const { prefixCls, switcherIcon, treeNodeProps, showLine } = rawProps
-      const switcherLoadingIcon = getSlotPropsFnRun(slots, rawProps, 'switcherLoadingIcon')
+      const switcherLoadingIcon = getSlotPropsFnRun(slots, props, 'switcherLoadingIcon')
       const { isLeaf, expanded, loading } = treeNodeProps
       if (loading) {
         if (isVNode(switcherLoadingIcon)) {

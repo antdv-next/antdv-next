@@ -460,16 +460,16 @@ const Select = defineComponent<
         ...rest
       } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const customSuffix = getCustomSuffix(slots, rawProps)
+      const customSuffix = getCustomSuffix(slots, props)
       const mergedCustomSuffix = customSuffix !== undefined
         ? customSuffix
-        : getSlotPropsFnRun(slots, rawProps, 'suffixIcon', false)
+        : getSlotPropsFnRun(slots, props, 'suffixIcon', false)
       const showSuffix = useShowArrow(mergedCustomSuffix, showArrow)
       const tagRender = slots?.tagRender ?? rawProps?.tagRender
       const mergedPopupMatchSelectWidth = popupMatchSelectWidth ?? dropdownMatchSelectWidth ?? contextPopupMatchSelectWidth.value
       const popupRender = slots?.popupRender ?? rawProps?.popupRender
       const mergedPopupRender = usePopupRender(popupRender || dropdownRender)
-      const notFoundContent = getSlotPropsFnRun(slots, rawProps, 'notFoundContent', false)
+      const notFoundContent = getSlotPropsFnRun(slots, props, 'notFoundContent', false)
       const {
         status: contextStatus,
         hasFeedback,
@@ -558,7 +558,7 @@ const Select = defineComponent<
         hashId.value,
       )
       // ====================== Render =======================
-      const prefix = getSlotPropsFnRun(slots, rawProps, 'prefix')
+      const prefix = getSlotPropsFnRun(slots, props, 'prefix')
       const onAttrs = {
         onSelect: (value: any, option: any) => {
           emit('select', value, option)

@@ -73,7 +73,7 @@ const OTPInput = defineComponent<
       const rawProps = toRaw(props)
       // Read attrs and props during render so updates (status, disabled, aria-*) reach the cell
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const restInputProps = omit(rawProps, ['prefixCls', 'index', 'onChange', 'onActiveChange', 'onFocus', 'mask'])
+      const restInputProps = omit(props, ['prefixCls', 'index', 'onChange', 'onActiveChange', 'onFocus', 'mask'])
       return (
         <span class={`${rawProps.prefixCls}-input-wrapper`} role="presentation">
           {rawProps.mask && rawProps.value !== '' && rawProps.value !== undefined && (

@@ -213,8 +213,8 @@ const Switch = defineComponent<
         loading,
         rootClass,
       } = rawProps
-      const checkedChildren = getSlotPropsFnRun(slots, rawProps, 'checkedChildren')
-      const unCheckedChildren = getSlotPropsFnRun(slots, rawProps, 'unCheckedChildren')
+      const checkedChildren = getSlotPropsFnRun(slots, props, 'checkedChildren')
+      const unCheckedChildren = getSlotPropsFnRun(slots, props, 'unCheckedChildren')
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const loadingIcon = (
         <div
@@ -244,7 +244,7 @@ const Switch = defineComponent<
         ...style,
       }
 
-      const restProps = omit(rawProps, keys)
+      const restProps = omit(props, keys)
       return (
         <Wave component="Switch" disabled={mergedDisabled.value}>
           <VcSwitch

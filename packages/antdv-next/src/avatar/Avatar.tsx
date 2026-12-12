@@ -152,7 +152,7 @@ const Avatar = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const children = filterEmpty(slots?.default?.() ?? [])
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const icon = getSlotPropsFnRun(slots, props, 'icon')
       const hasIcon = isRenderable(icon)
       const {
         shape,
@@ -183,7 +183,7 @@ const Avatar = defineComponent<
         [`${prefixCls.value}-lg`]: size.value === 'large',
         [`${prefixCls.value}-sm`]: size.value === 'small',
       })
-      const src = getSlotPropsFnRun(slots, rawProps, 'src')
+      const src = getSlotPropsFnRun(slots, props, 'src')
 
       const hasImageElement = isVNode(src)
 

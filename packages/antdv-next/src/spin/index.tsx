@@ -170,12 +170,12 @@ const Spin = defineComponent<
       const rawProps = toRaw(props)
       const { fullscreen, size, rootClass, wrapperClassName } = rawProps
       const children = filterEmpty(slots?.default?.() || [])
-      const indicator = getSlotPropsFnRun(slots, rawProps, 'indicator')
+      const indicator = getSlotPropsFnRun(slots, props, 'indicator')
       const contextIndicator = getSlotPropsFnRun({}, componentCtx.value, 'indicator')
       const hasChildren = children.length > 0
       const isNested = hasChildren || fullscreen
-      const description = getSlotPropsFnRun(slots, rawProps, 'description')
-      const tip = getSlotPropsFnRun(slots, rawProps, 'tip')
+      const description = getSlotPropsFnRun(slots, props, 'description')
+      const tip = getSlotPropsFnRun(slots, props, 'tip')
       const mergedDescription = description ?? tip
       const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
 

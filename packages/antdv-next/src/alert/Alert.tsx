@@ -122,11 +122,11 @@ const IconNode = defineComponent<IconNodeProps>(
     return () => {
       const rawProps = toRaw(props)
       const { type } = rawProps
-      const successIcon = getSlotPropsFnRun({}, rawProps, 'successIcon')
-      const icon = getSlotPropsFnRun({}, rawProps, 'icon')
-      const infoIcon = getSlotPropsFnRun({}, rawProps, 'infoIcon')
-      const warningIcon = getSlotPropsFnRun({}, rawProps, 'warningIcon')
-      const errorIcon = getSlotPropsFnRun({}, rawProps, 'errorIcon')
+      const successIcon = getSlotPropsFnRun({}, props, 'successIcon')
+      const icon = getSlotPropsFnRun({}, props, 'icon')
+      const infoIcon = getSlotPropsFnRun({}, props, 'infoIcon')
+      const warningIcon = getSlotPropsFnRun({}, props, 'warningIcon')
+      const errorIcon = getSlotPropsFnRun({}, props, 'errorIcon')
       const { className, style } = getAttrStyleAndClass(attrs)
       const iconMapFilled = {
         success: successIcon ?? <CheckCircleFilled />,
@@ -159,7 +159,7 @@ const CloseIconNode = defineComponent<CloseIconProps>(
       const rawProps = toRaw(props)
       const { isClosable, disabled, prefixCls, handleClose, ariaProps } = rawProps
       const { className, style } = getAttrStyleAndClass(attrs)
-      const closeIcon = getSlotPropsFnRun(slots, rawProps, 'closeIcon', false)
+      const closeIcon = getSlotPropsFnRun(slots, props, 'closeIcon', false)
       const mergedCloseIcon = closeIcon === true || closeIcon === undefined ? <CloseOutlined /> : closeIcon
       return isClosable
         ? (
@@ -260,12 +260,12 @@ const Alert = defineComponent<
         return !!contextClosable.value
       }
       const isClosable = isClosableFn()
-      const message = getSlotPropsFnRun(slots, rawProps, 'message')
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const message = getSlotPropsFnRun(slots, props, 'message')
+      const title = getSlotPropsFnRun(slots, props, 'title')
       const mergedTitle = title ?? message
-      const description = getSlotPropsFnRun(slots, rawProps, 'description')
-      const action = getSlotPropsFnRun(slots, rawProps, 'action')
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const description = getSlotPropsFnRun(slots, props, 'description')
+      const action = getSlotPropsFnRun(slots, props, 'action')
+      const icon = getSlotPropsFnRun(slots, props, 'icon')
       // banner mode defaults to Icon
       const isShowIcon = banner && showIcon === undefined ? true : showIcon
 

@@ -200,7 +200,7 @@ const Breadcrumb = defineComponent<
         ? (route: ItemType, slotParams: AnyObject, routes: ItemType[], paths: string[]) =>
             slots.itemRender?.({ route, params: slotParams, routes, paths })
         : rawProps?.itemRender
-      const mergedDropdownIcon = getSlotPropsFnRun(slots, rawProps, 'dropdownIcon') ?? contextDropdownIcon.value ?? <DownOutlined />
+      const mergedDropdownIcon = getSlotPropsFnRun(slots, props, 'dropdownIcon') ?? contextDropdownIcon.value ?? <DownOutlined />
 
       const children = filterEmpty(slots?.default?.() ?? [])
       let crumbs: any

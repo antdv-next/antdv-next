@@ -267,10 +267,10 @@ const InternalAutoComplete = defineComponent<
       const forwardedSlots = Object.fromEntries(
         Object.entries(slots).filter(([key]) => key !== 'default' && key !== 'suffix' && key !== 'suffixIcon'),
       ) as Omit<AutoCompleteSlots, 'default' | 'suffix' | 'suffixIcon'>
-      const customSuffix = getCustomSuffix(slots, rawProps)
+      const customSuffix = getCustomSuffix(slots, props)
       const mergedSuffix = customSuffix !== undefined
         ? customSuffix
-        : (getSlotPropsFnRun(slots, rawProps, 'suffixIcon', false) ?? null)
+        : (getSlotPropsFnRun(slots, props, 'suffixIcon', false) ?? null)
 
       let optionChildren: any = []
       if (hasSelectOptions) {
@@ -372,7 +372,7 @@ const InternalAutoComplete = defineComponent<
         },
       }
 
-      const selectProps: Record<string, any> = omit(rawProps, omitKeys)
+      const selectProps: Record<string, any> = omit(props, omitKeys)
       if (selectProps.placeholder === undefined && customizeInputPlaceholder !== undefined) {
         selectProps.placeholder = customizeInputPlaceholder
       }

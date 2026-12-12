@@ -376,7 +376,7 @@ const Dropdown = defineComponent<
         <VcDropdown
           alignPoint={alignPoint.value}
           {...attrs}
-          {...omit(rawProps, ['rootClass']) as any}
+          {...omit(props, ['rootClass']) as any}
           mouseEnterDelay={mouseEnterDelay}
           mouseLeaveDelay={mouseLeaveDelay}
           open={mergedOpen.value}

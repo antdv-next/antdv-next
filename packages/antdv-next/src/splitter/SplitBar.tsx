@@ -243,7 +243,7 @@ const SplitBar = defineComponent<SplitBarProps>(
 
       const collapsibleIconStart = getSlotPropsFnRun(slots, { collapsibleIconStart: propCollapsibleIconStart }, 'collapsibleIconStart', false)
       const collapsibleIconEnd = getSlotPropsFnRun(slots, { collapsibleIconEnd: propCollapsibleIconEnd }, 'collapsibleIconEnd', false)
-      const draggerIcon = getSlotPropsFnRun(slots, rawProps, 'draggerIcon', false)
+      const draggerIcon = getSlotPropsFnRun(slots, props, 'draggerIcon', false)
       // ======================== Render ========================
       const renderIconsFn = () => {
         let startIcon = null

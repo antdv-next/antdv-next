@@ -97,7 +97,7 @@ const AnchorLink = defineComponent<
           [`${prefixCls.value}-link-title-active`]: active.value,
         },
       )
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
+      const title = getSlotPropsFnRun(slots, props, 'title')
 
       return (
         <div class={[wrapperClassName]} style={mergedStyles?.value?.item}>

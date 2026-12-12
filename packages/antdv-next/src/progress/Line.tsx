@@ -142,7 +142,7 @@ const Line = defineComponent<
         ...backgroundProps,
       }
 
-      const successPercent = getSuccessPercent(rawProps)
+      const successPercent = getSuccessPercent(props)
       const successTrackStyle = {
         width: `${validProgress(successPercent)}%`,
         height,

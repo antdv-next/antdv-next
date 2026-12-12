@@ -248,12 +248,12 @@ const PurePanel = defineComponent<PurePanelProps>(
       const noticePrefixCls = `${prefixCls.value}-notice`
       const notificationClassName = (attrs as any).class
       const style = (attrs as any).style
-      const restProps = omit(rawProps, omitKeys as any)
+      const restProps = omit(props, omitKeys as any)
       // slot > prop > null
-      const actions = getSlotPropsFnRun(slots, rawProps, 'actions')
-      const titleNode = getSlotPropsFnRun(slots, rawProps, 'title')
-      const descriptionNode = getSlotPropsFnRun(slots, rawProps, 'description')
-      const slotIcon = getSlotPropsFnRun(slots, rawProps, 'icon')
+      const actions = getSlotPropsFnRun(slots, props, 'actions')
+      const titleNode = getSlotPropsFnRun(slots, props, 'title')
+      const descriptionNode = getSlotPropsFnRun(slots, props, 'description')
+      const slotIcon = getSlotPropsFnRun(slots, props, 'icon')
       const mergedNcs = mergedClassNames.value as PureContentProps['classes']
       const mergedNss = mergedStyles.value as PureContentProps['styles']
       const { root: rootClassName, ...contentClassNames } = mergedNcs

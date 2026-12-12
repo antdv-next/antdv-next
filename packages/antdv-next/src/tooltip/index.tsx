@@ -278,8 +278,8 @@ const InternalTooltip = defineComponent<
         arrow: _arrow,
         ...restProps
       } = rawProps
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const overlay = getSlotPropsFnRun(slots, rawProps, 'overlay')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const overlay = getSlotPropsFnRun(slots, props, 'overlay')
       noTitle = !title && !overlay && title !== 0 // overlay for old version compatibility
       const memoOverlay = title === 0 ? title : (overlay || title || '')
       const memoOverlayWrapper = (

@@ -93,7 +93,7 @@ const Icon = defineComponent<IconProps>(
     return () => {
       const rawProps = toRaw(props)
       const { status } = rawProps
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon', false)
+      const icon = getSlotPropsFnRun(slots, props, 'icon', false)
       if (ExceptionStatus.includes(`${status}`)) {
         const SVGComponent = ExceptionMap[status as ExceptionStatusType]
         return (
@@ -128,8 +128,7 @@ const defaultExtraProps = {
 const Extra = defineComponent<ExtraProps>(
   (props = defaultExtraProps, { slots, attrs }) => {
     return () => {
-      const rawProps = toRaw(props)
-      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
+      const extra = getSlotPropsFnRun(slots, props, 'extra')
       if (!isRenderable(extra)) {
         return null
       }
@@ -209,10 +208,10 @@ const Result = defineComponent<
         cssVarCls.value,
         mergedClassNames.value.root,
       )
-      const subTitle = getSlotPropsFnRun(slots, rawProps, 'subTitle')
-      const title = getSlotPropsFnRun(slots, rawProps, 'title')
-      const extra = getSlotPropsFnRun(slots, rawProps, 'extra')
-      const icon = getSlotPropsFnRun(slots, rawProps, 'icon', false)
+      const subTitle = getSlotPropsFnRun(slots, props, 'subTitle')
+      const title = getSlotPropsFnRun(slots, props, 'title')
+      const extra = getSlotPropsFnRun(slots, props, 'extra')
+      const icon = getSlotPropsFnRun(slots, props, 'icon', false)
       const children = filterEmpty(slots?.default?.())
       const rootStyles = [mergedStyles.value.root, style]
 

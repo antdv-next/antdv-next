@@ -474,7 +474,7 @@ const InternalTreeSelect = defineComponent<
         showCheckedStrategy,
         treeCheckStrictly,
       } = rawProps
-      const restProps = omit(rawProps, omitKeys)
+      const restProps = omit(props, omitKeys)
       const treeTitleRender = slots?.treeTitleRender ?? rawProps.treeTitleRender
       const mergedPopupClassName = clsx(
         popupClassName || dropdownClassName,
@@ -491,10 +491,10 @@ const InternalTreeSelect = defineComponent<
       )
       const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
       const mergedPopupRender = usePopupRender(popupRender || dropdownRender)
-      const customSuffix = getCustomSuffix(slots, rawProps)
+      const customSuffix = getCustomSuffix(slots, props)
       const mergedCustomSuffix = customSuffix !== undefined
         ? customSuffix
-        : getSlotPropsFnRun(slots, rawProps, 'suffixIcon', false)
+        : getSlotPropsFnRun(slots, props, 'suffixIcon', false)
       const showSuffix = useShowArrow(mergedCustomSuffix, rawProps.showArrow)
       const mergedPopupMatchSelectWidth = popupMatchSelectWidth ?? dropdownMatchSelectWidth ?? configCtx.value?.popupMatchSelectWidth
       const isMultiple = !!(treeCheckable || multiple)
@@ -522,7 +522,7 @@ const InternalTreeSelect = defineComponent<
         clearIcon: (restProps as any).clearIcon,
         defaultLabel: getGlobalLocale().clear,
       })
-      const notFoundContent = getSlotPropsFnRun(slots, rawProps, 'notFoundContent', false)
+      const notFoundContent = getSlotPropsFnRun(slots, props, 'notFoundContent', false)
 
       // ===================== Empty =====================
       let mergedNotFound: any

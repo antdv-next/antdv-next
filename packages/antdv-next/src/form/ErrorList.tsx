@@ -67,7 +67,7 @@ const ErrorList = defineComponent<
         warnings,
         helpStatus,
       } = rawProps
-      const help = getSlotPropsFnRun({}, rawProps, 'help')
+      const help = getSlotPropsFnRun({}, props, 'help')
 
       const debounceErrors = errors || EMPTY_LIST
       const debouncedWarnings = warnings || EMPTY_LIST

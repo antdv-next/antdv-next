@@ -313,9 +313,9 @@ const InternalTabs = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { className: attrClassName, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
-      const addIcon = (getSlotPropsFnRun(slots, rawProps, 'addIcon') ?? contextAddIcon.value) || <PlusOutlined />
-      const removeIcon = getSlotPropsFnRun(slots, rawProps, 'removeIcon') ?? contextRemoveIcon.value ?? <CloseOutlined />
-      const moreIcon = getSlotPropsFnRun(slots, rawProps, 'moreIcon')
+      const addIcon = (getSlotPropsFnRun(slots, props, 'addIcon') ?? contextAddIcon.value) || <PlusOutlined />
+      const removeIcon = getSlotPropsFnRun(slots, props, 'removeIcon') ?? contextRemoveIcon.value ?? <CloseOutlined />
+      const moreIcon = getSlotPropsFnRun(slots, props, 'moreIcon')
       const editableFn = () => {
         if (type.value !== 'editable-card') {
           return undefined
@@ -357,7 +357,7 @@ const InternalTabs = defineComponent<
 
       const editable = editableFn()
       const restProps = omit(
-        rawProps,
+        props,
         [
           'items',
           'styles',

@@ -105,10 +105,10 @@ const Empty = defineComponent<
 
     return () => {
       const rawProps = toRaw(props)
-      const description = getSlotPropsFnRun(slots, rawProps, 'description')
+      const description = getSlotPropsFnRun(slots, props, 'description')
       const des = description ?? locale?.value?.description
       const alt = typeof des === 'string' ? des : 'empty'
-      const mergedImage = getSlotPropsFnRun(slots, rawProps, 'image') ?? componentConfig.value?.image ?? defaultEmptyImg
+      const mergedImage = getSlotPropsFnRun(slots, props, 'image') ?? componentConfig.value?.image ?? defaultEmptyImg
       let imageNode: any = null
       if (typeof mergedImage === 'string') {
         imageNode = <img draggable={false} alt={alt} src={mergedImage} />

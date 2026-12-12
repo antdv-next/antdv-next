@@ -224,7 +224,7 @@ const Carousel = defineComponent<
         draggable,
         waitForAnimate,
       } = rawProps
-      const otherProps = omit(rawProps, omitKeys)
+      const otherProps = omit(props, omitKeys)
       const enableDots = !!dots
       const dsClass = clsx(
         dotsClass,
@@ -271,8 +271,8 @@ const Carousel = defineComponent<
         count.value = childNodes.length
       }
 
-      const prevArrow = getSlotPropsFnRun(slots, rawProps, 'prevArrow')
-      const nextArrow = getSlotPropsFnRun(slots, rawProps, 'nextArrow')
+      const prevArrow = getSlotPropsFnRun(slots, props, 'prevArrow')
+      const nextArrow = getSlotPropsFnRun(slots, props, 'nextArrow')
       return (
         <div ref={nativeElementRef} {...omit(restAttrs, ignoredAttrKeys)} class={className} id={id} style={dotDurationStyle}>
           <SlickCarousel

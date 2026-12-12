@@ -182,8 +182,8 @@ const InternalPassword = defineComponent<
 
     return () => {
       const rawProps = toRaw(props)
-      const restInputProps = omit(rawProps, ['iconRender', 'visibilityToggle', 'action', 'suffix', 'inputPrefixCls', 'rootClass', 'prefixCls', 'iconVisible'])
-      const suffixSlot = getSlotPropsFnRun(slots, rawProps, 'suffix')
+      const restInputProps = omit(props, ['iconRender', 'visibilityToggle', 'action', 'suffix', 'inputPrefixCls', 'rootClass', 'prefixCls', 'iconVisible'])
+      const suffixSlot = getSlotPropsFnRun(slots, props, 'suffix')
       const visibilityIcon = getIcon()
       const mergedSuffix = visibilityToggle.value && visibilityIcon
         ? (

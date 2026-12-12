@@ -76,7 +76,7 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
       style: _style,
       ...restProps
     } = rawProps
-    const { className, restAttrs } = getAttrStyleAndClass(attrs, undefined, rawProps)
+    const { className, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
 
     const rootClassNames = clsx(
       contextClassName.value,

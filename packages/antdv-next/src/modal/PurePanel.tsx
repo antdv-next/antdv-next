@@ -73,7 +73,7 @@ const PurePanel = defineComponent<
       const { className: attrClassName, restAttrs, style: attrStyle } = getAttrStyleAndClass(attrs)
       const { type, closable, closeIcon } = rawProps
       const footer = slots.footer ?? rawProps.footer
-      const title = getSlotPropsFnRun(slots, rawProps, 'title', false)
+      const title = getSlotPropsFnRun(slots, props, 'title', false)
       // Choose target props by confirm mark
       let additionalProps: Partial<DialogProps> = {}
       if (type) {

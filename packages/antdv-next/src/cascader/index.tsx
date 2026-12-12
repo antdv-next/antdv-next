@@ -464,10 +464,10 @@ const InternalCascader = defineComponent<
         ...rest
       } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const customSuffix = getCustomSuffix(slots, rawProps)
+      const customSuffix = getCustomSuffix(slots, props)
       const mergedCustomSuffix = customSuffix !== undefined
         ? customSuffix
-        : getSlotPropsFnRun(slots, rawProps, 'suffixIcon', false)
+        : getSlotPropsFnRun(slots, props, 'suffixIcon', false)
       const showSuffix = useShowArrow(mergedCustomSuffix, showArrow)
       const {
         hasFeedback,
@@ -505,8 +505,8 @@ const InternalCascader = defineComponent<
       const mergedPopupRender = usePopupRender((slots.popupRender ?? popupRender) || dropdownRender)
       const mergedPopupMenuColumnStyle = popupMenuColumnStyle ?? dropdownMenuColumnStyle
 
-      const customExpandIcon = getSlotPropsFnRunWithFallback(slots, rawProps, 'expandIcon')
-      const customLoadingIcon = getSlotPropsFnRunWithFallback(slots, rawProps, 'loadingIcon')
+      const customExpandIcon = getSlotPropsFnRunWithFallback(slots, props, 'expandIcon')
+      const customLoadingIcon = getSlotPropsFnRunWithFallback(slots, props, 'loadingIcon')
       const { expandIcon: mergedExpandIcon, loadingIcon: mergedLoadingIcon } = useIcons({
         contextExpandIcon: contextExpandIcon.value,
         contextLoadingIcon: contextLoadingIcon.value,
@@ -517,7 +517,7 @@ const InternalCascader = defineComponent<
 
       const checkable = useCheckable(cascaderPrefixCls.value, multiple)
 
-      const slotNotFound = getSlotPropsFnRun(slots, rawProps, 'notFoundContent', false)
+      const slotNotFound = getSlotPropsFnRun(slots, props, 'notFoundContent', false)
       let mergedNotFoundContent = slotNotFound
       if (slotNotFound === undefined) {
         mergedNotFoundContent = renderEmpty.value?.('Cascader') || <DefaultRenderEmpty componentName="Cascader" />
