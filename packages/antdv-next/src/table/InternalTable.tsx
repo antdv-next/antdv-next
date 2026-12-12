@@ -31,6 +31,7 @@ import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, h, inject, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { getAttrStyleAndClass, mergeClassNames, mergeStyles, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useSlotSource } from '../_util/hooks/useSlotSource.ts'
 import scrollTo from '../_util/scrollTo.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -668,7 +669,16 @@ const InternalTable = defineComponent<
       }
     })
 
+    // The render functions below keep one identity, so `@v-c/table` can't tell when the
+    // slot behind them is replaced (e.g. `v-if` / `v-else` templates). Reading the slot
+    // source inside them re-renders just the cells and expanded rows that use it; a new
+    // function would re-render every row.
+    const headerCellSource = useSlotSource('headerCell')
+    const bodyCellSource = useSlotSource('bodyCell')
+    const expandedRowSource = useSlotSource('expandedRowRender')
+
     const renderHeaderCell = (ctx: { column: ColumnType, index: number, text: any }) => {
+      void headerCellSource.value
       const node = getSlotPropsFnRun(slots, props as any, 'headerCell', true, ctx)
       if (node === null || node === undefined) {
         if (contextHeaderCell.value) {
@@ -679,6 +689,7 @@ const InternalTable = defineComponent<
     }
 
     const renderBodyCell = (ctx: { column: ColumnType, index: number, text: any, record: any }) => {
+      void bodyCellSource.value
       const node = getSlotPropsFnRun(slots, props as any, 'bodyCell', true, ctx)
       if (node === null || node === undefined) {
         if (contextBodyCell.value) {
@@ -698,29 +709,37 @@ const InternalTable = defineComponent<
     // these may be recreated per render; the reactive inputs are read inside.
     const transformTitleColumns = computed(() => useTitleColumns(columnTitleProps.value)[0])
 
-    const renderExpandedRow = (record: AnyObject, index: number, indent: number, expanded: boolean) =>
-      getSlotPropsFnRun(slots, props as any, 'expandedRowRender', true, {
+    const renderExpandedRow = (record: AnyObject, index: number, indent: number, expanded: boolean) => {
+      void expandedRowSource.value
+      return getSlotPropsFnRun(slots, props as any, 'expandedRowRender', true, {
         record,
         index,
         indent,
         expanded,
       })
-    const renderFilterDropdown = slots.filterDropdown
-      ? (ctx: FilterDropdownProps & { column: ColumnType }) =>
-          getSlotPropsFnRun(slots, props as any, 'filterDropdown', false, ctx)
-      : undefined
-    const renderFilterIcon = slots.filterIcon
-      ? (ctx: { column: ColumnType, filtered: boolean }) =>
-          getSlotPropsFnRun(slots, props as any, 'filterIcon', false, ctx)
-      : undefined
+    }
+    // These slots may show up after setup (`v-if` on the template). Only their presence
+    // feeds the columns, so swapping one for another doesn't rebuild every column.
+    const filterDropdownSource = useSlotSource('filterDropdown')
+    const filterIconSource = useSlotSource('filterIcon')
+    const hasFilterDropdown = computed(() => !!filterDropdownSource.value)
+    const hasFilterIcon = computed(() => !!filterIconSource.value)
+    const renderFilterDropdown = (ctx: FilterDropdownProps & { column: ColumnType }) => {
+      void filterDropdownSource.value
+      return getSlotPropsFnRun(slots, props as any, 'filterDropdown', false, ctx)
+    }
+    const renderFilterIcon = (ctx: { column: ColumnType, filtered: boolean }) => {
+      void filterIconSource.value
+      return getSlotPropsFnRun(slots, props as any, 'filterIcon', false, ctx)
+    }
     const transformFilterColumns = computed(() => useFilter({
       prefixCls: prefixCls.value,
       dropdownPrefixCls: getPrefixCls('dropdown', props.dropdownPrefixCls),
       mergedFilterStates: mergedFilterStates.value,
       filterStates,
       onFilterChange,
-      filterDropdown: renderFilterDropdown,
-      filterIcon: renderFilterIcon,
+      filterDropdown: hasFilterDropdown.value ? renderFilterDropdown : undefined,
+      filterIcon: hasFilterIcon.value ? renderFilterIcon : undefined,
       getPopupContainer: props.getPopupContainer || contextGetPopupContainer,
       locale: mergedLocale.value,
       rootClassName: clsx(props.rootClass, cssVarCls.value, rootCls.value, hashId.value),
