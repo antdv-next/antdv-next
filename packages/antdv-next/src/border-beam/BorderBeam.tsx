@@ -5,7 +5,7 @@ import { unit } from '@antdv-next/cssinjs'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { unrefElement } from '@vueuse/core'
-import { cloneVNode, computed, defineComponent, isVNode, shallowRef, Teleport } from 'vue'
+import { cloneVNode, computed, defineComponent, isVNode, shallowRef, Teleport, toRaw } from 'vue'
 import { isNonNullable, isNumber } from '../_util/is'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -91,7 +91,8 @@ const BorderBeam = defineComponent<
     }
 
     return () => {
-      const { duration, lineWidth, size, items } = props
+      const rawProps = toRaw(props)
+      const { duration, lineWidth, size, items } = rawProps
       const children = filterEmpty(slots.default?.() ?? [])
       const count = mergedCount.value
 
@@ -99,7 +100,7 @@ const BorderBeam = defineComponent<
       if (isDev) {
         const warning = devUseWarning('BorderBeam')
         warning(
-          !isNonNullable(items) || !isNonNullable(props.count),
+          !isNonNullable(items) || !isNonNullable(rawProps.count),
           'usage',
           '`count` is ignored when `items` is provided.',
         )
@@ -129,7 +130,7 @@ const BorderBeam = defineComponent<
       const beamCls = clsx(
         prefixCls.value,
         contextClassName?.value,
-        props.rootClass,
+        rawProps.rootClass,
         (attrs as any).class,
         hashId.value,
         cssVarCls.value,

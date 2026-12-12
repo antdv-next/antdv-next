@@ -1,7 +1,7 @@
 import type { CSSProperties, SlotsType } from 'vue'
 import type { EmptyEmit, VueNode } from '../../_util/type'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, nextTick, shallowRef, watch, watchEffect } from 'vue'
+import { computed, defineComponent, nextTick, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { normalizeStyle } from '../../_util/styleUtils'
 import toList from '../../_util/toList'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
@@ -33,6 +33,7 @@ const MeasureText = defineComponent<
   })
 
   return () => {
+    const rawProps = toRaw(props)
     return (
       <span
         aria-hidden
@@ -44,7 +45,7 @@ const MeasureText = defineComponent<
           top: 0,
           pointerEvents: 'none',
           backgroundColor: 'rgba(255, 0, 0, 0.65)',
-          ...(normalizeStyle(props.style) || {}),
+          ...(normalizeStyle(rawProps.style) || {}),
         }}
       >
         {slots.default?.()}
@@ -214,6 +215,7 @@ const Ellipsis = defineComponent<
     )
 
     return () => {
+      const rawProps = toRaw(props)
       const fullContent = slots?.default?.(nodeList.value, false)
       // ========================= Text Content =========================
       const finalContentFn = () => {
@@ -252,7 +254,7 @@ const Ellipsis = defineComponent<
 
       // ============================ Render ============================
       const measureStyle = {
-        width: `${props.width}px`,
+        width: `${rawProps.width}px`,
         margin: 0,
         padding: 0,
         whiteSpace: parentWhiteSpace.value === 'nowrap' ? 'normal' : 'inherit',
@@ -270,7 +272,7 @@ const Ellipsis = defineComponent<
                 style={{
                   ...measureStyle,
                   ...lineClipStyle,
-                  WebkitLineClamp: props.rows,
+                  WebkitLineClamp: rawProps.rows,
                 }}
                 ref={needEllipsisRef as any}
               >
@@ -282,7 +284,7 @@ const Ellipsis = defineComponent<
                 style={{
                   ...measureStyle,
                   ...lineClipStyle,
-                  WebkitLineClamp: props.rows - 1,
+                  WebkitLineClamp: rawProps.rows - 1,
                 }}
                 ref={descRowsEllipsisRef as any}
               >

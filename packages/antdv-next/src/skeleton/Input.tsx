@@ -1,7 +1,7 @@
 import type { SizeType } from '../config-provider/SizeContext'
 import type { SkeletonElementProps } from './Element'
 import { classNames } from '@v-c/util'
-import { defineComponent, toRef } from 'vue'
+import { defineComponent, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useSize } from '../config-provider/hooks/useSize.ts'
@@ -29,7 +29,8 @@ const SkeletonInput = defineComponent<SkeletonInputProps>(
     const mergedSize = useSize<SkeletonInputProps['size']>(toRef(props, 'size'))
 
     return () => {
-      const { active, rootClass, block, classes, styles } = props
+      const rawProps = toRaw(props)
+      const { active, rootClass, block, classes, styles } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const cls = classNames(
         prefixCls.value,

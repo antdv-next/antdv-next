@@ -2,7 +2,7 @@ import type { CSSProperties } from 'vue'
 import type { VueNode } from '../_util/type'
 import type { DirectionType } from '../config-provider/context'
 import { LeftOutlined, RightOutlined } from '@antdv-next/icons'
-import { cloneVNode, defineComponent, isVNode } from 'vue'
+import { cloneVNode, defineComponent, isVNode, toRaw } from 'vue'
 import Button from '../button'
 
 export interface TransferOperationProps {
@@ -40,15 +40,16 @@ function getArrowIcon(type: 'left' | 'right', direction?: DirectionType) {
 const Action = defineComponent<ActionProps>(
   (props) => {
     return () => {
-      const isRight = props.type === 'right'
-      const button = isRight ? props.actions[0] : props.actions[1]
-      const moveHandler = isRight ? props.moveToRight : props.moveToLeft
-      const active = isRight ? props.rightActive : props.leftActive
-      const icon = getArrowIcon(props.type, props.direction)
+      const rawProps = toRaw(props)
+      const isRight = rawProps.type === 'right'
+      const button = isRight ? rawProps.actions[0] : rawProps.actions[1]
+      const moveHandler = isRight ? rawProps.moveToRight : rawProps.moveToLeft
+      const active = isRight ? rawProps.rightActive : rawProps.leftActive
+      const icon = getArrowIcon(rawProps.type, rawProps.direction)
 
       if (isVNode(button)) {
         const nodeProps = (button as any).props || {}
-        const mergedDisabled = nodeProps.disabled || props.disabled || !active
+        const mergedDisabled = nodeProps.disabled || rawProps.disabled || !active
         const onClick = (event: MouseEvent) => {
           if (mergedDisabled) {
             event.preventDefault()
@@ -74,7 +75,7 @@ const Action = defineComponent<ActionProps>(
         <Button
           type="primary"
           size="small"
-          disabled={props.disabled || !active}
+          disabled={rawProps.disabled || !active}
           onClick={(event: MouseEvent) => moveHandler?.(event)}
           icon={icon}
         >
@@ -94,7 +95,8 @@ const Actions = defineComponent<
 >(
   (props) => {
     return () => {
-      const { class: className, style, oneWay, actions, ...restProps } = props
+      const rawProps = toRaw(props)
+      const { class: className, style, oneWay, actions, ...restProps } = rawProps
       return (
         <div class={className} style={style}>
           <Action type="right" actions={actions} {...restProps} />

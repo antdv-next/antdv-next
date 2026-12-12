@@ -6,7 +6,7 @@ import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { CheckboxGroupContext } from './GroupContext.tsx'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef, toRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { useBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext'
@@ -192,12 +192,13 @@ const CheckboxGroup = defineComponent<
 
     useGroupContextProvider(memoizedContext)
     return () => {
-      const { rootClass, role } = props
+      const rawProps = toRaw(props)
+      const { rootClass, role } = rawProps
       const restProps = omit(props, ['options', 'rootClass', 'defaultValue', 'prefixCls', 'classes', 'styles'])
       const children = slots?.default?.()
       const { restAttrs, className, style } = getAttrStyleAndClass(attrs)
 
-      const labelRender = slots?.labelRender ?? props?.labelRender
+      const labelRender = slots?.labelRender ?? rawProps?.labelRender
       const childrenNode = memoizedOptions.value.length
         ? memoizedOptions.value.map((option, index) => {
             const _label = labelRender ? labelRender({ item: option, index }) : option.label

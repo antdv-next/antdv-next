@@ -11,7 +11,7 @@ import VcTooltip from '@v-c/tooltip'
 import { clsx } from '@v-c/util'
 import { filterEmpty, removeUndefined } from '@v-c/util/dist/props-util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, createVNode, defineComponent, isVNode, shallowRef, watch } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw, watch } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import getPlacements from '../_util/placements.ts'
@@ -262,6 +262,7 @@ const InternalTooltip = defineComponent<
     // ============================ zIndex ============================
     const [zIndex, contextZIndex] = useZIndex('Tooltip', computed(() => props.zIndex))
     return () => {
+      const rawProps = toRaw(props)
       const {
         color,
         rootClass,
@@ -276,7 +277,7 @@ const InternalTooltip = defineComponent<
         openClass,
         arrow: _arrow,
         ...restProps
-      } = props
+      } = rawProps
       const title = getSlotPropsFnRun(slots, props, 'title')
       const overlay = getSlotPropsFnRun(slots, props, 'overlay')
       noTitle = !title && !overlay && title !== 0 // overlay for old version compatibility
@@ -308,7 +309,7 @@ const InternalTooltip = defineComponent<
 
       let tempOpen = open.value
       // Hide tooltip when there is no title or the node is rendered for table measurement.
-      if ((!(props.open !== undefined) && noTitle) || inTableMeasureRow.value) {
+      if ((!(rawProps.open !== undefined) && noTitle) || inTableMeasureRow.value) {
         tempOpen = false
       }
       const content = (

@@ -5,7 +5,7 @@ import type { ColPropsWithClass } from './FormItemLabel.tsx'
 import { clsx, get, set } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, nextTick, shallowRef, watch } from 'vue'
+import { computed, defineComponent, nextTick, shallowRef, toRaw, watch } from 'vue'
 import { isRenderable } from '../_util/is'
 import { responsiveArrayReversed } from '../_util/responsiveObserver'
 import { getSlotPropsFnRun } from '../_util/tools'
@@ -65,6 +65,7 @@ const FormItemInput = defineComponent<
     useFormContextProvider(subFormContext)
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         wrapperCol,
         labelCol,
@@ -75,7 +76,7 @@ const FormItemInput = defineComponent<
         status,
         fieldId,
         onErrorVisibleChanged,
-      } = props
+      } = rawProps
       const label = getSlotPropsFnRun({}, props, 'label')
       const extra = getSlotPropsFnRun({}, props, 'extra')
       const hasExtra = isRenderable(extra)

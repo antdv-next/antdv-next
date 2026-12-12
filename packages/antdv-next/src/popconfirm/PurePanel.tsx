@@ -3,7 +3,7 @@ import type { PopconfirmProps, PopconfirmSemanticClassNames, PopconfirmSemanticS
 import type { ButtonProps } from '../button'
 import { ExclamationCircleFilled } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import ActionButton from '../_util/ActionButton'
 import { isRenderable } from '../_util/is.ts'
 import Button from '../button'
@@ -47,6 +47,7 @@ export const Overlay = defineComponent<OverlayProps>(
     const [contextLocale] = useLocale('Popconfirm', defaultLocale.Popconfirm)
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         prefixCls,
         icon = <ExclamationCircleFilled />,
@@ -64,7 +65,7 @@ export const Overlay = defineComponent<OverlayProps>(
         onPopupClick,
         classes,
         styles,
-      } = props
+      } = rawProps
       const cancelButtonAttrs: ButtonProps = {
         size: 'small',
         ...(cancelButtonProps ?? {}),
@@ -145,14 +146,17 @@ const PurePanel = defineComponent<PurePanelProps>(
     const { prefixCls } = useComponentBaseConfig('popconfirm', props as any)
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
-    return () => (
-      <PopoverPurePanel
-        placement={props.placement}
-        class={clsx(prefixCls.value, hashId.value, cssVarCls.value, props.class)}
-        style={props.style}
-        content={<Overlay prefixCls={prefixCls.value} {...props} />}
-      />
-    )
+    return () => {
+      const rawProps = toRaw(props)
+      return (
+        <PopoverPurePanel
+          placement={rawProps.placement}
+          class={clsx(prefixCls.value, hashId.value, cssVarCls.value, rawProps.class)}
+          style={rawProps.style}
+          content={<Overlay prefixCls={prefixCls.value} {...rawProps} />}
+        />
+      )
+    }
   },
   {
     name: 'PopconfirmPurePanel',

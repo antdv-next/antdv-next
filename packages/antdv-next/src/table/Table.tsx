@@ -3,7 +3,7 @@ import type { AnyObject } from '../_util/type.ts'
 import type { TableEmits, TableExpose, TableProps, TableSlots } from './InternalTable.tsx'
 import { EXPAND_COLUMN, Summary } from '@v-c/table'
 import { omit } from 'es-toolkit'
-import { defineComponent, shallowRef } from 'vue'
+import { defineComponent, shallowRef, toRaw } from 'vue'
 import Column from './Column.tsx'
 import ColumnGroup from './ColumnGroup.tsx'
 import {
@@ -75,24 +75,27 @@ const Table = defineComponent<
 
     expose(tableExpose)
 
-    return () => (
-      <InternalTable
-        {...omit(props, ['onUpdate:expandedRowKeys', 'onChange', 'onResizeColumn'])}
-        {...attrs}
-        onChange={(pagination: any, filters: any, sorter: any, extra: any) => {
-          emit('change', pagination, filters, sorter, extra)
-        }}
-        onUpdate:expandedRowKeys={(keys: any) => {
-          emit('update:expandedRowKeys', keys)
-        }}
-        onResizeColumn={(width: number, column: any, columnKey: any) => {
-          emit('resizeColumn', width, column, columnKey)
-        }}
-        _renderTimes={renderTimesRef.value}
-        ref={tableRef}
-        v-slots={slots}
-      />
-    )
+    return () => {
+      const rawProps = toRaw(props)
+      return (
+        <InternalTable
+          {...omit(rawProps, ['onUpdate:expandedRowKeys', 'onChange', 'onResizeColumn'])}
+          {...attrs}
+          onChange={(pagination: any, filters: any, sorter: any, extra: any) => {
+            emit('change', pagination, filters, sorter, extra)
+          }}
+          onUpdate:expandedRowKeys={(keys: any) => {
+            emit('update:expandedRowKeys', keys)
+          }}
+          onResizeColumn={(width: number, column: any, columnKey: any) => {
+            emit('resizeColumn', width, column, columnKey)
+          }}
+          _renderTimes={renderTimesRef.value}
+          ref={tableRef}
+          v-slots={slots}
+        />
+      )
+    }
   },
   {
     name: 'ATable',

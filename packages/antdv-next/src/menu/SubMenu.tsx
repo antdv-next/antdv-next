@@ -4,7 +4,7 @@ import type { SubMenuType } from './interface.ts'
 import { useFullPath, SubMenu as VcSubMenu } from '@v-c/menu'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, createVNode, defineComponent, isVNode, Text } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, Text, toRaw } from 'vue'
 import { pureAttrs, useZIndex } from '../_util/hooks'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import { useMenuContext, useMenuContextProvider } from './MenuContext.tsx'
@@ -41,7 +41,8 @@ const SubMenu = defineComponent<
     // ============================ zIndex ============================
     const [zIndex] = useZIndex('Menu')
     return () => {
-      const { popupClassName, theme: customTheme } = props
+      const rawProps = toRaw(props)
+      const { popupClassName, theme: customTheme } = rawProps
 
       const { inlineCollapsed, prefixCls, theme: contextTheme, classes, styles = {} as any } = menuContext.value
       let titleNode: any
@@ -89,7 +90,7 @@ const SubMenu = defineComponent<
           }
           popupStyle={{
             zIndex: zIndex.value,
-            ...props?.popupStyle,
+            ...rawProps?.popupStyle,
             ...styles?.popup?.root,
           }}
         >

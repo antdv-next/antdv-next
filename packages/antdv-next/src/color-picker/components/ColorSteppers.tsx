@@ -1,5 +1,5 @@
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import InputNumber from '../../input-number'
 
 export interface ColorSteppersProps {
@@ -28,7 +28,8 @@ export default defineComponent<ColorSteppersProps>(
     const stepValue = computed(() => (!Number.isNaN(props.value) ? props.value : internalValue.value))
 
     return () => {
-      const { prefixCls, className, min, max, formatter, onChange } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, className, min, max, formatter, onChange } = rawProps
       return (
         <InputNumber
           class={clsx(`${prefixCls}-steppers`, className)}

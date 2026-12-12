@@ -1,7 +1,7 @@
 import type { VueNode } from '../_util/type.ts'
 import type { CellSemanticClassNames, CellSemanticStyles } from './DescriptionsContext'
 import { classNames } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import { normalizeStyle } from '../_util/styleUtils'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
@@ -24,7 +24,8 @@ const Cell = defineComponent<CellProps>(
   (props, { attrs, slots }) => {
     const descContext = useDescriptionsCtx()
     return () => {
-      const { component, bordered, type, itemPrefixCls, span, styles, classes, colon } = props
+      const rawProps = toRaw(props)
+      const { component, bordered, type, itemPrefixCls, span, styles, classes, colon } = rawProps
       const { classes: descriptionsClassNames } = descContext.value
       const Component = component as any
       const label = getSlotPropsFnRun(slots, props, 'label')

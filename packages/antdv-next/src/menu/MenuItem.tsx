@@ -6,7 +6,7 @@ import { Item } from '@v-c/menu'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit/compat'
-import { computed, createVNode, defineComponent, isVNode, shallowRef, Text, watch } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, shallowRef, Text, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass, pureAttrs } from '../_util/hooks'
 import { isFunction } from '../_util/is'
 import { omitUndefined } from '../_util/omitUndefined'
@@ -61,11 +61,12 @@ const MenuItem = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const extra = getSlotPropsFnRun(slots, props, 'extra')
       const icon = getSlotPropsFnRun(slots, props, 'icon')
       const title = getSlotPropsFnRun(slots, props, 'title', false)
       const { className, style } = getAttrStyleAndClass(attrs)
-      const { danger } = props
+      const { danger } = rawProps
       const { prefixCls, firstLevel, direction, disableMenuItemTitleTooltip, tooltip, inlineCollapsed: isInlineCollapsed, styles, classes } = menuContext.value
       const children = filterEmpty(slots?.default?.())
       const renderItemChildren = (inlineCollapsed: boolean) => {
@@ -133,7 +134,7 @@ const MenuItem = defineComponent<
       let returnNode = (
         <Item
           {...omit(pureAttrs(attrs), ['itemData']) as any}
-          {...omitUndefined(props as any, ['title', 'icon', 'danger', 'itemData'])}
+          {...omitUndefined(rawProps as any, ['title', 'icon', 'danger', 'itemData'])}
           class={clsx(
             firstLevel ? classes?.item : classes?.subMenu?.item,
             {

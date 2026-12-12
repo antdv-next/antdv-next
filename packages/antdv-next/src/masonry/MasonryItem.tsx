@@ -4,7 +4,7 @@ import type { VueNode } from '../_util/type.ts'
 import type { MasonryProps } from './Masonry.tsx'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent, shallowRef, watch } from 'vue'
+import { defineComponent, shallowRef, toRaw, watch } from 'vue'
 
 export interface MasonryItemType<T = any> {
   key: Key
@@ -60,7 +60,8 @@ const MasonryItem = defineComponent<MasonryItemProps>(
       },
     )
     return () => {
-      const { item, style, prefixCls, class: className, itemRender, index, column } = props
+      const rawProps = toRaw(props)
+      const { item, style, prefixCls, class: className, itemRender, index, column } = rawProps
       const itemPrefix = `${prefixCls}-item`
       // ====================== Render ======================
       const children = filterEmpty(slots?.default?.() ?? [])

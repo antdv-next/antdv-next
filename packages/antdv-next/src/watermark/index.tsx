@@ -4,7 +4,7 @@ import type { WatermarkContextProps } from './context.ts'
 import { useMutateObserver } from '@v-c/mutate-observer'
 import canUseDom from '@v-c/util/dist/Dom/canUseDom'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, ref, shallowRef, watch } from 'vue'
+import { computed, defineComponent, ref, shallowRef, toRaw, watch } from 'vue'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useToken } from '../theme/internal.ts'
 import { WatermarkContextProvider } from './context.ts'
@@ -315,12 +315,13 @@ const Watermark = defineComponent<
       },
     }
     return () => {
+      const rawProps = toRaw(props)
       const children = slots?.default?.()
       // ============================= Render =============================
-      const childNode = props.inherit ? (<WatermarkContextProvider {...watermarkContext}>{children}</WatermarkContextProvider>) : children
+      const childNode = rawProps.inherit ? (<WatermarkContextProvider {...watermarkContext}>{children}</WatermarkContextProvider>) : children
 
       return (
-        <div ref={container} class={[props.rootClass, (attrs as any).class, contextClassName.value]} {...omit(attrs, ['style', 'class'])} style={mergedStyle.value}>
+        <div ref={container} class={[rawProps.rootClass, (attrs as any).class, contextClassName.value]} {...omit(attrs, ['style', 'class'])} style={mergedStyle.value}>
           {childNode}
         </div>
       )

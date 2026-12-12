@@ -1,6 +1,6 @@
 import type { VueNode } from '../../_util/type.ts'
 import { classNames } from '@v-c/util'
-import { createVNode, defineComponent, isVNode } from 'vue'
+import { createVNode, defineComponent, isVNode, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
 import { Looper } from './Looper.tsx'
@@ -18,7 +18,8 @@ const defaultProps = {
 const Indicator = defineComponent<IndicatorProps>(
   (props = defaultProps, { slots, attrs }) => {
     return () => {
-      const { prefixCls, percent } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, percent } = rawProps
       const dotClassName = `${prefixCls}-dot`
       const indicator = getSlotPropsFnRun(slots, props, 'indicator')
       const { style, className } = getAttrStyleAndClass(attrs)

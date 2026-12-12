@@ -1,7 +1,7 @@
 import { LoadingOutlined } from '@antdv-next/icons'
 import { classNames } from '@v-c/util'
 import { getTransitionProps } from '@v-c/util/dist/utils/transition'
-import { defineComponent, Transition } from 'vue'
+import { defineComponent, toRaw, Transition } from 'vue'
 import IconWrapper from './IconWrapper.tsx'
 
 interface InnerLoadingIconProps {
@@ -10,7 +10,8 @@ interface InnerLoadingIconProps {
 const InnerLoadingIcon = defineComponent<InnerLoadingIconProps>(
   (props) => {
     return () => {
-      const { prefixCls } = props
+      const rawProps = toRaw(props)
+      const { prefixCls } = rawProps
       const mergedIconCls = classNames(`${prefixCls}-loading-icon`)
       return (
         <IconWrapper prefixCls={prefixCls} class={mergedIconCls}>
@@ -83,7 +84,8 @@ const DefaultLoadingIcon = defineComponent<DefaultLoadingIconProps>(
       })
     }
     return () => {
-      const { prefixCls, loading, existIcon, mount } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, loading, existIcon, mount } = rawProps
       const visible = !!loading
 
       if (existIcon) {

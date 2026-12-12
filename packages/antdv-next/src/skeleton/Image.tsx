@@ -1,5 +1,5 @@
 import type { SkeletonNodeProps } from './Node'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { useBaseConfig } from '../config-provider/context'
 import SkeletonNode from './Node'
 
@@ -13,8 +13,9 @@ const SkeletonImage = defineComponent<SkeletonImageProps>(
     const { prefixCls } = useBaseConfig('skeleton', props)
 
     return () => {
+      const rawProps = toRaw(props)
       return (
-        <SkeletonNode {...props} {...attrs} internalClassName={`${prefixCls.value}-image`}>
+        <SkeletonNode {...rawProps} {...attrs} internalClassName={`${prefixCls.value}-image`}>
           <svg
             viewBox="0 0 1098 1024"
             xmlns="http://www.w3.org/2000/svg"

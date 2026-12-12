@@ -7,7 +7,7 @@ import type { SkeletonParagraphProps } from './Paragraph'
 import type { SkeletonTitleProps } from './Title'
 import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -158,6 +158,7 @@ const Skeleton = defineComponent<SkeletonProps, EmptyEmit, string, SlotsType<Ske
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         loading,
         rootClass,
@@ -166,7 +167,7 @@ const Skeleton = defineComponent<SkeletonProps, EmptyEmit, string, SlotsType<Ske
         paragraph = true,
         active,
         round,
-      } = props
+      } = rawProps
 
       if (loading || loading === undefined) {
         const hasAvatar = !!avatar

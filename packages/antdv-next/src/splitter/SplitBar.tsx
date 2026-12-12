@@ -2,7 +2,7 @@ import type { CSSProperties } from 'vue'
 import type { SplitterProps, SplitterSemanticDraggerClassNames } from './interface'
 import { DownOutlined, LeftOutlined, RightOutlined, UpOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, isVNode, shallowRef, watch } from 'vue'
+import { computed, defineComponent, isVNode, shallowRef, toRaw, watch } from 'vue'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import useLocale from '../locale/useLocale'
 import { genCssVar } from '../theme/util/genStyleUtils'
@@ -222,6 +222,7 @@ const SplitBar = defineComponent<SplitBarProps>(
       },
     )
     return () => {
+      const rawProps = toRaw(props)
       const {
         collapsibleIcon,
         draggerClassName,
@@ -232,7 +233,7 @@ const SplitBar = defineComponent<SplitBarProps>(
         onCollapse,
         endCollapsible,
         showEndCollapsibleIcon,
-      } = props
+      } = rawProps
       const transformStyle: Record<string, any> = {
         [barVarName.value('bar-preview-offset')]: `${constrainedOffset.value}px`,
       }

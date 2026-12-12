@@ -29,7 +29,7 @@ import VcTable, { INTERNAL_HOOKS, VirtualTable as VcVirtualTable } from '@v-c/ta
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, h, inject, provide, shallowRef, watch, watchEffect } from 'vue'
+import { computed, defineComponent, h, inject, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { getAttrStyleAndClass, mergeClassNames, mergeStyles, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import scrollTo from '../_util/scrollTo.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -824,7 +824,8 @@ const InternalTable = defineComponent<
     const onInternalResizeColumn = (width: number, column: ColumnType, columnKey: Key) => emit('resizeColumn', width, column, columnKey)
 
     return () => {
-      const { locale } = props
+      const rawProps = toRaw(props)
+      const { locale } = rawProps
       const mergedEmptyNodeFn = () => {
         if (spinProps.value?.spinning && rawData.value === EMPTY_LIST) {
           return null
@@ -915,7 +916,7 @@ const InternalTable = defineComponent<
         {
           [`${prefixCls.value}-wrapper-rtl`]: direction.value === 'rtl',
         },
-        props.rootClass,
+        rawProps.rootClass,
         mergedClassNames.value.root,
         hashId.value,
         className,
@@ -931,9 +932,9 @@ const InternalTable = defineComponent<
         {
           [`${prefixCls.value}-medium`]: mergedSize.value === 'middle' || mergedSize.value === 'medium',
           [`${prefixCls.value}-small`]: mergedSize.value === 'small',
-          [`${prefixCls.value}-bordered`]: props.bordered,
+          [`${prefixCls.value}-bordered`]: rawProps.bordered,
           [`${prefixCls.value}-empty`]: rawData.value.length === 0,
-          [`${prefixCls.value}-no-header`]: !title && props.showHeader === false,
+          [`${prefixCls.value}-no-header`]: !title && rawProps.showHeader === false,
         },
         cssVarCls.value,
         rootCls.value,

@@ -7,7 +7,7 @@ import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, createVNode, defineComponent, shallowRef } from 'vue'
+import { computed, createVNode, defineComponent, shallowRef, toRaw } from 'vue'
 import { pureAttrs, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable.tsx'
 import { normalizeStyle } from '../_util/styleUtils'
@@ -229,6 +229,7 @@ const InternalTag = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       // Style
       const tagClassName = classNames(
         prefixCls.value,
@@ -242,13 +243,13 @@ const InternalTag = defineComponent<
           [`${prefixCls.value}-disabled`]: mergedDisabled.value,
         },
         (attrs as any).class,
-        props.rootClass,
+        rawProps.rootClass,
         hashId.value,
         cssVarCls.value,
       )
       const children = filterEmpty(slots?.default?.())
       // ====================== Render ======================
-      const isNeedWave = (children.length === 1 && children[0].type === 'a') || typeof props.onClick === 'function'
+      const isNeedWave = (children.length === 1 && children[0].type === 'a') || typeof rawProps.onClick === 'function'
       const iconNode = getSlotPropsFnRun(slots, props, 'icon')
       let iconNodes = iconNode
       if (iconNode) {
@@ -283,7 +284,7 @@ const InternalTag = defineComponent<
           style={tagStyle.value}
           href={mergedDisabled.value ? undefined : href.value}
           target={target.value}
-          onClick={mergedDisabled.value ? undefined : props.onClick}
+          onClick={mergedDisabled.value ? undefined : rawProps.onClick}
           {
             ...(href.value && mergedDisabled.value ? { 'aria-disabled': true } : {})
           }

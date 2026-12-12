@@ -7,7 +7,7 @@ import { HolderOutlined } from '@antdv-next/icons'
 import VcTree from '@v-c/tree'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import initCollapseMotion from '../_util/motion.ts'
 import { normalizeStyle } from '../_util/styleUtils'
@@ -379,6 +379,7 @@ const Tree = defineComponent<
       },
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         draggable,
         showLine,
@@ -388,7 +389,7 @@ const Tree = defineComponent<
         checkable,
         rootClass,
         tabindex,
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const draggableIcon = getSlotPropsFnRun(slots, props, 'draggableIcon')
       const draggableConfigFn = () => {
@@ -416,7 +417,7 @@ const Tree = defineComponent<
         return mergedDraggable
       }
       const draggableConfig = draggableConfigFn()
-      const switcherIcon = slots?.switcherIcon ?? props?.switcherIcon
+      const switcherIcon = slots?.switcherIcon ?? rawProps?.switcherIcon
       const switcherLoadingIcon = getSlotPropsFnRun(slots, props, 'switcherLoadingIcon')
       const renderSwitcherIcon = (nodeProps: AntTreeNodeProps) => (
         <SwitcherIconCom
@@ -509,15 +510,15 @@ const Tree = defineComponent<
         },
       }
 
-      const icon = slots?.icon ?? props?.icon
-      const titleRender = slots?.titleRender ?? props?.titleRender
+      const icon = slots?.icon ?? rawProps?.icon
+      const titleRender = slots?.titleRender ?? rawProps?.titleRender
       return (
         <VcTree
           {...restAttrs}
           ref={treeRef}
           {...newProps as any}
-          virtual={props?.virtual ?? virtual.value}
-          itemHeight={props?.itemHeight ?? itemHeight.value}
+          virtual={rawProps?.virtual ?? virtual.value}
+          itemHeight={rawProps?.itemHeight ?? itemHeight.value}
           {...onAttrs}
           icon={icon}
           titleRender={titleRender}

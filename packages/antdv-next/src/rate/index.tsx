@@ -7,7 +7,7 @@ import { StarFilled } from '@antdv-next/icons'
 import VcRate from '@v-c/rate'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { defineComponent, shallowRef } from 'vue'
+import { defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
@@ -94,12 +94,13 @@ const Rate = defineComponent<
       },
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         character,
         disabled: customDisabled,
         rootClass,
         ...restProps
-      } = props
+      } = rawProps
       const mergedDisabled = customDisabled ?? disabled.value
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       return (

@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { ButtonProps, LegacyButtonType } from '../button'
 import type { EmptyEmit } from './type'
-import { defineComponent, onBeforeUnmount, onMounted, shallowRef } from 'vue'
+import { defineComponent, onBeforeUnmount, onMounted, shallowRef, toRaw } from 'vue'
 import Button, { convertLegacyProps } from '../button'
 
 function isThenable<T>(value?: PromiseLike<T>): value is PromiseLike<T> {
@@ -121,11 +121,12 @@ const ActionButton = defineComponent<
     }
 
     return () => {
-      const buttonAttrs = props.buttonProps ?? {}
+      const rawProps = toRaw(props)
+      const buttonAttrs = rawProps.buttonProps ?? {}
       return (
         <Button
-          {...convertLegacyProps(props.type)}
-          prefixCls={props.prefixCls}
+          {...convertLegacyProps(rawProps.type)}
+          prefixCls={rawProps.prefixCls}
           loading={loading.value}
           ref={buttonRef}
           onClick={onClick}

@@ -6,7 +6,7 @@ import type { TypographySemanticClassNames, TypographySemanticStyles } from './i
 import { EnterOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import KeyCode from '@v-c/util/dist/KeyCode'
-import { defineComponent, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { defineComponent, onBeforeUnmount, onMounted, shallowRef, toRaw, watch } from 'vue'
 import { normalizeStyle } from '../_util/styleUtils'
 import { toPropsRefs } from '../_util/tools.ts'
 import { cloneElement } from '../_util/vueNode'
@@ -129,9 +129,10 @@ const Editable = defineComponent<
     const icon = props.enterIcon === undefined ? <EnterOutlined /> : props.enterIcon
 
     return () => {
-      const { component, className } = props
-      const classes = props.classes ?? {}
-      const styles = props.styles ?? {}
+      const rawProps = toRaw(props)
+      const { component, className } = rawProps
+      const classes = rawProps.classes ?? {}
+      const styles = rawProps.styles ?? {}
       const textAreaClassName = clsx(
         prefixCls.value,
         `${prefixCls.value}-edit-content`,
@@ -145,7 +146,7 @@ const Editable = defineComponent<
         cssVarCls.value,
       )
       return (
-        <div class={textAreaClassName} style={{ ...styles.root, ...(normalizeStyle(props.style) || {}) }}>
+        <div class={textAreaClassName} style={{ ...styles.root, ...(normalizeStyle(rawProps.style) || {}) }}>
           <TextArea
             ref={ref}
             maxlength={maxLength.value}
@@ -156,7 +157,7 @@ const Editable = defineComponent<
             onCompositionstart={onCompositionStart}
             onCompositionend={onCompositionEnd}
             onBlur={onBlur}
-            aria-label={props['aria-label']}
+            aria-label={rawProps['aria-label']}
             rows={1}
             autoSize={autoSize.value}
             class={classes.textarea}

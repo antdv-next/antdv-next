@@ -14,7 +14,7 @@ import VcMentions, { Option } from '@v-c/mentions'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import useAllowClear, { useAllowClearLabel } from '../_util/hooks/useAllowClear'
 import { useZIndex } from '../_util/hooks/useZIndex'
@@ -316,6 +316,7 @@ const InternalMentions = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const mergedClassName = clsx(
         {
@@ -342,13 +343,13 @@ const InternalMentions = defineComponent<
       }
       const mergedSuffix = suffixNodes.length ? suffixNodes : undefined
 
-      const mentionOptions = props.loading
+      const mentionOptions = rawProps.loading
         ? (
             <Option value="ANTD_SEARCHING" disabled>
               <Spin size="small" />
             </Option>
           )
-        : (props.options !== undefined
+        : (rawProps.options !== undefined
             ? null
             : filterEmpty(slots.default?.() ?? []).filter(Boolean))
 
@@ -390,7 +391,7 @@ const InternalMentions = defineComponent<
         suffix: mergedStyles.value.suffix,
       }
 
-      const popupRender = slots?.popupRender ?? props?.popupRender
+      const popupRender = slots?.popupRender ?? rawProps?.popupRender
       const mergedPopupRender = usePopupRender(popupRender)
 
       const restProps = omit(props, omitKeys as any)
@@ -404,17 +405,17 @@ const InternalMentions = defineComponent<
           style={rootStyle}
           classNames={classNames as any}
           styles={mergedStylesValue as any}
-          popupClassName={props.popupClassName}
+          popupClassName={rawProps.popupClassName}
           popupRender={mergedPopupRender}
           notFoundContent={notFoundContent.value}
           disabled={mergedDisabled.value}
           allowClear={mergedAllowClear.value}
-          silent={props.loading}
+          silent={rawProps.loading}
           filterOption={mergedFilterOption.value as any}
           options={mergedOptions.value as any}
           suffix={mergedSuffix}
           direction={direction.value}
-          getPopupContainer={props.getPopupContainer || getPopupContainer}
+          getPopupContainer={rawProps.getPopupContainer || getPopupContainer}
           onChange={handleChange}
           onSelect={handleSelect}
           onSearch={handleSearch}

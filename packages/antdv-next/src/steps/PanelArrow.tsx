@@ -1,4 +1,4 @@
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 
 export interface PanelArrowProps {
   prefixCls: string
@@ -6,7 +6,8 @@ export interface PanelArrowProps {
 const PanelArrow = defineComponent<PanelArrowProps>(
   (props) => {
     return () => {
-      const { prefixCls } = props
+      const rawProps = toRaw(props)
+      const { prefixCls } = rawProps
       return (
         <svg
           aria-hidden="true"

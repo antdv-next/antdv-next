@@ -2,7 +2,7 @@ import type { SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type'
 import type { TypographyBaseProps, TypographySlots } from './interface'
 import { classNames } from '@v-c/util'
-import { defineComponent, resolveDynamicComponent, shallowRef } from 'vue'
+import { defineComponent, resolveDynamicComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -28,7 +28,8 @@ const Typography = defineComponent<
     expose({ el: elementRef })
 
     return () => {
-      const Component = resolveDynamicComponent((props.component || 'article')) as any
+      const rawProps = toRaw(props)
+      const Component = resolveDynamicComponent((rawProps.component || 'article')) as any
       const direction = typographyDirection.value || contextDirection.value
       const { className, restAttrs, style } = getAttrStyleAndClass(attrs)
       const componentClassName = classNames(
@@ -37,7 +38,7 @@ const Typography = defineComponent<
         {
           [`${prefixCls.value}-rtl`]: direction === 'rtl',
         },
-        props.rootClass,
+        rawProps.rootClass,
         className,
         hashId.value,
         cssVarCls.value,
@@ -53,7 +54,7 @@ const Typography = defineComponent<
           class={componentClassName}
           style={mergedStyle}
           ref={elementRef}
-          title={props.title}
+          title={rawProps.title}
           {...restAttrs}
         >
           {slots.default?.()}

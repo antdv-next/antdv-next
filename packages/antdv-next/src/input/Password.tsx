@@ -4,7 +4,7 @@ import type { InputEmits as BaseInputEmits, InputProps as BaseInputProps, InputR
 import { EyeInvisibleOutlined, EyeOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
@@ -181,6 +181,7 @@ const InternalPassword = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const restInputProps = omit(props, ['iconRender', 'visibilityToggle', 'action', 'suffix', 'inputPrefixCls', 'rootClass', 'prefixCls', 'iconVisible'])
       const suffixSlot = getSlotPropsFnRun(slots, props, 'suffix')
       const visibilityIcon = getIcon()
@@ -203,7 +204,7 @@ const InternalPassword = defineComponent<
           suffix={mergedSuffix}
           disabled={mergedDisabled.value}
           variant={mergedVariant.value}
-          rootClass={clsx(passwordPrefixCls.value, props.rootClass, { [`${passwordPrefixCls.value}-${props.size}`]: props.size })}
+          rootClass={clsx(passwordPrefixCls.value, rawProps.rootClass, { [`${passwordPrefixCls.value}-${rawProps.size}`]: rawProps.size })}
           onChange={handleChange}
           onFocus={handleFocus}
           onBlur={handleBlur}

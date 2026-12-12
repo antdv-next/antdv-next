@@ -1,7 +1,7 @@
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { createVNode, defineComponent, ref } from 'vue'
+import { createVNode, defineComponent, ref, toRaw } from 'vue'
 import { useBaseConfig, useComponentConfig } from '../config-provider/context.ts'
 import { useLayoutProvider } from './context.ts'
 import useHasSider from './hooks/useHasSider.ts'
@@ -29,10 +29,11 @@ function generator({ suffixCls, tagName, displayName }: GeneratorProps) {
     return defineComponent<BasicProps>(
       (props = basicDefaultProps, { attrs, slots }) => {
         return () => {
+          const rawProps = toRaw(props)
           return (
             <BasicComponent
-              {...props}
-              suffixCls={props?.suffixCls ?? suffixCls}
+              {...rawProps}
+              suffixCls={rawProps?.suffixCls ?? suffixCls}
               tagName={tagName}
               {...attrs}
               v-slots={slots}
@@ -54,12 +55,13 @@ const Basic = defineComponent<BasicPropsWithTagName>(
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         suffixCls,
         tagName,
         prefixCls: customizePrefixCls,
         rootClass,
-      } = props
+      } = rawProps
       const { class: _attrClass, ...restAttrs } = attrs as Record<string, any>
 
       return createVNode(tagName, {
@@ -102,12 +104,13 @@ const BasicLayout = defineComponent<BasicPropsWithTagName>(
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         hasSider,
         rootClass,
         tagName,
         suffixCls,
-      } = props
+      } = rawProps
       const children = filterEmpty(slots?.default?.() || [])
       const mergedHasSider = useHasSider(siders.value, children, hasSider)
       const {

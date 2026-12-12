@@ -1,6 +1,6 @@
 import type { GradientColor } from '../../color'
 import type { PanelPickerContextProps } from '../../context'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { AggregationColor } from '../../color'
 import { getGradientPercentColor } from '../../util'
 import { GradientColorSlider } from '../ColorSlider'
@@ -105,6 +105,7 @@ export default defineComponent<GradientColorBarProps>(
     }
 
     return () => {
+      const rawProps = toRaw(props)
       if (!isGradient.value) {
         return null
       }
@@ -113,8 +114,8 @@ export default defineComponent<GradientColorBarProps>(
         <GradientColorSlider
           min={0}
           max={100}
-          prefixCls={props.prefixCls}
-          className={`${props.prefixCls}-gradient-slider`}
+          prefixCls={rawProps.prefixCls}
+          className={`${rawProps.prefixCls}-gradient-slider`}
           colors={colorList.value}
           color={null as any}
           value={values.value}
@@ -122,8 +123,8 @@ export default defineComponent<GradientColorBarProps>(
           onChangeComplete={onInternalChangeComplete}
           disabled={false}
           type="gradient"
-          activeIndex={props.activeIndex}
-          onActive={props.onActive}
+          activeIndex={rawProps.activeIndex}
+          onActive={rawProps.onActive}
           onDragStart={onDragStart}
           onDragChange={onDragChange}
           onKeyDelete={onKeyDelete}

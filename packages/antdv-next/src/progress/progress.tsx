@@ -4,7 +4,7 @@ import type { EmptyEmit } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
 import { FastColor } from '@ant-design/fast-color'
 import { CheckCircleFilled, CheckOutlined, CloseCircleFilled, CloseOutlined } from '@antdv-next/icons'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import {
   getAttrStyleAndClass,
   useMergeSemantic,
@@ -269,12 +269,13 @@ const Progress = defineComponent<
     }))
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
       let progress: any
 
       if (mergedType.value === 'line') {
-        const steps = typeof props.steps === 'object' ? props.steps.count : props.steps
-        progress = props.steps
+        const steps = typeof rawProps.steps === 'object' ? rawProps.steps.count : rawProps.steps
+        progress = rawProps.steps
           ? (
               <Steps
                 {...sharedProps.value}
@@ -322,7 +323,7 @@ const Progress = defineComponent<
           [`${prefixCls.value}-line`]: isPureLineType.value,
           [`${prefixCls.value}-line-align-${infoAlign.value}`]: isPureLineType.value,
           [`${prefixCls.value}-line-position-${infoPosition.value}`]: isPureLineType.value,
-          [`${prefixCls.value}-steps`]: props.steps,
+          [`${prefixCls.value}-steps`]: rawProps.steps,
           [`${prefixCls.value}-show-info`]: mergedShowInfo.value,
           [`${prefixCls.value}-small`]: mergedSize.value === 'small',
           [`${prefixCls.value}-rtl`]: direction.value === 'rtl',

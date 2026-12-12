@@ -6,7 +6,7 @@ import { clsx } from '@v-c/util'
 import KeyCode from '@v-c/util/dist/KeyCode'
 import { filterEmpty, removeUndefined } from '@v-c/util/dist/props-util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, createVNode, defineComponent, isVNode, shallowRef, watch } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw, watch } from 'vue'
 import {
   useMergeSemantic,
   useSemanticRootStyle,
@@ -150,6 +150,7 @@ const InternalPopover = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const firstChild = filterEmpty(slots?.default?.() ?? [])[0]
       const child = firstChild && !(isVNode(firstChild) && typeof firstChild.type !== 'symbol') ? <span>{firstChild}</span> : firstChild
       const {
@@ -160,7 +161,7 @@ const InternalPopover = defineComponent<
         title: _title,
         content: _content,
         ...restProps
-      } = props
+      } = rawProps
       const titleNode = getSlotPropsFnRun(slots, props, 'title')
       const contentNode = getSlotPropsFnRun(slots, props, 'content')
       const rootClassNames = clsx(

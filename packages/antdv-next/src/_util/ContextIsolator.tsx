@@ -1,5 +1,5 @@
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { NoFormStyle } from '../form/context.tsx'
 import { NoCompactStyle } from '../space/Compact.tsx'
 
@@ -9,7 +9,8 @@ export const ContextIsolator = defineComponent<{
 }>(
   (props, { slots }) => {
     return () => {
-      const { space, form } = props
+      const rawProps = toRaw(props)
+      const { space, form } = rawProps
       const children = filterEmpty(slots?.default?.())
       if (children.length === 0) {
         return null

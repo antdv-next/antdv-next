@@ -12,7 +12,7 @@ import type {
   RangePickerProps,
 } from '../date-picker/generatePicker'
 import type { RangePickerSlots } from '../date-picker/generatePicker/generateRangePicker'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import genPurePanel from '../_util/PurePanel.tsx'
 import { toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
@@ -170,10 +170,11 @@ const RangePicker = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       return (
         <InternalRangePicker
           {...attrs}
-          {...props as any}
+          {...rawProps as any}
           ref={rangeRef as any}
           picker="time"
           mode={undefined}
@@ -382,6 +383,7 @@ const TimePicker = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         addon,
         renderExtraFooter,
@@ -392,7 +394,7 @@ const TimePicker = defineComponent<
         variant,
         bordered,
         ...restProps
-      } = props
+      } = rawProps
 
       return (
         <InternalTimePicker

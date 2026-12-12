@@ -13,7 +13,7 @@ import { DeleteOutlined, DownloadOutlined, EyeOutlined } from '@antdv-next/icons
 import { clsx } from '@v-c/util'
 import useDelayState from '@v-c/util/dist/hooks/useDelayState'
 import { getTransitionProps } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, onMounted, shallowRef, Transition, watch } from 'vue'
+import { computed, defineComponent, onMounted, shallowRef, toRaw, Transition, watch } from 'vue'
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import { isRenderable } from '../../_util/is'
 import { devUseWarning, isDev } from '../../_util/warning'
@@ -80,6 +80,7 @@ const ListItem = defineComponent<
     const listType = computed(() => props.listType ?? 'text')
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         prefixCls,
         file,
@@ -103,7 +104,7 @@ const ListItem = defineComponent<
         onDownload,
         onClose,
         progress: progressProps,
-      } = props
+      } = rawProps
 
       const iconNode = iconRender(file)
       let icon = <div class={`${prefixCls}-icon`}>{iconNode}</div>

@@ -9,7 +9,7 @@ import type {
 } from '../interface'
 import { ColorBlock } from '@v-c/color-picker'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import useLocale from '../../locale/useLocale'
 import { getColorAlpha } from '../util'
 import ColorClear from './ColorClear'
@@ -99,7 +99,8 @@ export default defineComponent<
     })
 
     return () => {
-      const { open, disabled, style, className, classes, styles } = props
+      const rawProps = toRaw(props)
+      const { open, disabled, style, className, classes, styles } = rawProps
       return (
         <div
           {...attrs}
@@ -118,7 +119,7 @@ export default defineComponent<
           ]}
         >
           {containerNode.value}
-          {props.showText && (
+          {rawProps.showText && (
             <div
               class={[colorTextPrefixCls.value, classes.description]}
               style={styles.description}

@@ -4,7 +4,7 @@ import type { EmitsMap } from '../_util/type'
 import type { CascaderProps } from './index'
 import { Panel as VcCascaderPanel } from '@v-c/cascader'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { getSlotPropsFnRun, getSlotPropsFnRunWithFallback, toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -93,6 +93,7 @@ const CascaderPanel = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         rootClass,
         multiple,
@@ -102,7 +103,7 @@ const CascaderPanel = defineComponent<
         direction: _direction,
         loadingIcon,
         ...rest
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const customExpandIcon = getSlotPropsFnRunWithFallback(slots, props, 'expandIcon')
       const customLoadingIcon = getSlotPropsFnRunWithFallback(slots, props, 'loadingIcon')

@@ -3,7 +3,7 @@ import type { EmptyEmit } from '../_util/type.ts'
 import type { FlexProps } from './interface.ts'
 import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, createVNode, defineComponent } from 'vue'
+import { computed, createVNode, defineComponent, toRaw } from 'vue'
 import { isPresetSize } from '../_util/gapSize'
 import { useConfig } from '../config-provider'
 import useStyle from './style'
@@ -23,13 +23,14 @@ const Flex = defineComponent<FlexProps, EmptyEmit, string, SlotsType<FlexSlots>>
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         rootClass,
         flex,
         gap,
         vertical,
         component = 'div',
-      } = props
+      } = rawProps
       const ctxFlex = configCtx.value?.flex
       const mergedVertical = vertical ?? ctxFlex?.vertical
       const ctxDirection = configCtx.value?.direction
@@ -40,7 +41,7 @@ const Flex = defineComponent<FlexProps, EmptyEmit, string, SlotsType<FlexSlots>>
         prefixCls.value,
         hashId.value,
         cssVarCls.value,
-        createFlexClassNames(prefixCls.value, { ...props, vertical: mergedVertical }),
+        createFlexClassNames(prefixCls.value, { ...rawProps, vertical: mergedVertical }),
         {
           [`${prefixCls.value}-rtl`]: ctxDirection === 'rtl',
           [`${prefixCls.value}-gap-${gap}`]: isPresetSize(gap),

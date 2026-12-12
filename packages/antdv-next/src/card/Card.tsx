@@ -6,7 +6,7 @@ import type { SizeType } from '../config-provider/SizeContext'
 import type { Tab, TabsSlots } from '../tabs'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, isVNode, shallowRef } from 'vue'
+import { computed, defineComponent, isVNode, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -118,7 +118,8 @@ const ActionNode = defineComponent<{
 }>(
   (props) => {
     return () => {
-      const { actionClasses, actions = [], actionStyle } = props
+      const rawProps = toRaw(props)
+      const { actionClasses, actions = [], actionStyle } = rawProps
       return (
         <ul class={actionClasses} style={actionStyle}>
           {actions.map((action, index) => {
@@ -206,6 +207,7 @@ const Card = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         activeTabKey,
         tabProps,
@@ -217,7 +219,7 @@ const Card = defineComponent<
         rootClass,
         hoverable,
         type,
-      } = props
+      } = rawProps
       const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
       const children = filterEmpty(slots?.default?.() ?? [])
       const title = getSlotPropsFnRun(slots, props, 'title')
@@ -332,7 +334,7 @@ const Card = defineComponent<
 
       const divProps = {
         ...restAttrs,
-        id: props.id,
+        id: rawProps.id,
       }
 
       const classString = clsx(

@@ -1,12 +1,13 @@
 import type { InternalPanelProps, PanelProps } from './interface'
 import { clsx } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { normalizeStyle } from '../_util/styleUtils'
 
 export const InternalPanel = defineComponent<InternalPanelProps>(
   (props, { slots, attrs }) => {
     return () => {
-      const { prefixCls, class: className, size, style = {}, destroyOnHidden, supportMotion } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, class: className, size, style = {}, destroyOnHidden, supportMotion } = rawProps
 
       const isHidden = size === 0
       const panelClassName = clsx(

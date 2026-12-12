@@ -2,7 +2,7 @@ import type { BaseSliderProps } from '@v-c/color-picker'
 import { UnstableProvider } from '@v-c/slider'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { cloneVNode, computed, defineComponent } from 'vue'
+import { cloneVNode, computed, defineComponent, toRaw } from 'vue'
 import Slider from '../../slider'
 import { useSliderInternalContextProvider } from '../../slider/Context'
 import { getGradientPercentColor } from '../util'
@@ -86,6 +86,7 @@ export const GradientColorSlider = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         prefixCls,
         range = false,
@@ -96,7 +97,7 @@ export const GradientColorSlider = defineComponent<
         onChange,
         onChangeComplete,
         ...restProps
-      } = props
+      } = rawProps
       const {
         activeIndex: _activeIndex,
         onActive: _onActive,
@@ -148,10 +149,11 @@ const SingleColorSlider = defineComponent<BaseSliderProps>(
     const onChangeComplete = (v: number[]) => props.onChangeComplete?.(v[0]!)
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         value,
         ...restProps
-      } = props
+      } = rawProps
       return (
         <GradientColorSlider
           {...omit(restProps, ['onChange', 'onChangeComplete']) as any}

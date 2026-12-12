@@ -4,7 +4,7 @@ import type { EmptyEmit, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { pureAttrs, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -104,6 +104,7 @@ const Empty = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const description = getSlotPropsFnRun(slots, props, 'description')
       const des = description ?? locale?.value?.description
       const alt = typeof des === 'string' ? des : 'empty'
@@ -128,7 +129,7 @@ const Empty = defineComponent<
               [`${prefixCls.value}-normal`]: mergedImage === simpleEmptyImg,
               [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
             },
-            props.rootClass,
+            rawProps.rootClass,
             mergedClassNames.value.root,
             (attrs as any).class,
           )}

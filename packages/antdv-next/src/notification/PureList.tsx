@@ -3,7 +3,7 @@ import type { VueNode } from '../_util/type'
 import type { IconType, NotificationClassNamesType, NotificationPlacement } from './interface'
 import { NotificationList } from '@v-c/notification'
 import { clsx } from '@v-c/util'
-import { computed, createVNode, defineComponent } from 'vue'
+import { computed, createVNode, defineComponent, toRaw } from 'vue'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import { getCloseIcon, TypeIcon } from './PurePanel'
@@ -48,8 +48,9 @@ const PureList = defineComponent<
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const noticePrefixCls = `${prefixCls.value}-notice`
-      const configList = props.items.map((item) => {
+      const configList = rawProps.items.map((item) => {
         const { actions, description, duration, key, showProgress, title, type } = item
         const typeIconCls = `${noticePrefixCls}-icon-${type}`
         return {
@@ -73,11 +74,11 @@ const PureList = defineComponent<
       return (
         <NotificationList
           prefixCls={prefixCls.value}
-          placement={props.placement ?? 'topRight'}
+          placement={rawProps.placement ?? 'topRight'}
           configList={configList}
           class={clsx(hashId.value, cssVarCls.value, rootCls.value)}
-          classNames={props.classes as any}
-          style={props.style}
+          classNames={rawProps.classes as any}
+          style={rawProps.style}
           stack={false}
         />
       )

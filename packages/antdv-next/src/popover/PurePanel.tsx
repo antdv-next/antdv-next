@@ -10,7 +10,7 @@ import { Popup } from '@v-c/tooltip'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -28,7 +28,8 @@ interface OverlayProps {
 export const Overlay = defineComponent<OverlayProps>(
   (props, { slots }) => {
     return () => {
-      const { prefixCls, classes, styles } = props
+      const rawProps = toRaw(props)
+      const { prefixCls, classes, styles } = rawProps
       const title = getSlotPropsFnRun(slots, props, 'title')
       const content = getSlotPropsFnRun(slots, props, 'content')
       if (!isRenderable(title) && !isRenderable(content)) {
@@ -76,10 +77,11 @@ export const RawPurePanel = defineComponent<RawPurePanelProps>(
       PopoverProps
     >(useToArr(classes), useToArr(styles), useToProps(mergedProps))
     return () => {
+      const rawProps = toRaw(props)
       const titleNode = getSlotPropsFnRun(slots, props, 'title')
       const contentNode = getSlotPropsFnRun(slots, props, 'content')
       const children = filterEmpty(slots?.default?.() ?? [])
-      const { hashId, prefixCls, placement } = props
+      const { hashId, prefixCls, placement } = rawProps
       const rootClassName = clsx(
         hashId,
         prefixCls,
@@ -90,7 +92,7 @@ export const RawPurePanel = defineComponent<RawPurePanelProps>(
       return (
         <div class={rootClassName} style={(attrs as any).style}>
           <div class={`${prefixCls}-arrow`} />
-          <Popup {...props} className={hashId} prefixCls={prefixCls} classNames={mergedClassNames.value} styles={mergedStyles.value}>
+          <Popup {...rawProps} className={hashId} prefixCls={prefixCls} classNames={mergedClassNames.value} styles={mergedStyles.value}>
             {children.length
               ? children
               : (
@@ -119,11 +121,12 @@ const PurePanel = defineComponent<PurePanelProps>(
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
+      const rawProps = toRaw(props)
       const content = getSlotPropsFnRun(slots, props, 'content')
       return (
         <RawPurePanel
           {...omit(attrs, ['class'])}
-          {...props}
+          {...rawProps}
           content={content}
           prefixCls={prefixCls.value}
           hashId={hashId.value}

@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'vue'
 import type { FormatConfig, valueType } from './utils.ts'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { isNumber } from '../_util/is.ts'
 
 // `String(number)` uses exponential notation for very small or very large numbers.
@@ -20,7 +20,8 @@ interface NumberProps extends FormatConfig {
 const StatisticNumber = defineComponent<NumberProps>(
   (props) => {
     return () => {
-      const { value, formatter, precision, decimalSeparator, groupSeparator = '', prefixCls, className, style } = props
+      const rawProps = toRaw(props)
+      const { value, formatter, precision, decimalSeparator, groupSeparator = '', prefixCls, className, style } = rawProps
 
       let valueNode: any
 

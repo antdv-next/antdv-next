@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { BlockProps, TypographyBaseEmits, TypographySlots } from './interface'
 import { omit } from 'es-toolkit'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 
 import Base from './Base'
 
@@ -33,6 +33,7 @@ const Paragraph = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       const restAttrs = omit(
         attrs as any,
         [
@@ -50,7 +51,7 @@ const Paragraph = defineComponent<
       return (
         <Base
           {...(restAttrs as any)}
-          {...props}
+          {...rawProps}
           component="div"
           v-slots={slots}
           {...listeners}

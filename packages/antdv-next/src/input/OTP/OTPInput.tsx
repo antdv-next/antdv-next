@@ -4,7 +4,7 @@ import type { InputEmits, InputProps, InputRef } from '../Input'
 import { clsx } from '@v-c/util'
 import raf from '@v-c/util/dist/raf'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import Input from '../Input'
 
@@ -70,23 +70,24 @@ const OTPInput = defineComponent<
     }
 
     return () => {
+      const rawProps = toRaw(props)
       // Read attrs and props during render so updates (status, disabled, aria-*) reach the cell
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const restInputProps = omit(props, ['prefixCls', 'index', 'onChange', 'onActiveChange', 'onFocus', 'mask'])
       return (
-        <span class={`${props.prefixCls}-input-wrapper`} role="presentation">
-          {props.mask && props.value !== '' && props.value !== undefined && (
-            <span class={`${props.prefixCls}-mask-icon`} aria-hidden="true">
-              {typeof props.mask === 'string' ? props.mask : DEFAULT_MASK_VALUE}
+        <span class={`${rawProps.prefixCls}-input-wrapper`} role="presentation">
+          {rawProps.mask && rawProps.value !== '' && rawProps.value !== undefined && (
+            <span class={`${rawProps.prefixCls}-mask-icon`} aria-hidden="true">
+              {typeof rawProps.mask === 'string' ? rawProps.mask : DEFAULT_MASK_VALUE}
             </span>
           )}
           <Input
             {...restAttrs}
             {...restInputProps}
             ref={inputRef as any}
-            value={props.value}
-            type={props.type ?? (props.mask ? 'password' : 'text')}
-            class={clsx(className, { [`${props.prefixCls}-mask-input`]: props.mask })}
+            value={rawProps.value}
+            type={rawProps.type ?? (rawProps.mask ? 'password' : 'text')}
+            class={clsx(className, { [`${rawProps.prefixCls}-mask-input`]: rawProps.mask })}
             style={style}
             onChange={handleChange}
             htmlSize={1}

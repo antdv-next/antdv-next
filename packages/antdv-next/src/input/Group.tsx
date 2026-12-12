@@ -2,7 +2,7 @@ import type { SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -41,7 +41,8 @@ const InputGroup = defineComponent<
     useFormItemInputContextProvider(groupFormContext)
 
     return () => {
-      const { size, compact, rootClass } = props
+      const rawProps = toRaw(props)
+      const { size, compact, rootClass } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
       const cls = clsx(

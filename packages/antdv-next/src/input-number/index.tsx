@@ -10,7 +10,7 @@ import { DownOutlined, MinusOutlined, PlusOutlined, UpOutlined } from '@antdv-ne
 import VcInputNumber from '@v-c/input-number'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import useAllowClear, { useAllowClearLabel } from '../_util/hooks/useAllowClear'
@@ -377,9 +377,10 @@ const InputNumber = defineComponent<
     const handleClear: InputNumberEmits['clear'] = () => emit('clear')
 
     return () => {
+      const rawProps = toRaw(props)
       const { restAttrs } = getAttrStyleAndClass(attrs)
       const restProps = omit(props, omitKeys)
-      const { min, max, step } = props
+      const { min, max, step } = rawProps
       const prefixNode = getSlotPropsFnRun(slots, props, 'prefix')
       const suffixSlot = getSlotPropsFnRun(slots, props, 'suffix')
       const mergedSuffixFn = () => {
@@ -396,7 +397,7 @@ const InputNumber = defineComponent<
       const mergedSuffix = mergedSuffixFn()
       const clearIconNode = slots.clearIcon?.()
       const allowClear = useAllowClear({
-        allowClear: props.allowClear,
+        allowClear: rawProps.allowClear,
         contextAllowClear: contextAllowClear.value,
         defaultLabel: getClearLabel(),
       })

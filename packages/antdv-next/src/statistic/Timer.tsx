@@ -4,7 +4,7 @@ import type { StatisticProps, StatisticSlots } from './Statistic.tsx'
 import type { FormatConfig, valueType } from './utils.ts'
 import raf from '@v-c/util/dist/raf'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, onMounted, shallowRef, watch } from 'vue'
+import { computed, defineComponent, onMounted, shallowRef, toRaw, watch } from 'vue'
 import { cloneElement } from '../_util/vueNode.ts'
 import Statistic from './Statistic.tsx'
 
@@ -101,12 +101,13 @@ const StatisticTimer = defineComponent<
     const valueRender: StatisticProps['valueRender'] = node =>
       cloneElement(node, { title: undefined })
     return () => {
+      const rawProps = toRaw(props)
       // ======================== Render ========================
       return (
         <Statistic
           {...attrs}
           {...omit(props, ['value', 'format', 'type'])}
-          value={props.value}
+          value={rawProps.value}
           valueRender={valueRender}
           formatter={formatter}
           v-slots={slots}

@@ -18,7 +18,7 @@ import { DownOutlined } from '@antdv-next/icons'
 import { INTERNAL_COL_DEFINE } from '@v-c/table'
 import { arrAdd, arrDel, conductCheck, convertDataToEntities } from '@v-c/tree'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, shallowRef, unref, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, unref, watch } from 'vue'
 import { useMultipleSelect } from '../../_util/hooks'
 import { devUseWarning } from '../../_util/warning.ts'
 import Checkbox from '../../checkbox'
@@ -54,28 +54,31 @@ const SelectionMenu = defineComponent<SelectionMenuProps, SelectionMenuEmits>(
       }
     }
 
-    return () => (
-      <Dropdown
-        menu={props.menu}
-        getPopupContainer={props.getPopupContainer}
-        trigger={['click', 'hover']}
-        onOpenChange={(nextOpen: boolean) => {
-          open.value = nextOpen
-        }}
-        onMenuClick={(info: any) => emit('menuClick', info)}
-      >
-        <DownOutlined
-          {...{
-            'role': 'button',
-            'aria-label': props.label,
-            'aria-haspopup': 'menu',
-            'aria-expanded': open.value,
-            'onKeydown': onKeydown,
-          } as Record<string, any>}
-          tabIndex={0}
-        />
-      </Dropdown>
-    )
+    return () => {
+      const rawProps = toRaw(props)
+      return (
+        <Dropdown
+          menu={rawProps.menu}
+          getPopupContainer={rawProps.getPopupContainer}
+          trigger={['click', 'hover']}
+          onOpenChange={(nextOpen: boolean) => {
+            open.value = nextOpen
+          }}
+          onMenuClick={(info: any) => emit('menuClick', info)}
+        >
+          <DownOutlined
+            {...{
+              'role': 'button',
+              'aria-label': props.label,
+              'aria-haspopup': 'menu',
+              'aria-expanded': open.value,
+              'onKeydown': onKeydown,
+            } as Record<string, any>}
+            tabIndex={0}
+          />
+        </Dropdown>
+      )
+    }
   },
   {
     name: 'TableSelectionMenu',

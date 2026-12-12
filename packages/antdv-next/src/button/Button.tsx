@@ -9,7 +9,7 @@ import useDelayState from '@v-c/util/dist/hooks/useDelayState'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { toArray } from 'es-toolkit/compat'
-import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRef, watch } from 'vue'
+import { computed, defineComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, toRef, watch } from 'vue'
 import {
   useMergeSemantic,
   useSemanticRootStyle,
@@ -337,7 +337,8 @@ const InternalCompoundedButton = defineComponent<
       useToProps(mergedProps),
     )
     return () => {
-      const { loading } = props
+      const rawProps = toRaw(props)
+      const { loading } = rawProps
       const sizeCls = sizeFullName.value ? (sizeClassNameMap?.[sizeFullName.value] ?? '') : ''
       const iconChildren = getSlotPropsFnRun(slots, props, 'icon')
       const hasIcon = !!iconChildren
@@ -361,22 +362,22 @@ const InternalCompoundedButton = defineComponent<
           [`${prefixCls.value}-${mergedShape.value}`]: mergedShape.value !== 'default' && mergedShape.value,
           // Compatible with versions earlier than 5.21.0
           [`${prefixCls.value}-${mergedType.value}`]: mergedType.value,
-          [`${prefixCls.value}-dangerous`]: props.danger,
+          [`${prefixCls.value}-dangerous`]: rawProps.danger,
 
           [`${prefixCls.value}-color-${mergedColorText.value}`]: mergedColorText.value,
           [`${prefixCls.value}-variant-${mergedVariant.value}`]: mergedVariant.value,
           [`${prefixCls.value}-${sizeCls}`]: sizeCls,
           [`${prefixCls.value}-icon-only`]: !children.length && !!iconType,
-          [`${prefixCls.value}-background-ghost`]: props.ghost && !isUnBorderedButtonVariant(mergedVariant.value),
+          [`${prefixCls.value}-background-ghost`]: rawProps.ghost && !isUnBorderedButtonVariant(mergedVariant.value),
           [`${prefixCls.value}-loading`]: innerLoading.value,
           [`${prefixCls.value}-two-chinese-chars`]: hasTwoCNChar.value && mergedInsertSpace.value && !innerLoading.value,
-          [`${prefixCls.value}-block`]: props.block,
+          [`${prefixCls.value}-block`]: rawProps.block,
           [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
           [`${prefixCls.value}-icon-end`]: mergedIconPlacement.value === 'end',
         },
         compactItemClassnames.value,
         (attrs as any).class,
-        props.rootClass,
+        rawProps.rootClass,
         contextClassName.value,
         mergedClassNames.value.root,
       )
@@ -433,8 +434,8 @@ const InternalCompoundedButton = defineComponent<
       else {
         iconNode = defaultLoadingIconElement
       }
-      const mergedHref = props.href
-      const htmlType = props.htmlType ?? 'button'
+      const mergedHref = rawProps.href
+      const htmlType = rawProps.htmlType ?? 'button'
 
       if (mergedHref !== undefined) {
         const customTabIndex = (attrs as any).tabindex ?? (attrs as any).tabIndex
@@ -446,7 +447,7 @@ const InternalCompoundedButton = defineComponent<
             style={fullStyle}
             href={mergedDisabled.value ? undefined : mergedHref}
             onClick={handleClick}
-            target={props.target}
+            target={rawProps.target}
             tabindex={mergedDisabled.value ? -1 : (customTabIndex ?? 0)}
             aria-disabled={mergedDisabled.value}
           >

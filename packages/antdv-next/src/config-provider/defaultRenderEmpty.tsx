@@ -1,5 +1,5 @@
 import type { VNodeChild } from 'vue'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import Empty from '../empty'
 import { useBaseConfig } from './context.ts'
 
@@ -21,7 +21,8 @@ export const DefaultRenderEmpty = defineComponent<EmptyProps>(
   (props) => {
     const { prefixCls } = useBaseConfig('empty')
     return () => {
-      const { componentName } = props
+      const rawProps = toRaw(props)
+      const { componentName } = rawProps
       const prefix = prefixCls.value
       switch (componentName) {
         case 'Table':

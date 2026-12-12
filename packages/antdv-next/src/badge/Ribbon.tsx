@@ -5,7 +5,7 @@ import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { EmptyEmit, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { isPresetColor } from '../_util/colors.ts'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -103,9 +103,10 @@ export default defineComponent<
     })
 
     return () => {
-      const { placement = 'end', color } = props
+      const rawProps = toRaw(props)
+      const { placement = 'end', color } = rawProps
       const { className, restAttrs } = getAttrStyleAndClass(attrs)
-      const colorInPreset = isPresetColor(props.color, false)
+      const colorInPreset = isPresetColor(rawProps.color, false)
 
       const ribbonCls = clsx(
         prefixCls.value,
@@ -121,9 +122,9 @@ export default defineComponent<
 
       const colorStyle: CSSProperties = {}
       const cornerColorStyle: CSSProperties = {}
-      if (props.color && !colorInPreset) {
-        colorStyle.background = props.color
-        cornerColorStyle.color = props.color
+      if (rawProps.color && !colorInPreset) {
+        colorStyle.background = rawProps.color
+        cornerColorStyle.color = rawProps.color
       }
 
       const textNodes = getSlotPropsFnRun(slots, props, 'text')
@@ -132,7 +133,7 @@ export default defineComponent<
       return (
         <div
           ref={nativeElementRef}
-          class={clsx(wrapperCls.value, props.rootClass, hashId.value, cssVarCls.value, mergedClassNames.value?.root)}
+          class={clsx(wrapperCls.value, rawProps.rootClass, hashId.value, cssVarCls.value, mergedClassNames.value?.root)}
           style={mergedStyles.value?.root}
         >
           {children}
@@ -145,7 +146,7 @@ export default defineComponent<
               class={clsx(`${prefixCls.value}-content`, mergedClassNames.value.content)}
               style={mergedStyles.value?.content}
             >
-              {Array.isArray(textNodes) ? textNodes : textNodes ?? props.text}
+              {Array.isArray(textNodes) ? textNodes : textNodes ?? rawProps.text}
             </span>
             <div class={`${prefixCls.value}-corner`} style={cornerColorStyle} />
           </div>

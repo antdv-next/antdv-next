@@ -11,7 +11,7 @@ import VcDropdown from '@v-c/dropdown'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, createVNode, defineComponent, isVNode, shallowRef, watch } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw, watch } from 'vue'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import getPlacements from '../_util/placements'
 import genPurePanel from '../_util/PurePanel.tsx'
@@ -257,6 +257,7 @@ const Dropdown = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const children = filterEmpty(slots?.default?.())
       const firstChild = children[0]
       const child = children.length === 1 && isVNode(firstChild) && typeof firstChild.type !== 'symbol' ? firstChild : <span>{children}</span>
@@ -269,7 +270,7 @@ const Dropdown = defineComponent<
         getPopupContainer,
         rootClass,
         destroyOnHidden,
-      } = props
+      } = rawProps
       const mergedPopupRender = slots?.popupRender ?? popupRender
 
       const popupTrigger = createVNode(child, {
@@ -279,7 +280,7 @@ const Dropdown = defineComponent<
             [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
           },
         ),
-        disabled: child?.props?.disabled ?? props?.disabled,
+        disabled: child?.props?.disabled ?? rawProps?.disabled,
       })
 
       const renderOverlay = () => {

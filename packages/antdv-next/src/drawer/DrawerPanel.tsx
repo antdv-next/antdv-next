@@ -5,7 +5,7 @@ import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { ClosableType } from '../_util/hooks/useClosable'
 import type { VueNode } from '../_util/type'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable'
 import { isRenderable } from '../_util/is.ts'
@@ -169,6 +169,7 @@ const DrawerPanel = defineComponent<DrawerPanelProps>(
       }) as any,
     )
     return () => {
+      const rawProps = toRaw(props)
       const {
         headerStyle,
         prefixCls,
@@ -176,7 +177,7 @@ const DrawerPanel = defineComponent<DrawerPanelProps>(
         bodyStyle,
         loading,
         footerStyle,
-      } = props
+      } = rawProps
       const title = getSlotPropsFnRun(slots, props, 'title')
       const footer = getSlotPropsFnRun(slots, props, 'footer')
       const extra = getSlotPropsFnRun(slots, props, 'extra')

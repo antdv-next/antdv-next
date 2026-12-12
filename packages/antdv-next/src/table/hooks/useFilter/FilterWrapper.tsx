@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { EmptyEmit } from '../../../_util/type.ts'
 import KeyCode from '@v-c/util/dist/KeyCode'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 
 export interface FilterDropdownMenuWrapperProps {
   class?: string
@@ -21,16 +21,19 @@ const FilterDropdownMenuWrapper = defineComponent<
       }
     }
 
-    return () => (
-      <div
-        class={props.className || props.class}
-        onClick={e => e.stopPropagation()}
-        onKeydown={onKeydown}
-        role="presentation"
-      >
-        {slots.default?.()}
-      </div>
-    )
+    return () => {
+      const rawProps = toRaw(props)
+      return (
+        <div
+          class={rawProps.className || rawProps.class}
+          onClick={e => e.stopPropagation()}
+          onKeydown={onKeydown}
+          role="presentation"
+        >
+          {slots.default?.()}
+        </div>
+      )
+    }
   },
   {
     name: 'FilterDropdownMenuWrapper',

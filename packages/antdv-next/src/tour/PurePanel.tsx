@@ -1,7 +1,7 @@
 import type { VueNode } from '../_util/type'
 import type { TourStepProps } from './interface'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, isVNode } from 'vue'
+import { computed, defineComponent, isVNode, toRaw } from 'vue'
 import useClosable from '../_util/hooks/useClosable'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { RawPurePanel as PopoverRawPurePanel } from '../popover/PurePanel'
@@ -46,6 +46,7 @@ const PurePanel = defineComponent<PurePanelProps>(
     const closableResult = useClosable(closableCollection, computed(() => null), fallbackCloseCollection)
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         current = 0,
         total = 6,
@@ -53,7 +54,7 @@ const PurePanel = defineComponent<PurePanelProps>(
         closable: _closable,
         closeIcon: _closeIcon,
         ...restProps
-      } = props
+      } = rawProps
 
       const [mergedClosable, mergedCloseIcon] = closableResult.value ?? [false, null]
 
@@ -61,8 +62,8 @@ const PurePanel = defineComponent<PurePanelProps>(
         <PopoverRawPurePanel
           prefixCls={prefixCls.value}
           hashId={hashId.value}
-          class={clsx((attrs as any).class, `${prefixCls.value}-pure`, type && `${prefixCls.value}-${type}`, cssVarCls.value, props.class)}
-          style={[(attrs as any).style, props.style]}
+          class={clsx((attrs as any).class, `${prefixCls.value}-pure`, type && `${prefixCls.value}-${type}`, cssVarCls.value, rawProps.class)}
+          style={[(attrs as any).style, rawProps.style]}
         >
           <TourPanel
             stepProps={{

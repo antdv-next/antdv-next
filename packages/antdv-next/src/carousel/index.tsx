@@ -6,7 +6,7 @@ import SlickCarousel from '@v-c/slick'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, onMounted, shallowRef, watch } from 'vue'
+import { computed, defineComponent, onMounted, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -213,6 +213,7 @@ const Carousel = defineComponent<
       },
     }
     return () => {
+      const rawProps = toRaw(props)
       const {
         dots,
         rootClass,
@@ -222,7 +223,7 @@ const Carousel = defineComponent<
         arrows,
         draggable,
         waitForAnimate,
-      } = props
+      } = rawProps
       const otherProps = omit(props, omitKeys)
       const enableDots = !!dots
       const dsClass = clsx(

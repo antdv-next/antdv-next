@@ -10,7 +10,7 @@ import { SearchOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
-import { cloneVNode, computed, defineComponent, isVNode, shallowRef } from 'vue'
+import { cloneVNode, computed, defineComponent, isVNode, shallowRef, toRaw } from 'vue'
 import fallbackProp from '../_util/fallbackProp'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -238,6 +238,7 @@ const InternalSearch = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const rootAttrs = pickAttrs(restAttrs, { data: true })
       const inputAttrs = { ...restAttrs }
@@ -253,10 +254,10 @@ const InternalSearch = defineComponent<
         {
           [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
           [`${prefixCls.value}-${mergedSize.value}`]: mergedSize.value,
-          [`${prefixCls.value}-with-button`]: !!props.enterButton,
+          [`${prefixCls.value}-with-button`]: !!rawProps.enterButton,
         },
         className,
-        props.rootClass,
+        rawProps.rootClass,
         contextClassName.value,
         mergedClassNames.value.root,
         hashId.value,
@@ -272,7 +273,7 @@ const InternalSearch = defineComponent<
         [`${btnPrefixCls}-${variant.value}`]: variant.value,
       })
 
-      const enterButtonValue = props.enterButton ?? false
+      const enterButtonValue = rawProps.enterButton ?? false
       const isBooleanEnterButton = typeof enterButtonValue === 'boolean'
       // Slot > prop > config > default SearchOutlined.
       const searchIconFromSlot = getSlotPropsFnRun(slots, props, 'searchIcon', false)
@@ -293,13 +294,13 @@ const InternalSearch = defineComponent<
         // Do not call them again here, otherwise they fire twice.
         // sync ant-design#59180
         buttonNode = cloneVNode(enterButtonNode as any, {
-          disabled: mergedDisabled.value || enterButtonProps.disabled || (!isAntdButton && props.loading),
+          disabled: mergedDisabled.value || enterButtonProps.disabled || (!isAntdButton && rawProps.loading),
           onMousedown: onMouseDown,
           onClick: onSearchClick,
           class: clsx(enterButtonProps.class, btnClassName),
           ...(isAntdButton
             ? {
-                loading: props.loading || enterButtonProps.loading,
+                loading: rawProps.loading || enterButtonProps.loading,
                 size: mergedSize.value,
               }
             : {}),
@@ -311,17 +312,17 @@ const InternalSearch = defineComponent<
             classes={mergedClassNames.value.button as SemanticClassNames<ButtonSemanticName>}
             styles={mergedStyles.value.button as SemanticStyles<ButtonSemanticName>}
             class={btnClassName}
-            color={props.enterButton ? 'primary' : 'default'}
+            color={rawProps.enterButton ? 'primary' : 'default'}
             size={mergedSize.value}
             disabled={customDisabled.value}
-            loading={props.loading}
+            loading={rawProps.loading}
             icon={searchIcon}
             variant={
               variant.value === 'borderless'
               || variant.value === 'filled'
               || variant.value === 'underlined'
                 ? 'text'
-                : props.enterButton
+                : rawProps.enterButton
                   ? 'solid'
                   : undefined
             }
@@ -341,7 +342,7 @@ const InternalSearch = defineComponent<
           class={mergedClassName}
           style={mergedRootStyle}
           {...{
-            hidden: props.hidden,
+            hidden: rawProps.hidden,
           }}
           {...rootAttrs}
           size={mergedSize.value}

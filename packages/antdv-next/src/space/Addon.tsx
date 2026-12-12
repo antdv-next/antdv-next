@@ -1,7 +1,7 @@
 import type { InputStatus } from '../_util/statusUtils'
 import type { Variant } from '../config-provider/context'
 import { clsx } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { getStatusClassNames } from '../_util/statusUtils'
 import { useBaseConfig } from '../config-provider/context'
@@ -24,11 +24,12 @@ const SpaceAddon = defineComponent<SpaceCompactCellProps>(
     const [hashId, cssVarCls] = useStyle(prefixCls)
     const { compactItemClassnames, compactSize } = useCompactItemContext(prefixCls, directionConfig)
     return () => {
+      const rawProps = toRaw(props)
       const {
         status,
         variant,
         disabled,
-      } = props
+      } = rawProps
       const statusCls = getStatusClassNames(prefixCls.value, status)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const classes = clsx(

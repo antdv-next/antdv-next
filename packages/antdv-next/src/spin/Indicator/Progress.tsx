@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'vue'
 import { classNames } from '@v-c/util'
-import { defineComponent, shallowRef, watch } from 'vue'
+import { defineComponent, shallowRef, toRaw, watch } from 'vue'
 
 export interface ProgressProps {
   prefixCls: string
@@ -21,7 +21,8 @@ interface CircleProps {
 const CustomCircle = defineComponent<CircleProps>(
   (props) => {
     return () => {
-      const { dotClassName, hasCircleCls } = props
+      const rawProps = toRaw(props)
+      const { dotClassName, hasCircleCls } = rawProps
       return (
         <circle
           class={
@@ -56,7 +57,8 @@ const Progress = defineComponent<ProgressProps>(
       },
     )
     return () => {
-      const { percent, prefixCls } = props
+      const rawProps = toRaw(props)
+      const { percent, prefixCls } = rawProps
       const dotClassName = `${prefixCls}-dot`
       const holderClassName = `${dotClassName}-holder`
       const hideClassName = `${holderClassName}-hidden`

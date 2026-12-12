@@ -7,7 +7,7 @@ import { CheckCircleFilled, CloseCircleFilled, CloseOutlined, ExclamationCircleF
 import { classNames, clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, toRef, Transition } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef, Transition } from 'vue'
 import { getAttrStyleAndClass, pureAttrs, useMergeSemanticNoRef } from '../_util/hooks'
 import { isPlainObject, isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -120,7 +120,8 @@ const alertDefaultProps = {
 const IconNode = defineComponent<IconNodeProps>(
   (props, { attrs }) => {
     return () => {
-      const { type } = props
+      const rawProps = toRaw(props)
+      const { type } = rawProps
       const successIcon = getSlotPropsFnRun({}, props, 'successIcon')
       const icon = getSlotPropsFnRun({}, props, 'icon')
       const infoIcon = getSlotPropsFnRun({}, props, 'infoIcon')
@@ -155,7 +156,8 @@ interface CloseIconProps {
 const CloseIconNode = defineComponent<CloseIconProps>(
   (props, { slots, attrs }) => {
     return () => {
-      const { isClosable, disabled, prefixCls, handleClose, ariaProps } = props
+      const rawProps = toRaw(props)
+      const { isClosable, disabled, prefixCls, handleClose, ariaProps } = rawProps
       const { className, style } = getAttrStyleAndClass(attrs)
       const closeIcon = getSlotPropsFnRun(slots, props, 'closeIcon', false)
       const mergedCloseIcon = closeIcon === true || closeIcon === undefined ? <CloseOutlined /> : closeIcon
@@ -232,7 +234,8 @@ const Alert = defineComponent<
       }
     }
     return () => {
-      const { closable, banner, showIcon, rootClass } = props
+      const rawProps = toRaw(props)
+      const { closable, banner, showIcon, rootClass } = rawProps
       const { className, style } = getAttrStyleAndClass(attrs)
       // closeable when closeText or closeIcon is assigned
       const isClosableFn = () => {
@@ -269,7 +272,7 @@ const Alert = defineComponent<
       // =========== Merged Props for Semantic ==========
       const mergedVariant = variant.value
       const mergedProps: AlertProps = {
-        ...props,
+        ...rawProps,
         variant: mergedVariant,
         prefixCls: prefixCls.value,
         type: type.value,

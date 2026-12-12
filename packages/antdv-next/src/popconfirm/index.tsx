@@ -8,7 +8,7 @@ import { ExclamationCircleFilled } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import { removeUndefined } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs, useLiveListener } from '../_util/tools'
 import { cloneIfVNode } from '../_util/vueNode'
@@ -201,6 +201,7 @@ const InternalPopconfirm = defineComponent<
     )
 
     return () => {
+      const rawProps = toRaw(props)
       const titleNode = getSlotPropsFnRun(slots, props, 'title')
       const descriptionNode = getSlotPropsFnRun(slots, props, 'description')
       const iconNode = cloneIfVNode(getSlotPropsFnRun(slots, props, 'icon') ?? defaultIcon)
@@ -216,10 +217,10 @@ const InternalPopconfirm = defineComponent<
           icon={iconNode}
           okText={okTextNode}
           cancelText={cancelTextNode}
-          okType={props.okType ?? 'primary'}
-          showCancel={props.showCancel ?? true}
-          okButtonProps={props.okButtonProps}
-          cancelButtonProps={props.cancelButtonProps}
+          okType={rawProps.okType ?? 'primary'}
+          showCancel={rawProps.showCancel ?? true}
+          okButtonProps={rawProps.okButtonProps}
+          cancelButtonProps={rawProps.cancelButtonProps}
           close={close}
           onConfirm={handleConfirm}
           onCancel={onCancel}

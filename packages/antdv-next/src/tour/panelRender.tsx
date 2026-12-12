@@ -4,7 +4,7 @@ import { CloseOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import Button from '../button'
@@ -36,7 +36,8 @@ const TourPanel = defineComponent<
     const [contextLocaleTour] = useLocale('Tour', defaultLocale.Tour)
 
     return () => {
-      const { stepProps, current, type, indicatorsRender, actionsRender } = props
+      const rawProps = toRaw(props)
+      const { stepProps, current, type, indicatorsRender, actionsRender } = rawProps
 
       const {
         prefixCls,
@@ -153,7 +154,7 @@ const TourPanel = defineComponent<
       }
 
       const prevButtonPropsChild = getSlotPropsFnRun({}, prevButtonProps ?? {}, 'children')
-      let _prevBtn = props?.prevButtonProps?.({ current, isFirst: current === 0, isLast: isLastStep })
+      let _prevBtn = rawProps?.prevButtonProps?.({ current, isFirst: current === 0, isLast: isLastStep })
       _prevBtn = Array.isArray(_prevBtn) ? _prevBtn : [_prevBtn]
       _prevBtn = filterEmpty(_prevBtn).filter(Boolean)
       if (!_prevBtn.length) {
@@ -161,7 +162,7 @@ const TourPanel = defineComponent<
       }
 
       const nextButtonPropsChild = getSlotPropsFnRun({}, nextButtonProps ?? {}, 'children')
-      let _nextBtn = props?.nextButtonProps?.({ current, isFirst: current === 0, isLast: isLastStep })
+      let _nextBtn = rawProps?.nextButtonProps?.({ current, isFirst: current === 0, isLast: isLastStep })
       _nextBtn = Array.isArray(_nextBtn) ? _nextBtn : [_nextBtn]
       _nextBtn = filterEmpty(_nextBtn).filter(Boolean)
       if (!_nextBtn.length) {

@@ -4,7 +4,7 @@ import type { Locale } from '../../locale'
 import type { CopyConfig } from '../interface'
 import { CheckOutlined, CopyOutlined, LoadingOutlined } from '@antdv-next/icons'
 import { classNames } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import Tooltip from '../../tooltip'
 
 import { getNode, toList } from './util'
@@ -40,11 +40,12 @@ const CopyBtn = defineComponent<
     }
 
     return () => {
-      const tooltipNodes = toList(props.tooltips as any)
-      const iconNodes = toList(props.icon as any)
-      const { copied: copiedText, copy: copyText } = props.locale ?? {}
-      const systemStr = props.copied ? copiedText : copyText
-      const copyTitle = getNode(tooltipNodes[props.copied ? 1 : 0], systemStr as any)
+      const rawProps = toRaw(props)
+      const tooltipNodes = toList(rawProps.tooltips as any)
+      const iconNodes = toList(rawProps.icon as any)
+      const { copied: copiedText, copy: copyText } = rawProps.locale ?? {}
+      const systemStr = rawProps.copied ? copiedText : copyText
+      const copyTitle = getNode(tooltipNodes[rawProps.copied ? 1 : 0], systemStr as any)
       const ariaLabel = typeof copyTitle === 'string' ? copyTitle : (systemStr as string)
 
       return (

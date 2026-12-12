@@ -12,7 +12,7 @@ import VcCheckbox from '@v-c/checkbox'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef, toRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
 import { checkRenderNode } from '../_util/vueNode.ts'
@@ -142,7 +142,8 @@ const InternalRadio = defineComponent<
       input: computed(() => innerRef.value?.input),
     })
     return () => {
-      const { rootClass, title } = props
+      const rawProps = toRaw(props)
+      const { rootClass, title } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const wrapperClassString = clsx(
         `${prefixCls.value}-wrapper`,

@@ -10,7 +10,7 @@ import type { SelectSuffixRenderInfo } from './useIcons'
 import VcSelect, { OptGroup, Option } from '@v-c/select'
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import {
   getAttrStyleAndClass,
   useMergeSemantic,
@@ -439,6 +439,7 @@ const Select = defineComponent<
       scrollTo: (arg: any) => selectRef.value?.scrollTo(arg),
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         popupMatchSelectWidth,
         dropdownMatchSelectWidth,
@@ -457,16 +458,16 @@ const Select = defineComponent<
         getPopupContainer,
         maxCount,
         ...rest
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const customSuffix = getCustomSuffix(slots, props)
       const mergedCustomSuffix = customSuffix !== undefined
         ? customSuffix
         : getSlotPropsFnRun(slots, props, 'suffixIcon', false)
       const showSuffix = useShowArrow(mergedCustomSuffix, showArrow)
-      const tagRender = slots?.tagRender ?? props?.tagRender
+      const tagRender = slots?.tagRender ?? rawProps?.tagRender
       const mergedPopupMatchSelectWidth = popupMatchSelectWidth ?? dropdownMatchSelectWidth ?? contextPopupMatchSelectWidth.value
-      const popupRender = slots?.popupRender ?? props?.popupRender
+      const popupRender = slots?.popupRender ?? rawProps?.popupRender
       const mergedPopupRender = usePopupRender(popupRender || dropdownRender)
       const notFoundContent = getSlotPropsFnRun(slots, props, 'notFoundContent', false)
       const {
@@ -497,7 +498,7 @@ const Select = defineComponent<
         showSuffix,
         showArrow,
         suffix: mergedCustomSuffix,
-        searchIcon: props.showSearch === false ? null : typeof props.showSearch === 'object' ? props.showSearch?.searchIcon : undefined,
+        searchIcon: rawProps.showSearch === false ? null : typeof rawProps.showSearch === 'object' ? rawProps.showSearch?.searchIcon : undefined,
         contextSearchIcon: showSearch.value === false ? null : typeof showSearch.value === 'object' ? showSearch.value?.searchIcon : undefined,
         contextSuffix: contextSuffix.value !== undefined ? contextSuffix.value : contextSuffixIcon.value,
         prefixCls: prefixCls.value,
@@ -612,8 +613,8 @@ const Select = defineComponent<
           emit('search', value)
         },
       }
-      const labelRender = slots?.labelRender ?? props?.labelRender
-      const optionRender = slots?.optionRender ?? props?.optionRender
+      const labelRender = slots?.labelRender ?? rawProps?.labelRender
+      const optionRender = slots?.optionRender ?? rawProps?.optionRender
       if (optionRender) {
         selectProps.optionRender = (option: OptionParams[0], info: OptionParams[1]) => {
           return optionRender({ option, info })
@@ -630,7 +631,7 @@ const Select = defineComponent<
           virtual={virtual.value}
           classNames={mergedClassNames.value}
           styles={mergedStyles.value as any}
-          showSearch={props?.showSearch ?? showSearch.value}
+          showSearch={rawProps?.showSearch ?? showSearch.value}
           {...selectProps}
           maxTagPlaceholder={slots.maxTagPlaceholder}
           labelRender={labelRender}
@@ -645,12 +646,12 @@ const Select = defineComponent<
           placement={memoPlacement.value}
           direction={direction.value}
           prefix={prefix}
-          value={props.value}
+          value={rawProps.value}
           suffix={mergedSuffix}
           menuItemSelectedIcon={itemIcon}
           removeIcon={removeIcon}
           allowClear={mergedAllowClear}
-          autoComplete={props.autoComplete ?? contextAutoComplete.value}
+          autoComplete={rawProps.autoComplete ?? contextAutoComplete.value}
           notFoundContent={mergedNotFound}
           className={mergedClassName}
           getPopupContainer={getPopupContainer || getContextPopupContainer}

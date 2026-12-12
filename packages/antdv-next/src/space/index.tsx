@@ -5,7 +5,7 @@ import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { isPresetSize, isValidGapNumber } from '../_util/gapSize.ts'
 import { pureAttrs, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropFn, toPropsRefs } from '../_util/tools.ts'
@@ -125,6 +125,7 @@ const InternalSpace = defineComponent<
       }
     }))
     return () => {
+      const rawProps = toRaw(props)
       const verticalSize = sizes.value?.[1]
       const horizontalSize = sizes.value?.[0]
       const cls = classNames(
@@ -139,7 +140,7 @@ const InternalSpace = defineComponent<
           [`${prefixCls.value}-gap-col-${horizontalSize}`]: isPresetHorizontalSize.value,
         },
         (attrs as any).class,
-        props.rootClass,
+        rawProps.rootClass,
         cssVarCls.value,
         mergedClassNames.value.root,
       )
@@ -176,7 +177,7 @@ const InternalSpace = defineComponent<
         return null
       }
       const gapStyle: CSSProperties = {}
-      if (props.wrap) {
+      if (rawProps.wrap) {
         gapStyle.flexWrap = 'wrap'
       }
       if (!isPresetHorizontalSize.value && isValidHorizontalSize.value) {

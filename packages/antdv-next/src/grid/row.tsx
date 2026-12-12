@@ -1,7 +1,7 @@
 import type { App, CSSProperties, Ref } from 'vue'
 import type { Breakpoint, ScreenMap } from '../_util/responsiveObserver.ts'
 import { classNames } from '@v-c/util'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { responsiveArray } from '../_util/responsiveObserver.ts'
 import { useConfig } from '../config-provider/context.ts'
@@ -84,7 +84,8 @@ const Row = defineComponent<RowProps>(
     })
 
     return () => {
-      const { wrap } = props
+      const rawProps = toRaw(props)
+      const { wrap } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const classes = classNames(
         prefixCls.value,

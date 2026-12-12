@@ -5,7 +5,7 @@ import type { ComponentBaseProps } from '../config-provider/context'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { unrefElement, useResizeObserver } from '@vueuse/core'
-import { computed, createVNode, defineComponent, isVNode, nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { computed, createVNode, defineComponent, isVNode, nextTick, onBeforeUnmount, onMounted, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import throttleByAnimationFrameFn from '../_util/throttleByAnimationFrame'
 import { useConfig } from '../config-provider'
@@ -265,7 +265,8 @@ export const Affix = defineComponent<
     })
 
     return () => {
-      const { rootClass } = props
+      const rawProps = toRaw(props)
+      const { rootClass } = rawProps
 
       const rootCls = classNames(
         rootClass,

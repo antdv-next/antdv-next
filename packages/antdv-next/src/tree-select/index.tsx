@@ -13,7 +13,7 @@ import VcTreeSelect, { SHOW_ALL, SHOW_CHILD, SHOW_PARENT, TreeNode } from '@v-c/
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { omit } from 'es-toolkit/compat'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import useAllowClear from '../_util/hooks/useAllowClear'
 import genPurePanel from '../_util/PurePanel.tsx'
@@ -450,6 +450,7 @@ const InternalTreeSelect = defineComponent<
       scrollTo: (arg: any) => treeSelectRef.value?.scrollTo?.(arg),
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         popupClassName,
         dropdownClassName,
@@ -472,9 +473,9 @@ const InternalTreeSelect = defineComponent<
         treeExpandAction,
         showCheckedStrategy,
         treeCheckStrictly,
-      } = props
+      } = rawProps
       const restProps = omit(props, omitKeys)
-      const treeTitleRender = slots?.treeTitleRender ?? props.treeTitleRender
+      const treeTitleRender = slots?.treeTitleRender ?? rawProps.treeTitleRender
       const mergedPopupClassName = clsx(
         popupClassName || dropdownClassName,
         `${treeSelectPrefixCls.value}-dropdown`,
@@ -494,7 +495,7 @@ const InternalTreeSelect = defineComponent<
       const mergedCustomSuffix = customSuffix !== undefined
         ? customSuffix
         : getSlotPropsFnRun(slots, props, 'suffixIcon', false)
-      const showSuffix = useShowArrow(mergedCustomSuffix, props.showArrow)
+      const showSuffix = useShowArrow(mergedCustomSuffix, rawProps.showArrow)
       const mergedPopupMatchSelectWidth = popupMatchSelectWidth ?? dropdownMatchSelectWidth ?? configCtx.value?.popupMatchSelectWidth
       const isMultiple = !!(treeCheckable || multiple)
       const {
@@ -508,7 +509,7 @@ const InternalTreeSelect = defineComponent<
         suffix: mergedCustomSuffix,
         multiple: isMultiple,
         showSuffix,
-        showArrow: props.showArrow,
+        showArrow: rawProps.showArrow,
         hasFeedback,
         feedbackIcon,
         prefixCls: prefixCls.value,
@@ -640,7 +641,7 @@ const InternalTreeSelect = defineComponent<
       )
       const popupOverflow = configCtx.value?.popupOverflow
 
-      const tagRender = slots?.tagRender ?? props?.tagRender
+      const tagRender = slots?.tagRender ?? rawProps?.tagRender
 
       return (
         <VcTreeSelect

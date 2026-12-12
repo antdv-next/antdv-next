@@ -1,4 +1,4 @@
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 
 export interface IconWrapperProps {
   prefixCls: string
@@ -7,7 +7,8 @@ export interface IconWrapperProps {
 const IconWrapper = defineComponent<IconWrapperProps>(
   (props, { slots }) => {
     return () => {
-      const { prefixCls } = props
+      const rawProps = toRaw(props)
+      const { prefixCls } = rawProps
       const iconWrapperCls = `${prefixCls}-icon`
       return (
         <span class={[iconWrapperCls]}>

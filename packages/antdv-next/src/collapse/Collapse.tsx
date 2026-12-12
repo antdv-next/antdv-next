@@ -8,7 +8,7 @@ import { RightOutlined } from '@antdv-next/icons'
 import VcCollapse from '@v-c/collapse'
 import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import {
   useMergeSemantic,
   useSemanticRootStyle,
@@ -192,7 +192,8 @@ const Collapse = defineComponent<
       })
     })
     return () => {
-      const { bordered, ghost, rootClass, destroyOnHidden } = props
+      const rawProps = toRaw(props)
+      const { bordered, ghost, rootClass, destroyOnHidden } = rawProps
       const collapseClassName = classNames(
         `${prefixCls.value}-icon-placement-${mergedPlacement.value}`,
         {
@@ -208,8 +209,8 @@ const Collapse = defineComponent<
         cssVarCls.value,
         mergedClassNames.value.root,
       )
-      const labelRender = slots?.labelRender ?? props?.labelRender
-      const contentRender = slots?.contentRender ?? props?.contentRender
+      const labelRender = slots?.labelRender ?? rawProps?.labelRender
+      const contentRender = slots?.contentRender ?? rawProps?.contentRender
       const items = sourceItems.value.map((item, index) => {
         const { classes: itemClasses, content: itemContent, ...restItem } = item
         const label = checkRenderNode(labelRender ? labelRender?.({ item, index }) : item.label)

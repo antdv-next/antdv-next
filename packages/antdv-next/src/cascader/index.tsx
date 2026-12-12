@@ -12,7 +12,7 @@ import VcCascader, { SHOW_CHILD, SHOW_PARENT } from '@v-c/cascader'
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, shallowRef } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import {
   getAttrStyleAndClass,
   useMergeSemantic,
@@ -429,6 +429,7 @@ const InternalCascader = defineComponent<
     })
 
     return () => {
+      const rawProps = toRaw(props)
       const {
         popupClassName,
         dropdownClassName,
@@ -461,7 +462,7 @@ const InternalCascader = defineComponent<
         popupStyle: _popupStyle,
         dropdownStyle: _dropdownStyle,
         ...rest
-      } = props
+      } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const customSuffix = getCustomSuffix(slots, props)
       const mergedCustomSuffix = customSuffix !== undefined

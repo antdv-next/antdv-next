@@ -6,7 +6,7 @@ import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, WarningF
 import { classNames } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, createVNode, defineComponent, shallowRef } from 'vue'
+import { computed, createVNode, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
 import { clsx, getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -91,7 +91,8 @@ const defaultIconProps = {
 const Icon = defineComponent<IconProps>(
   (props = defaultIconProps, { slots, attrs }) => {
     return () => {
-      const { status } = props
+      const rawProps = toRaw(props)
+      const { status } = rawProps
       const icon = getSlotPropsFnRun(slots, props, 'icon', false)
       if (ExceptionStatus.includes(`${status}`)) {
         const SVGComponent = ExceptionMap[status as ExceptionStatusType]
@@ -193,7 +194,8 @@ const Result = defineComponent<
     })
 
     return () => {
-      const { status, rootClass } = props
+      const rawProps = toRaw(props)
+      const { status, rootClass } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const rootClassNames = classNames(
         prefixCls.value,

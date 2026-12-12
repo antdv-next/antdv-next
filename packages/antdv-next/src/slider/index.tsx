@@ -8,7 +8,7 @@ import { clsx } from '@v-c/util'
 import useDelayState from '@v-c/util/dist/hooks/useDelayState'
 import raf from '@v-c/util/dist/raf'
 import { omit } from 'es-toolkit/compat'
-import { cloneVNode, computed, defineComponent, onMounted, onUnmounted, shallowRef } from 'vue'
+import { cloneVNode, computed, defineComponent, onMounted, onUnmounted, shallowRef, toRaw } from 'vue'
 import {
   getAttrStyleAndClass,
   useMergeSemantic,
@@ -263,8 +263,9 @@ const Slider = defineComponent<
       blur: () => sliderRef.value?.blur?.(),
     })
     return () => {
+      const rawProps = toRaw(props)
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const { rootClass, tooltip, range } = props
+      const { rootClass, tooltip, range } = rawProps
       const tooltipProps: SliderTooltipProps = {
         ...tooltip,
       }

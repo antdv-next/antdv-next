@@ -6,7 +6,7 @@ import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { CheckOutlined, CloseOutlined } from '@antdv-next/icons'
 import VcSteps from '@v-c/steps'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, getCurrentInstance, toRef } from 'vue'
+import { computed, defineComponent, getCurrentInstance, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -301,6 +301,7 @@ const Steps = defineComponent<
       )
     }
     return () => {
+      const rawProps = toRaw(props)
       const variant = mergedVariant.value
       const {
         variant: _variant,
@@ -319,10 +320,10 @@ const Steps = defineComponent<
         initial: _initial,
         maxCount: _maxCount,
         ...restProps
-      } = props
+      } = rawProps
       const { className, restAttrs } = getAttrStyleAndClass(attrs)
       // const icon = getSlotPropsFnRun(slots,props,"icon")
-      const iconRender = slots?.iconRender || props?.iconRender
+      const iconRender = slots?.iconRender || rawProps?.iconRender
 
       // Progress Dot Render function
       const legacyProgressDotRenderFn = () => {

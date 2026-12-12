@@ -6,7 +6,7 @@ import type {
 } from './interface'
 import { DeleteOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
-import { defineComponent } from 'vue'
+import { defineComponent, toRaw } from 'vue'
 import Checkbox from '../checkbox'
 import defaultLocale from '../locale/en_US'
 import useLocale from '../locale/useLocale'
@@ -32,6 +32,7 @@ const ListItem = defineComponent<
   (props) => {
     const [contextLocale] = useLocale('Transfer', defaultLocale.Transfer)
     return () => {
+      const rawProps = toRaw(props)
       const {
         prefixCls,
         classes: classNames,
@@ -45,7 +46,7 @@ const ListItem = defineComponent<
         onRemove,
         showRemove,
         removeLabel,
-      } = props
+      } = rawProps
       const mergedDisabled = disabled || item?.disabled
       const classes = clsx(`${prefixCls}-content-item`, classNames.item, {
         [`${prefixCls}-content-item-disabled`]: mergedDisabled,

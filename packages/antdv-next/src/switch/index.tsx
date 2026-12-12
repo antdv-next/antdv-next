@@ -8,7 +8,7 @@ import { LoadingOutlined } from '@antdv-next/icons'
 import VcSwitch from '@v-c/switch'
 import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit/compat'
-import { computed, defineComponent, shallowRef, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isValueEqual } from '../_util/isEqual'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -208,10 +208,11 @@ const Switch = defineComponent<
       blur: () => switchRef.value?.blur?.(),
     })
     return () => {
+      const rawProps = toRaw(props)
       const {
         loading,
         rootClass,
-      } = props
+      } = rawProps
       const checkedChildren = getSlotPropsFnRun(slots, props, 'checkedChildren')
       const unCheckedChildren = getSlotPropsFnRun(slots, props, 'unCheckedChildren')
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
