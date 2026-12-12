@@ -144,7 +144,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
-| autoSize | `autoSize` attribute of textarea | boolean \| &#123; minRows: number, maxRows: number &#125; | - | - |
+| autoSize | `autoSize` attribute of textarea | boolean \| &#123; minRows: number, maxRows: number &#125; | true | - |
 | editing | Whether to be editable | boolean | false | - |
 | icon | Custom editable icon | VueNode | &lt;EditOutlined /&gt; | - |
 | maxlength | `maxLength` attribute of textarea | number | - | - |
@@ -168,7 +168,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | expandable | Whether to be expandable | boolean \| 'collapsible' | - | - |
-| rows | Max rows of content | number | - | - |
+| rows | Max rows of content | number | 1 | - |
 | suffix | Suffix of ellipsis content | string | - | - |
 | symbol | Custom description of ellipsis | VueNode \| ((expanded: boolean) =&gt; VueNode) | `Expand` `Collapse` | - |
 | tooltip | Show tooltip when ellipsis | VueNode \| [TooltipProps](/components/tooltip#api) | - | - |

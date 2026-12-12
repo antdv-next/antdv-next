@@ -145,7 +145,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| autoSize | `autoSize` 属性的 textarea | boolean \| &#123; minRows: number, maxRows: number &#125; | - |
+| autoSize | `autoSize` 属性的 textarea | boolean \| &#123; minRows: number, maxRows: number &#125; | true |
 | editing | 控制是否是编辑中状态 | boolean | false |
 | icon | 自定义编辑图标 | VueNode | &lt;EditOutlined /&gt; |
 | maxlength | 编辑中文本域最大长度 | number | - |
@@ -169,7 +169,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | expandable | 是否可展开 | boolean \| 'collapsible' | - |
-| rows | 最多显示的行数 | number | - |
+| rows | 最多显示的行数 | number | 1 |
 | suffix | 自定义省略内容后缀 | string | - |
 | symbol | 自定义展开描述文案 | VueNode \| ((expanded: boolean) =&gt; VueNode) | `展开` `收起` |
 | tooltip | 省略时，展示提示信息 | VueNode \| [TooltipProps](/components/tooltip#api) | - |
