@@ -5,7 +5,6 @@ import ConfigProvider from '../../config-provider'
 import deDE from '../../locale/de_DE'
 import frFR from '../../locale/fr_FR'
 import itIT from '../../locale/it_IT'
-import jaJP from '../../locale/ja_JP'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
 
@@ -371,9 +370,8 @@ describe('input allowClear a11y', () => {
   })
 
   it('should fall back to the English clear name when the locale has none', () => {
-    expect(jaJP.global).not.toHaveProperty('clear')
     const wrapper = mount(() => (
-      <ConfigProvider locale={jaJP}>
+      <ConfigProvider locale={{ locale: 'xx' }}>
         <Input allowClear defaultValue="a" />
       </ConfigProvider>
     ))

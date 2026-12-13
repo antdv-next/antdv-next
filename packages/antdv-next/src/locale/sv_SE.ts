@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'sorterbar',
     show: 'Visa',
     hide: 'Dölj',
+    clear: 'Rensa',
   },
   Table: {
     filterTitle: 'Filtermeny',
@@ -159,6 +160,9 @@ const localeValues: Locale = {
     transparent: 'Transparent',
     singleColor: 'Enfärgad',
     gradientColor: 'Gradient färg',
+  },
+  Input: {
+    otpCell: 'Tecken ${index} av ${total}',
   },
 }
 

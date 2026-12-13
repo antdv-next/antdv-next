@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'διαλογήσιμος',
     show: 'Εμφάνιση',
     hide: 'Απόκρυψη',
+    clear: 'Εκκαθάριση',
   },
   Table: {
     filterTitle: 'Μενού φίλτρων',
@@ -159,6 +160,9 @@ const localeValues: Locale = {
     transparent: 'Διαφανές',
     singleColor: 'Μονόχρωμο',
     gradientColor: 'Διαβάθμιση χρώματος',
+  },
+  Input: {
+    otpCell: 'Χαρακτήρας ${index} από ${total}',
   },
 }
 

@@ -17,6 +17,7 @@ const localeValues: Locale = {
     sortable: 'šķirojams',
     show: 'Rādīt',
     hide: 'Slēpt',
+    clear: 'Notīrīt',
   },
   Table: {
     filterTitle: 'Filtrēšanas izvēlne',
@@ -104,6 +105,9 @@ const localeValues: Locale = {
     transparent: 'Caurspīdīgs',
     singleColor: 'Vienkrāsains',
     gradientColor: 'Gradienta krāsa',
+  },
+  Input: {
+    otpCell: 'Zīme ${index} no ${total}',
   },
 }
 

@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'rūšiuojami',
     show: 'Rodyti',
     hide: 'Slėpti',
+    clear: 'Valyti',
   },
   Table: {
     filterTitle: 'Filtras',
@@ -159,6 +160,9 @@ const localeValues: Locale = {
     transparent: 'Permatomas',
     singleColor: 'Vieno spalvos',
     gradientColor: 'Gradientas',
+  },
+  Input: {
+    otpCell: 'Simbolis ${index} iš ${total}',
   },
 }
 

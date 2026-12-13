@@ -17,6 +17,7 @@ const localeValues: Locale = {
     sortable: 'подредливи',
     show: 'Прикажи',
     hide: 'Сокриј',
+    clear: 'Избриши',
   },
   Table: {
     filterTitle: 'Мени за филтрирање',
@@ -107,6 +108,9 @@ const localeValues: Locale = {
     transparent: 'Транспарентен',
     singleColor: 'Еднобојна',
     gradientColor: 'Боја на градиент',
+  },
+  Input: {
+    otpCell: 'Знак ${index} од ${total}',
   },
 }
 

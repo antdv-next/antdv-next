@@ -17,6 +17,7 @@ const localeValues: Locale = {
     sortable: 'razvrstljiv',
     show: 'Prikaži',
     hide: 'Skrij',
+    clear: 'Počisti',
   },
   Table: {
     filterTitle: 'Filter',
@@ -104,6 +105,9 @@ const localeValues: Locale = {
     transparent: 'Transparentna',
     singleColor: 'Enobarvna',
     gradientColor: 'Prelivna barva',
+  },
+  Input: {
+    otpCell: 'Znak ${index} od ${total}',
   },
 }
 

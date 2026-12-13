@@ -18,6 +18,7 @@ const localeValues: Locale = {
     sortable: 'i renditshëm',
     show: 'Shfaq',
     hide: 'Fshih',
+    clear: 'Pastro',
   },
   Table: {
     filterTitle: 'Menuja e filtrimit',
@@ -158,6 +159,9 @@ const localeValues: Locale = {
     transparent: 'Transparent',
     singleColor: 'Një ngjyrë',
     gradientColor: 'Ngjyrë gradient',
+  },
+  Input: {
+    otpCell: 'Karakteri ${index} nga ${total}',
   },
 }
 

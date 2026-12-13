@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'zoradiť',
     show: 'Zobraziť',
     hide: 'Skryť',
+    clear: 'Vymazať',
   },
   Table: {
     filterTitle: 'Filter',
@@ -159,6 +160,9 @@ const localeValues: Locale = {
     transparent: 'Transparentné',
     singleColor: 'Jednofarebné',
     gradientColor: 'Farba prechodu',
+  },
+  Input: {
+    otpCell: 'Znak ${index} z ${total}',
   },
 }
 

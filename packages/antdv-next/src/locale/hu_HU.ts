@@ -17,6 +17,7 @@ const localeValues: Locale = {
     sortable: 'válogatható',
     show: 'Megjelenítés',
     hide: 'Elrejtés',
+    clear: 'Törlés',
   },
   Table: {
     filterTitle: 'Szűrők',
@@ -104,6 +105,9 @@ const localeValues: Locale = {
     transparent: 'Átlátszó',
     singleColor: 'Egyszínű',
     gradientColor: 'Gradiens szín',
+  },
+  Input: {
+    otpCell: '${index}. karakter, összesen ${total}',
   },
 }
 
