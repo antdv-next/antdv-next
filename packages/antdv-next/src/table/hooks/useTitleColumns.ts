@@ -26,7 +26,7 @@ export default function useTitleColumns<RecordType extends AnyObject = AnyObject
   return [filledColumns] as const
 }
 
-const bodyColumns = new WeakMap<object, any>()
+const cellColumns = new WeakMap<object, any>()
 
 // On the raw column: `in` on a reactive one also subscribes the cell to the value, and
 // would refresh cells that don't show the title.
@@ -35,20 +35,21 @@ function hasPlainTitle(column: object) {
 }
 
 /**
- * The column to hand to `bodyCell`. Its `title` is the one the user wrote, while the
- * title of the column itself may be the header content with the sorter and filter controls.
+ * The column to hand to `bodyCell` and `headerCell`. Its `title` is the one the user wrote,
+ * while the title of the column itself may be the header content with the sorter and filter
+ * controls.
  *
  * It is a view instead of a copy: cells share one object per column, writes still reach
  * the column, and reading a field doesn't read the others.
  */
-export function getBodyColumn<RecordType extends AnyObject = AnyObject>(column: ColumnType<RecordType>): ColumnType<RecordType> {
+export function getCellColumn<RecordType extends AnyObject = AnyObject>(column: ColumnType<RecordType>): ColumnType<RecordType> {
   if (!hasPlainTitle(column)) {
     return column
   }
-  let bodyColumn = bodyColumns.get(column)
-  if (!bodyColumn) {
+  let cellColumn = cellColumns.get(column)
+  if (!cellColumn) {
     const getKey = (key: PropertyKey) => (key === 'title' && hasPlainTitle(column) ? PLAIN_TITLE : key)
-    bodyColumn = new Proxy(column, {
+    cellColumn = new Proxy(column, {
       // `toRaw` reads `__v_raw`. Vue calls it when the column is stored in reactive state, and
       // would store the column behind this view.
       get: (target, key) => (key === '__v_raw' ? undefined : Reflect.get(target, getKey(key))),
@@ -56,7 +57,7 @@ export function getBodyColumn<RecordType extends AnyObject = AnyObject>(column: 
       // Keep the internal field out of copies, e.g. `{ ...column }`
       ownKeys: target => Reflect.ownKeys(target).filter(key => key !== PLAIN_TITLE),
     })
-    bodyColumns.set(column, bodyColumn)
+    cellColumns.set(column, cellColumn)
   }
-  return bodyColumn
+  return cellColumn
 }

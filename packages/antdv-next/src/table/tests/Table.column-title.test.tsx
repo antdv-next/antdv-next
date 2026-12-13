@@ -170,3 +170,67 @@ describe.each([false, true])('table column title in body cells (virtual: %s)', (
     expect(wrapper.find('.ant-table-thead th').text()).toBe('Name')
   })
 })
+
+describe.each([false, true])('table column title in header cells (virtual: %s)', (virtual) => {
+  const baseProps = { dataSource: data, pagination: false, virtual, scroll: { x: 200, y: 200 } }
+
+  const mountTemplate = (props: Record<string, any>, slot = '<b>{{ column.title }}</b>') => mount(defineComponent({
+    components: { ATable: Table },
+    setup: () => ({ props }),
+    template: `<ATable v-bind="props"><template #headerCell="{ column, text }">${slot}</template></ATable>`,
+  } as any))
+  const texts = (wrapper: any) => wrapper.findAll('.ant-table-thead b').map((node: any) => node.text())
+
+  it.each(extras)('gives a template the title of columns and groups with %s', async (_, extra) => {
+    const wrapper = mountTemplate({
+      ...baseProps,
+      columns: [{ title: 'Group', key: 'group', ...extra, children: genColumns(extra) }],
+    })
+    await nextTick()
+    expect(texts(wrapper)).toEqual(['Group', 'Name', 'Age'])
+  })
+
+  it.each(extras)('keeps the controls of a header that is not replaced, with %s', async (_, extra) => {
+    const hasControls = (wrapper: any) => {
+      const header = wrapper.find('.ant-table-thead th')
+      expect(header.text()).toBe('Name')
+      expect(header.find('.ant-table-column-sorter').exists()).toBe('sorter' in extra)
+      expect(header.find('.ant-table-filter-trigger').exists()).toBe('filters' in extra || 'filterDropdown' in extra)
+    }
+    const columns = genColumns(extra)
+    const skipped = mountTemplate({ ...baseProps, columns }, '<b v-if="column.key === \'age\'">{{ column.title }}</b>')
+    await nextTick()
+    hasControls(skipped)
+    expect(texts(skipped)).toEqual(['Age'])
+
+    // `text` is the whole header content
+    const wrapped = mountTemplate({ ...baseProps, columns }, '<b><component :is="() => text" /></b>')
+    await nextTick()
+    hasControls(wrapped)
+  })
+
+  it('updates with the columns and the sort order', async () => {
+    const columns = shallowRef(genColumns({ sorter, filters, onFilter }, ({ sortOrder }: any) => `Name ${sortOrder ?? 'none'}`))
+    const wrapper = mount(() => h(Table as any, { ...baseProps, columns: columns.value }, {
+      headerCell: ({ column }: any) => h('b', column.title),
+    }))
+    await nextTick()
+    expect(texts(wrapper)).toEqual(['Name none', 'Age'])
+
+    await wrapper.find('.ant-table-thead th').trigger('click')
+    await nextTick()
+    expect(texts(wrapper)).toEqual(['Name ascend', 'Age'])
+
+    columns.value = genColumns({ sorter, filters, onFilter }, 'Full name')
+    await nextTick()
+    expect(texts(wrapper)).toEqual(['Full name', 'Age'])
+  })
+
+  it('passes the title to the `headerCell` of ConfigProvider', async () => {
+    const wrapper = mount(() => h(ConfigProvider as any, {
+      table: { headerCell: ({ column }: any) => `${column.title}!` },
+    }, () => h(Table as any, { ...baseProps, columns: genColumns({ sorter, filters, onFilter }) })))
+    await nextTick()
+    expect(wrapper.findAll('.ant-table-thead th').map((node: any) => node.text()).filter(Boolean)).toEqual(['Name!', 'Age!'])
+  })
+})
