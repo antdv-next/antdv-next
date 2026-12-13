@@ -145,7 +145,7 @@ catalogs:
     '@v-c/image': ^1.1.7
     '@v-c/input': ^1.3.4
     '@v-c/input-number': ^1.2.4
-    '@v-c/listy': ^1.2.3
+    '@v-c/listy': ^1.2.4
     '@v-c/mentions': ^1.3.2
     '@v-c/menu': ^1.4.10
     '@v-c/mutate-observer': ^1.0.4
@@ -154,26 +154,26 @@ catalogs:
     '@v-c/picker': ^1.7.5
     '@v-c/portal': ^1.0.9
     '@v-c/progress': ^1.1.2
-    '@v-c/qrcode': ^1.0.4
+    '@v-c/qrcode': ^1.0.5
     '@v-c/rate': ^1.0.3
     '@v-c/resize-observer': ^1.1.5
     '@v-c/segmented': ^1.0.8
     '@v-c/select': ^1.3.6
-    '@v-c/slick': ^1.0.5
-    '@v-c/slider': ^1.1.8
+    '@v-c/slick': ^1.0.6
+    '@v-c/slider': ^1.1.9
     '@v-c/steps': ^1.0.8
     '@v-c/switch': ^1.0.3
-    '@v-c/table': ^1.3.10
+    '@v-c/table': ^1.3.11
     '@v-c/tabs': ^1.4.6
     '@v-c/textarea': ^1.2.3
     '@v-c/tooltip': ^1.1.6
     '@v-c/tour': ^1.1.8
-    '@v-c/tree': ^1.2.8
-    '@v-c/tree-select': ^1.1.4
-    '@v-c/trigger': ^1.1.10
+    '@v-c/tree': ^1.2.9
+    '@v-c/tree-select': ^1.1.5
+    '@v-c/trigger': ^1.1.11
     '@v-c/upload': ^1.1.3
-    '@v-c/util': ^1.4.5
-    '@v-c/virtual-list': ^1.1.9
+    '@v-c/util': ^1.4.6
+    '@v-c/virtual-list': ^1.1.10
 onlyBuiltDependencies:
   - esbuild
   - less
