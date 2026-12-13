@@ -193,4 +193,55 @@ describe('formItem aria attributes', () => {
 
     wrapper.unmount()
   })
+
+  it('keeps the control own aria-describedby and appends help and extra ids', async () => {
+    const wrapper = mount(defineComponent(() => () => (
+      <Form>
+        <FormItem name="test" help="This is a help" extra="This is a extra message">
+          <input aria-describedby="custom" />
+        </FormItem>
+      </Form>
+    )), { attachTo: document.body })
+
+    await flushForm()
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe('custom test_help test_extra')
+
+    wrapper.unmount()
+  })
+
+  it('keeps the control own aria-describedby when there are errors', async () => {
+    const formRef = shallowRef<FormInstance>()
+    const model = reactive({ test: '' })
+
+    const wrapper = mount(defineComponent(() => () => (
+      <Form ref={formRef as any} model={model}>
+        <FormItem name="test" rules={[{ required: true, message: 'Required' }]}>
+          <input aria-describedby="custom" value={model.test} />
+        </FormItem>
+      </Form>
+    )), { attachTo: document.body })
+
+    await flushForm()
+    await expect(formRef.value!.validateFields()).rejects.toBeTruthy()
+    await flushForm()
+
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe('custom test_help')
+
+    wrapper.unmount()
+  })
+
+  it('leaves the control own aria-describedby alone without help, extra or errors', async () => {
+    const wrapper = mount(defineComponent(() => () => (
+      <Form>
+        <FormItem name="test">
+          <input aria-describedby="custom" />
+        </FormItem>
+      </Form>
+    )), { attachTo: document.body })
+
+    await flushForm()
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe('custom')
+
+    wrapper.unmount()
+  })
 })
