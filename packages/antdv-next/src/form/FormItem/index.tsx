@@ -674,6 +674,10 @@ const InternalFormItem = defineComponent<
         const { errors: itemErrors, warnings: itemWarnings } = mergedErrorList.value
         if (currentFieldId && (helpNode || itemErrors.length > 0 || itemWarnings.length > 0 || hasExtra)) {
           const describedbyArr: string[] = []
+          // The control's own `aria-describedby` comes first, Form.Item only appends to it.
+          if (childProps['aria-describedby']) {
+            describedbyArr.push(childProps['aria-describedby'])
+          }
           if (helpNode || itemErrors.length > 0 || itemWarnings.length > 0) {
             describedbyArr.push(`${currentFieldId}_help`)
           }
