@@ -26,7 +26,7 @@ demo:
 
 - 通过 `row` 在水平方向建立一组 `column`（简写 col）。
 - 你的内容应当放置于 `col` 内，并且，只有 `col` 可以作为 `row` 的直接元素。
-- 栅格系统中的列是指 1 到 24 的值来表示其跨越的范围。例如，三个等宽的列可以使用 `<Col span={8} />` 来创建。
+- 栅格系统中的列是指 1 到 24 的值来表示其跨越的范围。例如，三个等宽的列可以使用 `<a-col :span="8" />` 来创建。
 - 如果一个 `row` 中的 `col` 总和超过 24，那么多余的 `col` 会作为一个整体另起一行排列。
 
 我们的栅格化系统基于 Flex 布局，允许子元素在父节点内的水平对齐方式 - 居左、居中、居右、等宽排列、分散排列。子元素与子元素之间，支持顶部对齐、垂直居中对齐、底部对齐的方式。同时，支持使用 order 来定义元素的排列顺序。
@@ -85,7 +85,24 @@ demo:
 | lg | `窗口宽度 ≥ 992px` 响应式栅格，可为栅格数或一个包含其他属性的对象 | number \| object | - |  | × |
 | xl | `窗口宽度 ≥ 1200px` 响应式栅格，可为栅格数或一个包含其他属性的对象 | number \| object | - |  | × |
 | xxl | `窗口宽度 ≥ 1600px` 响应式栅格，可为栅格数或一个包含其他属性的对象 | number \| object | - |  | × |
-| xxxl | `窗口宽度 ≥ 1920px` 响应式栈格，可为栈格数或一个包含其他属性的对象 | number \| object | - | 1.0.3 | × |
+| xxxl | `窗口宽度 ≥ 1920px` 响应式栅格，可为栅格数或一个包含其他属性的对象 | number \| object | - | 1.0.3 | × |
+
+您可以使用 [主题定制](/docs/vue/customize-theme) 修改 `screen[XS|SM|MD|LG|XL|XXL|XXXL]` 来修改断点值。
+
+响应式栅格的断点扩展自 [BootStrap 4 的规则](https://getbootstrap.com/docs/4.0/layout/overview/#responsive-breakpoints)（不包含链接里 `occasionally` 的部分）。
+
+### useBreakpoint {#use-breakpoint}
+
+`type useBreakpoint = () => Ref<Partial<Record<Breakpoint, boolean>> | null>`
+
+获取当前窗口命中的响应式断点，需在 `setup` 中调用。返回值是一个 `Ref`，在 `<script>` 中需通过 `.value` 读取，窗口尺寸或主题断点变化时会自动更新。初始值为 `{}`，组件挂载后才会填充各断点的匹配结果。
+
+```ts
+import { useBreakpoint } from 'antdv-next'
+
+const screens = useBreakpoint()
+// screens.value => { xs: false, sm: true, md: true, lg: false, xl: false, xxl: false, xxxl: false }
+```
 
 ## 主题变量（Design Token） {#design-token}
 

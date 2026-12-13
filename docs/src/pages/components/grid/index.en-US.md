@@ -27,7 +27,7 @@ Following is a brief look at how it works:
 
 - Establish a set of `column` in the horizontal space defined by `row` (abbreviated col).
 - Your content elements should be placed directly in the `col`, and only `col` should be placed directly in `row`.
-- The column grid system is a value of 1-24 to represent its range spans. For example, three columns of equal width can be created by `<Col span={8} />`.
+- The column grid system is a value of 1-24 to represent its range spans. For example, three columns of equal width can be created by `<a-col :span="8" />`.
 - If the sum of `col` spans in a `row` are more than 24, then the overflowing `col` as a whole will start a new line arrangement.
 
 Our grid systems base on Flex layout to allow the elements within the parent to be aligned horizontally - left, center, right, wide arrangement, and decentralized arrangement. The Grid system also supports vertical alignment - top aligned, vertically centered, bottom-aligned. You can also define the order of elements by using `order`.
@@ -87,6 +87,23 @@ Common props ref：[Common props](/docs/vue/common-props)
 | xl | `screen ≥ 1200px`, could be a `span` value or an object containing above props | number \| object | - |  | × |
 | xxl | `screen ≥ 1600px`, could be a `span` value or an object containing above props | number \| object | - |  | × |
 | xxxl | `screen ≥ 1920px`, could be a `span` value or an object containing above props | number \| object | - | 1.0.3 | × |
+
+You can modify breakpoint values by customizing `screen[XS|SM|MD|LG|XL|XXL|XXXL]` with [theme customization](/docs/vue/customize-theme).
+
+The breakpoints of responsive grid follow [BootStrap 4 media queries rules](https://getbootstrap.com/docs/4.0/layout/overview/#responsive-breakpoints) (not including `occasionally part`).
+
+### useBreakpoint {#use-breakpoint}
+
+`type useBreakpoint = () => Ref<Partial<Record<Breakpoint, boolean>> | null>`
+
+Get the responsive breakpoints matched by the current window. It must be called inside `setup`. The return value is a `Ref`, so read it through `.value` in `<script>`; it updates automatically when the window size or the theme breakpoints change. The initial value is `{}`, and the match result of each breakpoint is filled in after the component is mounted.
+
+```ts
+import { useBreakpoint } from 'antdv-next'
+
+const screens = useBreakpoint()
+// screens.value => { xs: false, sm: true, md: true, lg: false, xl: false, xxl: false, xxxl: false }
+```
 
 ## Design Token
 
