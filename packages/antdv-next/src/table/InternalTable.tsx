@@ -56,7 +56,7 @@ import usePagination, { DEFAULT_PAGE_SIZE, getPaginationParam } from './hooks/us
 import useSelection from './hooks/useSelection.tsx'
 import useSorter, { getSortData } from './hooks/useSorter.tsx'
 import useSpinProps from './hooks/useSpinProps.ts'
-import useTitleColumns, { getBodyColumn } from './hooks/useTitleColumns.ts'
+import useTitleColumns, { getCellColumn } from './hooks/useTitleColumns.ts'
 import useStyle from './style'
 import { TableMeasureRowContextProvider } from './TableMeasureRowContext.ts'
 import { getPaginationSize, normalizePlacement } from './util.ts'
@@ -681,8 +681,16 @@ const InternalTable = defineComponent<
       'filterIcon',
     ])
 
-    const renderHeaderCell = (ctx: { column: ColumnType, index: number, text: any }) => {
+    const renderHeaderCell = (rawCtx: { column: ColumnType, index: number, text: any }) => {
       void slotSources.headerCell.value
+      const ctx = {
+        column: getCellColumn(rawCtx.column),
+        index: rawCtx.index,
+        // The whole header content, with the sorter and filter controls
+        get text() {
+          return rawCtx.text
+        },
+      }
       const node = getSlotPropsFnRun(slots, props as any, 'headerCell', true, ctx)
       if (node === null || node === undefined) {
         if (contextHeaderCell.value) {
@@ -695,7 +703,7 @@ const InternalTable = defineComponent<
     const renderBodyCell = (rawCtx: { column: ColumnType, index: number, text: any, record: any }) => {
       void slotSources.bodyCell.value
       const ctx = {
-        column: getBodyColumn(rawCtx.column),
+        column: getCellColumn(rawCtx.column),
         index: rawCtx.index,
         record: rawCtx.record,
         // `@v-c/table` tracks whether `text` is read, so don't read it here
