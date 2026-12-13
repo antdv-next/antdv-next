@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { compile, h, nextTick, ref, shallowRef } from 'vue'
+import { compile, h, nextTick, ref, shallowRef, triggerRef } from 'vue'
 import Table, { Column, ColumnGroup } from '..'
 import { mount } from '/@tests/utils'
 
@@ -84,6 +84,25 @@ describe.each([false, true])('table column content (virtual: %s)', (virtual) => 
     await nextTick()
     expect(texts(wrapper, 'body')).toEqual(['name:true', 'age:false', 'name:true', 'age:false'])
     expect(dataCalls()).toBe(2)
+  })
+
+  it('gives `bodyCell` the current `text` of a plain record changed in place', async () => {
+    const rows = shallowRef([{ key: '1', name: 'John', age: 32 }])
+    const columns = [name, { ...age, render: (value: number) => `${value} years` }]
+    const wrapper = mount(() => h(Table as any, { ...base, columns, dataSource: rows.value }, {
+      bodyCell: ({ column, text, record }: any) =>
+        column.key === 'name' ? h('b', { class: 'body' }, `${text}-${record.name}`) : undefined,
+    }))
+    await nextTick()
+    expect(texts(wrapper, 'body')).toEqual(['John-John'])
+
+    rows.value[0]!.name = 'Jack'
+    rows.value[0]!.age = 33
+    triggerRef(rows)
+    await nextTick()
+    expect(texts(wrapper, 'body')).toEqual(['Jack-Jack'])
+    // `bodyCell` leaves this cell as it is
+    expect(wrapper.text()).toContain('33 years')
   })
 
   it('refreshes columns declared as children', async () => {

@@ -163,7 +163,7 @@ catalogs:
     '@v-c/slider': ^1.1.9
     '@v-c/steps': ^1.0.8
     '@v-c/switch': ^1.0.3
-    '@v-c/table': ^1.3.11
+    '@v-c/table': ^1.3.12
     '@v-c/tabs': ^1.4.6
     '@v-c/textarea': ^1.2.3
     '@v-c/tooltip': ^1.1.6
