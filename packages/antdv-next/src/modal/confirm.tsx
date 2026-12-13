@@ -137,7 +137,8 @@ export default function confirm(config: ModalFuncProps) {
     currentConfig = { ...currentConfig, open: false }
     try {
       if (triggerCancel) {
-        currentConfig.onCancel?.(() => {}, ...args.slice(1))
+        // Hand a promise back to the emitter, so Vue reports its rejection
+        return currentConfig.onCancel?.(() => {}, ...args.slice(1))
       }
     }
     finally {

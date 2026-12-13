@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApp, defineComponent, nextTick } from 'vue'
+import { createApp, defineComponent, nextTick, onMounted } from 'vue'
 import Modal from '..'
 import { mount, waitFakeTimer } from '/@tests/utils'
 
@@ -122,6 +122,64 @@ describe('modal confirm callbacks', () => {
     await waitFakeTimer(20, 20)
     expect(errorHandler).toHaveBeenCalledTimes(1)
     expect(document.querySelector('.ant-modal-root')).toBeNull()
+  })
+
+  it.each(['config', 'update', 'useModal'])('reports a rejected onCancel to Vue, %s', async (type) => {
+    const errorHandler = vi.fn()
+    const onCancel = vi.fn(() => Promise.reject(new Error('cancel')))
+    const config = { title: 'title', closable: true }
+    const app = createApp(defineComponent(() => {
+      const [modal, ContextHolder] = Modal.useModal()
+      onMounted(() => type === 'useModal' && modal.confirm({ ...config, onCancel }))
+      return () => <ContextHolder />
+    }))
+    app.config.errorHandler = errorHandler
+    app.mount(document.body.appendChild(document.createElement('div')))
+    if (type !== 'useModal') {
+      const modal = Modal.confirm({
+        ...config,
+        appContext: app._context,
+        ...(type === 'config' ? { onCancel } : {}),
+      } as any)
+      await waitFakeTimer(20, 10)
+      if (type === 'update') {
+        modal.update({ onCancel })
+      }
+    }
+    await waitFakeTimer(20, 10)
+
+    click('.ant-modal-close')
+    await waitFakeTimer(20, 20)
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(errorHandler).toHaveBeenCalledTimes(1)
+    expect(errorHandler.mock.calls[0]![0].message).toBe('cancel')
+    expect(document.querySelector('.ant-modal-root')).toBeNull()
+    app.unmount()
+  })
+
+  it('settles the awaited confirm of useModal if onCancel throws', async () => {
+    const errorHandler = vi.fn()
+    const settled = vi.fn()
+    const app = createApp(defineComponent(() => {
+      const [modal, ContextHolder] = Modal.useModal()
+      onMounted(async () => settled(await modal.confirm({
+        title: 'title',
+        closable: true,
+        onCancel: () => {
+          throw new Error('cancel')
+        },
+      })))
+      return () => <ContextHolder />
+    }))
+    app.config.errorHandler = errorHandler
+    app.mount(document.body.appendChild(document.createElement('div')))
+    await waitFakeTimer(20, 10)
+
+    click('.ant-modal-close')
+    await waitFakeTimer(20, 20)
+    expect(errorHandler).toHaveBeenCalledTimes(1)
+    expect(settled).toHaveBeenCalledWith(false)
+    app.unmount()
   })
 
   it('calls onCancel of useModal once when the close icon is clicked twice', async () => {

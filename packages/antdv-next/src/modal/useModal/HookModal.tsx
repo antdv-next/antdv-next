@@ -40,7 +40,8 @@ const HookModal = defineComponent<
       open.value = false
       const triggerCancel = wasOpen && args.some(param => param?.triggerCancel)
       if (triggerCancel) {
-        innerConfig.value.onCancel?.(() => {}, ...args.slice(1))
+        // Hand a promise back to the emitter, so Vue reports its rejection
+        return innerConfig.value.onCancel?.(() => {}, ...args.slice(1))
       }
     }
 

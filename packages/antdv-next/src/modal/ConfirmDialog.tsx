@@ -27,7 +27,7 @@ const CONFIRM_OMIT_SEMANTIC_NAMES = ['body']
 export interface ConfirmDialogProps extends ModalFuncProps {
   prefixCls: string
   afterClose?: () => void
-  close?: (...args: any[]) => void
+  close?: (...args: any[]) => any
   /**
    * `close` prop support `...args` that pass to the developer
    * that we can not break this.
@@ -263,8 +263,13 @@ const ConfirmDialog = defineComponent<ConfirmDialogProps>(
           class={classString}
           wrapClassName={clsx({ [`${confirmPrefixCls}-centered`]: !!rawProps.centered }, wrapClassName)}
           onCancel={() => {
-            close?.({ triggerCancel: true })
-            props.onConfirm?.(false)
+            try {
+              return close?.({ triggerCancel: true })
+            }
+            finally {
+              // Settles `await modal.confirm()`, even if `onCancel` throws
+              props.onConfirm?.(false)
+            }
           }}
           title={title}
           footer={null}
