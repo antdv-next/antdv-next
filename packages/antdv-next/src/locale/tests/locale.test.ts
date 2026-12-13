@@ -5,6 +5,7 @@ import esUS from '../es_US'
 import hiIN from '../hi_IN'
 import idID from '../id_ID'
 import koKR from '../ko_KR'
+import msMY from '../ms_MY'
 import neNP from '../ne_NP'
 import ptBR from '../pt_BR'
 import zhTW from '../zh_TW'
@@ -125,5 +126,19 @@ describe('locale pt_BR', () => {
     expect(messages.whitespace).toBe('${label} não pode ser um caractere vazio')
     expect(messages.date.format).toBe('O formato de data ${label} é inválido')
     expect(messages.number.len).toBe('${label} deve ser igual a ${len}')
+  })
+})
+
+describe('locale ms_MY', () => {
+  it('should include the field label in string and number range messages', () => {
+    const messages = msMY.Form!.defaultValidateMessages!
+    expect(messages.string!.min).toBe('${label} mesti sekurang-kurangnya ${min} aksara')
+    expect(messages.string!.max).toBe('${label} tidak boleh melebihi ${max} aksara')
+    expect(messages.number!.min).toBe('${label} mesti sekurang-kurangnya ${min}')
+    expect(messages.number!.max).toBe('${label} tidak boleh melebihi ${max}')
+  })
+
+  it('should translate ColorPicker transparent as transparent', () => {
+    expect(msMY.ColorPicker?.transparent).toBe('Lut sinar')
   })
 })
