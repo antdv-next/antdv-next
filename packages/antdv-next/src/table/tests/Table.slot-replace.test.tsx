@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref, shallowRef } from 'vue'
+import { defineComponent, h, nextTick, onUpdated, ref, shallowRef, watch } from 'vue'
 import Table from '..'
 import Card from '../../card'
 import { mount } from '/@tests/utils'
@@ -100,6 +100,44 @@ describe.each([false, true])('table slot replacement (virtual: %s)', (virtual) =
     await nextTick()
     expect(wrapper.find('b').text()).toBe('John-next')
     expect(hit).toHaveBeenCalledTimes(4)
+  })
+
+  it('has the new content in the `updated` hook and post watchers of the parent', async () => {
+    const second = ref(false)
+    const seen: string[][] = []
+    const wrapper = mount(defineComponent({
+      components: { ATable: Table },
+      setup() {
+        // Needs the `@v-c/table` after 1.3.10 for the expanded content of virtual rows
+        const selectors = virtual ? ['.head', '.body'] : ['.head', '.body', '.expanded']
+        const read = () => selectors.map(selector => document.querySelector(selector)?.textContent ?? '')
+        onUpdated(() => seen.push(read()))
+        watch(second, () => seen.push(read()), { flush: 'post' })
+        return { props, data, second, expandable: { defaultExpandedRowKeys: ['1'] } }
+      },
+      template: `
+        <div>
+          <ATable v-bind="props" :expandable="expandable">
+            <template v-if="!second" #headerCell><i class="head">a</i></template>
+            <template v-else #headerCell><i class="head">b</i></template>
+            <template v-if="!second" #bodyCell><i class="body">a</i></template>
+            <template v-else #bodyCell><i class="body">b</i></template>
+            <template v-if="!second" #expandedRowRender><i class="expanded">a</i></template>
+            <template v-else #expandedRowRender><i class="expanded">b</i></template>
+          </ATable>
+        </div>
+      `,
+    } as any), { attachTo: document.body })
+    await nextTick()
+
+    for (const [value, text] of [[true, 'b'], [false, 'a'], [true, 'b']] as const) {
+      seen.length = 0
+      second.value = value
+      await nextTick()
+      const expected = virtual ? [text, text] : [text, text, text]
+      expect(seen).toEqual([expected, expected])
+    }
+    wrapper.unmount()
   })
 
   it('refreshes template slots that read a `v-for` item or switch with `v-if`', async () => {

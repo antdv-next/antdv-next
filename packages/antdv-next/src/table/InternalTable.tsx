@@ -31,7 +31,7 @@ import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, h, inject, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { getAttrStyleAndClass, mergeClassNames, mergeStyles, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
-import { useSlotSource } from '../_util/hooks/useSlotSource.ts'
+import { useSlotSources } from '../_util/hooks/useSlotSources.ts'
 import scrollTo from '../_util/scrollTo.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -673,12 +673,16 @@ const InternalTable = defineComponent<
     // slot behind them is replaced (e.g. `v-if` / `v-else` templates). Reading the slot
     // source inside them re-renders just the cells and expanded rows that use it; a new
     // function would re-render every row.
-    const headerCellSource = useSlotSource('headerCell')
-    const bodyCellSource = useSlotSource('bodyCell')
-    const expandedRowSource = useSlotSource('expandedRowRender')
+    const { sources: slotSources, renderNotifier } = useSlotSources([
+      'headerCell',
+      'bodyCell',
+      'expandedRowRender',
+      'filterDropdown',
+      'filterIcon',
+    ])
 
     const renderHeaderCell = (ctx: { column: ColumnType, index: number, text: any }) => {
-      void headerCellSource.value
+      void slotSources.headerCell.value
       const node = getSlotPropsFnRun(slots, props as any, 'headerCell', true, ctx)
       if (node === null || node === undefined) {
         if (contextHeaderCell.value) {
@@ -689,7 +693,7 @@ const InternalTable = defineComponent<
     }
 
     const renderBodyCell = (ctx: { column: ColumnType, index: number, text: any, record: any }) => {
-      void bodyCellSource.value
+      void slotSources.bodyCell.value
       const node = getSlotPropsFnRun(slots, props as any, 'bodyCell', true, ctx)
       if (node === null || node === undefined) {
         if (contextBodyCell.value) {
@@ -710,7 +714,7 @@ const InternalTable = defineComponent<
     const transformTitleColumns = computed(() => useTitleColumns(columnTitleProps.value)[0])
 
     const renderExpandedRow = (record: AnyObject, index: number, indent: number, expanded: boolean) => {
-      void expandedRowSource.value
+      void slotSources.expandedRowRender.value
       return getSlotPropsFnRun(slots, props as any, 'expandedRowRender', true, {
         record,
         index,
@@ -720,16 +724,14 @@ const InternalTable = defineComponent<
     }
     // These slots may show up after setup (`v-if` on the template). Only their presence
     // feeds the columns, so swapping one for another doesn't rebuild every column.
-    const filterDropdownSource = useSlotSource('filterDropdown')
-    const filterIconSource = useSlotSource('filterIcon')
-    const hasFilterDropdown = computed(() => !!filterDropdownSource.value)
-    const hasFilterIcon = computed(() => !!filterIconSource.value)
+    const hasFilterDropdown = computed(() => !!slotSources.filterDropdown.value)
+    const hasFilterIcon = computed(() => !!slotSources.filterIcon.value)
     const renderFilterDropdown = (ctx: FilterDropdownProps & { column: ColumnType }) => {
-      void filterDropdownSource.value
+      void slotSources.filterDropdown.value
       return getSlotPropsFnRun(slots, props as any, 'filterDropdown', false, ctx)
     }
     const renderFilterIcon = (ctx: { column: ColumnType, filtered: boolean }) => {
-      void filterIconSource.value
+      void slotSources.filterIcon.value
       return getSlotPropsFnRun(slots, props as any, 'filterIcon', false, ctx)
     }
     const transformFilterColumns = computed(() => useFilter({
@@ -1002,6 +1004,7 @@ const InternalTable = defineComponent<
             />
             {paginationNodes.bottom}
           </Spin>
+          {renderNotifier()}
         </div>
       )
     }
