@@ -33,7 +33,9 @@ const ItemHolder = defineComponent<ItemHolderProps>(
     const hasHelp = computed(() => isNonNullable(props.help))
     const hasError = computed(() => !!(hasHelp.value || props?.errors?.length || props?.warnings?.length))
     const isOnScreen = computed(() => !!itemRef.value && isVisible(itemRef.value))
-    const marginBottom = shallowRef()
+    // `null` until an error/help block has been measured, so the explain area is
+    // not mounted for items that have nothing to show.
+    const marginBottom = shallowRef<number | null>(null)
     watch([hasError, isOnScreen], async () => {
       await nextTick()
       if (hasError.value && itemRef.value) {

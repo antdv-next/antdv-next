@@ -7,6 +7,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, nextTick, shallowRef, toRaw, watch } from 'vue'
 import { isRenderable } from '../_util/is'
+import isNonNullable from '../_util/isNonNullable.ts'
 import { responsiveArrayReversed } from '../_util/responsiveObserver'
 import { getSlotPropsFnRun } from '../_util/tools'
 import { Col } from '../grid'
@@ -117,8 +118,10 @@ const FormItemInput = defineComponent<
           </div>
         </div>
       )
+      // The margin is measured after mount, so a static `help` must not wait for
+      // it: otherwise it is missing from the first render and from SSR output.
       const errorListDom = (
-        marginBottom !== null || errors.length || warnings.length
+        marginBottom !== null || errors.length || warnings.length || isNonNullable(rawProps.help)
           ? (
               <FormItemPrefixContextProvider
                 prefixCls={prefixCls}

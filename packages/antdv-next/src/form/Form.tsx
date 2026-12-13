@@ -619,11 +619,9 @@ const InternalForm = defineComponent<
       emit('finishFailed', errorInfo)
       if (errorInfo.errorFields?.length) {
         const fieldName = errorInfo.errorFields?.[0]?.name
-        if (props.scrollToFirstError !== undefined) {
-          scrollToField(fieldName!, props.scrollToFirstError)
-        }
-        else if (contextScrollToFirstError.value !== undefined) {
-          scrollToField(fieldName!, contextScrollToFirstError.value)
+        const scrollToFirstError = props.scrollToFirstError ?? contextScrollToFirstError.value
+        if (scrollToFirstError) {
+          scrollToField(fieldName!, scrollToFirstError)
         }
       }
     }
@@ -771,24 +769,12 @@ const InternalForm = defineComponent<
         // `focus`, and fall back to the rendered DOM node.
         const instance = getFieldInstance(name)
         if (typeof instance?.focus === 'function') {
-          try {
-            instance.focus()
-          }
-          finally {
-            // ignore focus error
-          }
+          instance.focus()
           return
         }
         const targetId = getFieldId(getNamePath(name), props.name)
         const node = getDOM(instance) ?? (targetId ? document.getElementById(targetId) : null)
-        if (node) {
-          try {
-            node.focus?.()
-          }
-          finally {
-            // ignore focus error
-          }
-        }
+        node?.focus?.()
       },
       getFieldInstance,
     } as unknown as FormInstance

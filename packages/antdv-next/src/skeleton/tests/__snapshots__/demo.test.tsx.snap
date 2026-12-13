@@ -1622,25 +1622,7 @@ exports[`skeleton demo > renders element correctly 1`] = `
                   </button>
                 </div>
               </div>
-              <div
-                class="ant-form-item-additional"
-              >
-                <transition-stub
-                  appear="true"
-                  css="true"
-                  enteractiveclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare "
-                  enterfromclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare ant-form-show-help-enter-start"
-                  entertoclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-active ant-form-show-help-enter-active"
-                  leaveactiveclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  leavefromclass="ant-form-show-help ant-form-show-help-leave"
-                  leavetoclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  name="ant-form-show-help"
-                  persisted="false"
-                >
-                  <!---->
-                </transition-stub>
-                <!---->
-              </div>
+              <!---->
             </div>
           </div>
           <!---->
@@ -1703,25 +1685,7 @@ exports[`skeleton demo > renders element correctly 1`] = `
                   </button>
                 </div>
               </div>
-              <div
-                class="ant-form-item-additional"
-              >
-                <transition-stub
-                  appear="true"
-                  css="true"
-                  enteractiveclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare "
-                  enterfromclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare ant-form-show-help-enter-start"
-                  entertoclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-active ant-form-show-help-enter-active"
-                  leaveactiveclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  leavefromclass="ant-form-show-help ant-form-show-help-leave"
-                  leavetoclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  name="ant-form-show-help"
-                  persisted="false"
-                >
-                  <!---->
-                </transition-stub>
-                <!---->
-              </div>
+              <!---->
             </div>
           </div>
           <!---->
@@ -1819,25 +1783,7 @@ exports[`skeleton demo > renders element correctly 1`] = `
                   </div>
                 </div>
               </div>
-              <div
-                class="ant-form-item-additional"
-              >
-                <transition-stub
-                  appear="true"
-                  css="true"
-                  enteractiveclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare "
-                  enterfromclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare ant-form-show-help-enter-start"
-                  entertoclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-active ant-form-show-help-enter-active"
-                  leaveactiveclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  leavefromclass="ant-form-show-help ant-form-show-help-leave"
-                  leavetoclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  name="ant-form-show-help"
-                  persisted="false"
-                >
-                  <!---->
-                </transition-stub>
-                <!---->
-              </div>
+              <!---->
             </div>
           </div>
           <!---->
@@ -1954,25 +1900,7 @@ exports[`skeleton demo > renders element correctly 1`] = `
                   </div>
                 </div>
               </div>
-              <div
-                class="ant-form-item-additional"
-              >
-                <transition-stub
-                  appear="true"
-                  css="true"
-                  enteractiveclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare "
-                  enterfromclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare ant-form-show-help-enter-start"
-                  entertoclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-active ant-form-show-help-enter-active"
-                  leaveactiveclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  leavefromclass="ant-form-show-help ant-form-show-help-leave"
-                  leavetoclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  name="ant-form-show-help"
-                  persisted="false"
-                >
-                  <!---->
-                </transition-stub>
-                <!---->
-              </div>
+              <!---->
             </div>
           </div>
           <!---->
@@ -2051,25 +1979,7 @@ exports[`skeleton demo > renders element correctly 1`] = `
                   </div>
                 </div>
               </div>
-              <div
-                class="ant-form-item-additional"
-              >
-                <transition-stub
-                  appear="true"
-                  css="true"
-                  enteractiveclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare "
-                  enterfromclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-prepare ant-form-show-help-enter-prepare ant-form-show-help-enter-start"
-                  entertoclass="ant-form-show-help ant-form-show-help-enter ant-form-show-help-appear ant-form-show-help-appear-active ant-form-show-help-enter-active"
-                  leaveactiveclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  leavefromclass="ant-form-show-help ant-form-show-help-leave"
-                  leavetoclass="ant-form-show-help ant-form-show-help-leave ant-form-show-help-leave-active"
-                  name="ant-form-show-help"
-                  persisted="false"
-                >
-                  <!---->
-                </transition-stub>
-                <!---->
-              </div>
+              <!---->
             </div>
           </div>
           <!---->
