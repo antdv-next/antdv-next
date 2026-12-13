@@ -35,10 +35,13 @@ const HookModal = defineComponent<
     }
 
     const close = (...args: any[]) => {
+      // A second click during the leave motion must not cancel again
+      const wasOpen = open.value
       open.value = false
-      const triggerCancel = args.some(param => param?.triggerCancel)
+      const triggerCancel = wasOpen && args.some(param => param?.triggerCancel)
       if (triggerCancel) {
-        innerConfig.value.onCancel?.(() => {}, ...args.slice(1))
+        // Hand a promise back to the emitter, so Vue reports its rejection
+        return innerConfig.value.onCancel?.(() => {}, ...args.slice(1))
       }
     }
 

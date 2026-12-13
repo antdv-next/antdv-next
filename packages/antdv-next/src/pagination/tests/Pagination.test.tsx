@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, nextTick, ref } from 'vue'
+import { defineComponent, nextTick, onUpdated, ref } from 'vue'
 import Pagination from '..'
 import ConfigProvider from '../../config-provider'
 import mountTest from '/@tests/shared/mountTest'
@@ -15,6 +15,69 @@ describe('pagination', () => {
     })
 
     expect(wrapper.find('.ant-pagination').exists()).toBe(true)
+  })
+
+  it('should pick up slots that are added, replaced or removed later', async () => {
+    const step = ref(0)
+    const showTotal = () => 'prop total'
+    const wrapper = mount(() => (
+      <Pagination
+        total={50}
+        showTotal={showTotal}
+        v-slots={[
+          {},
+          {
+            showTotal: () => 'slot total',
+            prevIcon: () => <i class="prev">first</i>,
+            itemRender: ({ page, type, element }: any) => type === 'page' ? <b class="item">{page}</b> : element,
+          },
+          {
+            showTotal: () => 'next total',
+            prevIcon: () => <i class="prev">second</i>,
+          },
+          {},
+        ][step.value]}
+      />
+    ))
+    const total = () => wrapper.find('.ant-pagination-total-text').text()
+    expect(total()).toBe('prop total')
+    expect(wrapper.find('.prev').exists()).toBe(false)
+
+    step.value = 1
+    await nextTick()
+    expect(total()).toBe('slot total')
+    expect(wrapper.find('.prev').text()).toBe('first')
+    expect(wrapper.findAll('.item').length).toBeGreaterThan(0)
+
+    step.value = 2
+    await nextTick()
+    expect(total()).toBe('next total')
+    expect(wrapper.find('.prev').text()).toBe('second')
+    expect(wrapper.find('.item').exists()).toBe(false)
+
+    step.value = 3
+    await nextTick()
+    expect(total()).toBe('prop total')
+    expect(wrapper.find('.prev').exists()).toBe(false)
+  })
+
+  it.each(['showTotal', 'itemRender'])('should refresh when only the %s slot is replaced', async (name) => {
+    const second = ref(false)
+    const slots = ['first', 'second'].map(text => ({ [name]: () => <b class="probe">{text}</b> }))
+    const read = () => document.querySelector('.probe')?.textContent
+    const updated = vi.fn()
+    const wrapper = mount(defineComponent(() => {
+      onUpdated(() => updated(read()))
+      return () => <Pagination total={50} v-slots={slots[second.value ? 1 : 0]} />
+    }), { attachTo: document.body })
+    expect(read()).toBe('first')
+
+    second.value = true
+    await nextTick()
+    expect(read()).toBe('second')
+    // Already there in the `updated` hook of the parent
+    expect(updated.mock.calls).toEqual([['second']])
+    wrapper.unmount()
   })
 
   it('should use en_US as default locale', () => {

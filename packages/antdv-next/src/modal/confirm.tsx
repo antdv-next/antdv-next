@@ -25,8 +25,12 @@ export type ModalStaticFunctions = Record<NonNullable<ModalFuncProps['type']>, M
 const ConfirmDialogWrapper = defineComponent<ModalFuncProps>(
   (props) => {
     return () => {
-      const rawProps = toRaw(props)
-      return <ConfirmDialog {...rawProps as any} />
+      // Copy the raw props: a lone `{...rawProps}` compiles to
+      // `createVNode(ConfirmDialog, rawProps)`, and Vue only clones proxies. The vnode
+      // would share the object Vue updates in place, so old and new props would always
+      // compare equal and the dialog would stop updating.
+      const dialogProps = { ...toRaw(props) }
+      return <ConfirmDialog {...dialogProps as any} />
     }
   },
 )
@@ -50,21 +54,36 @@ export default function confirm(config: ModalFuncProps) {
     () => renderWithProps(currentConfig),
   )
 
-  function destroy(...args: any[]) {
-    const triggerCancel = args.some(param => param?.triggerCancel)
-    if (triggerCancel) {
-      config.onCancel?.(() => {}, ...args.slice(1))
+  let closing = false
+  let destroyed = false
+  let rendering = false
+
+  function destroy() {
+    if (destroyed) {
+      return
     }
+    destroyed = true
     const index = destroyFns.indexOf(close)
     if (index !== -1) {
       destroyFns.splice(index, 1)
     }
     stopThemeWatch()
+    // Without motion `afterClose` fires while the closing render is still patching this
+    // tree. Unmounting it right now would break that patch, `renderWithProps` does it after.
+    if (!rendering) {
+      unmount()
+    }
+  }
+
+  function unmount() {
     render(null, container)
     container.parentNode?.removeChild(container)
   }
 
   function renderWithProps(props: ModalFuncProps) {
+    if (destroyed) {
+      return
+    }
     const rootPrefixCls = global.getPrefixCls(undefined, getRootPrefixCls())
     const iconPrefixCls = global.getIconPrefixCls?.()
     const theme = global.theme.value
@@ -76,6 +95,13 @@ export default function confirm(config: ModalFuncProps) {
       rootPrefixCls,
       iconPrefixCls,
       theme,
+      afterClose: () => {
+        // `update` may have replaced it since this render
+        currentConfig.afterClose?.()
+        if (closing) {
+          destroy()
+        }
+      },
     })
     const nextVnode = createVNode(
       ConfigProvider,
@@ -90,19 +116,34 @@ export default function confirm(config: ModalFuncProps) {
       },
     ) as VNode
     nextVnode.appContext = appContext
-    render(nextVnode, container)
+    // `afterClose` may call `update` or `destroy` while this is still rendering
+    const nested = rendering
+    rendering = true
+    try {
+      render(nextVnode, container)
+    }
+    finally {
+      rendering = nested
+      if (destroyed && !rendering) {
+        unmount()
+      }
+    }
   }
 
   function close(...args: any[]) {
-    currentConfig = {
-      ...currentConfig,
-      open: false,
-      afterClose: () => {
-        config.afterClose?.()
-        destroy(...args)
-      },
+    // A second click during the leave motion must not cancel again
+    const triggerCancel = currentConfig.open !== false && args.some(param => param?.triggerCancel)
+    closing = true
+    currentConfig = { ...currentConfig, open: false }
+    try {
+      if (triggerCancel) {
+        // Hand a promise back to the emitter, so Vue reports its rejection
+        return currentConfig.onCancel?.(() => {}, ...args.slice(1))
+      }
     }
-    renderWithProps(currentConfig)
+    finally {
+      renderWithProps(currentConfig)
+    }
   }
 
   function update(configUpdate: ConfigUpdate) {

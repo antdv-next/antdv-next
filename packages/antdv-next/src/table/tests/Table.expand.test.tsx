@@ -66,6 +66,40 @@ describe('table expand', () => {
     expect(wrapper.findAll('.ant-table-row-expand-icon').length).toBe(0)
   })
 
+  it('should update expanded rows when the expandedRowRender slot is replaced', async () => {
+    const alternate = ref(false)
+    // Same as `v-if` / `v-else` on two `#expandedRowRender` templates.
+    const first = ({ record }: any) => h('p', { class: 'expanded-content' }, `first ${record.name}`)
+    const second = ({ record }: any) => h('p', { class: 'expanded-content' }, `second ${record.name}`)
+    const expandable = { defaultExpandedRowKeys: ['1', '2'] }
+    let rowUpdates = 0
+    const wrapper = mount(() => h(
+      Table,
+      { columns, dataSource: data, pagination: false, expandable },
+      { expandedRowRender: alternate.value ? second : first },
+    ), {
+      global: {
+        mixins: [{
+          updated(this: any) {
+            if (this.$options.name === 'TableBodyRow') {
+              rowUpdates += 1
+            }
+          },
+        }],
+      },
+    })
+    const details = () => wrapper.findAll('.expanded-content').map(node => node.text())
+    await nextTick()
+    expect(details()).toEqual(['first John', 'first Jim'])
+    rowUpdates = 0
+
+    alternate.value = true
+    await nextTick()
+    expect(details()).toEqual(['second John', 'second Jim'])
+    // The collapsed row doesn't depend on the slot.
+    expect(rowUpdates).toBe(2)
+  })
+
   it('should expand row when clicking expand icon', async () => {
     const wrapper = mount(Table, {
       props: { columns, dataSource: data, pagination: false },
