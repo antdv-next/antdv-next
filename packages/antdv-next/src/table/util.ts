@@ -9,6 +9,12 @@ import type {
   TablePaginationPosition,
 } from './interface'
 
+/**
+ * Holds the title a column had before the sorter and filter controls were added to it.
+ * Only set on columns with such controls.
+ */
+export const PLAIN_TITLE = Symbol('plainTitle')
+
 export function getColumnKey<RecordType extends AnyObject = AnyObject>(column: ColumnType<RecordType>, defaultKey: string): Key {
   if ('key' in column && column.key !== undefined && column.key !== null) {
     return column.key as Key

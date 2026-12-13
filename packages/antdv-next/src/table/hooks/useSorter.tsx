@@ -20,7 +20,7 @@ import { clsx } from '@v-c/util'
 import KeyCode from '@v-c/util/dist/KeyCode'
 import { computed, shallowRef, unref } from 'vue'
 import Tooltip from '../../tooltip'
-import { getColumnKey, getColumnPos, renderColumnTitle, safeColumnTitle } from '../util.ts'
+import { getColumnKey, getColumnPos, PLAIN_TITLE, renderColumnTitle, safeColumnTitle } from '../util.ts'
 
 const ASCEND = 'ascend'
 const DESCEND = 'descend'
@@ -135,6 +135,7 @@ function injectSorter<RecordType extends AnyObject = AnyObject>(prefixCls: strin
         : { title: sortTip }
       newColumn = {
         ...newColumn,
+        ...{ [PLAIN_TITLE]: column.title },
         className: clsx(newColumn.className, { [`${prefixCls}-column-sort`]: sortOrder }),
         title: (renderProps: ColumnTitleProps<RecordType>) => {
           let sorter: any

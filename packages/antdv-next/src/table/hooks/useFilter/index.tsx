@@ -14,7 +14,7 @@ import type {
   TableLocale,
   TransformColumns,
 } from '../../interface.ts'
-import { getColumnKey, getColumnPos, renderColumnTitle } from '../../util.ts'
+import { getColumnKey, getColumnPos, PLAIN_TITLE, renderColumnTitle } from '../../util.ts'
 import FilterDropdown, { flattenKeys } from './FilterDropdown'
 
 export interface FilterState<RecordType = AnyObject> {
@@ -93,6 +93,8 @@ function injectFilter<RecordType extends AnyObject = AnyObject>(
       const filterState = filterStates.find(({ key }) => columnKey === key)
       newColumn = {
         ...newColumn,
+        // The sorter is added first, so its column already holds the plain title
+        ...{ [PLAIN_TITLE]: column.sorter ? (column as any)[PLAIN_TITLE] : column.title },
         title: (renderProps: ColumnTitleProps<RecordType>) => (
           <FilterDropdown
             tablePrefixCls={prefixCls}
