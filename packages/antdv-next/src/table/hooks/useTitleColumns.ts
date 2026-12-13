@@ -1,5 +1,6 @@
 import type { AnyObject } from '../../_util/type.ts'
 import type { ColumnGroupType, ColumnsType, ColumnTitleProps, ColumnType, TransformColumns } from '../interface.ts'
+import { toRaw } from 'vue'
 import { PLAIN_TITLE, renderColumnTitle } from '../util.ts'
 
 function fillTitle<RecordType extends AnyObject = AnyObject>(columns: ColumnsType<RecordType>, columnTitleProps: ColumnTitleProps<RecordType>) {
@@ -27,6 +28,12 @@ export default function useTitleColumns<RecordType extends AnyObject = AnyObject
 
 const bodyColumns = new WeakMap<object, any>()
 
+// On the raw column: `in` on a reactive one also subscribes the cell to the value, and
+// would refresh cells that don't show the title.
+function hasPlainTitle(column: object) {
+  return PLAIN_TITLE in toRaw(column)
+}
+
 /**
  * The column to hand to `bodyCell`. Its `title` is the one the user wrote, while the
  * title of the column itself may be the header content with the sorter and filter controls.
@@ -35,12 +42,12 @@ const bodyColumns = new WeakMap<object, any>()
  * the column, and reading a field doesn't read the others.
  */
 export function getBodyColumn<RecordType extends AnyObject = AnyObject>(column: ColumnType<RecordType>): ColumnType<RecordType> {
-  if (!(PLAIN_TITLE in column)) {
+  if (!hasPlainTitle(column)) {
     return column
   }
   let bodyColumn = bodyColumns.get(column)
   if (!bodyColumn) {
-    const getKey = (key: PropertyKey) => (key === 'title' ? PLAIN_TITLE : key)
+    const getKey = (key: PropertyKey) => (key === 'title' && hasPlainTitle(column) ? PLAIN_TITLE : key)
     bodyColumn = new Proxy(column, {
       // `toRaw` reads `__v_raw`. Vue calls it when the column is stored in reactive state, and
       // would store the column behind this view.
