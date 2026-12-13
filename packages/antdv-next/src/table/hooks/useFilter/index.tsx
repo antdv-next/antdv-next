@@ -94,7 +94,7 @@ function injectFilter<RecordType extends AnyObject = AnyObject>(
       newColumn = {
         ...newColumn,
         // The sorter is added first, so its column already holds the plain title
-        ...{ [PLAIN_TITLE]: column.sorter ? (column as any)[PLAIN_TITLE] : column.title },
+        ...{ [PLAIN_TITLE]: PLAIN_TITLE in column ? (column as any)[PLAIN_TITLE] : column.title },
         title: (renderProps: ColumnTitleProps<RecordType>) => (
           <FilterDropdown
             tablePrefixCls={prefixCls}
