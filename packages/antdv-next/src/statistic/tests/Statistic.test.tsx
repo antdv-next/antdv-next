@@ -19,6 +19,11 @@ describe('statistic', () => {
     expect(wrapper.find('.ant-statistic-content-value').exists()).toBe(true)
   })
 
+  it('should render 0 when value is not set (documented default)', () => {
+    const wrapper = mount(Statistic)
+    expect(wrapper.find('.ant-statistic-content-value-int').text()).toBe('0')
+  })
+
   // ============= Number formatting =============
   describe('number formatting', () => {
     it('should format integer value with default group separator', () => {

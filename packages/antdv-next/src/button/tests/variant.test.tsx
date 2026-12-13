@@ -13,6 +13,11 @@ function expectClasses(el: { classes: () => string[] }, ...cls: string[]) {
 }
 
 describe('button global variant', () => {
+  it('should use outlined variant by default (documented default)', () => {
+    const wrapper = mount(Button, { slots: { default: () => 'btn' } })
+    expectClasses(wrapper.find('button'), 'ant-btn-variant-outlined')
+  })
+
   it.each<[ConfigProviderProps['variant'], string]>([
     [undefined, 'outlined'],
     ['outlined', 'outlined'],

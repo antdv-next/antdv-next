@@ -10,6 +10,12 @@ import { mount } from '/@tests/utils'
 describe('badge', () => {
   rtlTest(() => h(Badge, { count: 5 }, { default: () => h('span', 'test') }))
 
+  it('should use medium size by default (documented default)', () => {
+    const wrapper = mount(Badge, { props: { count: 5 } })
+    expect(wrapper.find('.ant-badge-count').exists()).toBe(true)
+    expect(wrapper.find('.ant-badge-count-sm').exists()).toBe(false)
+  })
+
   it('should render basic count', () => {
     const wrapper = mount(Badge, {
       props: { count: 5 },
