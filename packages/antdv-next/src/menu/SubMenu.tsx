@@ -59,7 +59,7 @@ const SubMenu = defineComponent<
       else {
         // inline-collapsed.md demo 依赖 span 来隐藏文字,有 icon 属性，则内部包裹一个 span
         // ref: https://github.com/ant-design/ant-design/pull/23456
-        const titleIsSpan = typeof title === 'object' && (title as any).type === 'span'
+        const titleIsSpan = isVNode(title) && title.type === 'span'
         titleNode = (
           <>
             {

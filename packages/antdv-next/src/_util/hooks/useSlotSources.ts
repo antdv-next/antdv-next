@@ -1,12 +1,17 @@
 import type { ComponentInternalInstance, ShallowRef, VNode } from 'vue'
 import { defineComponent, getCurrentInstance, h, onBeforeUpdate, shallowRef, triggerRef } from 'vue'
 
+export interface ResolvedSlotSource {
+  source: unknown
+  stable: boolean
+}
+
 /**
  * Vue wraps a plain slot function again on every parent render, so `slots[name]`
  * changes even when the caller passes the same function. The vnode still holds what
  * was passed; follow it up through components that only forward their own slots.
  */
-function resolveSlotSource(instance: ComponentInternalInstance, name: string) {
+export function resolveSlotSource(instance: ComponentInternalInstance, name: string): ResolvedSlotSource {
   let current = instance
   let children = current.vnode.children as any
   while (children?.[name] && current.parent && children[name] === current.parent.slots[name]) {
@@ -20,6 +25,11 @@ function resolveSlotSource(instance: ComponentInternalInstance, name: string) {
     // which is off for anything inside the slot of a render function component.)
     stable: children?._ === 1,
   }
+}
+
+export function isSameSlotSource(prev: ResolvedSlotSource, next: ResolvedSlotSource) {
+  return prev.source === next.source
+    || (prev.stable && next.stable && !!prev.source && !!next.source)
 }
 
 /**
@@ -89,9 +99,7 @@ export function useSlotSources<Name extends string>(names: readonly Name[]) {
       const current = resolveSlotSource(instance, state.name)
       state.slot = slot
       state.current = current
-      const sameSlot = prev.source === current.source
-        || (prev.stable && current.stable && prev.source && current.source)
-      if (!sameSlot) {
+      if (!isSameSlotSource(prev, current)) {
         replaced.push(state.ref)
         state.ref = shallowRef(current.source)
       }

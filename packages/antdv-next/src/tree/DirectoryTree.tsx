@@ -9,6 +9,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import Tree from './Tree.tsx'
 
@@ -66,11 +67,12 @@ const DirectoryTree = defineComponent<
   SlotsType<DirectoryTreeSlots>
 >(
   (props, { slots, emit, expose, attrs }) => {
+    const trackedSlots = useTrackedSlots(slots)
     // Shift click usage
     const lastSelectedKey = shallowRef<Key>()
     const cachedSelectedKeys = shallowRef<Key[]>()
 
-    const children = computed(() => filterEmpty(slots?.default?.()))
+    const children = computed(() => filterEmpty(trackedSlots.default?.()))
 
     const getInitExpandedKeys = () => {
       const { defaultExpandAll, defaultExpandParent = true } = props

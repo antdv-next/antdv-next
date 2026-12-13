@@ -10,6 +10,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, createVNode, defineComponent, shallowRef, toRaw } from 'vue'
 import { pureAttrs, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable.tsx'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { normalizeStyle } from '../_util/styleUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { replaceElement } from '../_util/vueNode.ts'
@@ -88,6 +89,7 @@ const InternalTag = defineComponent<
   SlotsType<TagSlots>
 >(
   (props = defaultProps, { slots, attrs, emit, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const configContext = useConfig()
     const {
       prefixCls,
@@ -165,7 +167,7 @@ const InternalTag = defineComponent<
     }
 
     const closableInfo = useClosable(
-      pickClosable(computed(() => ({ ...props, closeIcon: getSlotPropsFnRun(slots, props, 'closeIcon') }) as unknown as any)) as any,
+      pickClosable(computed(() => ({ ...props, closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon') }) as unknown as any)) as any,
       pickClosable(computed(() => configContext.value.tag as any)) as any,
       computed(() => {
         return {

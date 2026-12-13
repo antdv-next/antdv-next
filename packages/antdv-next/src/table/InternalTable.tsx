@@ -32,6 +32,7 @@ import { omit } from 'es-toolkit'
 import { computed, defineComponent, h, inject, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { getAttrStyleAndClass, mergeClassNames, mergeStyles, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useSlotSources } from '../_util/hooks/useSlotSources.ts'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots.ts'
 import scrollTo from '../_util/scrollTo.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
@@ -60,7 +61,7 @@ import useTitleColumns, { getCellColumn } from './hooks/useTitleColumns.ts'
 import useStyle from './style'
 import { TableMeasureRowContextProvider } from './TableMeasureRowContext.ts'
 import { getPaginationSize, normalizePlacement } from './util.ts'
-import { convertColumnsToColumnProps } from './utils.ts'
+import { convertColumnsToColumnProps, isSameColumns } from './utils.ts'
 
 const EMPTY_LIST: AnyObject[] = []
 
@@ -349,12 +350,33 @@ const InternalTable = defineComponent<
     const rootCls = useCSSVarCls(prefixCls)
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
 
+    // The render functions of these slots keep one identity, so `@v-c/table` can't tell when the
+    // slot behind them is replaced (e.g. `v-if` / `v-else` templates). Reading the slot
+    // source inside them re-renders just the cells and expanded rows that use it; a new
+    // function would re-render every row.
+    const { sources: slotSources, renderNotifier } = useSlotSources([
+      'headerCell',
+      'bodyCell',
+      'expandedRowRender',
+      'expandIcon',
+      'filterDropdown',
+      'filterIcon',
+    ])
+
+    const trackedSlots = useTrackedSlots(slots)
+    // Columns from a previous run of the slot. They are used again while they are equal, so
+    // a parent that only re-renders does not rebuild every column.
+    let slotColumns: any[] | undefined
     const rawColumns = computed(() => {
       if (props.columns) {
         return props.columns
       }
-      const children = slots.default?.() ?? []
-      return convertColumnsToColumnProps(children)
+      const children = trackedSlots.default?.() ?? []
+      const columns = convertColumnsToColumnProps(children)
+      if (!slotColumns || !isSameColumns(slotColumns, columns)) {
+        slotColumns = columns
+      }
+      return slotColumns
     })
 
     const baseColumns = useFilledColumns(
@@ -398,6 +420,11 @@ const InternalTable = defineComponent<
       ]),
     )
 
+    const hasExpandIcon = computed(() => !!slotSources.expandIcon.value)
+    const renderExpandIcon = (info: any) => {
+      void slotSources.expandIcon.value
+      return slots.expandIcon?.(info)
+    }
     const mergedExpandable = computed(() => {
       const { expandable, ...legacyExpandableProps } = props
       const baseExpandable = expandable !== undefined
@@ -408,8 +435,8 @@ const InternalTable = defineComponent<
         ;(baseExpandable as any).expandIconColumnIndex = -1
       }
 
-      if (slots.expandIcon) {
-        ;(baseExpandable as any).expandIcon = slots.expandIcon
+      if (hasExpandIcon.value) {
+        ;(baseExpandable as any).expandIcon = renderExpandIcon
       }
 
       return baseExpandable as any
@@ -669,18 +696,6 @@ const InternalTable = defineComponent<
       }
     })
 
-    // The render functions below keep one identity, so `@v-c/table` can't tell when the
-    // slot behind them is replaced (e.g. `v-if` / `v-else` templates). Reading the slot
-    // source inside them re-renders just the cells and expanded rows that use it; a new
-    // function would re-render every row.
-    const { sources: slotSources, renderNotifier } = useSlotSources([
-      'headerCell',
-      'bodyCell',
-      'expandedRowRender',
-      'filterDropdown',
-      'filterIcon',
-    ])
-
     const renderHeaderCell = (rawCtx: { column: ColumnType, index: number, text: any }) => {
       void slotSources.headerCell.value
       const ctx = {
@@ -771,11 +786,12 @@ const InternalTable = defineComponent<
           ),
         ),
       )
+    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
     const expandType = computed(() => {
       if (rawData.value.some(item => item?.[childrenColumnName.value])) {
         return 'nest'
       }
-      if (slots.expandedRowRender || mergedExpandable.value.expandedRowRender) {
+      if (hasExpandedRowRender.value || mergedExpandable.value.expandedRowRender) {
         return 'row'
       }
       return null

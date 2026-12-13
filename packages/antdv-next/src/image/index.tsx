@@ -126,7 +126,7 @@ export interface ImageSlots {
   placeholder?: () => any
   imageRender?: () => any
   cover?: () => any
-  actionsRender?: () => OriginPreviewConfig['actionsRender']
+  actionsRender?: (...args: Parameters<NonNullable<OriginPreviewConfig['actionsRender']>>) => any
 }
 const Image = defineComponent<
   ImageProps,
@@ -270,6 +270,7 @@ const Image = defineComponent<
         ? {
             ...mergedPreviewConfigValue,
             ...(slots?.imageRender ? { imageRender: slots.imageRender } : {}),
+            ...(slots?.actionsRender ? { actionsRender: slots.actionsRender } : {}),
             ...(slots?.cover && (mergedPreviewConfigValue.mask || typeof mergedPreviewConfigValue.mask === 'boolean')
               ? { cover: slots.cover() }
               : {}),

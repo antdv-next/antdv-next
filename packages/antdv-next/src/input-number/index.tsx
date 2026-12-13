@@ -14,6 +14,7 @@ import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import useAllowClear, { useAllowClearLabel } from '../_util/hooks/useAllowClear'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
@@ -291,7 +292,10 @@ const InputNumber = defineComponent<
       useToProps(mergedProps),
     )
 
-    const hasLegacyAddon = computed(() => !!(props.addonBefore || props.addonAfter))
+    const trackedSlots = useTrackedSlots(slots)
+    const hasLegacyAddon = computed(() => !!(
+      getSlotPropsFnRun(trackedSlots, props, 'addonBefore') || getSlotPropsFnRun(trackedSlots, props, 'addonAfter')
+    ))
     const upIcon = computed(() => {
       let icon: VueNode = props.mode === 'spinner' ? <PlusOutlined /> : <UpOutlined />
       if (typeof mergedControls.value === 'object' && mergedControls.value?.upIcon) {

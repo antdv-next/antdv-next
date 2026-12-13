@@ -234,6 +234,8 @@ export interface TreeSelectEmitsProps<ValueType = any, OptionType extends DataNo
 }
 
 export interface TreeSelectSlots<OptionType extends DataNode = DataNode> {
+  /** `TreeSelect.TreeNode` children, used when `treeData` is not set */
+  default?: () => any
   suffix?: (info: SelectSuffixRenderInfo) => any
   /** @deprecated Please use `suffix` slot instead. */
   suffixIcon?: () => any
@@ -690,6 +692,7 @@ const InternalTreeSelect = defineComponent<
           showCheckedStrategy={showCheckedStrategy}
           treeCheckStrictly={treeCheckStrictly}
           treeTitleRender={treeTitleRender}
+          v-slots={slots.default ? { default: slots.default } : {}}
         />
       )
     }
