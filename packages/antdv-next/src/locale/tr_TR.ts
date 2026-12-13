@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'sıralanabilir',
     show: 'Göster',
     hide: 'Gizle',
+    clear: 'Temizle',
   },
   Table: {
     filterTitle: 'Filtre menüsü',

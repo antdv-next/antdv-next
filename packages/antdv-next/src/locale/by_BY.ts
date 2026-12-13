@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'сартавальны',
     show: 'Паказаць',
     hide: 'Схаваць',
+    clear: 'Ачысціць',
   },
   Table: {
     filterTitle: 'Фільтр',
@@ -159,6 +160,9 @@ const localeValues: Locale = {
     transparent: 'Празрысты',
     singleColor: 'Аднакаляровы',
     gradientColor: 'Градыент колеру',
+  },
+  Input: {
+    otpCell: 'Сімвал ${index} з ${total}',
   },
 }
 

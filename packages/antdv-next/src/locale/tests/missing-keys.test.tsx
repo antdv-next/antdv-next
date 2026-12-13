@@ -1,0 +1,92 @@
+import type { Locale } from '..'
+import { describe, expect, it } from 'vitest'
+import ConfigProvider from '../../config-provider'
+import Input from '../../input'
+import jaJP from '../ja_JP'
+import ruRU from '../ru_RU'
+import { mount } from '/@tests/utils'
+
+// https://github.com/ant-design/ant-design/pull/60059
+// These locales were missing `global.clear` and/or `Input.otpCell`, so the
+// allowClear button and Input.OTP cells fell back to the English labels.
+const modules = import.meta.glob<{ default: Locale }>('../*_*.ts', { eager: true })
+const getLocale = (name: string) => modules[`../${name}.ts`]!.default
+
+// fi_FI, hi_IN and tr_TR only gain `global.clear`: their OTP cell wording
+// awaits a native review upstream.
+const clearOnly = ['fi_FI', 'hi_IN', 'tr_TR']
+const locales = [
+  'ar_EG',
+  'bg_BG',
+  'by_BY',
+  'ca_ES',
+  'da_DK',
+  'el_GR',
+  'en_GB',
+  'es_ES',
+  'fa_IR',
+  'fi_FI',
+  'fr_BE',
+  'fr_CA',
+  'gl_ES',
+  'he_IL',
+  'hi_IN',
+  'hr_HR',
+  'hu_HU',
+  'ja_JP',
+  'lt_LT',
+  'lv_LV',
+  'mk_MK',
+  'ms_MY',
+  'nb_NO',
+  'nl_BE',
+  'nl_NL',
+  'pl_PL',
+  'pt_PT',
+  'ro_RO',
+  'ru_RU',
+  'sk_SK',
+  'sl_SI',
+  'sq_AL',
+  'sr_RS',
+  'sv_SE',
+  'th_TH',
+  'tr_TR',
+  'uk_UA',
+  'vi_VN',
+  'zh_HK',
+  'zh_TW',
+]
+
+describe('locale missing keys regression', () => {
+  it.each(locales)('%s exports its own global.clear and Input.otpCell', (name) => {
+    const locale = getLocale(name)
+    expect(Object.prototype.hasOwnProperty.call(locale.global ?? {}, 'clear')).toBe(true)
+
+    if (clearOnly.includes(name)) {
+      return
+    }
+
+    expect(Object.prototype.hasOwnProperty.call(locale.Input ?? {}, 'otpCell')).toBe(true)
+    expect(locale.Input!.otpCell).toMatch(/\$\{index\}/)
+    expect(locale.Input!.otpCell).toMatch(/\$\{total\}/)
+  })
+
+  it('ru_RU OTP cell aria-label should be localized', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider locale={ruRU}>
+        <Input.OTP length={6} />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('input').attributes('aria-label')).toBe('Символ 1 из 6')
+  })
+
+  it('ja_JP clear button aria-label should be localized', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider locale={jaJP}>
+        <Input allowClear defaultValue="a" />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('.ant-input-clear-icon').attributes('aria-label')).toBe('クリア')
+  })
+})

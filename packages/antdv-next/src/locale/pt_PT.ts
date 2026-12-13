@@ -19,6 +19,7 @@ const localeValues: Locale = {
     sortable: 'classificável',
     show: 'Mostrar',
     hide: 'Ocultar',
+    clear: 'Limpar',
   },
   Table: {
     filterTitle: 'Filtro',
@@ -159,6 +160,9 @@ const localeValues: Locale = {
     transparent: 'Transparente',
     singleColor: 'Simples',
     gradientColor: 'Gradiente',
+  },
+  Input: {
+    otpCell: 'Carácter ${index} de ${total}',
   },
 }
 
