@@ -12,7 +12,7 @@ import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import scrollTo from '../_util/scrollTo'
 import { toPropsRefs } from '../_util/tools'
 import { cloneIfVNode } from '../_util/vueNode'
-import { useComponentBaseConfig, useConfig } from '../config-provider/context'
+import { useComponentBaseConfig } from '../config-provider/context'
 import { genCssVar } from '../theme/util/genStyleUtils'
 import { useGroupContext } from './context'
 
@@ -54,8 +54,7 @@ const BackTop = defineComponent<
 >(
   (props, { attrs, slots, emit, expose }) => {
     const trackedSlots = useTrackedSlots(slots)
-    const { prefixCls, backTopIcon } = useComponentBaseConfig('floatButton', props, ['backTopIcon'], floatButtonPrefixCls)
-    const globalConfig = useConfig()
+    const { prefixCls, rootPrefixCls, backTopIcon } = useComponentBaseConfig('floatButton', props, ['backTopIcon'], floatButtonPrefixCls)
     const groupContext = useGroupContext()
     const { target, visibilityHeight, duration } = toPropsRefs(props, 'target', 'visibilityHeight', 'duration')
 
@@ -87,7 +86,6 @@ const BackTop = defineComponent<
       return cloneIfVNode(props.icon ?? backTopIcon?.value ?? defaultIcon)
     })
 
-    const rootPrefixCls = computed(() => globalConfig.value?.getPrefixCls?.())
     const transitionProps = computed(() => getTransitionProps(`${rootPrefixCls.value}-fade`))
 
     const progressStyle = computed(() => {
@@ -108,7 +106,7 @@ const BackTop = defineComponent<
     }
 
     return () => {
-      const { className, style } = getAttrStyleAndClass(attrs)
+      const { className } = getAttrStyleAndClass(attrs)
 
       return (
         <Transition {...transitionProps.value}>
@@ -124,7 +122,7 @@ const BackTop = defineComponent<
                         className,
                         { [`${prefixCls.value}-progress`]: showProgress.value },
                       ]}
-                      style={[progressStyle.value, style]}
+                      style={progressStyle.value}
                       shape={mergedShape.value}
                       icon={mergedIcon.value as any}
                       onClick={scrollToTop}
@@ -144,6 +142,4 @@ const BackTop = defineComponent<
   },
 )
 
-const BackTopWithInstall = BackTop as typeof BackTop
-
-export default BackTopWithInstall
+export default BackTop
