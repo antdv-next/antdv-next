@@ -175,6 +175,22 @@ describe('floatButton', () => {
     expect(wrapper.find('a').attributes('target')).toBe('_blank')
   })
 
+  it('should expose the native button element', async () => {
+    const buttonRef = ref<any>()
+    const wrapper = mount(() => h(FloatButton, { ref: buttonRef }))
+    await nextTick()
+
+    expect(buttonRef.value.nativeElement).toBe(wrapper.find('button').element)
+  })
+
+  it('should expose the native anchor element', async () => {
+    const buttonRef = ref<any>()
+    const wrapper = mount(() => h(FloatButton, { ref: buttonRef, href: '/next' }))
+    await nextTick()
+
+    expect(buttonRef.value.nativeElement).toBe(wrapper.find('a').element)
+  })
+
   it('should trigger click event', async () => {
     const onClick = vi.fn()
     const wrapper = mount(FloatButton, {
@@ -518,6 +534,14 @@ describe('backTop', () => {
       props: { visibilityHeight: 0 },
     })
     expect(wrapper.find('.ant-float-btn').exists()).toBe(true)
+  })
+
+  it('should expose the native button element', async () => {
+    const buttonRef = ref<any>()
+    const wrapper = mount(() => h(BackTop, { ref: buttonRef, visibilityHeight: 0 }))
+    await nextTick()
+
+    expect(buttonRef.value.nativeElement).toBe(wrapper.find('button').element)
   })
 
   it('should render default back-top icon', () => {

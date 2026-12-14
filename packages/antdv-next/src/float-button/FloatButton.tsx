@@ -149,7 +149,7 @@ const FloatButton = defineComponent<
       useToProps(mergedProps),
     )
 
-    const buttonRef = shallowRef<any>()
+    const buttonRef = shallowRef<FloatButtonElement | null>(null)
     expose({
       nativeElement: computed(() => buttonRef.value),
     })
@@ -240,7 +240,7 @@ const FloatButton = defineComponent<
         <Button
           {...removeUndefined(pureAttrs(attrs))}
           ref={(node: any) => {
-            buttonRef.value = node
+            buttonRef.value = node?.$el ?? null
           }}
           class={buttonClass}
           style={[
