@@ -115,7 +115,7 @@ const defaults = {
   icon: () => <FileTextOutlined />,
 } as any
 
-const InternalFloatButtonGroup = defineComponent<
+const FloatButtonGroup = defineComponent<
   FloatButtonGroupProps,
   FloatButtonGroupEmits,
   string,
@@ -358,15 +358,12 @@ const InternalFloatButtonGroup = defineComponent<
               disabled={mergedDisabled.value}
               icon={open.value ? mergedCloseIcon : mergedTriggerIcon}
               rootClass={classNames(`${groupPrefixCls.value}-trigger`, mergedClassNames.value.trigger)}
-              classes={undefined}
-              styles={undefined}
               onClick={(e: MouseEvent) => {
                 if (clickTrigger.value) {
                   triggerOpen(!open.value)
                 }
                 emit('click', e)
               }}
-              ariaLabel={props.ariaLabel}
             />
           </GroupContextProvider>
         )
@@ -396,7 +393,6 @@ const InternalFloatButtonGroup = defineComponent<
             style={[
               mergedStyles.value.root,
               props.style,
-              (attrs as any).style,
               zIndexStyle.value,
             ]}
             onMouseenter={onMouseEnter}
@@ -420,7 +416,5 @@ const InternalFloatButtonGroup = defineComponent<
     inheritAttrs: false,
   },
 )
-
-const FloatButtonGroup = InternalFloatButtonGroup as typeof InternalFloatButtonGroup
 
 export default FloatButtonGroup
