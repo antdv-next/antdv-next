@@ -1105,6 +1105,56 @@ describe('notification', () => {
       wrapper.unmount()
     })
 
+    // https://github.com/ant-design/ant-design/pull/59858
+    it.each([null, false])('uses closeIcon=%s from the ConfigProvider around the holder', async (closeIcon) => {
+      const { default: ConfigProvider } = await import('../../config-provider')
+      const { ref } = await import('vue')
+      const contextCloseIcon = ref<any>(closeIcon)
+      let api!: NotificationInstance
+      const App = defineComponent({
+        setup() {
+          const [notificationApi, contextHolder] = useNotification()
+          api = notificationApi
+          return () => (
+            <ConfigProvider notification={{ closeIcon: contextCloseIcon.value }}>
+              {contextHolder()}
+            </ConfigProvider>
+          )
+        },
+      })
+
+      const wrapper = mount(App, { attachTo: document.body })
+      await waitForNotification()
+      const getClose = () => document.querySelector('.ant-notification-notice-close')
+
+      api.open({ key: 'first', title: 'Persistent notification', duration: 0 })
+      await waitForNotification()
+      expect(getClose()).toBeNull()
+
+      api.open({
+        key: 'first',
+        title: 'Closable notification',
+        duration: 0,
+        closeIcon: <span>Notice close icon</span>,
+      })
+      await waitForNotification()
+      expect(getClose()?.textContent).toContain('Notice close icon')
+
+      contextCloseIcon.value = <span>Context close icon</span>
+      await waitForNotification()
+      api.open({ key: 'first', title: 'Updated configuration', duration: 0 })
+      await waitForNotification()
+      expect(getClose()?.textContent).toContain('Context close icon')
+
+      contextCloseIcon.value = closeIcon
+      await waitForNotification()
+      api.open({ key: 'first', title: 'Updated persistent configuration', duration: 0 })
+      await waitForNotification()
+      expect(getClose()).toBeNull()
+
+      wrapper.unmount()
+    })
+
     it('supports custom prefixCls via ConfigProvider', async () => {
       const { default: ConfigProvider } = await import('../../config-provider')
       let api!: NotificationInstance

@@ -164,7 +164,6 @@ export function useInternalNotification(
   const holderRef = shallowRef<HolderRef>()
   const warning = devUseWarning('Notification')
 
-  const { notification: notificationContext } = useBaseConfig('notification')
   // ================================ API ================================
   const wrapAPIFn = () => {
     // Wrap with notification content
@@ -215,7 +214,8 @@ export function useInternalNotification(
 
       const [rawClosable, mergedCloseIcon, , ariaProps] = computeClosable(
         pickClosable(computed(() => ({ ...(unref(notificationConfig) || {}), ...config }))) as any,
-        pickClosable(notificationContext as any) as any,
+        // Read from the holder, which sits inside the ConfigProvider around it
+        pickClosable(computed(() => notification) as any) as any,
         computed(() => ({
           closable: true,
           closeIcon: realCloseIcon,
