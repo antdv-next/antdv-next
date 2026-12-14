@@ -688,6 +688,31 @@ describe('upload List', () => {
     }
   })
 
+  it('loads the data URL into the image when reading an SVG succeeds', async () => {
+    const read = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+      Object.defineProperty(this, 'result', { configurable: true, value: 'data:image/svg+xml;base64,PHN2Zy8+' })
+      this.dispatchEvent(new ProgressEvent('loadend'))
+    })
+    const originalImage = window.Image
+    const fakeImages: any[] = []
+    ;(window as any).Image = class {
+      constructor() {
+        fakeImages.push(this)
+      }
+    }
+    try {
+      const promise = previewImage(new File(['<svg/>'], 'foo.svg', { type: 'image/svg+xml' }))
+      expect(fakeImages[0].src).toBe('data:image/svg+xml;base64,PHN2Zy8+')
+
+      fakeImages[0].onerror()
+      await expect(promise).resolves.toBe('')
+    }
+    finally {
+      window.Image = originalImage
+      read.mockRestore()
+    }
+  })
+
   // https://github.com/ant-design/ant-design/pull/59583
   it('should resolve empty string and clean up when image fails to decode', async () => {
     const revokeObjectURL = vi.fn()
