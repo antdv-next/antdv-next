@@ -706,4 +706,29 @@ describe('table row selection', () => {
     expect(wrapper.findAll('tbody tr.ant-table-row-selected')).toHaveLength(3)
     wrapper.unmount()
   })
+
+  // https://github.com/ant-design/ant-design/pull/59967
+  it('reports a partially selected range as selected when its endpoint was already checked', async () => {
+    const onSelectMultiple = vi.fn()
+    const wrapper = mount(Table, {
+      props: {
+        columns,
+        dataSource: data,
+        pagination: false,
+        rowSelection: { defaultSelectedRowKeys: ['3'], onSelectMultiple },
+      },
+      attachTo: document.body,
+    })
+
+    await wrapper.findAll('tbody input[type="checkbox"]')[0]!.trigger('click')
+    await wrapper.findAll('tbody input[type="checkbox"]')[2]!.trigger('click', { shiftKey: true })
+
+    expect(getSelections(wrapper)).toEqual(['1', '2', '3'])
+    expect(onSelectMultiple).toHaveBeenCalledWith(
+      true,
+      expect.arrayContaining([data[0], data[1], data[2]]),
+      [data[1]],
+    )
+    wrapper.unmount()
+  })
 })
