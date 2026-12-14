@@ -63,6 +63,8 @@ const MenuItem = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const extra = getSlotPropsFnRun(slots, props, 'extra')
+      // With `items`, the extra node is already part of the children
+      const hasExtraSlot = !!slots.extra && (!!extra || extra === 0)
       const icon = getSlotPropsFnRun(slots, props, 'icon')
       const title = getSlotPropsFnRun(slots, props, 'title', false)
       const { className, style } = getAttrStyleAndClass(attrs)
@@ -85,7 +87,12 @@ const MenuItem = defineComponent<
             )}
             style={firstLevel ? styles?.itemContent : styles?.subMenu?.itemContent}
           >
-            {children}
+            {hasExtraSlot
+              ? [
+                  <span class={`${prefixCls}-item-label`}>{children}</span>,
+                  <span class={`${prefixCls}-item-extra`}>{extra}</span>,
+                ]
+              : children}
           </span>
         )
 

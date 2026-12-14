@@ -11,6 +11,7 @@ import { computed, defineComponent, toRaw } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergedMask, useMergeSemantic, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable.tsx'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { canUseDocElement } from '../_util/styleChecker'
 import { normalizeStyle } from '../_util/styleUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -78,6 +79,7 @@ const Modal = defineComponent<
   SlotsType<ModalSlots>
 >(
   (props = defaults, { slots, attrs, emit }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       getPopupContainer: getContextPopupContainer,
       getPrefixCls,
@@ -127,7 +129,7 @@ const Modal = defineComponent<
       'maskClosable',
     )
     const { modal: modalContext } = useBaseConfig()
-    const modalRenderRef = computed(() => slots.modalRender || props.modalRender)
+    const modalRenderRef = computed(() => trackedSlots.modalRender || props.modalRender)
     const rootPrefixCls = computed(() => getPrefixCls())
     const closableContext = computed(() => {
       const { closable } = props
@@ -181,7 +183,7 @@ const Modal = defineComponent<
 
     const closableProps = computed(() => ({
       ...props,
-      closeIcon: getSlotPropsFnRun(slots, props, 'closeIcon', false),
+      closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon', false),
     }))
 
     const closableIconContext = useClosable(

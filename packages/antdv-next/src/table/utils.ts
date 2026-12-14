@@ -57,3 +57,24 @@ export function convertColumnsToColumnProps<RecordType>(children: any): ColumnsT
     })
     .filter(Boolean)
 }
+
+function isSameValue(prev: any, next: any): boolean {
+  return Object.is(prev, next)
+    || (Array.isArray(prev) && Array.isArray(next)
+      && prev.length === next.length && prev.every((item, index) => Object.is(item, next[index])))
+}
+
+/**
+ * Whether two results of `convertColumnsToColumnProps` describe the same columns. Inline
+ * functions, vnodes and objects count as a change.
+ */
+export function isSameColumns(prev: readonly any[], next: readonly any[]): boolean {
+  return prev.length === next.length && prev.every((prevColumn, index) => {
+    const nextColumn = next[index]
+    const keys = Object.keys(prevColumn)
+    return keys.length === Object.keys(nextColumn).length
+      && keys.every(key => key in nextColumn && (key === 'children' && Array.isArray(prevColumn[key]) && Array.isArray(nextColumn[key])
+        ? isSameColumns(prevColumn[key], nextColumn[key])
+        : isSameValue(prevColumn[key], nextColumn[key])))
+  })
+}

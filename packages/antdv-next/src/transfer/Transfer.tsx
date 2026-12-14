@@ -13,6 +13,7 @@ import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useMultipleSelect, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { groupDisabledKeysMap, groupKeysMap } from '../_util/transKeys'
@@ -65,6 +66,7 @@ const Transfer = defineComponent<
   SlotsType<TransferSlots>
 >(
   (props = defaults, { slots, attrs, emit, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       prefixCls,
       direction,
@@ -99,7 +101,7 @@ const Transfer = defineComponent<
     }
 
     const mergedActions = computed(() => {
-      const slotActions = getSlotNodes(slots.actions)
+      const slotActions = getSlotNodes(trackedSlots.actions)
       if (slotActions?.length) {
         return slotActions
       }
@@ -412,18 +414,18 @@ const Transfer = defineComponent<
       ...(props.locale || {}),
     }))
 
-    const titles = computed(() => getSlotNodes(slots.titles) ?? getTitles(listLocale.value))
+    const titles = computed(() => getSlotNodes(trackedSlots.titles) ?? getTitles(listLocale.value))
     const mergedLabelRender = computed(() => {
-      if (!slots.labelRender && !props.labelRender) {
+      if (!trackedSlots.labelRender && !props.labelRender) {
         return undefined
       }
-      return (item: any) => getSlotPropsFnRun(slots, props, 'labelRender', true, item)
+      return (item: any) => getSlotPropsFnRun(trackedSlots, props, 'labelRender', true, item)
     })
-    const mergedSelectionsIcon = computed(() =>
-      getSlotPropsFnRun(slots, props, 'selectionsIcon', false) ?? contextSelectionsIcon.value,
-    )
+    // Called once per list: a vnode must not be rendered in two places
+    const getSelectionsIcon = () =>
+      getSlotPropsFnRun(slots, props, 'selectionsIcon', false) ?? contextSelectionsIcon.value
 
-    const mergedPagination = computed(() => (!slots.default ? props.pagination : false))
+    const mergedPagination = computed(() => (!trackedSlots.default ? props.pagination : false))
     const mergedShowSelectAll = computed(() => props.showSelectAll ?? true)
     const mergedSelectAllLabels = computed(() => props.selectAllLabels ?? [])
 
@@ -440,23 +442,23 @@ const Transfer = defineComponent<
     )
 
     const renderList = computed(() => {
-      if (!slots.default) {
+      if (!trackedSlots.default) {
         return undefined
       }
-      return (listProps: any) => slots.default?.(listProps)
+      return (listProps: any) => trackedSlots.default?.(listProps)
     })
 
     const mergedRender = computed(() => {
-      return (item: any) => getSlotPropsFnRun(slots, props, 'render', true, item)
+      return (item: any) => getSlotPropsFnRun(trackedSlots, props, 'render', true, item)
     })
 
     const mergedFooter = computed(() => {
-      if (!slots.footer && !props.footer) {
+      if (!trackedSlots.footer && !props.footer) {
         return undefined
       }
       return (listProps: any, info?: { direction: TransferDirection }) => {
-        if (slots.footer) {
-          return slots.footer({ props: listProps, info })
+        if (trackedSlots.footer) {
+          return trackedSlots.footer({ props: listProps, info })
         }
         return props.footer?.(listProps, info)
       }
@@ -533,7 +535,7 @@ const Transfer = defineComponent<
             showSelectAll={mergedShowSelectAll.value}
             selectAllLabel={mergedSelectAllLabels.value[0]}
             pagination={mergedPagination.value as any}
-            selectionsIcon={mergedSelectionsIcon.value}
+            selectionsIcon={getSelectionsIcon()}
             {...listLocale.value}
           />
           <Actions
@@ -577,7 +579,7 @@ const Transfer = defineComponent<
             selectAllLabel={mergedSelectAllLabels.value[1]}
             showRemove={rawProps.oneWay}
             pagination={mergedPagination.value as any}
-            selectionsIcon={mergedSelectionsIcon.value}
+            selectionsIcon={getSelectionsIcon()}
             {...listLocale.value}
           />
         </div>

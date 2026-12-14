@@ -15,6 +15,7 @@ import {
   useToArr,
   useToProps,
 } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import initCollapseMotion from '../_util/motion.ts'
 import { toPropsRefs } from '../_util/tools.ts'
 import { resolveSlotsNode } from '../_util/vnode'
@@ -116,6 +117,7 @@ const Collapse = defineComponent<
   SlotsType<CollapseSlots>
 >(
   (props = defaults, { attrs, emit, slots }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       class: contextClassName,
       style: contextStyle,
@@ -183,7 +185,7 @@ const Collapse = defineComponent<
         return props.items
       }
 
-      return resolveSlotsNode<Record<string, any>>(slots, 'default', undefined, COLLAPSE_PANEL_MARK).map((item) => {
+      return resolveSlotsNode<Record<string, any>>(trackedSlots, 'default', undefined, COLLAPSE_PANEL_MARK).map((item) => {
         return {
           ...item,
           label: item.header ?? item.label,

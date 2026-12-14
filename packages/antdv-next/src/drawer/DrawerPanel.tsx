@@ -8,6 +8,7 @@ import { clsx } from '@v-c/util'
 import { computed, defineComponent, toRaw } from 'vue'
 import { useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { cloneElement } from '../_util/vueNode'
@@ -85,6 +86,7 @@ export interface DrawerPanelProps {
 
 const DrawerPanel = defineComponent<DrawerPanelProps>(
   (props, { slots }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       classes: contextClassNames,
       styles: contextStyles,
@@ -149,7 +151,7 @@ const DrawerPanel = defineComponent<DrawerPanelProps>(
         computed(() => {
           return {
             closable: props.closable,
-            closeIcon: slots?.closeIcon ?? props.closeIcon,
+            closeIcon: trackedSlots?.closeIcon ?? props.closeIcon,
           }
         }),
       ) as any,

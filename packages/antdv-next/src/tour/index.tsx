@@ -7,6 +7,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, toRaw } from 'vue'
 import { pureAttrs, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import getPlacements from '../_util/placements'
 import { toPropsRefs } from '../_util/tools'
 import { checkRenderNode } from '../_util/vueNode.ts'
@@ -38,6 +39,7 @@ const Tour = defineComponent<
   SlotsType<TourSlots>
 >(
   (props, { slots, emit, attrs }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       prefixCls,
       direction,
@@ -53,9 +55,9 @@ const Tour = defineComponent<
     const [,token] = useToken()
     const mergedSteps = computed(() => {
       return (props?.steps ?? []).map((step, index) => {
-        const _cover = filterEmpty(slots?.coverRender?.({ step, index })).filter(Boolean)
-        const _title = filterEmpty(slots?.titleRender?.({ step, index })).filter(Boolean)
-        const _description = filterEmpty(slots?.descriptionRender?.({ step, index })).filter(Boolean)
+        const _cover = filterEmpty(trackedSlots?.coverRender?.({ step, index })).filter(Boolean)
+        const _title = filterEmpty(trackedSlots?.titleRender?.({ step, index })).filter(Boolean)
+        const _description = filterEmpty(trackedSlots?.descriptionRender?.({ step, index })).filter(Boolean)
 
         return {
           ...step,

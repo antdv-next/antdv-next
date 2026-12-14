@@ -10,6 +10,7 @@ import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
@@ -157,6 +158,7 @@ const InternalTabs = defineComponent<
   SlotsType<TabsSlots>
 >(
   (props, { attrs, slots, emit, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       classes,
       styles,
@@ -225,7 +227,7 @@ const InternalTabs = defineComponent<
       }
     })
 
-    const mergedItems = useLegacyItems(() => props.items, slots)
+    const mergedItems = useLegacyItems(() => props.items, trackedSlots)
     const mergedProps = computed(() => {
       return {
         ...props,

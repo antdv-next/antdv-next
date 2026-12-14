@@ -1286,6 +1286,29 @@ describe('splitter', () => {
       expect(draggerEle.find('.customize-dragger-icon').exists()).toBe(true)
     })
 
+    it('updates the collapsible icon slots', async () => {
+      const text = ref('first')
+      const wrapper = trackWrapper(mount(() => {
+        const current = text.value
+        return (
+          <Splitter
+            v-slots={{
+              default: () => [<SplitterPanel collapsible />, <SplitterPanel collapsible />],
+              collapsibleIconStart: () => <i class="start">{current}</i>,
+              collapsibleIconEnd: () => <i class="end">{current}</i>,
+            }}
+          />
+        )
+      }, { attachTo: document.body }))
+      await resizeSplitter()
+      expect(wrapper.find('.start').text()).toBe('first')
+      expect(wrapper.find('.end').text()).toBe('first')
+      text.value = 'second'
+      await waitFakeTimer(0, 1)
+      expect(wrapper.find('.start').text()).toBe('second')
+      expect(wrapper.find('.end').text()).toBe('second')
+    })
+
     it.each([
       ['collapsible.icon', (icon: any) => ({ collapsible: { icon } })],
       ['deprecated collapsibleIcon', (icon: any) => ({ collapsibleIcon: icon })],

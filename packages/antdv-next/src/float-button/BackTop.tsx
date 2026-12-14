@@ -8,6 +8,7 @@ import { getTransitionProps } from '@v-c/util/dist/utils/transition'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, Transition } from 'vue'
 import { getAttrStyleAndClass, pureAttrs } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import scrollTo from '../_util/scrollTo'
 import { toPropsRefs } from '../_util/tools'
 import { cloneIfVNode } from '../_util/vueNode'
@@ -52,6 +53,7 @@ const BackTop = defineComponent<
   SlotsType<BackTopSlots>
 >(
   (props, { attrs, slots, emit, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const { prefixCls, rootPrefixCls, backTopIcon } = useComponentBaseConfig('floatButton', props, ['backTopIcon'], floatButtonPrefixCls)
     const groupContext = useGroupContext()
     const { target, visibilityHeight, duration } = toPropsRefs(props, 'target', 'visibilityHeight', 'duration')
@@ -77,7 +79,7 @@ const BackTop = defineComponent<
     const mergedShape = computed<FloatButtonShape>(() => groupContext?.value?.shape ?? props.shape ?? 'circle')
 
     const mergedIcon = computed(() => {
-      const slotIcon = slots.icon ? filterEmpty(slots.icon()) : []
+      const slotIcon = trackedSlots.icon ? filterEmpty(trackedSlots.icon()) : []
       if (slotIcon.length) {
         return slotIcon
       }
