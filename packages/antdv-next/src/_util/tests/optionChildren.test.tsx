@@ -4,6 +4,7 @@ import { h, nextTick, ref } from 'vue'
 import {
   AutoComplete,
   DirectoryTree,
+  Image,
   Input,
   Mentions,
   MentionsOption,
@@ -107,5 +108,17 @@ describe('options and nodes passed as children', () => {
       await flush()
       expect(wrapper.find('.mark').text()).toBe(value)
     }
+  })
+  it('Image shows a placeholder that is added while loading', async () => {
+    const on = ref(false)
+    // jsdom takes an absolute path for a valid image, and never finishes loading it
+    const wrapper = mount(() => <Image src="/a.png" v-slots={on.value ? { placeholder: () => <i class="mark">wait</i> } : {}} />)
+    await flush()
+    expect(wrapper.find('.mark').exists()).toBe(false)
+    on.value = true
+    await flush()
+    expect(wrapper.find('.mark').text()).toBe('wait')
+    await wrapper.find('img').trigger('load')
+    expect(wrapper.find('.mark').exists()).toBe(false)
   })
 })
