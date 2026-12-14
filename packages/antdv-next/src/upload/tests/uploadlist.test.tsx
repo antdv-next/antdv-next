@@ -662,6 +662,32 @@ describe('upload List', () => {
     expect(document.body.querySelectorAll('canvas')).toHaveLength(canvasCount)
   })
 
+  // https://github.com/ant-design/ant-design/pull/59969
+  it.each(['image/gif', 'image/svg+xml'])('settles the preview when reading %s fails', async (type) => {
+    const read = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+      this.dispatchEvent(new ProgressEvent('error'))
+      this.dispatchEvent(new ProgressEvent('loadend'))
+    })
+    const canvasCount = document.body.querySelectorAll('canvas').length
+    try {
+      let settled = false
+      let result: string | undefined
+      previewImage(new File(['unreadable'], 'image', { type })).then((value) => {
+        settled = true
+        result = value
+      })
+      await Promise.resolve()
+      await Promise.resolve()
+
+      expect(settled).toBe(true)
+      expect(result).toBe('')
+      expect(document.body.querySelectorAll('canvas')).toHaveLength(canvasCount)
+    }
+    finally {
+      read.mockRestore()
+    }
+  })
+
   // https://github.com/ant-design/ant-design/pull/59583
   it('should resolve empty string and clean up when image fails to decode', async () => {
     const revokeObjectURL = vi.fn()
