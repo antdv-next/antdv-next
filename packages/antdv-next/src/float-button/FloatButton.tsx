@@ -95,7 +95,7 @@ const defaultProps = {
   shape: 'circle',
 } as any
 
-const InternalFloatButton = defineComponent<
+const FloatButton = defineComponent<
   FloatButtonProps,
   FloatButtonEmits,
   string,
@@ -247,7 +247,6 @@ const InternalFloatButton = defineComponent<
             mergedStyles.value.root,
             contextStyle.value,
             rawProps.style,
-            (attrs as any).style,
             zIndexStyle.value,
           ]}
           classes={mergedClassNames.value}
@@ -287,7 +286,5 @@ const InternalFloatButton = defineComponent<
     inheritAttrs: false,
   },
 )
-
-const FloatButton = InternalFloatButton as typeof InternalFloatButton
 
 export default FloatButton
