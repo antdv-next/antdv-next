@@ -54,6 +54,12 @@ export interface LabeledValue {
 
 export type SelectValue = RawValue | RawValue[] | LabeledValue | LabeledValue[] | undefined
 
+export interface SelectRef {
+  focus: (options?: FocusOptions) => void
+  blur: () => void
+  scrollTo: BaseSelectRef['scrollTo']
+}
+
 export interface InternalSelectProps
   extends ComponentBaseProps, Omit<VcSelectProps, 'mode' | 'classNames' | 'className' | 'style' | 'prefix' | 'styles' | 'onPopupVisibleChange' | 'popupRender'> {
   prefix?: VueNode
@@ -433,11 +439,12 @@ const Select = defineComponent<
     // ====================== zIndex =========================
     const [zIndex] = useZIndex('SelectLike', computed(() => (mergedStyles.value?.popup?.root?.zIndex as number) ?? (mergedPopupStyle.value?.zIndex as number)))
 
-    expose({
-      focus: () => selectRef.value?.focus(),
+    const exposed: SelectRef = {
+      focus: options => selectRef.value?.focus(options),
       blur: () => selectRef.value?.blur(),
-      scrollTo: (arg: any) => selectRef.value?.scrollTo(arg),
-    })
+      scrollTo: arg => selectRef.value?.scrollTo(arg),
+    }
+    expose(exposed)
     return () => {
       const rawProps = toRaw(props)
       const {
