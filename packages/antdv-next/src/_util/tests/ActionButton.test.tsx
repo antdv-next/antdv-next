@@ -44,4 +44,42 @@ describe('actionButton', () => {
 
     wrapper.unmount()
   })
+
+  it('should allow retry after actionFn with close argument throws synchronously', async () => {
+    const error = new Error('Action failed')
+    let calls = 0
+    // `length === 1` goes through the `actionFn(close)` branch
+    const actionFn = vi.fn((close: () => void) => {
+      calls += 1
+      if (calls === 1) {
+        throw error
+      }
+      close()
+    })
+    const close = vi.fn()
+    const errorHandler = vi.fn()
+
+    const wrapper = mount(ActionButton, {
+      props: {
+        prefixCls: 'ant-btn',
+        actionFn,
+        close,
+      },
+      slots: { default: () => 'OK' },
+      global: {
+        config: { errorHandler },
+      },
+    })
+
+    await wrapper.find('button').trigger('click')
+    expect(errorHandler).toHaveBeenCalled()
+    expect(errorHandler.mock.calls[0]![0]).toBe(error)
+    expect(close).not.toHaveBeenCalled()
+
+    await wrapper.find('button').trigger('click')
+    expect(actionFn).toHaveBeenCalledTimes(2)
+    expect(close).toHaveBeenCalledTimes(1)
+
+    wrapper.unmount()
+  })
 })
