@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Collapse, { CollapsePanel } from '..'
 import ConfigProvider from '../../config-provider'
+import zhCN from '../../locale/zh_CN'
 import mountTest from '/@tests/shared/mountTest'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
@@ -221,16 +222,34 @@ describe('collapse', () => {
       ))
       const icon = wrapper.find('.ant-collapse-arrow')
 
-      expect(icon.attributes('aria-label')).toBe('expanded')
+      expect(icon.attributes('aria-label')).toBe('Collapse')
       expect(icon.attributes('aria-hidden')).toBeUndefined()
 
       activeKey.value = []
       await nextTick()
 
-      expect(icon.attributes('aria-label')).toBe('collapsed')
+      expect(icon.attributes('aria-label')).toBe('Expand')
       expect(icon.attributes('aria-hidden')).toBeUndefined()
     },
   )
+
+  // https://github.com/ant-design/ant-design/pull/59132
+  it('localizes the interactive icon label from ConfigProvider locale', async () => {
+    const activeKey = ref<string[]>(['1'])
+    const wrapper = mount(() => (
+      <ConfigProvider locale={zhCN}>
+        <Collapse items={basicItems} activeKey={activeKey.value} collapsible="icon" />
+      </ConfigProvider>
+    ))
+    const icon = wrapper.find('.ant-collapse-arrow')
+
+    expect(icon.attributes('aria-label')).toBe('收起')
+
+    activeKey.value = []
+    await nextTick()
+
+    expect(icon.attributes('aria-label')).toBe('展开')
+  })
 
   it('should rotate arrow 90deg when active (LTR)', () => {
     const wrapper = mount(Collapse, {

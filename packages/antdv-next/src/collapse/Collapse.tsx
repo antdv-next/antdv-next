@@ -22,6 +22,7 @@ import { resolveSlotsNode } from '../_util/vnode'
 import { checkRenderNode, cloneElement } from '../_util/vueNode.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useSize } from '../config-provider/hooks/useSize.ts'
+import useLocale from '../locale/useLocale'
 import CollapsePanel, { COLLAPSE_PANEL_MARK } from './CollapsePanel.tsx'
 import useStyle from './style'
 
@@ -130,6 +131,7 @@ const Collapse = defineComponent<
     } = useComponentBaseConfig('collapse', props, ['expandIcon'])
     const { styles, classes } = toPropsRefs(props, 'styles', 'classes')
     const mergedSize = useSize<SizeType>(ctxSize => props?.size ?? ctxSize ?? 'middle')
+    const [textLocale] = useLocale('Text')
     const rootPrefixCls = getPrefixCls()
     const [hashId, cssVarCls] = useStyle(prefixCls)
     const mergedPlacement = computed(() => props.expandIconPlacement ?? 'start')
@@ -161,7 +163,7 @@ const Collapse = defineComponent<
             <RightOutlined
               rotate={panelProps.isActive ? (direction.value === 'rtl' ? -90 : 90) : undefined}
               {...(iconIsInteractive
-                ? { 'aria-label': panelProps.isActive ? 'expanded' : 'collapsed' }
+                ? { 'aria-label': panelProps.isActive ? textLocale.value?.collapse : textLocale.value?.expand }
                 : { 'aria-hidden': 'true' })}
             />
           )
