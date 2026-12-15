@@ -89,6 +89,34 @@ describe('checkboxGroup registration', () => {
     wrapper.unmount()
   })
 
+  // https://github.com/ant-design/ant-design/pull/59988
+  it('keeps a checked value registered until its last matching option unmounts', async () => {
+    const showFirst = ref(true)
+    const showSecond = ref(true)
+    const onChange = vi.fn()
+    const wrapper = mount(() => (
+      <CheckboxGroup defaultValue={['shared']} onChange={onChange}>
+        {showFirst.value && <Checkbox value="shared">First</Checkbox>}
+        {showSecond.value && <Checkbox value="shared">Second</Checkbox>}
+        <Checkbox value="other">Other</Checkbox>
+        <Checkbox value="last">Last</Checkbox>
+      </CheckboxGroup>
+    ))
+
+    showFirst.value = false
+    await nextTick()
+    const inputs = () => wrapper.findAll('input')
+    expect((inputs()[0]!.element as HTMLInputElement).checked).toBe(true)
+    await inputs()[1]!.setValue(true)
+    expect(onChange).toHaveBeenLastCalledWith(['shared', 'other'])
+
+    showSecond.value = false
+    await nextTick()
+    await inputs()[1]!.setValue(true)
+    expect(onChange).toHaveBeenLastCalledWith(['other', 'last'])
+    wrapper.unmount()
+  })
+
   it('registers an option again when it is remounted', async () => {
     const showFirst = ref(true)
     const onChange = vi.fn()

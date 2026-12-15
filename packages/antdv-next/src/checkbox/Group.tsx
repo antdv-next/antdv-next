@@ -91,10 +91,12 @@ const CheckboxGroup = defineComponent<
   (props = defaults, { slots, emit, attrs }) => {
     const { prefixCls, direction } = useBaseConfig('checkbox', props)
     const value = shallowRef(props?.value ?? props?.defaultValue ?? [])
-    // Only read when toggling, so a plain array is enough. Checkbox cancels from a
+    // Only read when toggling, so a plain Map is enough. Checkbox cancels from a
     // watcher cleanup, which on unmount runs inside the parent's render effect,
     // where reading and writing a ref would re-render the parent.
-    let registeredValues: any[] = []
+    // Counts the mounted checkboxes per value, so a value stays registered
+    // until its last matching checkbox unmounts.
+    const registeredValues = new Map<any, number>()
     watch(
       () => props.value,
       () => {
@@ -118,10 +120,16 @@ const CheckboxGroup = defineComponent<
     })
 
     const cancelValue = (val: any) => {
-      registeredValues = registeredValues.filter(v => v !== val)
+      const count = registeredValues.get(val) ?? 0
+      if (count > 1) {
+        registeredValues.set(val, count - 1)
+      }
+      else {
+        registeredValues.delete(val)
+      }
     }
     const registerValue = (val: any) => {
-      registeredValues = [...registeredValues, val]
+      registeredValues.set(val, (registeredValues.get(val) ?? 0) + 1)
     }
 
     const toggleOption: CheckboxGroupContext['toggleOption'] = (option) => {
@@ -134,7 +142,7 @@ const CheckboxGroup = defineComponent<
         newValue.splice(optionIndex, 1)
       }
       const sortVals = newValue
-        .filter(val => registeredValues.includes(val))
+        .filter(val => registeredValues.has(val))
         .sort((a, b) => {
           const indexA = memoizedOptions.value.findIndex(opt => opt.value === a)
           const indexB = memoizedOptions.value.findIndex(opt => opt.value === b)
