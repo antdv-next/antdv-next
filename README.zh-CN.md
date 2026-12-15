@@ -15,10 +15,14 @@
 
 [English](./README.md) · 中文
 
+## 🥇 金牌赞助商
+
+<a href="https://thinkapi.org"><img src="https://thinkapi.org/logo-think.png" width="260" alt="ThinkAPI"></a>
+
 ## ❤️ 赞助商
 
-| <a href="https://penna.pro"><img src="https://penna.pro/logo.svg" width="80" alt="Penna Note"></a> | <a href="https://jeesite.com/?utm_source=antdv-next"><img src="https://jeesite.com/assets/images/logo.png" width="80" alt="JeeSite 低代码"></a> | <a href="https://doc.lihua.xyz/"><img src="https://doc.lihua.xyz/miaomiao.png" width="80" alt="狸花猫后台管理系统"></a> | <a href="https://topiam.cn/"><img src="https://topiam.cn/img/logo.svg" width="80" alt="TOPIAM 统一身份认证平台"></a> |
-| :-: | :-: | :-: | :-: |
+| <a href="https://jeesite.com/?utm_source=antdv-next"><img src="https://jeesite.com/assets/images/logo.png" width="80" alt="JeeSite 低代码"></a> | <a href="https://doc.lihua.xyz/"><img src="https://doc.lihua.xyz/miaomiao.png" width="80" alt="狸花猫后台管理系统"></a> | <a href="https://topiam.cn/"><img src="https://topiam.cn/img/logo.svg" width="80" alt="TOPIAM 统一身份认证平台"></a> |
+| :-: | :-: | :-: |
 </div>
 
 ## ✨ 特性
