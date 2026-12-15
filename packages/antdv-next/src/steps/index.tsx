@@ -176,13 +176,18 @@ const Steps = defineComponent<
     const internalContent = useInternalContext()
     const {
       direction: rtlDirection,
-      class: contextClassName,
-      style: contextStyle,
-      classes: contextClassNames,
-      styles: contextStyles,
+      class: stepsContextClassName,
+      style: stepsContextStyle,
+      classes: stepsContextClassNames,
+      styles: stepsContextStyles,
       prefixCls,
       rootPrefixCls,
     } = useComponentBaseConfig('steps', props)
+    // Timeline renders Steps internally and applies its own ConfigProvider config
+    const contextClassName = computed(() => internalContent.value ? undefined : stepsContextClassName.value)
+    const contextStyle = computed(() => internalContent.value ? undefined : stepsContextStyle.value)
+    const contextClassNames = computed(() => internalContent.value ? undefined : stepsContextClassNames.value)
+    const contextStyles = computed(() => internalContent.value ? undefined : stepsContextStyles.value)
     const { size, items, responsive, type, classes, styles } = toPropsRefs(props, 'size', 'items', 'responsive', 'type', 'classes', 'styles')
     const [mergedVariant] = useVariant('steps', toRef(() => props.variant), {
       variants: ['filled', 'outlined'],

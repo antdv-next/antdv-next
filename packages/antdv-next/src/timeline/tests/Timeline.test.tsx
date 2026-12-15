@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createCommentVNode, h, nextTick, ref } from 'vue'
 import Timeline, { TimelineItem } from '..'
 import ConfigProvider from '../../config-provider'
+import Steps from '../../steps'
 import mountTest from '/@tests/shared/mountTest'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
@@ -9,6 +10,45 @@ import { mount } from '/@tests/utils'
 describe('timeline', () => {
   mountTest(Timeline)
   rtlTest(() => h(Timeline))
+
+  // https://github.com/ant-design/ant-design/pull/59734
+  it('should not apply ConfigProvider steps class, style, classes and styles to Timeline', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider
+        steps={{
+          class: 'config-provider-steps',
+          style: { color: 'rgb(255, 0, 0)' },
+          classes: { root: 'config-provider-steps-root', item: 'config-provider-steps-item' },
+          styles: { root: { backgroundColor: 'rgb(0, 0, 255)' }, item: { margin: '7px' } },
+        }}
+      >
+        <Timeline items={[{ content: 'test item' }]} />
+      </ConfigProvider>
+    ))
+
+    const timeline = wrapper.find('.ant-timeline')
+    expect(timeline.exists()).toBe(true)
+    expect(timeline.classes()).not.toContain('config-provider-steps')
+    expect(timeline.classes()).not.toContain('config-provider-steps-root')
+    expect((timeline.element as HTMLElement).style.color).toBe('')
+    expect((timeline.element as HTMLElement).style.backgroundColor).toBe('')
+    expect(wrapper.find('.config-provider-steps-item').exists()).toBe(false)
+    expect((wrapper.find('.ant-timeline-item').element as HTMLElement).style.margin).toBe('')
+    wrapper.unmount()
+  })
+
+  it('should still apply ConfigProvider steps class and style to Steps', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider steps={{ class: 'config-provider-steps', style: { color: 'rgb(255, 0, 0)' } }}>
+        <Steps items={[{ title: 'step' }]} />
+      </ConfigProvider>
+    ))
+
+    const steps = wrapper.find('.ant-steps')
+    expect(steps.classes()).toContain('config-provider-steps')
+    expect((steps.element as HTMLElement).style.color).toBe('rgb(255, 0, 0)')
+    wrapper.unmount()
+  })
 
   // ============================ Basic Rendering ============================
   it('should render correctly with items', () => {
