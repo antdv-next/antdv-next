@@ -150,12 +150,11 @@ const InternalUpload = defineComponent<
       const { maxCount } = props
       let cloneList = [...changedFileList]
 
-      let exceedMaxCount = false
+      const exceedMaxCount = !!maxCount && cloneList.length > maxCount
       if (maxCount === 1) {
         cloneList = cloneList.slice(-1)
       }
       else if (maxCount) {
-        exceedMaxCount = cloneList.length > maxCount
         cloneList = cloneList.slice(0, maxCount)
       }
 

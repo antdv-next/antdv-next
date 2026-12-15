@@ -107,6 +107,32 @@ describe('upload', () => {
     expect(done).toHaveBeenCalled()
   })
 
+  // https://github.com/ant-design/ant-design/pull/59925
+  it('only reports the retained file when a batch replaces a single file', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount({
+      render: () => (
+        <Upload multiple maxCount={1} beforeUpload={() => false} onChange={onChange}>
+          <button type="button">upload</button>
+        </Upload>
+      ),
+    })
+
+    const input = wrapper.find('input').element as HTMLInputElement
+    Object.defineProperty(input, 'files', {
+      value: [new File(['a'], 'first.txt'), new File(['b'], 'last.txt')],
+      writable: true,
+    })
+
+    await wrapper.find('input').trigger('change')
+    await waitFakeTimer()
+
+    expect(onChange).toHaveBeenCalledTimes(1)
+    const info = onChange.mock.calls[0]![0] as UploadChangeParam
+    expect(info.file.name).toBe('last.txt')
+    expect(info.fileList.map(f => f.name)).toEqual(['last.txt'])
+  })
+
   it('beforeUpload can be falsy', async () => {
     const done = vi.fn()
     const props = {
