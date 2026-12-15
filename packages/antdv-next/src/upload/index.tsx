@@ -12,7 +12,7 @@ export type {
   UploadSlots,
 } from './interface'
 export type { UploadRef } from './Upload'
-export type UploadProps = InternalUploadProps
+export type UploadProps<T = any> = InternalUploadProps<T>
 export type UploadListProps = InternalUploadListProps
 
 const Upload = InternalUpload as typeof InternalUpload & {

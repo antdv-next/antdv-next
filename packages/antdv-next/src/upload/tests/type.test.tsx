@@ -1,3 +1,4 @@
+import type { UploadProps as PublicUploadProps } from '..'
 import type { DraggerProps } from '../Dragger'
 import type { UploadChangeParam, UploadFile, UploadListProps, UploadProps } from '../interface'
 
@@ -8,6 +9,24 @@ import Dragger from '../Dragger'
 import UploadList from '../UploadList'
 
 describe('upload.typescript', () => {
+  it('public UploadProps keeps default and generic response types', () => {
+    const defaultProps: PublicUploadProps = {
+      customRequest({ onSuccess }) {
+        onSuccess?.('legacy response')
+      },
+    }
+    const typedProps: PublicUploadProps<{ id: string }> = {
+      fileList: [{ uid: '1', name: 'file.txt', response: { id: 'file-1' } }],
+      customRequest({ onSuccess }) {
+        onSuccess?.({ id: 'file-1' })
+      },
+    }
+    const response: { id: string } | undefined = typedProps.fileList?.[0]?.response
+
+    expect(defaultProps).toBeTruthy()
+    expect(response).toEqual({ id: 'file-1' })
+  })
+
   it('upload', () => {
     const wrapper = mount({
       render: () => (
