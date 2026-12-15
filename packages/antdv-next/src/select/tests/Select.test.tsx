@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import type { SelectRef } from '..'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 import Select, { SelectOption } from '..'
 import { resetWarned } from '../../_util/warning'
@@ -577,5 +578,32 @@ describe('select', () => {
         expect(fn, name).toHaveBeenCalledTimes(1)
       wrapper.unmount()
     })
+  })
+
+  it('should expose focus/blur/scrollTo typed as SelectRef', async () => {
+    const selectRef = ref<SelectRef>()
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          return () => <Select ref={selectRef} options={[{ label: 'a', value: 'a' }]} />
+        },
+      }),
+      { attachTo: document.body },
+    )
+    await nextTick()
+
+    expectTypeOf<SelectRef['focus']>().toEqualTypeOf<(options?: FocusOptions) => void>()
+    expectTypeOf<SelectRef['blur']>().toEqualTypeOf<() => void>()
+    expect(typeof selectRef.value?.focus).toBe('function')
+    expect(typeof selectRef.value?.blur).toBe('function')
+    expect(typeof selectRef.value?.scrollTo).toBe('function')
+
+    const input = wrapper.find('input').element
+    selectRef.value!.focus()
+    expect(document.activeElement).toBe(input)
+    selectRef.value!.blur()
+    expect(document.activeElement).not.toBe(input)
+    expect(() => selectRef.value!.scrollTo(0)).not.toThrow()
+    wrapper.unmount()
   })
 })
