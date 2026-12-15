@@ -58,7 +58,7 @@ Common props ref：[Comon props](/docs/vue/common-props)
 ### Events
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
-| change | Callback when the step changes. Current is the previous step | (current: number) =&gt; void | - |
+| change | Callback when the step changes. `current` is the new step | (current: number) =&gt; void | - |
 | close | Callback function on shutdown | (current: number) =&gt; void | - |
 | finish | Callback when tour is finished | () =&gt; void | - |
 
