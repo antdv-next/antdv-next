@@ -54,17 +54,17 @@ const defaults = {
   supportServerRender: true,
 } as any
 
-export interface InternalUploadProps extends UploadProps,
+export interface InternalUploadProps<T = any> extends UploadProps<T>,
   /* @vue-ignore */
-  UploadEmitsProps {}
+  UploadEmitsProps<T> {}
 
-export interface UploadEmitsProps {
-  onChange?: UploadEmits['change']
-  onDrop?: UploadEmits['drop']
-  onFocus?: UploadEmits['focus']
-  onPreview?: UploadEmits['preview']
-  onDownload?: UploadEmits['download']
-  'onUpdate:fileList'?: UploadEmits['update:fileList']
+export interface UploadEmitsProps<T = any> {
+  onChange?: UploadEmits<T>['change']
+  onDrop?: UploadEmits<T>['drop']
+  onFocus?: UploadEmits<T>['focus']
+  onPreview?: UploadEmits<T>['preview']
+  onDownload?: UploadEmits<T>['download']
+  'onUpdate:fileList'?: UploadEmits<T>['update:fileList']
 }
 
 const InternalUpload = defineComponent<

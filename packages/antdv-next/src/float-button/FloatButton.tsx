@@ -95,7 +95,7 @@ const defaultProps = {
   shape: 'circle',
 } as any
 
-const InternalFloatButton = defineComponent<
+const FloatButton = defineComponent<
   FloatButtonProps,
   FloatButtonEmits,
   string,
@@ -149,7 +149,7 @@ const InternalFloatButton = defineComponent<
       useToProps(mergedProps),
     )
 
-    const buttonRef = shallowRef<any>()
+    const buttonRef = shallowRef<FloatButtonElement | null>(null)
     expose({
       nativeElement: computed(() => buttonRef.value),
     })
@@ -240,14 +240,13 @@ const InternalFloatButton = defineComponent<
         <Button
           {...removeUndefined(pureAttrs(attrs))}
           ref={(node: any) => {
-            buttonRef.value = node
+            buttonRef.value = node?.$el ?? null
           }}
           class={buttonClass}
           style={[
             mergedStyles.value.root,
             contextStyle.value,
             rawProps.style,
-            (attrs as any).style,
             zIndexStyle.value,
           ]}
           classes={mergedClassNames.value}
@@ -287,7 +286,5 @@ const InternalFloatButton = defineComponent<
     inheritAttrs: false,
   },
 )
-
-const FloatButton = InternalFloatButton as typeof InternalFloatButton
 
 export default FloatButton

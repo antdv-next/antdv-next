@@ -16,6 +16,7 @@ import {
   useToArr,
   useToProps,
 } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { isRenderable } from '../_util/is.ts'
 import { matchScreen } from '../_util/responsiveObserver.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -117,6 +118,7 @@ const Descriptions = defineComponent<
   SlotsType<DescriptionsSlots>
 >(
   (props = defaults, { slots, attrs, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       class: contextClassName,
       style: contextStyle,
@@ -131,7 +133,7 @@ const Descriptions = defineComponent<
       if (props.items) {
         return props.items
       }
-      return resolveSlotsNode<Record<string, any>>(slots, 'default', undefined, DESCRIPTIONS_ITEM_MARK).map((item) => {
+      return resolveSlotsNode<Record<string, any>>(trackedSlots, 'default', undefined, DESCRIPTIONS_ITEM_MARK).map((item) => {
         return {
           ...item,
           content: item.content ?? item.children,

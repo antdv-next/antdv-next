@@ -45,6 +45,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LVQ3R5JjjJEAAA
 | styles | 用于自定义组件内部各语义化结构的行内 style，支持对象或函数 | ImageStylesType | - | - | ✓ |
 | rootClass | - | string | - | - | × |
 | alt | 图像描述 | string | - | - | × |
+| fallback | 加载失败容错地址 | string | - | - | ✓ |
 | height | 图像高度 | string \| number | - | - | × |
 | src | 图片地址 | string | - | - | × |
 | width | 图像宽度 | string \| number | - | - | × |
@@ -64,7 +65,6 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LVQ3R5JjjJEAAA
 | --- | --- | --- | --- |
 | actionsRender | 自定义工具栏渲染 | (originalNode: any, info: ToolbarRenderInfoType) =&gt; any | 1.8.6 |
 | cover | 自定义预览遮罩 | () =&gt; any | - |
-| fallback | 加载失败容错地址 | () =&gt; any | - |
 | imageRender | 自定义预览内容 | (originalNode: any, info: &#123; transform: [TransformType](#transformtype), image: [ImgInfo](#imginfo) &#125;) =&gt; any | - |
 | placeholder | 加载占位，为 `true` 时使用默认占位 | () =&gt; any | - |
 

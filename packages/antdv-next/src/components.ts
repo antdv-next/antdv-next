@@ -165,7 +165,7 @@ export type { ResultProps, ResultRef, ResultSlots, ResultStatusType } from './re
 export { default as Segmented } from './segmented'
 export type { SegmentedEmits, SegmentedOptions, SegmentedProps, SegmentedSlots } from './segmented'
 export { default as Select, SelectOptGroup, SelectOption } from './select'
-export type { SelectEmits, SelectProps, SelectSlots, SelectValue } from './select'
+export type { SelectEmits, SelectProps, SelectRef, SelectSlots, SelectValue } from './select'
 export { default as Skeleton, SkeletonAvatar, SkeletonButton, SkeletonImage, SkeletonInput, SkeletonNode } from './skeleton'
 export type { SkeletonProps, SkeletonRef } from './skeleton'
 export { default as Slider } from './slider'

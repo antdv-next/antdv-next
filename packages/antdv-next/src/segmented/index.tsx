@@ -14,6 +14,7 @@ import { clsx } from '@v-c/util'
 import { filterEmpty, removeUndefined } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, toRaw, useId } from 'vue'
 import { pureAttrs, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
@@ -118,6 +119,7 @@ const InternalSegmented = defineComponent<
   SlotsType<SegmentedSlots>
 >(
   (props = defaults, { attrs, emit, slots }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const defaultName = useId()
     const {
       prefixCls,
@@ -154,11 +156,11 @@ const InternalSegmented = defineComponent<
     // syntactic sugar to support `icon` for Segmented Item
     const extendedOptions = computed(() => {
       return props?.options?.map((option) => {
-        const iconRender = slots.iconRender || props.iconRender
+        const iconRender = trackedSlots.iconRender || props.iconRender
         const _option = typeof option === 'object' ? option : { value: option }
         let iconFromSlot = iconRender ? iconRender(_option) : null
         iconFromSlot = filterEmpty(Array.isArray(iconFromSlot) ? iconFromSlot : [iconFromSlot]).filter(Boolean)
-        const labelRender = slots.labelRender || props.labelRender
+        const labelRender = trackedSlots.labelRender || props.labelRender
         let labelFromSlot = labelRender ? labelRender(_option) : null
         labelFromSlot = filterEmpty(Array.isArray(labelFromSlot) ? labelFromSlot : [labelFromSlot]).filter(Boolean)
         const hasIcon = isSegmentedLabeledOptionWithIcon(option, iconFromSlot)

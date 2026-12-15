@@ -12,13 +12,14 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { getTransitionProps } from '@v-c/util/dist/utils/transition'
 import { cloneVNode, computed, defineComponent, shallowRef, toRaw, Transition, watchEffect } from 'vue'
 import { isPresetColor } from '../_util/colors.ts'
-
 import {
   useMergeSemantic,
   useSemanticRootStyle,
   useToArr,
   useToProps,
 } from '../_util/hooks'
+
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { isRenderable } from '../_util/is.ts'
 import { formatUnit } from '../_util/styleUtils.ts'
 import { clsx, getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
@@ -88,6 +89,7 @@ const InternalBadge = defineComponent<
   SlotsType<BadgeSlots>
 >(
   (props = defaultProps, { slots, attrs, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       class: contextClassName,
       style: contextStyle,
@@ -118,14 +120,14 @@ const InternalBadge = defineComponent<
 
     const isZero = computed(() => numberedDisplayCount.value === '0' || numberedDisplayCount.value === 0 || props.text === '0' || props.text === 0)
     const countNodes = computed(() => {
-      const result = getSlotPropsFnRun(slots, props, 'count')
+      const result = getSlotPropsFnRun(trackedSlots, props, 'count')
       if (!result) {
         return [] as VueNode[]
       }
       return Array.isArray(result) ? result : [result]
     })
     const textNodes = computed(() => {
-      const result = getSlotPropsFnRun(slots, props, 'text')
+      const result = getSlotPropsFnRun(trackedSlots, props, 'text')
       if (!result) {
         return [] as VueNode[]
       }
@@ -169,7 +171,7 @@ const InternalBadge = defineComponent<
     })
 
     // =============================== Styles ===============================
-    const childrenNodes = computed(() => filterEmpty(slots.default?.() ?? []))
+    const childrenNodes = computed(() => filterEmpty(trackedSlots.default?.() ?? []))
     const hasTextSlot = computed(() => textNodes.value.length > 0)
     const showStatusTextNode = computed(() => !isHidden.value
       && (hasTextSlot.value || (props.text === 0 ? props.showZero : !!props.text && props.text !== true)))

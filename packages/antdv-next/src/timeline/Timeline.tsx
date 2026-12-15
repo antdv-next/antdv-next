@@ -10,8 +10,9 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, ref, toRaw, toRef, toRefs } from 'vue'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import isNonNullable from '../_util/isNonNullable.ts'
-import { toPropsRefs } from '../_util/tools'
+import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { resolveSlotsNode } from '../_util/vnode'
 import { useBaseConfig, useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
@@ -91,8 +92,8 @@ export interface TimelineProps extends ComponentBaseProps {
 export type TimelineStylesType = SemanticStylesType<TimelineProps, TimelineSemanticStyles>
 
 export interface TimelineSlots {
-  pending?: () => void
-  pendingDot?: () => void
+  pending?: () => any
+  pendingDot?: () => any
   dotRender?: (params: { item: TimelineItemType, index: number }) => any
   labelRender?: (params: { item: TimelineItemType, index: number }) => any
   contentRender?: (params: { item: TimelineItemType, index: number }) => any
@@ -109,6 +110,7 @@ const Timeline = defineComponent<
   SlotsType<TimelineSlots>
 >(
   (props = defaults, { slots, attrs }) => {
+    const trackedSlots = useTrackedSlots(slots)
     provideInternalContext(ref({
       rootComponent: 'ol',
       itemComponent: 'li',
@@ -133,9 +135,9 @@ const Timeline = defineComponent<
     })
 
     const { classes, styles } = toPropsRefs(props, 'classes', 'styles')
-    const items = computed(() => props.items || resolveSlotsNode(slots, 'default', undefined, TIMELINE_ITEM_MARK))
-    const pending = computed(() => props.pending)
-    const pendingDot = computed(() => props.pendingDot)
+    const items = computed(() => props.items || resolveSlotsNode(trackedSlots, 'default', undefined, TIMELINE_ITEM_MARK))
+    const pending = computed(() => trackedSlots.pending ? getSlotPropsFnRun(trackedSlots, {}, 'pending') : props.pending)
+    const pendingDot = computed(() => trackedSlots.pendingDot ? getSlotPropsFnRun(trackedSlots, {}, 'pendingDot') : props.pendingDot)
 
     // ===================== Mode =======================
     const mergedMode = computed(() => {
@@ -186,9 +188,9 @@ const Timeline = defineComponent<
       }
     }
     const itemRenders = computed(() => ({
-      dotRender: wrapRender(slots.dotRender ?? props.dotRender),
-      labelRender: wrapRender(slots.labelRender ?? props.labelRender),
-      contentRender: wrapRender(slots.contentRender ?? props.contentRender),
+      dotRender: wrapRender(trackedSlots.dotRender ?? props.dotRender),
+      labelRender: wrapRender(trackedSlots.labelRender ?? props.labelRender),
+      contentRender: wrapRender(trackedSlots.contentRender ?? props.contentRender),
     }))
     const rawItems = useItems(rootPrefixCls, prefixCls, mergedMode, items, pending, pendingDot, itemRenders)
 

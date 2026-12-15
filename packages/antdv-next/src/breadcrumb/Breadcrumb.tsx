@@ -10,6 +10,7 @@ import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { cloneVNode, computed, defineComponent, isVNode, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
 
@@ -140,6 +141,7 @@ const Breadcrumb = defineComponent<
   SlotsType<BreadcrumbSlots>
 >(
   (props, { slots, attrs, emit, expose }) => {
+    const trackedSlots = useTrackedSlots(slots)
     const {
       prefixCls,
       direction,
@@ -152,7 +154,7 @@ const Breadcrumb = defineComponent<
     } = useComponentBaseConfig('breadcrumb', props, ['separator', 'dropdownIcon'])
     const { classes, styles } = toPropsRefs(props, 'classes', 'styles')
     const mergedSeparator = computed(() => {
-      const separator = getSlotPropsFnRun(slots, props, 'separator')
+      const separator = getSlotPropsFnRun(trackedSlots, props, 'separator')
       const contextSep = getSlotPropsFnRun({}, { separator: contextSeparator.value }, 'separator')
       return separator ?? contextSep ?? '/'
     })
