@@ -1,5 +1,6 @@
 import { clsx } from '@v-c/util'
 import { defineComponent, toRaw } from 'vue'
+import { validProgress } from '../progress/utils'
 import { genCssVar } from '../theme/util/genStyleUtils'
 
 export interface ProgressIconProps {
@@ -12,7 +13,8 @@ const ProgressIcon = defineComponent<ProgressIconProps>(
   (props, { slots }) => {
     return () => {
       const rawProps = toRaw(props)
-      const { prefixCls, rootPrefixCls, percent } = rawProps
+      const { prefixCls, rootPrefixCls } = rawProps
+      const percent = validProgress(rawProps.percent)
 
       const progressCls = `${prefixCls}-item-progress-icon`
       const circleCls = `${progressCls}-circle`
