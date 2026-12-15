@@ -44,6 +44,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | styles | Customize inline style for each semantic structure inside the component. Supports object or function. | ImageStylesType | - | - | ✓ |
 | rootClass | - | string | - | - | × |
 | alt | Image description | string | - | - | × |
+| fallback | Fallback URL when load fails | string | - | - | ✓ |
 | height | Image height | string \| number | - | - | × |
 | src | Image URL | string | - | - | × |
 | width | Image width | string \| number | - | - | × |
@@ -59,7 +60,6 @@ Common props ref：[Common props](/docs/vue/common-props)
 
 | Slot | Description | Type | Version |
 | --- | --- | --- | --- |
-| fallback | Fallback URL when load fails | () =&gt; any | - |
 | placeholder | Loading placeholder; if true, uses default placeholder | () =&gt; any | - |
 
 Other Property ref [&lt;img>](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#Attributes)

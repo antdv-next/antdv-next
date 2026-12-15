@@ -3,7 +3,7 @@ import { h } from 'vue'
 import Image, { ImagePreviewGroup } from '..'
 import ConfigProvider from '../../config-provider'
 import rtlTest from '/@tests/shared/rtlTest'
-import { mount } from '/@tests/utils'
+import { flushPromises, mount } from '/@tests/utils'
 
 describe('image string style', () => {
   it('applies a string style prop to the img node', () => {
@@ -56,22 +56,28 @@ describe('image', () => {
     expect(wrapper.html()).toContain('Test Image')
   })
 
-  it('should render fallback when provided', () => {
+  it('should use fallback as img src when the image fails to load', async () => {
     const fallbackSrc = 'https://example.com/fallback.png'
+    // A bare file name is treated as a failed load by @v-c/image in the test env.
     const wrapper = mount(Image, {
-      props: { src, fallback: fallbackSrc },
+      props: { src: 'broken.png', fallback: fallbackSrc },
     })
-    expect(wrapper.find('.ant-image').exists()).toBe(true)
+    await flushPromises()
+    expect(wrapper.find('img').attributes('src')).toBe(fallbackSrc)
   })
 
-  it('should render fallback via slot', () => {
+  it('should not treat slot content as the fallback URL', async () => {
+    // Regression: `fallback` is a URL string; a slot VNode used to be forwarded
+    // as-is and ended up as `src="[object Object]"`.
+    const fallbackSrc = 'https://example.com/fallback.png'
     const wrapper = mount(Image, {
-      props: { src },
+      props: { src: 'broken.png', fallback: fallbackSrc },
       slots: {
-        fallback: () => h('img', { src: 'fallback.png', class: 'custom-fallback' }),
-      },
+        fallback: () => h('img', { src: 'slot.png' }),
+      } as any,
     })
-    expect(wrapper.find('.ant-image').exists()).toBe(true)
+    await flushPromises()
+    expect(wrapper.find('img').attributes('src')).toBe(fallbackSrc)
   })
 
   it('should render placeholder via slot', () => {
