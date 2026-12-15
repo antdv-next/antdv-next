@@ -206,6 +206,30 @@ describe('image.PreviewGroup', () => {
     expect(wrapper.findAll('.ant-image').length).toBe(2)
   })
 
+  it.each([
+    ['a placeholder slot', () => <Image src={src} v-slots={{ placeholder: () => <span>loading</span> }} />],
+    ['a preview object', () => <Image src={src} preview={{ movable: false }} />],
+    ['a src that is new in every render', () => <Image src={`${src}?${Math.random()}`} />],
+  ])('should not keep rendering with %s', async (_, renderImage) => {
+    let renders = 0
+    const wrapper = mount(() => (
+      <ImagePreviewGroup>
+        {{
+          default: () => {
+            renders += 1
+            return renderImage()
+          },
+        }}
+      </ImagePreviewGroup>
+    ))
+    await flushPromises()
+    await wrapper.find('.ant-image').trigger('click')
+    await flushPromises()
+    expect(document.querySelector('.ant-image-preview')).toBeTruthy()
+    expect(renders).toBe(1)
+    wrapper.unmount()
+  })
+
   it('should support preview config on group', () => {
     const wrapper = mount(ImagePreviewGroup, {
       props: {
