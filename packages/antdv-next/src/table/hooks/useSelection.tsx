@@ -629,7 +629,7 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
                   const keys = Array.from(keySet)
 
                   selectionConfig.value.onSelectMultiple?.(
-                    !checked,
+                    keySet.has(key),
                     keys.map(recordKey => getSelectedRecord(recordKey)),
                     changedKeys.map(recordKey => getRecordByKey(recordKey)),
                   )
