@@ -1,8 +1,8 @@
-import type { AppProps } from './App'
+import type { AppProps, AppRef } from './App'
 import App_ from './App'
 import useApp from './useApp'
 
-export type { AppProps }
+export type { AppProps, AppRef }
 
 type CompoundedComponent = typeof App_ & {
   useApp: typeof useApp

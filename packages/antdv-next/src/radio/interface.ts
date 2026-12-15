@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'vue'
 import type { Orientation, SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { EmitsMap } from '../_util/type'
-import type { AbstractCheckboxProps, CheckboxEmits } from '../checkbox/Checkbox.tsx'
+import type { AbstractCheckboxProps, CheckboxEmits, CheckboxRef } from '../checkbox/Checkbox.tsx'
 import type { AbstractCheckboxGroupProps, CheckboxOptionType } from '../checkbox/Group.tsx'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 
@@ -105,6 +105,12 @@ export interface RadioProps extends AbstractCheckboxProps {
 }
 
 export type RadioEmits = EmitsMap<CheckboxEmits>
+
+export type RadioRef = CheckboxRef
+
+export interface RadioGroupRef {
+  nativeElement: HTMLDivElement
+}
 
 export interface RadioSlots {
   default?: () => any

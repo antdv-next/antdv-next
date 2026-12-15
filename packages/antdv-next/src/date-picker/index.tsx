@@ -1,7 +1,7 @@
 import type { Dayjs } from 'dayjs'
 import type { App } from 'vue'
-import type { InternalRangePickerProps } from './generatePicker/generateRangePicker'
-import type { DatePickerEmits, DatePickerSlots, InternalPickerProps } from './generatePicker/generateSinglePicker'
+import type { InternalRangePickerProps, RangePickerRef } from './generatePicker/generateRangePicker'
+import type { DatePickerEmits, DatePickerRef, DatePickerSlots, InternalPickerProps } from './generatePicker/generateSinglePicker'
 import type {
   PickerPropsWithMultiple,
 } from './generatePicker/interface'
@@ -13,7 +13,9 @@ export type { PickerLocale } from './generatePicker'
 
 export type {
   DatePickerEmits,
+  DatePickerRef,
   DatePickerSlots,
+  RangePickerRef,
 }
 
 export type DatePickerProps<

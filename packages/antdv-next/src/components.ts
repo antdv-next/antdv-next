@@ -1,23 +1,24 @@
 export { default as Affix } from './affix'
 export type { AffixEmits, AffixProps, AffixRef } from './affix'
 export { default as Alert } from './alert'
-export type { AlertEmits, AlertProps, AlertSemanticType, AlertSlots } from './alert'
+export type { AlertEmits, AlertProps, AlertRef, AlertSemanticType, AlertSlots } from './alert'
 export { default as Anchor } from './anchor'
 export type { AnchorEmits, AnchorLinkProps, AnchorProps, AnchorSlots } from './anchor'
 export { default as App } from './app'
-export type { AppProps } from './app'
+export type { AppProps, AppRef } from './app'
 export { default as AutoComplete, Option as AutoCompleteOption } from './auto-complete'
 export type {
   AutoCompleteClassNamesType,
   AutoCompleteEmits,
   AutoCompleteProps,
+  AutoCompleteRef,
   AutoCompleteSlots,
   AutoCompleteStylesType,
   DataSourceItemObject,
   DataSourceItemType,
 } from './auto-complete'
 export { default as Avatar, AvatarGroup } from './avatar'
-export type { AvatarEmits, AvatarGroupProps, AvatarGroupRef, AvatarProps, AvatarSlots } from './avatar'
+export type { AvatarEmits, AvatarGroupProps, AvatarGroupRef, AvatarProps, AvatarRef, AvatarSlots } from './avatar'
 export { default as Badge, BadgeRibbon } from './badge'
 export type { BadgeProps, BadgeRef, BadgeSlots } from './badge'
 export type { RibbonProps as BadgeRibbonProps, RibbonRef as BadgeRibbonRef } from './badge/Ribbon'
@@ -46,10 +47,10 @@ export type { CardEmits, CardGridProps, CardGridRef, CardMetaProps, CardMetaRef,
 export { default as Carousel } from './carousel'
 export type { CarouselEmits, CarouselProps, CarouselRef, CarouselSlots } from './carousel'
 export { default as Cascader, CascaderPanel } from './cascader'
-export type { CascaderEmits, CascaderProps, CascaderSlots } from './cascader'
+export type { CascaderEmits, CascaderProps, CascaderRef, CascaderSlots } from './cascader'
 export type { CascaderPanelEmits, CascaderPanelProps, CascaderPanelSlots } from './cascader/Panel'
 export { default as Checkbox, CheckboxGroup } from './checkbox'
-export type { CheckboxEmits, CheckboxGroupEmits, CheckboxGroupProps, CheckboxGroupSlots, CheckboxOptionType, CheckboxProps, CheckboxSlots } from './checkbox'
+export type { CheckboxEmits, CheckboxGroupEmits, CheckboxGroupProps, CheckboxGroupRef, CheckboxGroupSlots, CheckboxOptionType, CheckboxProps, CheckboxRef, CheckboxSlots } from './checkbox'
 export { default as Collapse, CollapsePanel } from './collapse'
 export type { CollapsePanelProps, CollapsePanelSlots, CollapseProps } from './collapse'
 export { default as ColorPicker } from './color-picker'
@@ -57,7 +58,7 @@ export type { Color, ColorPickerEmits, ColorPickerProps, ColorPickerSlots, Color
 export { default as ConfigProvider, useExportConfig as useConfig } from './config-provider'
 export type { ConfigProviderProps } from './config-provider'
 export { DateMonthPicker, default as DatePicker, DateQuarterPicker, DateRangePicker, DateWeekPicker, DateYearPicker } from './date-picker'
-export type { DatePickerEmits, DatePickerProps, DatePickerSlots, MonthPickerProps, RangePickerProps, WeekPickerProps } from './date-picker'
+export type { DatePickerEmits, DatePickerProps, DatePickerRef, DatePickerSlots, MonthPickerProps, RangePickerProps, RangePickerRef, WeekPickerProps } from './date-picker'
 export { default as Descriptions, DescriptionsItem } from './descriptions'
 export type { DescriptionsItemProps, DescriptionsItemSlots, DescriptionsItemType, DescriptionsProps, DescriptionsRef, DescriptionsSlots } from './descriptions'
 export { default as Divider } from './divider'
@@ -149,7 +150,7 @@ export type {
   PaginationStylesType,
 } from './pagination'
 export { default as Popconfirm } from './popconfirm'
-export type { PopconfirmEmits, PopconfirmProps, PopconfirmSlots } from './popconfirm'
+export type { PopconfirmEmits, PopconfirmProps, PopconfirmRef, PopconfirmSlots } from './popconfirm'
 export { default as Popover } from './popover'
 export type { PopoverEmits, PopoverProps, PopoverRef, PopoverSlots } from './popover'
 export type { ProgressProps } from './progress'
@@ -157,9 +158,9 @@ export { default as Progress } from './progress/progress'
 export { default as QRCode } from './qrcode'
 export type { QRCodeEmits, QRCodeProps, QRCodeRef } from './qrcode'
 export { default as Radio, RadioButton, RadioGroup } from './radio'
-export type { RadioChangeEvent, RadioEmits, RadioGroupEmits, RadioGroupOptionType, RadioGroupProps, RadioGroupSlots, RadioOptionType, RadioProps, RadioSlots } from './radio'
+export type { RadioChangeEvent, RadioEmits, RadioGroupEmits, RadioGroupOptionType, RadioGroupProps, RadioGroupRef, RadioGroupSlots, RadioOptionType, RadioProps, RadioRef, RadioSlots } from './radio'
 export { default as Rate } from './rate'
-export type { RateEmits, RateProps } from './rate'
+export type { RateEmits, RateProps, RateRef } from './rate'
 export { default as Result } from './result'
 export type { ResultProps, ResultRef, ResultSlots, ResultStatusType } from './result'
 export { default as Segmented } from './segmented'
@@ -181,7 +182,7 @@ export type { StatisticProps, StatisticRef, StatisticTimerProps } from './statis
 export { default as Steps } from './steps'
 export type { StepItem, StepsEmits, StepsProps, StepsSlots } from './steps'
 export { default as Switch } from './switch'
-export type { SwitchEmits, SwitchProps, SwitchSize, SwitchSlots } from './switch'
+export type { SwitchEmits, SwitchProps, SwitchRef, SwitchSize, SwitchSlots } from './switch'
 export {
   default as Table,
   Column as TableColumn,
@@ -200,6 +201,7 @@ export type {
   TableLocale,
   TablePaginationConfig,
   TableProps,
+  TableRef,
   TableRowSelection,
   TableSlots,
   SorterResult as TableSorterResult,
@@ -209,15 +211,17 @@ export type {
 export { TabPane, default as Tabs } from './tabs'
 export type { TabPaneProps, TabsEmits, TabsProps, TabsRef, TabsSlots } from './tabs'
 export { CheckableTag, CheckableTagGroup, default as Tag } from './tag'
-export type { CheckableTagProps, TagProps, TagSlots } from './tag'
+export type { CheckableTagGroupRef, CheckableTagProps, TagProps, TagRef, TagSlots } from './tag'
 export { default as TimePicker, TimeRangePicker } from './time-picker'
 export type {
   TimePickerEmits,
   TimePickerLocale,
   TimePickerProps,
+  TimePickerRef,
   TimePickerSlots,
   TimeRangePickerEmits,
   TimeRangePickerProps,
+  TimeRangePickerRef,
   TimeRangePickerSlots,
 } from './time-picker'
 export { default as Timeline, TimelineItem } from './timeline'
@@ -268,16 +272,18 @@ export type {
   DirectoryTreeEmits,
   DirectoryTreeExpandAction,
   DirectoryTreeProps,
+  DirectoryTreeRef,
   DirectoryTreeSlots,
   DataNode as TreeDataNode,
   TreeEmits,
   TreeInstance,
   TreeProps,
+  TreeRef,
   TreeSlots,
   UseTreeConfig as TreeUseTreeConfig,
 } from './tree'
 export { default as TreeSelect } from './tree-select'
-export type { TreeSelectEmits, TreeSelectNode, TreeSelectProps, TreeSelectSlots } from './tree-select'
+export type { TreeSelectEmits, TreeSelectNode, TreeSelectProps, TreeSelectRef, TreeSelectSlots } from './tree-select'
 export {
   default as Typography,
   TypographyLink,

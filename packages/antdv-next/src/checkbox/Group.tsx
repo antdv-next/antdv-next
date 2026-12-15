@@ -77,6 +77,10 @@ export interface CheckboxGroupSlots {
 
 }
 
+export interface CheckboxGroupRef {
+  nativeElement: HTMLDivElement
+}
+
 // type InternalCheckboxValueType = string | number | boolean
 const defaults = {
   options: [],
@@ -88,8 +92,12 @@ const CheckboxGroup = defineComponent<
   string,
   SlotsType<CheckboxGroupSlots>
 >(
-  (props = defaults, { slots, emit, attrs }) => {
+  (props = defaults, { slots, emit, attrs, expose }) => {
     const { prefixCls, direction } = useBaseConfig('checkbox', props)
+    const nativeElementRef = shallowRef<HTMLDivElement>()
+    expose({
+      nativeElement: nativeElementRef,
+    })
     const value = shallowRef(props?.value ?? props?.defaultValue ?? [])
     // Only read when toggling, so a plain Map is enough. Checkbox cancels from a
     // watcher cleanup, which on unmount runs inside the parent's render effect,
@@ -247,7 +255,7 @@ const CheckboxGroup = defineComponent<
         hashId.value,
       )
       return (
-        <div class={classString} role={role} style={[mergedStyles.value.root, style]} {...restAttrs}>
+        <div ref={nativeElementRef} class={classString} role={role} style={[mergedStyles.value.root, style]} {...restAttrs}>
           {childrenNode}
         </div>
       )

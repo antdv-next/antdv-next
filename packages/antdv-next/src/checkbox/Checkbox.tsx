@@ -107,6 +107,12 @@ export interface CheckboxProps extends AbstractCheckboxProps,
   styles?: CheckboxStylesType
 }
 
+export interface CheckboxRef {
+  focus: () => void
+  blur: () => void
+  input: HTMLInputElement | null
+}
+
 const defaults = {
   indeterminate: false,
   skipGroup: false,

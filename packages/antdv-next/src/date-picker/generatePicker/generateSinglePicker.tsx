@@ -43,6 +43,8 @@ import {
 import useComponents from './useComponents'
 import useSuffix from './useSuffix'
 
+export type DatePickerRef = PickerRef
+
 export type DatePickerEmits<DateType = AnyObject> = EmitsMap<{
   'change': (date: DateType | DateType[] | null, dateString: string | string[]) => void
   'update:value': (date: DateType | DateType[] | null) => void

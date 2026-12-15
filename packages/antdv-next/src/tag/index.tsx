@@ -26,6 +26,7 @@ import PresetCmp from './style/presetCmp.ts'
 import StatusCmp from './style/statusCmp.ts'
 
 export type { CheckableTagProps } from './CheckableTag.tsx'
+export type { CheckableTagGroupRef } from './CheckableTagGroup.tsx'
 
 export type TagSemanticName = keyof TagSemanticClassNames & keyof TagSemanticStyles
 
@@ -63,6 +64,10 @@ export interface TagProps extends ComponentBaseProps,
   styles?: TagStylesType
   classes?: TagClassNamesType
   variant?: 'filled' | 'solid' | 'outlined'
+}
+
+export interface TagRef {
+  tagRef: HTMLElement
 }
 
 export interface TagSlots {
@@ -281,6 +286,7 @@ const InternalTag = defineComponent<
       const mergedCloseIcon = closableInfo.value?.[1]
       const tagNode = (
         <TagWrapper
+          ref={tagRef}
           {...pureAttrs(attrs)}
           class={tagClassName}
           style={tagStyle.value}

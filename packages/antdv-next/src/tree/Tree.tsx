@@ -1,4 +1,4 @@
-import type { BasicDataNode, DataNode, TreeRef, TreeProps as VcTreeProps } from '@v-c/tree'
+import type { BasicDataNode, DataNode, TreeProps as VcTreeProps, TreeRef as VcTreeRef } from '@v-c/tree'
 import type { Key } from '@v-c/util/dist/type'
 import type { CSSProperties, EmitFn, PublicProps, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
@@ -24,8 +24,8 @@ export type SwitcherIcon = any | ((props: AntTreeNodeProps) => any)
 export type TreeLeafIcon = any | ((props: AntTreeNodeProps) => any)
 type TreeIcon = any | ((props: AntdTreeNodeAttribute) => any)
 
-export type {
-  TreeRef,
+export interface TreeRef {
+  scrollTo: VcTreeRef['scrollTo']
 }
 export interface AntdTreeNodeAttribute {
   eventKey: string
@@ -293,7 +293,7 @@ export interface TreeSlots<T extends BasicDataNode = DataNode> {
   titleRender: VcTreeProps<T>['titleRender']
 }
 
-interface TreeInstance<T extends BasicDataNode = DataNode> {
+interface TreeInstance<T extends BasicDataNode = DataNode> extends TreeRef {
   $props: TreeProps<T> & PublicProps
   $emit: EmitFn<TreeEmits<T>>
   $slots: TreeSlots<T>
@@ -334,7 +334,7 @@ const Tree = defineComponent<
       classes: contextClassNames,
       styles: contextStyles,
     } = useComponentBaseConfig('tree', props)
-    const treeRef = shallowRef()
+    const treeRef = shallowRef<VcTreeRef>()
     const { classes, styles, motion: customMotion, rootStyle } = toPropsRefs(props, 'classes', 'styles', 'motion', 'rootStyle')
 
     // =================Warning===================
@@ -373,11 +373,10 @@ const Tree = defineComponent<
     const [, token] = useToken()
 
     const itemHeight = computed(() => token.value.paddingXS / 2 + (token.value.Tree?.titleHeight || token.value.controlHeightSM))
-    expose({
-      scrollTo(...args: any[]) {
-        treeRef.value?.scrollTo?.(...args)
-      },
-    })
+    const exposed: TreeRef = {
+      scrollTo: scroll => treeRef.value?.scrollTo?.(scroll),
+    }
+    expose(exposed)
     return () => {
       const rawProps = toRaw(props)
       const {

@@ -234,6 +234,7 @@ export type TableEmits<RecordType = AnyObject> = EmitsMap<{
 }>
 
 export interface TableExpose extends Reference {}
+export type TableRef = TableExpose
 export interface TableEmitsProps<RecordType = AnyObject> {
   onChange?: TableEmits<RecordType>['change']
   'onUpdate:expandedRowKeys'?: TableEmits<RecordType>['update:expandedRowKeys']
