@@ -46,6 +46,32 @@ describe('progressIcon', () => {
     expect(svg.find('title').exists()).toBe(false)
   })
 
+  // https://github.com/ant-design/ant-design/pull/60134
+  it('should clamp the progress ring and aria-valuenow while preserving fractional values', () => {
+    const getRing = (percent: number, expected = percent) => {
+      const wrapper = mount(ProgressIcon, {
+        props: {
+          prefixCls: 'ant-steps',
+          rootPrefixCls: 'ant',
+          percent,
+        },
+      })
+      const svg = wrapper.find('[role="progressbar"]')
+      expect(svg.attributes('aria-valuenow')).toBe(String(expected))
+      const ring = svg.find('circle[stroke-dasharray]').attributes('stroke-dasharray')
+      expect(ring).toBeTruthy()
+      wrapper.unmount()
+      return ring
+    }
+
+    const empty = getRing(0)
+    const full = getRing(100)
+    expect(empty).not.toBe(full)
+    expect(getRing(-20, 0)).toBe(empty)
+    expect(getRing(150, 100)).toBe(full)
+    expect([empty, full]).not.toContain(getRing(33.5))
+  })
+
   it('should render slot content', () => {
     const wrapper = mount(ProgressIcon, {
       props: {
