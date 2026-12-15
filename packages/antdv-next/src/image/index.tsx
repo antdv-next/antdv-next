@@ -123,7 +123,7 @@ export interface ImageEmitsProps {
 
 export interface ImageSlots {
   placeholder?: () => any
-  imageRender?: () => any
+  imageRender?: (...args: Parameters<NonNullable<OriginPreviewConfig['imageRender']>>) => any
   cover?: () => any
   actionsRender?: (...args: Parameters<NonNullable<OriginPreviewConfig['actionsRender']>>) => any
 }

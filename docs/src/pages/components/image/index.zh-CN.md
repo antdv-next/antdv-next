@@ -63,6 +63,9 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LVQ3R5JjjJEAAA
 
 | 插槽 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
+| actionsRender | 自定义工具栏渲染 | (originalNode: any, info: ToolbarRenderInfoType) =&gt; any | 1.8.6 |
+| cover | 自定义预览遮罩 | () =&gt; any | - |
+| imageRender | 自定义预览内容 | (originalNode: any, info: &#123; transform: [TransformType](#transformtype), image: [ImgInfo](#imginfo) &#125;) =&gt; any | - |
 | placeholder | 加载占位，为 `true` 时使用默认占位 | () =&gt; any | - |
 
 ### PreviewType

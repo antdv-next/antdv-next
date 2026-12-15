@@ -60,6 +60,9 @@ Common props ref：[Common props](/docs/vue/common-props)
 
 | Slot | Description | Type | Version |
 | --- | --- | --- | --- |
+| actionsRender | Custom toolbar render | (originalNode: any, info: ToolbarRenderInfoType) =&gt; any | 1.8.6 |
+| cover | Custom preview mask | () =&gt; any | - |
+| imageRender | Custom preview content | (originalNode: any, info: &#123; transform: [TransformType](#transformtype), image: [ImgInfo](#imginfo) &#125;) =&gt; any | - |
 | placeholder | Loading placeholder; if true, uses default placeholder | () =&gt; any | - |
 
 Other Property ref [&lt;img>](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/img#Attributes)
