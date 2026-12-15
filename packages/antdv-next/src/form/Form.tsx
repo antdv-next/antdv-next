@@ -205,7 +205,8 @@ const InternalForm = defineComponent<
       tooltip: contextTooltip,
       labelAlign: contextLabelAlign,
       labelWrap: contextLabelWrap,
-    } = useComponentBaseConfig('form', props, ['scrollToFirstError', 'colon', 'requiredMark', 'tooltip', 'autoComplete', 'autocomplete', 'labelAlign', 'labelWrap'])
+      variant: contextVariant,
+    } = useComponentBaseConfig('form', props, ['scrollToFirstError', 'colon', 'requiredMark', 'tooltip', 'autoComplete', 'autocomplete', 'labelAlign', 'labelWrap', 'variant'])
     const {
       size,
       styles,
@@ -256,6 +257,7 @@ const InternalForm = defineComponent<
       )
     }
     const mergedLabelWrap = computed(() => props.labelWrap ?? contextLabelWrap.value)
+    const mergedVariant = computed(() => variant.value ?? contextVariant.value)
     const mergedAutoComplete = computed(() => props.autoComplete ?? props.autocomplete ?? contextAutoComplete.value ?? contextAutocomplete.value)
     const mergedTooltip = computed(() => {
       return {
@@ -284,6 +286,7 @@ const InternalForm = defineComponent<
         requiredMark: mergedRequiredMark.value,
         labelAlign: mergedLabelAlign.value,
         labelWrap: mergedLabelWrap.value,
+        variant: mergedVariant.value,
       } as FormProps
     })
 
@@ -733,7 +736,7 @@ const InternalForm = defineComponent<
     }
 
     useFormContextProvider(formContextValue)
-    useVariantContextProvider(variant)
+    useVariantContextProvider(mergedVariant)
     useDisabledContextProvider(disabled)
     useSizeProvider(mergedSize)
 
