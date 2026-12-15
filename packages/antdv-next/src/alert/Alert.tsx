@@ -91,6 +91,10 @@ export type AlertSlots = SlotsDefineType<{
   title?: () => any
 }>
 
+export interface AlertRef {
+  nativeElement: HTMLDivElement
+}
+
 export type AlertEmits = EmitsMap<{
   /** Callback when close Alert */
   close: (e: any) => any

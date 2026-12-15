@@ -11,6 +11,7 @@ export type {
   DirectoryTreeEmits,
   ExpandAction as DirectoryTreeExpandAction,
   DirectoryTreeProps,
+  DirectoryTreeRef,
   DirectoryTreeSlots,
 } from './DirectoryTree'
 
@@ -25,6 +26,7 @@ export type {
   TreeConstructor,
   TreeEmits,
   TreeProps,
+  TreeRef,
   TreeSlots,
 } from './Tree'
 

@@ -34,6 +34,11 @@ export interface RateProps extends Omit<
   tooltips?: (TooltipProps | string)[]
 }
 
+export interface RateRef {
+  focus: () => void
+  blur: () => void
+}
+
 export type RateEmits = EmitsMap<{
   'update:value': (value: number) => void
   'change': (value: number) => void
@@ -85,14 +90,15 @@ const Rate = defineComponent<
 
     const disabled = useDisabledContext()
     const mergedSize = useSize(ctx => props.size ?? ctx)
-    expose({
+    const exposed: RateRef = {
       focus: () => {
         rateRef.value?.focus?.()
       },
       blur: () => {
         rateRef.value?.blur?.()
       },
-    })
+    }
+    expose(exposed)
     return () => {
       const rawProps = toRaw(props)
       const {

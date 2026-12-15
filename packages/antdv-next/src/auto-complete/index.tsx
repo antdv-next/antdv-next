@@ -9,6 +9,7 @@ import type {
   SelectPopupSemanticClassNames,
   SelectPopupSemanticStyles,
   SelectProps,
+  SelectRef,
   SelectSlots,
 } from '../select'
 import { Option } from '@v-c/select'
@@ -161,6 +162,8 @@ export interface AutoCompleteEmitsProps {
   onSearch?: AutoCompleteEmits['search']
 }
 
+export type AutoCompleteRef = SelectRef
+
 export interface AutoCompleteSlots {
   default?: () => any
   suffix?: SelectSlots['suffix']
@@ -207,11 +210,12 @@ const InternalAutoComplete = defineComponent<
     const instance = getCurrentInstance()
 
     const selectRef = shallowRef<BaseSelectRef>()
-    expose({
-      focus: () => selectRef.value?.focus(),
+    const exposed: AutoCompleteRef = {
+      focus: options => selectRef.value?.focus(options),
       blur: () => selectRef.value?.blur(),
-      scrollTo: (arg: any) => selectRef.value?.scrollTo(arg),
-    })
+      scrollTo: arg => selectRef.value?.scrollTo(arg),
+    }
+    expose(exposed)
 
     const mergedOnOpenChange = (open: boolean) => {
       if (instance?.vnode.props?.onOpenChange) {

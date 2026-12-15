@@ -13,7 +13,7 @@ import {
 import Table from './Table.tsx'
 
 export type { ColumnsType, ColumnType, ExpandType, FilterDropdownProps, FilterValue, SorterResult, SortOrder, TableLocale, TablePaginationConfig, TableRowSelection } from './interface.ts'
-export type { TableClassNamesType, TableEmits, TableExpose, TableProps, TableSlots, TableStylesType } from './InternalTable.tsx'
+export type { TableClassNamesType, TableEmits, TableExpose, TableProps, TableRef, TableSlots, TableStylesType } from './InternalTable.tsx'
 export type { ForwardTableType as TableConstructor }
 export type { DataIndex, Reference }
 

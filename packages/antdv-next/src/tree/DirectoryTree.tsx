@@ -1,7 +1,7 @@
 import type { BasicDataNode, DataNode, EventDataNode, Key } from '@v-c/tree'
 import type { EmitFn, PublicProps, SlotsType } from 'vue'
 import type { EmitsMap } from '../_util/type.ts'
-import type { AntdTreeNodeAttribute, TreeEmits, TreeProps, TreeSlots } from './Tree.tsx'
+import type { AntdTreeNodeAttribute, TreeEmits, TreeProps, TreeRef, TreeSlots } from './Tree.tsx'
 import { FileOutlined, FolderOpenOutlined, FolderOutlined } from '@antdv-next/icons'
 import { conductExpandParent, convertDataToEntities, convertTreeToData } from '@v-c/tree'
 import { clsx } from '@v-c/util'
@@ -32,7 +32,9 @@ export type DirectoryTreeEmitsProps<T extends BasicDataNode = DataNode> = {
 export type DirectoryTreeEmitsType = DirectoryTreeEmitsProps
 export interface DirectoryTreeSlots<T extends BasicDataNode = DataNode> extends TreeSlots<T> {}
 
-interface DirectoryTreeInstance<T extends BasicDataNode = DataNode> {
+export type DirectoryTreeRef = TreeRef
+
+interface DirectoryTreeInstance<T extends BasicDataNode = DataNode> extends DirectoryTreeRef {
   $props: DirectoryTreeProps<T> & PublicProps
   $emit: EmitFn<DirectoryTreeEmits<T>>
   $slots: DirectoryTreeSlots<T>
@@ -212,13 +214,12 @@ const DirectoryTree = defineComponent<
       emit('select', newSelectedKeys, newEvent)
     }
     const { prefixCls, direction } = useComponentBaseConfig('tree', props)
-    const treeRef = shallowRef()
+    const treeRef = shallowRef<TreeRef>()
 
-    expose({
-      scrollTo(...args: any[]) {
-        return treeRef.value?.scrollTo?.(...args)
-      },
-    })
+    const exposed: DirectoryTreeRef = {
+      scrollTo: scroll => treeRef.value?.scrollTo?.(scroll),
+    }
+    expose(exposed)
     return () => {
       const rawProps = toRaw(props)
       const {

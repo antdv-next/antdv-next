@@ -76,6 +76,12 @@ export interface SwitchProps extends ComponentBaseProps,
   styles?: SwitchStylesType
 }
 
+export interface SwitchRef {
+  nativeElement: HTMLButtonElement
+  focus: () => void
+  blur: () => void
+}
+
 export type SwitchEmits = EmitsMap<{
   'change': SwitchChangeEventHandler
   'click': SwitchClickEventHandler

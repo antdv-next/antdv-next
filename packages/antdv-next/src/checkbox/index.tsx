@@ -4,12 +4,13 @@ import Checkbox from './Checkbox'
 
 import CheckboxGroup from './Group'
 
-export type { CheckboxEmits, CheckboxProps, CheckboxSlots } from './Checkbox'
+export type { CheckboxEmits, CheckboxProps, CheckboxRef, CheckboxSlots } from './Checkbox'
 
 export type {
   CheckboxGroupClassNamesType,
   CheckboxGroupEmits,
   CheckboxGroupProps,
+  CheckboxGroupRef,
   CheckboxGroupSemanticClassNames,
   CheckboxGroupSemanticStyles,
   CheckboxGroupSlots,

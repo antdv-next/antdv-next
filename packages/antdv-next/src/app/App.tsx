@@ -1,6 +1,6 @@
 import type { App as AppVue } from 'vue'
 import type { ComponentBaseProps } from '../config-provider/context'
-import type { AppConfig } from './context'
+import type { AppConfig, useAppProps } from './context'
 import { clsx } from '@v-c/util'
 import { computed, defineComponent, Fragment, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
@@ -15,6 +15,8 @@ import useStyle from './style'
 export interface AppProps extends ComponentBaseProps, AppConfig {
   component?: any
 }
+
+export type AppRef = useAppProps
 
 const App = defineComponent<AppProps>(
   (props, { slots, attrs, expose }) => {
@@ -48,11 +50,12 @@ const App = defineComponent<AppProps>(
 
     // Expose imperative API so consumers can call e.g. ref.value.message.success().
     // Mirrors ant-design 6.4.0 PR #56951.
-    expose({
+    const exposed: AppRef = {
       message: messageApi,
       notification: notificationApi,
       modal: ModalApi,
-    })
+    }
+    expose(exposed)
 
     return () => {
       const rawProps = toRaw(props)

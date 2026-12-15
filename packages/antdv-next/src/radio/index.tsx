@@ -12,10 +12,12 @@ export type {
   RadioGroupClassNamesType,
   RadioGroupEmits,
   RadioGroupOptionType,
+  RadioGroupRef,
   RadioGroupSemanticClassNames,
   RadioGroupSemanticStyles,
   RadioGroupSlots,
   RadioGroupStylesType,
+  RadioRef,
   RadioSlots,
 } from './interface'
 export type RadioGroupProps = InternalRadioGroupProps

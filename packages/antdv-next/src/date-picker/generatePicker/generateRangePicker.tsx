@@ -1,4 +1,5 @@
-import type { PickerMode, PickerRef } from '@v-c/picker'
+import type { PickerMode } from '@v-c/picker'
+import type { RangePickerRef as VcRangePickerRef } from '@v-c/picker/dist/interface'
 import type { GenerateConfig } from '@v-c/picker/generate'
 import type { SlotsType } from 'vue'
 import type { AnyObject, EmitsMap, VueNode } from '../../_util/type'
@@ -31,6 +32,8 @@ import { getRangePlaceholder, useIcons } from '../util'
 import { TIME } from './constant'
 import useComponents from './useComponents'
 import useSuffix from './useSuffix'
+
+export type RangePickerRef = VcRangePickerRef
 
 export type RangePickerEmits<DateType = AnyObject> = EmitsMap<{
   'change': (dates: DateType[] | null, dateStrings: [string, string]) => void
@@ -155,7 +158,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         computed(() => contextStyle?.value ?? null),
       )
 
-      const innerRef = shallowRef<PickerRef>()
+      const innerRef = shallowRef<RangePickerRef>()
       useScopeIdOnElement(() => innerRef.value?.nativeElement)
 
       const [variant, enableVariantCls] = useVariants('rangePicker', customVariant, bordered)
@@ -243,7 +246,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
       }
 
       expose({
-        focus: (options?: FocusOptions) => innerRef.value?.focus?.(options as any),
+        focus: (options?: Parameters<RangePickerRef['focus']>[0]) => innerRef.value?.focus?.(options),
         blur: () => innerRef.value?.blur?.(),
         nativeElement: computed(() => innerRef.value?.nativeElement),
       })

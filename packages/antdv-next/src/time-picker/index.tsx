@@ -11,7 +11,7 @@ import type {
   PickerProps,
   RangePickerProps,
 } from '../date-picker/generatePicker'
-import type { RangePickerSlots } from '../date-picker/generatePicker/generateRangePicker'
+import type { RangePickerRef, RangePickerSlots } from '../date-picker/generatePicker/generateRangePicker'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import genPurePanel from '../_util/PurePanel.tsx'
 import { toPropsRefs } from '../_util/tools'
@@ -117,6 +117,10 @@ export type TimeRangePickerEmits<DateType = Dayjs> = EmitsMap<{
 
 export interface TimeRangePickerSlots extends RangePickerSlots<number> {}
 
+export type TimeRangePickerRef = RangePickerRef
+
+export type TimePickerRef = PickerRef
+
 const RangePicker = defineComponent<
   TimeRangePickerProps,
   TimeRangePickerEmits,
@@ -124,7 +128,7 @@ const RangePicker = defineComponent<
   SlotsType<TimeRangePickerSlots>
 >(
   (props, { slots, emit, expose, attrs }) => {
-    const rangeRef = shallowRef<PickerRef>()
+    const rangeRef = shallowRef<TimeRangePickerRef>()
 
     const onChange = (dates: Dayjs[] | null, dateStrings: [string, string]) => {
       emit('update:value', dates)
@@ -164,7 +168,7 @@ const RangePicker = defineComponent<
     }
 
     expose({
-      focus: (options?: FocusOptions) => rangeRef.value?.focus?.(options as any),
+      focus: (options?: Parameters<TimeRangePickerRef['focus']>[0]) => rangeRef.value?.focus?.(options),
       blur: () => rangeRef.value?.blur?.(),
       nativeElement: computed(() => rangeRef.value?.nativeElement),
     })

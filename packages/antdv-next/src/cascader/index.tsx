@@ -49,6 +49,11 @@ import useStyle from './style'
 
 export type FieldNamesType = FieldNames
 
+export interface CascaderRef {
+  focus: (options?: FocusOptions) => void
+  blur: () => void
+}
+
 export type FilledFieldNamesType = Required<FieldNamesType>
 
 export type CascaderSemanticName = keyof CascaderSemanticClassNames & keyof CascaderSemanticStyles
@@ -422,11 +427,12 @@ const InternalCascader = defineComponent<
       emit('popupVisibleChange', open)
     }
 
-    const cascaderRef = shallowRef()
-    expose({
-      focus: () => cascaderRef.value?.focus?.(),
+    const cascaderRef = shallowRef<CascaderRef>()
+    const exposed: CascaderRef = {
+      focus: options => cascaderRef.value?.focus?.(options),
       blur: () => cascaderRef.value?.blur?.(),
-    })
+    }
+    expose(exposed)
 
     return () => {
       const rawProps = toRaw(props)

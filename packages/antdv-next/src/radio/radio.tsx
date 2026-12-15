@@ -4,6 +4,7 @@ import type {
   RadioChangeEvent,
   RadioEmits,
   RadioProps,
+  RadioRef,
   RadioSemanticClassNames,
   RadioSemanticStyles,
   RadioSlots,
@@ -62,7 +63,7 @@ const InternalRadio = defineComponent<
       classes: contextClassNames,
       styles: contextStyles,
     } = useComponentBaseConfig('radio', props)
-    const innerRef = shallowRef()
+    const innerRef = shallowRef<RadioRef>()
     const formItemInputContext = useFormItemInputContext()
     if (isDev) {
       const warning = devUseWarning('Radio')

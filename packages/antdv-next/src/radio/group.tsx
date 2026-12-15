@@ -10,7 +10,7 @@ import type {
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, ref, toRaw, toRef, useId, watch } from 'vue'
+import { computed, defineComponent, ref, shallowRef, toRaw, toRef, useId, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useOrientation, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { checkRenderNode } from '../_util/vueNode.ts'
@@ -48,8 +48,12 @@ const RadioGroup = defineComponent<
   string,
   SlotsType<RadioGroupSlots>
 >(
-  (props = defaults, { slots, attrs, emit }) => {
+  (props = defaults, { slots, attrs, emit, expose }) => {
     const { prefixCls, direction } = useComponentBaseConfig('radio', props)
+    const nativeElementRef = shallowRef<HTMLDivElement>()
+    expose({
+      nativeElement: nativeElementRef,
+    })
     const formItemInputContext = useFormItemInputContext()
     const defaultName = computed(() => toNamePathStr(formItemInputContext.value?.name ?? '') || useId())
     const name = computed(() => props?.name ?? defaultName.value)
@@ -200,6 +204,7 @@ const RadioGroup = defineComponent<
       }
       return (
         <div
+          ref={nativeElementRef}
           {...pickAttrs(restAttrs, { aria: true, data: true })}
           class={clsx(classString, {
             [`${prefixCls.value}-group-vertical`]: mergedVertical.value,

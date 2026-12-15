@@ -1,3 +1,4 @@
+import type { BaseSelectRef } from '@v-c/select'
 import type { DataNode, TreeSelectProps as VcTreeSelectProps } from '@v-c/tree-select'
 import type { App, CSSProperties, PublicProps, SlotsType, VNode, VNodeChild } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
@@ -47,6 +48,12 @@ export interface LabeledValue {
 }
 
 export type SelectValue = RawValue | RawValue[] | LabeledValue | LabeledValue[]
+
+export interface TreeSelectRef {
+  focus: () => void
+  blur: () => void
+  scrollTo: BaseSelectRef['scrollTo']
+}
 
 export type TreeSelectSemanticName = keyof TreeSelectSemanticClassNames
   & keyof TreeSelectSemanticStyles
@@ -445,12 +452,13 @@ const InternalTreeSelect = defineComponent<
 
     // ============================ zIndex ============================
     const [zIndex] = useZIndex('SelectLike', computed(() => mergedStyles.value?.popup?.root?.zIndex as number))
-    const treeSelectRef = shallowRef()
-    expose({
+    const treeSelectRef = shallowRef<TreeSelectRef>()
+    const exposed: TreeSelectRef = {
       focus: () => treeSelectRef.value?.focus(),
       blur: () => treeSelectRef.value?.blur(),
-      scrollTo: (arg: any) => treeSelectRef.value?.scrollTo?.(arg),
-    })
+      scrollTo: arg => treeSelectRef.value?.scrollTo?.(arg),
+    }
+    expose(exposed)
     return () => {
       const rawProps = toRaw(props)
       const {
