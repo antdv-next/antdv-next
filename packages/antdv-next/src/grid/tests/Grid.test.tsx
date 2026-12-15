@@ -1,10 +1,28 @@
-import { describe, expect, it } from 'vitest'
+import type { RowProps } from '../row.tsx'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import { Col, Row } from '..'
 import ConfigProvider from '../../config-provider'
 import mountTest from '/@tests/shared/mountTest'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
+
+function mockScreenWidth(width: number) {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => {
+    const minMatch = query.match(/min-width:\s*(\d+)/)
+    const maxMatch = query.match(/max-width:\s*(\d+)/)
+    const matches = minMatch
+      ? Number(minMatch[1]) <= width
+      : Number(maxMatch?.[1]) >= width
+    return {
+      matches,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    } as unknown as MediaQueryList
+  })
+}
 
 describe('grid', () => {
   // ======================== Row ========================
@@ -100,6 +118,52 @@ describe('grid', () => {
         const style = wrapper.find('.ant-row').attributes('style') ?? ''
         expect(style).toContain('margin-left')
         expect(style).toContain('row-gap')
+      })
+
+      describe('unmatched breakpoint', () => {
+        afterEach(() => {
+          vi.restoreAllMocks()
+        })
+
+        it('should not apply gutter when no breakpoint matches', async () => {
+          mockScreenWidth(400)
+          const wrapper = mount(() => (
+            <Row gutter={{ md: 16 }}>
+              <Col span={12}>col</Col>
+            </Row>
+          ))
+          await flushPromises()
+
+          const rowStyle = wrapper.find('.ant-row').attributes('style') ?? ''
+          expect(rowStyle).not.toContain('margin-left')
+          expect(rowStyle).not.toContain('margin-right')
+          const colStyle = wrapper.find('.ant-col').attributes('style') ?? ''
+          expect(colStyle).not.toContain('padding-left')
+          expect(colStyle).not.toContain('padding-right')
+        })
+
+        it('should clear stale gutter when responsive gutter switches to an unmatched breakpoint', async () => {
+          mockScreenWidth(400)
+          const gutter = ref<RowProps['gutter']>({ xs: 8 })
+          const wrapper = mount(() => (
+            <Row gutter={gutter.value}>
+              <Col span={12}>col</Col>
+            </Row>
+          ))
+          await flushPromises()
+          expect(wrapper.find('.ant-row').attributes('style')).toContain('margin-left: -4px')
+          expect(wrapper.find('.ant-col').attributes('style')).toContain('padding-left: 4px')
+
+          gutter.value = { lg: 32 }
+          await nextTick()
+          expect(wrapper.find('.ant-row').attributes('style') ?? '').not.toContain('margin-left')
+          expect(wrapper.find('.ant-col').attributes('style') ?? '').not.toContain('padding-left')
+
+          gutter.value = { xs: 8 }
+          await nextTick()
+          expect(wrapper.find('.ant-row').attributes('style')).toContain('margin-left: -4px')
+          expect(wrapper.find('.ant-col').attributes('style')).toContain('padding-left: 4px')
+        })
       })
     })
 
