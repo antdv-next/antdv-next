@@ -1285,7 +1285,7 @@ exports[`collapse demo > renders collapsible correctly 1`] = `
             tabindex="0"
           >
             <span
-              aria-label="expanded"
+              aria-label="Collapse"
               class="anticon anticon-right ant-collapse-arrow"
               role="img"
             >
@@ -1363,7 +1363,7 @@ exports[`collapse demo > renders collapsible correctly 1`] = `
             tabindex="0"
           >
             <span
-              aria-label="expanded"
+              aria-label="Collapse"
               class="anticon anticon-right ant-collapse-arrow"
               role="img"
             >
