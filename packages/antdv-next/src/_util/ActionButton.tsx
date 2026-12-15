@@ -97,24 +97,31 @@ const ActionButton = defineComponent<
       }
 
       let returnValueOfOnOk: PromiseLike<any>
-      if (props.emitEvent) {
-        returnValueOfOnOk = actionFn(e)
-        if (props.quitOnNullishReturnValue && !isThenable(returnValueOfOnOk)) {
+      try {
+        if (props.emitEvent) {
+          returnValueOfOnOk = actionFn(e)
+          if (props.quitOnNullishReturnValue && !isThenable(returnValueOfOnOk)) {
+            clicked.value = false
+            onInternalClose(e)
+            return
+          }
+        }
+        else if (actionFn.length) {
+          returnValueOfOnOk = actionFn(onInternalClose)
           clicked.value = false
-          onInternalClose(e)
-          return
+        }
+        else {
+          returnValueOfOnOk = actionFn()
+          if (!isThenable(returnValueOfOnOk)) {
+            onInternalClose()
+            return
+          }
         }
       }
-      else if (actionFn.length) {
-        returnValueOfOnOk = actionFn(onInternalClose)
+      catch (error) {
+        // Allow retrying after the callback throws synchronously
         clicked.value = false
-      }
-      else {
-        returnValueOfOnOk = actionFn()
-        if (!isThenable(returnValueOfOnOk)) {
-          onInternalClose()
-          return
-        }
+        throw error
       }
 
       handlePromiseOnOk(returnValueOfOnOk)
