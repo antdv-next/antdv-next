@@ -122,7 +122,6 @@ export interface ImageEmitsProps {
 }
 
 export interface ImageSlots {
-  fallback?: () => any
   placeholder?: () => any
   imageRender?: () => any
   cover?: () => any
@@ -239,7 +238,7 @@ const Image = defineComponent<
       }),
     )
     return () => {
-      const mergedFallback = getSlotPropsFnRun(slots, props, 'fallback') ?? contextFallback.value
+      const mergedFallback = props.fallback ?? contextFallback.value
       const placeholder = getSlotPropsFnRun(slots, props, 'placeholder', false)
       const { className, restAttrs } = getAttrStyleAndClass(attrs)
       const mergedClassName = clsx(className, hashId.value, contextClassName.value)
