@@ -119,6 +119,20 @@ describe('image', () => {
     wrapper.unmount()
   })
 
+  it('should pass actionsRender slot to the preview toolbar', async () => {
+    const actionsRender = vi.fn((_originalNode: any, info: any) => h('div', { class: 'custom-actions' }, Object.keys(info.actions).join(',')))
+    const wrapper = mount(Image, {
+      props: { src, preview: { open: true } },
+      slots: { actionsRender },
+    })
+    await new Promise(resolve => setTimeout(resolve, 100))
+    expect(actionsRender).toHaveBeenCalledTimes(1)
+    expect(actionsRender.mock.calls[0]![1].actions).toBeDefined()
+    expect(document.querySelector('.custom-actions')).not.toBeNull()
+    expect(document.querySelector('.ant-image-preview-actions')).toBeNull()
+    wrapper.unmount()
+  })
+
   it('should support preview config object', () => {
     const wrapper = mount(Image, {
       props: {
