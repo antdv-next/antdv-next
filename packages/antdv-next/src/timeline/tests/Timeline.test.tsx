@@ -51,6 +51,76 @@ describe('timeline', () => {
   })
 
   // ============================ Basic Rendering ============================
+  it.each(['items', 'slot'] as const)('should keep user Steps inside Timeline content independent (%s)', (source) => {
+    const renderSteps = (cls: string) => <Steps class={cls} items={[{ title: 'Step' }]} />
+    const wrapper = mount(() => (
+      <ConfigProvider
+        steps={{
+          class: 'config-provider-steps',
+          style: { color: 'rgb(255, 0, 0)' },
+          classes: { item: 'config-provider-steps-item' },
+          styles: { item: { margin: '7px' } },
+        }}
+      >
+        {source === 'items'
+          ? <Timeline items={[{ content: renderSteps('nested') }]} />
+          : <Timeline><TimelineItem>{renderSteps('nested')}</TimelineItem></Timeline>}
+        {renderSteps('plain')}
+      </ConfigProvider>
+    ))
+
+    const nested = wrapper.get('.nested')
+    const plain = wrapper.get('.plain')
+    expect(nested.element.tagName).toBe('DIV')
+    expect(nested.html().replace('nested', 'plain')).toBe(plain.html())
+    expect(nested.classes()).toContain('config-provider-steps')
+    expect((nested.element as HTMLElement).style.color).toBe('rgb(255, 0, 0)')
+    expect(nested.get('.ant-steps-item').classes()).toContain('config-provider-steps-item')
+
+    // Timeline itself still renders a list and ignores the steps config
+    const timeline = wrapper.get('.ant-timeline')
+    expect(timeline.element.tagName).toBe('OL')
+    expect(timeline.element.firstElementChild!.tagName).toBe('LI')
+    expect(timeline.classes()).not.toContain('config-provider-steps')
+  })
+
+  it('should render a Timeline inside Steps content as a list', () => {
+    const wrapper = mount(() => (
+      <Steps items={[{ title: 'Step', content: <Timeline items={[{ content: 'item' }]} /> }]} />
+    ))
+    const timeline = wrapper.get('.ant-timeline')
+    expect(timeline.element.tagName).toBe('OL')
+    expect(timeline.element.firstElementChild!.tagName).toBe('LI')
+  })
+
+  it('should call function title and content of items', async () => {
+    const text = ref('A')
+    const wrapper = mount(() => (
+      <Timeline
+        items={[
+          { title: () => <b>{`title ${text.value}`}</b>, content: () => `content ${text.value}` },
+          { label: () => 'label', children: () => h('i', 'children') },
+        ]}
+      />
+    ))
+    const getTexts = (cls: string) => wrapper.findAll(cls).map(node => node.text())
+    expect(getTexts('.ant-timeline-item-title')).toEqual(['title A', 'label'])
+    expect(getTexts('.ant-timeline-item-content')).toEqual(['content A', 'children'])
+    expect(wrapper.find('b').exists()).toBe(true)
+    expect(wrapper.find('i').exists()).toBe(true)
+
+    text.value = 'B'
+    await nextTick()
+    expect(getTexts('.ant-timeline-item-title')[0]).toBe('title B')
+    expect(getTexts('.ant-timeline-item-content')[0]).toBe('content B')
+  })
+
+  it('should not reserve the title column when function titles render nothing', () => {
+    const wrapper = mount(() => <Timeline items={[{ title: () => null, content: 'content' }]} />)
+    expect(wrapper.find('.ant-timeline-item-title').exists()).toBe(false)
+    expect(wrapper.get('.ant-timeline').classes()).not.toContain('ant-timeline-layout-alternate')
+  })
+
   it('should render correctly with items', () => {
     const wrapper = mount(() => (
       <Timeline
@@ -791,5 +861,16 @@ describe('timeline', () => {
       />
     ))
     expect(wrapper.element).toMatchSnapshot()
+  })
+
+  it('should not apply `reverse` to the rail of user Steps in the content', () => {
+    const renderSteps = (cls: string) => <Steps class={cls} current={1} items={[{ title: 'A' }, { title: 'B' }, { title: 'C' }]} />
+    const wrapper = mount(() => (
+      <div>
+        <Timeline reverse items={[{ content: renderSteps('nested') }]} />
+        {renderSteps('plain')}
+      </div>
+    ))
+    expect(wrapper.get('.nested').html().replace('nested', 'plain')).toBe(wrapper.get('.plain').html())
   })
 })

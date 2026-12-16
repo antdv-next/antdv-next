@@ -409,7 +409,7 @@ const config = {
 | algorithm | 用于修改 Seed Token 到 Map Token 的算法 | `(token: SeedToken) => MapToken` \| `((token: SeedToken) => MapToken)[]` | `defaultAlgorithm` |    |
 | components | 用于修改各个组件的 Component Token 以及覆盖该组件消费的 Alias Token | `ComponentsConfig` | - |    |
 | cssVar | CSS 变量配置 | [cssVar](#css-var) | - |    |
-| hashed | 将样式添加至 hash className 上 | boolean | true |    |
+| hashed | 将样式添加至 hash className 上 | boolean | false |    |
 | zeroRuntime | 开启零运行时模式，不会在运行时产生样式，需要手动引入 CSS 文件 | boolean | true | -  |
 
 ### ComponentsConfig
@@ -426,6 +426,8 @@ const config = {
 | --- | --- | --- |------------------| --- |
 | prefix | CSS 变量的前缀，默认与 ConfigProvider 上配置的 `prefixCls` 相同 | string | `ant`            |  |
 | key | 当前主题的唯一识别 key，默认用 `useId` 填充 | string | `useId` in Vue 3 |  |
+
+> 自定义 `prefix` 或在运行时修改 `prefix` 时，需要同时设置 `hashed: true`。未开启 hash 时，所有前缀共用同一份组件样式，且样式只引用首个前缀的变量，其他前缀下的组件会丢失样式。
 
 ### SeedToken
 

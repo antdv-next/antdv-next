@@ -188,6 +188,44 @@ describe('steps', () => {
     expect(wrapper.find('.ant-steps-item-subtitle').text()).toBe('Optional')
   })
 
+  it('should call function title, subTitle, content and description of items', async () => {
+    const text = ref('A')
+    const wrapper = mount(() => (
+      <Steps
+        items={[
+          { title: () => h('b', `title ${text.value}`), subTitle: () => 'sub', content: () => `content ${text.value}` },
+          { title: () => null, description: () => 'description' },
+        ]}
+      />
+    ))
+    const getTexts = (cls: string) => wrapper.findAll(cls).map(node => node.text())
+    expect(getTexts('.ant-steps-item-title')).toEqual(['title A'])
+    expect(getTexts('.ant-steps-item-subtitle')).toEqual(['sub'])
+    expect(getTexts('.ant-steps-item-content')).toEqual(['content A', 'description'])
+    expect(wrapper.find('b').exists()).toBe(true)
+
+    text.value = 'B'
+    await nextTick()
+    expect(getTexts('.ant-steps-item-title')).toEqual(['title B'])
+    expect(getTexts('.ant-steps-item-content')).toEqual(['content B', 'description'])
+  })
+
+  it.each(['content', 'description'] as const)('should give the inline tooltip its own nodes for function %s', async (key) => {
+    const text = ref('A')
+    const wrapper = mount(() => (
+      <Steps type="inline" items={[{ title: 'Step', [key]: () => h('b', { class: 'fn-content' }, text.value) }]} />
+    ), { attachTo: document.body })
+
+    await wrapper.get('.ant-steps-item').trigger('pointerenter')
+    await wrapper.get('.ant-steps-item').trigger('mouseenter')
+    await vi.waitFor(() => expect(document.querySelector('.ant-tooltip .fn-content')?.textContent).toBe('A'))
+
+    text.value = 'B'
+    await vi.waitFor(() => expect(document.querySelector('.ant-tooltip .fn-content')?.textContent).toBe('B'))
+    expect(wrapper.get('.ant-steps-item .fn-content').text()).toBe('B')
+    wrapper.unmount()
+  })
+
   it('should render disabled item', () => {
     const onClick = vi.fn()
     const wrapper = mount(Steps, {

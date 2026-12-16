@@ -17,6 +17,7 @@ import useAllowClear, { useAllowClearLabel } from '../_util/hooks/useAllowClear'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
+import { cloneIfVNode } from '../_util/vueNode'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
@@ -423,8 +424,8 @@ const InputNumber = defineComponent<
           styles={mergedStyles.value as any}
           disabled={mergedDisabled.value}
           controls={controlsProp.value}
-          upHandler={upIcon.value}
-          downHandler={downIcon.value}
+          upHandler={cloneIfVNode(upIcon.value)}
+          downHandler={cloneIfVNode(downIcon.value)}
           prefix={prefixNode}
           suffix={mergedSuffix}
           allowClear={mergedAllowClear}

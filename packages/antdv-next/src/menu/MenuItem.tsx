@@ -11,6 +11,7 @@ import { getAttrStyleAndClass, pureAttrs } from '../_util/hooks'
 import { isFunction } from '../_util/is'
 import { omitUndefined } from '../_util/omitUndefined'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import { useSiderCtx } from '../layout/Sider.tsx'
 import Tooltip from '../tooltip'
 import { useMenuContext } from './MenuContext.tsx'
@@ -132,6 +133,8 @@ const MenuItem = defineComponent<
         // When collapsed, use controlled state to prevent flash during transitions
         // ref: https://github.com/ant-design/ant-design/issues/56528
         tooltipProps.open = tooltipConfig?.open ?? tooltipOpen.value
+        // The title is the children of the item by default, so the same nodes are rendered twice
+        tooltipProps.title = cloneIfVNode(tooltipProps.title)
         tooltipProps.onOpenChange = (open) => {
           tooltipOpen.value = open
           tooltipConfig?.onOpenChange?.(open)

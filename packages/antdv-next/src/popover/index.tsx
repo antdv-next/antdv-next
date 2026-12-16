@@ -50,7 +50,7 @@ export interface PopoverProps extends Omit<TooltipProps, 'onOpenChange'>,
 export interface PopoverRef extends TooltipRef {
 
 }
-export type PopoverEmits = EmitsMap<TooltipEmits & {
+export type PopoverEmits = EmitsMap<Omit<TooltipEmits, 'openChange'> & {
   openChange: (open: boolean, e?: MouseEvent | KeyboardEvent) => void
 }>
 export interface PopoverEmitsProps {
@@ -99,6 +99,7 @@ const InternalPopover = defineComponent<
     }
     expose({
       forceAlign,
+      forcePopupAlign: forceAlign,
       nativeElement: computed(() => popoverRef.value?.nativeElement),
       popupElement: computed(() => popoverRef.value?.popupElement),
     })

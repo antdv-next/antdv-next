@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, defineComponent, nextTick, onMounted } from 'vue'
 import Modal from '..'
+import App from '../../app'
 import { mount, waitFakeTimer } from '/@tests/utils'
 
 describe('modal confirm callbacks', () => {
@@ -202,5 +203,76 @@ describe('modal confirm callbacks', () => {
     await waitFakeTimer(20, 20)
     expect(calls).toEqual(['cancel-a', 'afterClose-a'])
     wrapper.unmount()
+  })
+
+  describe.each(['useModal', 'App.useApp'])('%s destroy', (type) => {
+    let wrapper: ReturnType<typeof mount>
+
+    afterEach(() => {
+      wrapper.unmount()
+    })
+
+    async function mountHook() {
+      let modal!: ReturnType<typeof Modal.useModal>[0]
+      const Page = defineComponent(() => {
+        modal = App.useApp().modal
+        return () => null
+      })
+      wrapper = mount(defineComponent(() => {
+        if (type === 'App.useApp') {
+          return () => <App><Page /></App>
+        }
+        const [api, ContextHolder] = Modal.useModal()
+        modal = api
+        return () => <ContextHolder />
+      }), { attachTo: document.body, global: { stubs: { transition: false } } })
+      await waitFakeTimer(1, 5)
+      return modal
+    }
+
+    it.each(Object.keys(closeBy))('does nothing after the modal has closed, %s', async (name) => {
+      const modal = await mountHook()
+      const calls: string[] = []
+      const instance = modal.confirm({ title: 'title', closable: true, ...gen(calls, 'a') })
+      await waitFakeTimer(20, 10)
+
+      closeBy[name]!(instance)
+      await waitFakeTimer(20, 20)
+      instance.destroy()
+      instance.destroy()
+      await waitFakeTimer(20, 20)
+      expect(calls).toEqual(name === 'destroy' ? ['afterClose-a'] : ['cancel-a', 'afterClose-a'])
+      expect(document.querySelector('.ant-modal-root')).toBeNull()
+    })
+
+    it.each(['opened', 'not rendered yet'])('can be called inside afterClose, %s', async (state) => {
+      const modal = await mountHook()
+      let instance!: ReturnType<typeof modal.confirm>
+      const afterClose = vi.fn(() => instance.destroy())
+      instance = modal.confirm({ title: 'title', afterClose })
+      if (state === 'opened') {
+        await waitFakeTimer(20, 10)
+      }
+
+      instance.destroy()
+      await waitFakeTimer(20, 20)
+      expect(() => instance.destroy()).not.toThrow()
+      expect(afterClose).toHaveBeenCalledTimes(1)
+      expect(document.querySelector('.ant-modal-root')).toBeNull()
+    })
+
+    it('does nothing after destroyAll', async () => {
+      const modal = await mountHook()
+      const afterClose = vi.fn()
+      const instance = modal.confirm({ title: 'title', afterClose })
+      await waitFakeTimer(20, 10)
+
+      Modal.destroyAll()
+      await waitFakeTimer(20, 20)
+      expect(document.querySelector('.ant-modal-root')).toBeNull()
+      afterClose.mockClear()
+      instance.destroy()
+      expect(afterClose).not.toHaveBeenCalled()
+    })
   })
 })

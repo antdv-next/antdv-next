@@ -6,14 +6,14 @@ export interface InternalContextProps {
   itemComponent: string
 }
 
-const InternalContext: InjectionKey<Ref<InternalContextProps>> = Symbol('InternalContext')
+const InternalContext: InjectionKey<Ref<InternalContextProps | null>> = Symbol('InternalContext')
 
-export function provideInternalContext(value: Ref<InternalContextProps>) {
+export function provideInternalContext(value: Ref<InternalContextProps | null>) {
   provide(InternalContext, value)
 }
 /**
  * When use this context. Will trade as sub component instead of root Steps component.
  */
 export function useInternalContext() {
-  return inject(InternalContext, ref(null) as any) as Ref<InternalContextProps | null>
+  return inject(InternalContext, ref(null))
 }

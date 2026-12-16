@@ -121,6 +121,42 @@ describe('message', () => {
     wrapper.unmount()
   })
 
+  it('renders functions passed as content and icon', async () => {
+    const { wrapper, getApi } = mountMessage()
+    await nextTick()
+    await nextTick()
+
+    const state = reactive({ count: 1 })
+    getApi().info({
+      key: 'fn',
+      content: () => <b class="fn-content">{state.count}</b>,
+      icon: () => <i class="fn-icon">{state.count}</i>,
+      duration: 0,
+    })
+    getApi().success(() => `shorthand ${state.count}`, 0)
+    await nextTick()
+    await nextTick()
+
+    const titles = document.querySelectorAll('.ant-message-notice-title')
+    expect(titles[0]?.innerHTML).toBe('<b class="fn-content">1</b>')
+    expect(titles[1]?.innerHTML).toBe('shorthand 1')
+    expect(document.querySelector('.ant-message-notice-icon')?.innerHTML).toBe('<i class="fn-icon">1</i>')
+
+    // State read inside the functions stays tracked
+    state.count = 2
+    await nextTick()
+    expect(titles[0]?.textContent).toBe('2')
+    expect(titles[1]?.textContent).toBe('shorthand 2')
+    expect(document.querySelector('.fn-icon')?.textContent).toBe('2')
+
+    getApi().info({ key: 'fn', content: () => <b class="fn-content">updated</b>, duration: 0 })
+    await nextTick()
+    await nextTick()
+    expect(document.querySelector('.fn-content')?.textContent).toBe('updated')
+
+    wrapper.unmount()
+  })
+
   // ========================= Icon =========================
   it('supports custom icon', async () => {
     const { wrapper, getApi } = mountMessage()

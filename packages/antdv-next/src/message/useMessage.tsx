@@ -15,6 +15,7 @@ import { clsx } from '@v-c/util'
 import { computed, defineComponent, shallowRef, unref } from 'vue'
 import { resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
+import { wrapRenderNode } from '../_util/vueNode'
 import { devUseWarning } from '../_util/warning'
 import { useBaseConfig, useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
@@ -203,7 +204,7 @@ export function useInternalMessage(messageConfig?: MaybeRef<HolderProps>) {
       const semanticClassNames = resolveStyleOrClass(configClassNames, { props: contextConfig })
       const semanticStyles = resolveStyleOrClass(styles, { props: contextConfig })
 
-      const iconNode = resolveMessageIcon(prefixCls, icon, type)
+      const iconNode = resolveMessageIcon(prefixCls, wrapRenderNode(icon), type)
       const typeIconCls = type ? `${noticePrefixCls}-icon-${type}` : undefined
       return wrapPromiseFn((resolve) => {
         originOpen({
@@ -213,7 +214,7 @@ export function useInternalMessage(messageConfig?: MaybeRef<HolderProps>) {
           icon: iconNode,
           // v2 semantic: content goes in the title slot, type modifier on the
           // wrapper (not on a content div). Mirrors ant-design 6.4 useMessage.
-          title: content,
+          title: wrapRenderNode(content),
           classNames: {
             ...semanticClassNames,
             wrapper: clsx(type && `${prefixCls}-${type}`, semanticClassNames?.wrapper),

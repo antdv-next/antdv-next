@@ -23,7 +23,7 @@ type ListyEmits = EmitsMap<{
   scroll: (event: Event) => void
 }>
 interface ListySlots {
-  itemRender: (item: any) => any
+  itemRender?: (item: any) => any
 }
 
 const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlots>>((props, { expose, slots, emit }) => {
@@ -63,6 +63,9 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
       listyRef.value?.scrollTo(config)
     },
   })
+  // `@v-c/listy` also passes the index, which a slot compiled for SSR takes for its `push` function
+  const slotItemRender = (item: any) => slots.itemRender?.(item)
+
   return () => {
     const rawProps = toRaw(props)
     const {
@@ -71,7 +74,7 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
       rootClass,
       virtual,
       rowHoverable = true,
-      itemRender = slots.itemRender,
+      itemRender = slots.itemRender ? slotItemRender : undefined,
       class: _class,
       style: _style,
       ...restProps

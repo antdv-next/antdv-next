@@ -409,7 +409,7 @@ const config = {
 | algorithm | Modify the algorithms of theme | `(token: SeedToken) => MapToken` \| `((token: SeedToken) => MapToken)[]` | `defaultAlgorithm` |    |
 | components | Modify Component Token and Alias Token applied to components | `ComponentsConfig` | - |    |
 | cssVar | CSS Variables Configuration | [cssVar](#css-var) | - |    |
-| hashed | Style patch on the hash className | boolean | true |    |
+| hashed | Style patch on the hash className | boolean | false |    |
 | zeroRuntime | Enable zero-runtime mode, which will not generate style at runtime, need to import additional CSS file | boolean | true | -  |
 
 ### ComponentsConfig
@@ -426,6 +426,8 @@ const config = {
 | --- | --- | --- |----------------------| --- |
 | prefix | Prefix of CSS variables, same as `prefixCls` configured on ConfigProvider by default | string | `ant`                |  |
 | key | Unique key for current theme, filled with `useId` by default | string | `useId` in Vue 3 |  |
+
+> Set `hashed: true` together with a custom `prefix`, or when `prefix` changes at runtime. Without the hash, component styles are shared by all prefixes and keep using the variables of the first one, so components under another prefix lose their styles.
 
 ### SeedToken
 

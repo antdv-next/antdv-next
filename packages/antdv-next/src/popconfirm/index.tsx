@@ -51,7 +51,7 @@ export interface PopconfirmProps extends Omit<PopoverProps, 'title' | 'content' 
 
 export interface PopconfirmRef extends TooltipRef {}
 
-export type PopconfirmEmits = EmitsMap<TooltipEmits & {
+export type PopconfirmEmits = EmitsMap<Omit<TooltipEmits, 'openChange'> & {
   openChange: (open: boolean, e?: MouseEvent | KeyboardEvent) => void
   confirm: (e?: MouseEvent) => void
   cancel: (e?: MouseEvent) => void
@@ -169,8 +169,13 @@ const InternalPopconfirm = defineComponent<
     // 被 shouldUpdateComponent 跳过更新而捕获到旧的 record，同时保留返回值用于异步 loading。
     const handleConfirm = useLiveListener<[MouseEvent?]>('confirm')
 
+    const forceAlign = () => {
+      popoverRef.value?.forceAlign?.()
+    }
+
     expose({
-      forceAlign: () => popoverRef.value?.forceAlign?.(),
+      forceAlign,
+      forcePopupAlign: forceAlign,
       nativeElement: computed(() => popoverRef.value?.nativeElement),
       popupElement: computed(() => popoverRef.value?.popupElement),
     })

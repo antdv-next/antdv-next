@@ -1,5 +1,5 @@
 import { LeftOutlined, LoadingOutlined, RightOutlined } from '@antdv-next/icons'
-import { cloneIfVNode } from '../../_util/vueNode'
+import { reusableNode } from '../../_util/vueNode'
 
 const defaultLoadingIcon = <LoadingOutlined spin />
 const defaultExpandIcon = <RightOutlined />
@@ -21,7 +21,7 @@ export default function useIcons({
   isRtl,
 }: UseIconsOptions) {
   return {
-    expandIcon: cloneIfVNode(expandIcon ?? contextExpandIcon ?? (isRtl ? defaultRtlExpandIcon : defaultExpandIcon)),
-    loadingIcon: cloneIfVNode(loadingIcon ?? contextLoadingIcon ?? defaultLoadingIcon),
+    expandIcon: reusableNode(expandIcon ?? contextExpandIcon ?? (isRtl ? defaultRtlExpandIcon : defaultExpandIcon)),
+    loadingIcon: reusableNode(loadingIcon ?? contextLoadingIcon ?? defaultLoadingIcon),
   }
 }

@@ -14,6 +14,7 @@ import { omit } from 'es-toolkit'
 import { computed, defineComponent, isVNode, ref, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import { normalizeStyle } from '../_util/styleUtils'
+import { cloneIfVNode } from '../_util/vueNode'
 import Checkbox from '../checkbox'
 import Dropdown from '../dropdown'
 import { OmitProps } from './interface'
@@ -211,7 +212,7 @@ const TransferSection = defineComponent<
         ? <div class={`${listPrefixCls.value}-body-customize-wrapper`}>{bodyContent}</div>
         : (filteredItems.value.filterItems.length
             ? bodyContent
-            : <div class={`${listPrefixCls.value}-body-not-found`}>{notFoundContentEle.value}</div>)
+            : <div class={`${listPrefixCls.value}-body-not-found`}>{cloneIfVNode(notFoundContentEle.value)}</div>)
 
       return (
         <div

@@ -12,6 +12,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import fallbackProp from '../_util/fallbackProp'
 import { isFunction, isRenderable } from '../_util/is'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
+import { reusableNode } from '../_util/vueNode.ts'
 import { devUseWarning, isDev } from '../_util/warning'
 
 type RenderNode = VueNode
@@ -146,7 +147,8 @@ export default function useIcons({
     // TODO: remove as when all the deps bumped
     clearIcon: mergedClearIcon as VueNode,
     suffix: mergedSuffix,
-    itemIcon: mergedItemIcon,
-    removeIcon: mergedRemoveIcon,
+    // Rendered for every selected option / tag
+    itemIcon: reusableNode(mergedItemIcon),
+    removeIcon: reusableNode(mergedRemoveIcon),
   }
 }

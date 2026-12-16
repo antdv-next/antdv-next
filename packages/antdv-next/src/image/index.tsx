@@ -14,7 +14,7 @@ import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import useMergedPreviewConfig from './hooks/useMergedPreviewConfig'
 import usePreviewConfig from './hooks/usePreviewConfig'
-import PreviewGroup, { icons } from './PreviewGroup'
+import PreviewGroup, { getPreviewIcons } from './PreviewGroup'
 
 import useStyle from './style'
 
@@ -183,7 +183,7 @@ const Image = defineComponent<
       prefixCls,
       mergedRootClassName,
       getContextPopupContainer,
-      computed(() => icons),
+      computed(() => getPreviewIcons()),
 
       ref(true),
     )

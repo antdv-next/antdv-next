@@ -1,7 +1,8 @@
 import type { Locale } from '../../locale'
 import type { EllipsisConfig } from '../interface'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref } from 'vue'
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import ConfigProvider from '../../config-provider'
 import zhCN from '../../locale/zh_CN'
 import Base from '../Base'
@@ -247,6 +248,28 @@ describe('typography.Ellipsis', () => {
     await waitFakeTimer()
     expect(wrapper.find('p').text()).toEqual(fullStr)
     expect(onEllipsis).toHaveBeenCalledWith(false)
+  })
+
+  it('keeps components of the text in a hydrated app', async () => {
+    const Tag = defineComponent(() => () => h('b', 'Tag'))
+    const App = defineComponent(() => () => (
+      <Base ellipsis component="p" editable>
+        Short
+        <Tag />
+      </Base>
+    ))
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    container.innerHTML = await renderToString(createSSRApp(App))
+    const app = createSSRApp(App)
+    app.mount(container)
+
+    triggerResize(container.querySelector('.ant-typography')!)
+    await waitFakeTimer()
+
+    expect(container.querySelector('p')!.textContent).toBe('ShortTag')
+    expect(container.querySelectorAll('.ant-typography-edit svg')).toHaveLength(1)
+    app.unmount()
   })
 
   it('support css multiple lines', async () => {

@@ -19,7 +19,7 @@ import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import initCollapseMotion from '../_util/motion.ts'
 import { toPropsRefs } from '../_util/tools.ts'
 import { resolveSlotsNode } from '../_util/vnode'
-import { checkRenderNode, cloneElement } from '../_util/vueNode.ts'
+import { checkRenderNode, cloneElement, getVNode } from '../_util/vueNode.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useSize } from '../config-provider/hooks/useSize.ts'
 import useLocale from '../locale/useLocale'
@@ -217,12 +217,17 @@ const Collapse = defineComponent<
       const contentRender = slots?.contentRender ?? rawProps?.contentRender
       const items = sourceItems.value.map((item, index) => {
         const { classes: itemClasses, content: itemContent, ...restItem } = item
-        const label = checkRenderNode(labelRender ? labelRender?.({ item, index }) : item.label)
-        const children = checkRenderNode(contentRender ? contentRender?.({ item, index }) : itemContent)
+        // VcCollapse renders label, children and extra as they are, so run render functions first
+        const { label: itemLabel, children: itemChildren, extra: itemExtra } = restItem as { label?: VueNode, children?: VueNode, extra?: VueNode }
         const _item: ItemType = {
           ...restItem,
+          label: getVNode(itemLabel) as ItemType['label'],
+          children: getVNode(itemChildren) as ItemType['children'],
+          extra: getVNode(itemExtra) as ItemType['extra'],
           classNames: itemClasses,
         }
+        const label = checkRenderNode(labelRender ? labelRender?.({ item, index }) : _item.label)
+        const children = checkRenderNode(contentRender ? contentRender?.({ item, index }) : getVNode(itemContent as VueNode))
         if (label) {
           _item.label = label
         }

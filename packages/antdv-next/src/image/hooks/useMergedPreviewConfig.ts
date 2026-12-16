@@ -6,6 +6,7 @@ import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { computed } from 'vue'
 import { useMergedMask, useZIndex } from '../../_util/hooks'
+import { reusableNode } from '../../_util/vueNode'
 
 function useMergedPreviewConfig<T extends PreviewConfig | GroupPreviewConfig>(
   previewConfig: Ref<T>,
@@ -43,7 +44,7 @@ function useMergedPreviewConfig<T extends PreviewConfig | GroupPreviewConfig>(
       icons: icons.value,
       getContainer: getContainer ?? getContextPopupContainer,
       zIndex: zIndex.value,
-      closeIcon: closeIcon ?? contextCloseIcon,
+      closeIcon: reusableNode(closeIcon ?? contextCloseIcon),
       rootClassName: clsx(mergedRootClassName.value, previewRootClassName),
       mask: mergedPreviewMask.value,
       maskClosable: mergedMaskClosable.value,

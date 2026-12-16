@@ -6,6 +6,7 @@ import { clsx } from '@v-c/util'
 import { computed, defineComponent, toRaw } from 'vue'
 import ActionButton from '../_util/ActionButton'
 import { isRenderable } from '../_util/is.ts'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import Button from '../button'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context'
 import defaultLocale from '../locale/en_US'
@@ -90,18 +91,18 @@ export const Overlay = defineComponent<OverlayProps>(
                 class={clsx(`${prefixCls}-message-icon`, classes?.icon)}
                 style={styles?.icon}
               >
-                {icon}
+                {cloneIfVNode(icon)}
               </span>
             )}
             <div class={`${prefixCls}-message-text`}>
               {isRenderable(title) && (
                 <div class={clsx(`${prefixCls}-title`, classes?.title)} style={styles?.title}>
-                  {title}
+                  {cloneIfVNode(title)}
                 </div>
               )}
               {isRenderable(description) && (
                 <div class={clsx(`${prefixCls}-description`, classes?.content)} style={styles?.content}>
-                  {description}
+                  {cloneIfVNode(description)}
                 </div>
               )}
             </div>
@@ -109,7 +110,7 @@ export const Overlay = defineComponent<OverlayProps>(
           <div class={`${prefixCls}-buttons`}>
             {mergedShowCancel && (
               <Button onClick={onCancel} {...cancelButtonAttrs}>
-                {mergedCancelText}
+                {cloneIfVNode(mergedCancelText)}
               </Button>
             )}
             <ActionButton
@@ -121,7 +122,7 @@ export const Overlay = defineComponent<OverlayProps>(
               emitEvent
               quitOnNullishReturnValue
             >
-              {mergedOkText}
+              {cloneIfVNode(mergedOkText)}
             </ActionButton>
           </div>
         </div>

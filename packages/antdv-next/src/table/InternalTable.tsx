@@ -61,7 +61,7 @@ import useTitleColumns, { getCellColumn } from './hooks/useTitleColumns.ts'
 import useStyle from './style'
 import { TableMeasureRowContextProvider } from './TableMeasureRowContext.ts'
 import { getPaginationSize, normalizePlacement } from './util.ts'
-import { convertColumnsToColumnProps, isSameColumns } from './utils.ts'
+import { convertColumnsToColumnProps, isInternalColumn, isSameColumns, snapshotColumns } from './utils.ts'
 
 const EMPTY_LIST: AnyObject[] = []
 
@@ -368,14 +368,16 @@ const InternalTable = defineComponent<
     // Columns from a previous run of the slot. They are used again while they are equal, so
     // a parent that only re-renders does not rebuild every column.
     let slotColumns: any[] | undefined
+    let slotColumnsSnapshot: any[] = []
     const rawColumns = computed(() => {
       if (props.columns) {
         return props.columns
       }
       const children = trackedSlots.default?.() ?? []
       const columns = convertColumnsToColumnProps(children)
-      if (!slotColumns || !isSameColumns(slotColumns, columns)) {
+      if (!slotColumns || !isSameColumns(slotColumnsSnapshot, columns)) {
         slotColumns = columns
+        slotColumnsSnapshot = snapshotColumns(columns)
       }
       return slotColumns
     })
@@ -698,6 +700,10 @@ const InternalTable = defineComponent<
     })
 
     const renderHeaderCell = (rawCtx: { column: ColumnType, index: number, text: any }) => {
+      // Its title is the select-all checkbox or the expand-all icon
+      if (isInternalColumn(rawCtx.column)) {
+        return undefined
+      }
       void slotSources.headerCell.value
       const ctx = {
         column: getCellColumn(rawCtx.column),
@@ -717,6 +723,10 @@ const InternalTable = defineComponent<
     }
 
     const renderBodyCell = (rawCtx: { column: ColumnType, index: number, text: any, record: any }) => {
+      // `text` of an internal column is the checkbox or the expand icon, which has to stay
+      if (isInternalColumn(rawCtx.column)) {
+        return undefined
+      }
       void slotSources.bodyCell.value
       const ctx = {
         column: getCellColumn(rawCtx.column),

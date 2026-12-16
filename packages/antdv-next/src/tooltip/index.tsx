@@ -16,6 +16,7 @@ import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import getPlacements from '../_util/placements.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import { ZIndexProvider } from '../_util/zindexContext.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
@@ -193,6 +194,7 @@ const InternalTooltip = defineComponent<
 
     expose({
       forceAlign,
+      forcePopupAlign: forceAlign,
       nativeElement: computed(() => tooltipRef.value?.nativeElement),
       popupElement: computed(() => tooltipRef.value?.popupElement),
     })
@@ -282,8 +284,9 @@ const InternalTooltip = defineComponent<
       const overlay = getSlotPropsFnRun(slots, props, 'overlay')
       noTitle = !title && !overlay && title !== 0 // overlay for old version compatibility
       const memoOverlay = title === 0 ? title : (overlay || title || '')
+      // With `destroyOnHidden` the same title is rendered again on every opening
       const memoOverlayWrapper = (
-        <ContextIsolator space form>{memoOverlay}</ContextIsolator>
+        <ContextIsolator space form>{cloneIfVNode(memoOverlay)}</ContextIsolator>
       )
       const children = filterEmpty(slots.default?.())
       const child = children.length === 1 && isVNode(children[0]) && typeof children[0].type !== 'symbol' ? children[0] : <span>{children}</span>

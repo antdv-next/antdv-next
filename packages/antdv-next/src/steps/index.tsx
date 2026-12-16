@@ -5,11 +5,13 @@ import type { EmitsMap, VueNode } from '../_util/type'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { CheckOutlined, CloseOutlined } from '@antdv-next/icons'
 import VcSteps from '@v-c/steps'
+import { useUnstableProvider } from '@v-c/steps/dist/UnstableContext.js'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, getCurrentInstance, toRaw, toRef } from 'vue'
+import { computed, defineComponent, getCurrentInstance, ref, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
+import { cloneIfVNode, getVNode } from '../_util/vueNode'
 import { devUseWarning, isDev } from '../_util/warning'
 import Wave from '../_util/wave'
 import { TARGET_CLS } from '../_util/wave/interface'
@@ -19,7 +21,7 @@ import useVariant from '../form/hooks/useVariant'
 import useBreakpoint from '../grid/hooks/useBreakpoint'
 import { genCssVar } from '../theme/util/genStyleUtils'
 import Tooltip from '../tooltip'
-import { useInternalContext } from './context'
+import { provideInternalContext, useInternalContext } from './context'
 import PanelArrow from './PanelArrow'
 import ProgressIcon from './ProgressIcon'
 import useStyle from './style'
@@ -159,6 +161,21 @@ export interface StepsSlots {
   iconRender?: IconRenderType
 }
 
+const itemNodeKeys = ['title', 'subTitle', 'description', 'content'] as const
+
+/** @v-c/steps renders these fields as they are, so run render functions first. */
+function resolveItemNodes(item: StepItem): StepItem {
+  const fnKeys = itemNodeKeys.filter(key => typeof item[key] === 'function')
+  if (!fnKeys.length) {
+    return item
+  }
+  const resolved: Record<string, any> = { ...item }
+  fnKeys.forEach((key) => {
+    resolved[key] = getVNode(item[key])
+  })
+  return resolved
+}
+
 const defaults = {
   responsive: true,
   offset: 0,
@@ -174,6 +191,11 @@ const Steps = defineComponent<
   (props = defaults, { slots, attrs, emit }) => {
     const instance = getCurrentInstance()
     const internalContent = useInternalContext()
+    // Only the Steps rendered by Timeline is internal, not the ones inside its content
+    provideInternalContext(ref(null))
+    if (!internalContent.value) {
+      useUnstableProvider({})
+    }
     const {
       direction: rtlDirection,
       class: stepsContextClassName,
@@ -351,7 +373,8 @@ const Steps = defineComponent<
 
         let iconContent: any
         if (isDot.value || isRenderable(icon)) {
-          iconContent = icon
+          // The same item may move to another position
+          iconContent = cloneIfVNode(icon)
         }
         else {
           switch (status) {
@@ -417,13 +440,17 @@ const Steps = defineComponent<
       )
       const itemRender: VcStepsProps['itemRender'] = (itemNode, itemInfo) => {
         let content = itemNode
-        const itemContent = getSlotPropsFnRun({}, itemInfo.item, 'content')
-        if (isInline.value && itemContent) {
-          content = (
-            <Tooltip destroyOnHidden title={itemContent}>
-              {itemNode}
-            </Tooltip>
-          )
+        if (isInline.value) {
+          // Read the source item, so a render function gives the tooltip its own nodes
+          const { content: sourceContent, description } = displayItems.value[itemInfo.index]!
+          const itemContent = getSlotPropsFnRun({}, { content: sourceContent ?? description }, 'content')
+          if (itemContent) {
+            content = (
+              <Tooltip destroyOnHidden title={itemContent}>
+                {itemNode}
+              </Tooltip>
+            )
+          }
         }
 
         return (
@@ -489,7 +516,7 @@ const Steps = defineComponent<
           // Data
           initial={0}
           current={mappedDisplayCurrent.value}
-          items={displayItems.value as any}
+          items={displayItems.value.map(resolveItemNodes) as any}
           onChange={hasChangeListener
             ? (displayCurrent) => {
                 const target = displaySteps.value[displayCurrent]

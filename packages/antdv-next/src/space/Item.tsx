@@ -2,6 +2,7 @@ import type { CSSProperties, SlotsType } from 'vue'
 import type { EmptyEmit } from '../_util/type.ts'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { defineComponent, toRaw } from 'vue'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import { useSpaceContext } from './context.ts'
 
 export interface ItemProps {
@@ -43,7 +44,8 @@ const Item = defineComponent<ItemProps, EmptyEmit, string, SlotsType<ItemSlots>>
               class={[`${prefix}-item-separator`, classes.separator]}
               style={styles.separator}
             >
-              {separator}
+              {/* Passed as a prop it is the same vnode for every item */}
+              {cloneIfVNode(separator)}
             </span>
           )}
         </>

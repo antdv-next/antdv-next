@@ -9,6 +9,7 @@ import {
 } from '@antdv-next/icons'
 import { createVNode, defineComponent, isVNode, toRaw } from 'vue'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
+import { cloneIfVNode } from '../../_util/vueNode.ts'
 
 interface SwitcherIconProps {
   prefixCls: string
@@ -27,7 +28,7 @@ const SwitcherIconCom = defineComponent<SwitcherIconProps>(
       const { isLeaf, expanded, loading } = treeNodeProps
       if (loading) {
         if (isVNode(switcherLoadingIcon)) {
-          return switcherLoadingIcon
+          return cloneIfVNode(switcherLoadingIcon)
         }
         return <LoadingOutlined class={`${prefixCls}-switcher-loading-icon`} />
       }

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { createSSRApp, defineComponent, h, nextTick, ref, withCtx } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import Listy from '..'
 import ConfigProvider from '../../config-provider'
 import rtlTest from '/@tests/shared/rtlTest'
@@ -107,6 +108,36 @@ describe('Listy', () => {
       expect(child.classList.contains('custom-content')).toBe(true)
       expect(child.parentElement).toBe(item.element)
     })
+  })
+
+  it.each([false, true])('renders an itemRender slot compiled for SSR, virtual: %s', async (virtual) => {
+    // What `@vue/compiler-ssr` emits for `<template #itemRender="item"><b>{{ item.title }}</b></template>`
+    const App = defineComponent(() => () => h(Listy, { items: items.slice(0, 3), rowKey: 'id', height: 200, virtual }, {
+      itemRender: withCtx((item: DataItem, push?: (html: string) => void) => {
+        if (push) {
+          push(`<b>${item.title}</b>`)
+        }
+        else {
+          return [h('b', item.title)]
+        }
+      }),
+    }))
+    const html = await renderToString(createSSRApp(App))
+    expect(html.match(/<b>.*?<\/b>/g)).toEqual(['<b>Item 0</b>', '<b>Item 1</b>', '<b>Item 2</b>'])
+  })
+
+  it('updates when the itemRender slot changes', async () => {
+    const prefix = ref('a')
+    const wrapper = mount(() => {
+      const text = prefix.value
+      return h(Listy, { items: items.slice(0, 2), rowKey: 'id' }, { itemRender: (item: DataItem) => `${text} ${item.id}` })
+    })
+    const getText = () => wrapper.findAll('.ant-listy-item').map(node => node.text())
+    expect(getText()).toEqual(['a 0', 'a 1'])
+
+    prefix.value = 'b'
+    await nextTick()
+    expect(getText()).toEqual(['b 0', 'b 1'])
   })
 
   it('emits scroll exactly once', () => {
