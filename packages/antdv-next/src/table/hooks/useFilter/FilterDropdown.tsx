@@ -9,7 +9,6 @@ import type {
   FilterDropdownProps as ColumnFilterDropdownProps,
   ColumnFilterItem,
   ColumnType,
-  FilterKey,
   FilterSearchType,
   FilterValue,
   GetPopupContainer,
@@ -49,6 +48,31 @@ export function flattenKeys(filters?: ColumnFilterItem[]) {
   return keys
 }
 
+type FilterItemValue = ColumnFilterItem['value']
+
+export function getFilterOptions(filters?: ColumnFilterItem[]) {
+  const values = flattenKeys(filters)
+  const byKey = new Map<string, FilterItemValue>()
+  values.forEach((value) => {
+    byKey.set(String(value), value)
+  })
+
+  // Menu and Tree use string keys. Only disambiguate columns where string conversion loses type.
+  if (byKey.size === values.length) {
+    return { values, getKey: String as (value: FilterItemValue) => string, byKey }
+  }
+
+  const typedKey = (value: FilterItemValue) => `${typeof value}:${value}`
+  const typedValues = new Map(values.map(value => [typedKey(value), value]))
+  const getKey = (value: FilterItemValue) => {
+    const key = typedKey(value)
+    // Keep supporting string keys for options without an exact string match.
+    return typedValues.has(key) ? key : typedKey(byKey.get(String(value)) ?? value)
+  }
+
+  return { values, getKey, byKey: typedValues }
+}
+
 function hasSubMenu(filters: ColumnFilterItem[]) {
   return filters.some(({ children }) => children)
 }
@@ -63,7 +87,8 @@ function searchValueMatched(normalizedSearchValue: string, text: any) {
 interface RenderFilterItemsOptions {
   filters: ColumnFilterItem[]
   prefixCls: string
-  filteredKeys: Key[]
+  filteredKeys: ReadonlySet<string>
+  getKey: (value: FilterItemValue) => string
   filterMultiple: boolean
   searchValue: string
   normalizedSearchValue: string
@@ -75,6 +100,7 @@ function renderFilterItems(options: RenderFilterItemsOptions): Required<MenuProp
     filters,
     prefixCls,
     filteredKeys,
+    getKey,
     filterMultiple,
     searchValue,
     normalizedSearchValue,
@@ -82,7 +108,7 @@ function renderFilterItems(options: RenderFilterItemsOptions): Required<MenuProp
   } = options
 
   return filters.map((filter, index) => {
-    const key = String(filter.value)
+    const key = getKey(filter.value)
 
     if (filter.children) {
       return {
@@ -90,19 +116,14 @@ function renderFilterItems(options: RenderFilterItemsOptions): Required<MenuProp
         label: filter.text,
         popupClassName: `${prefixCls}-dropdown-submenu`,
         children: renderFilterItems({
+          ...options,
           filters: filter.children,
-          prefixCls,
-          filteredKeys,
-          filterMultiple,
-          searchValue,
-          normalizedSearchValue,
-          filterSearch,
         }),
       }
     }
 
     const Component = filterMultiple ? Checkbox : Radio
-    const checked = filteredKeys.includes(key)
+    const checked = filteredKeys.has(key)
     const item = {
       key: filter.value !== undefined ? key : index,
       label: (
@@ -150,10 +171,6 @@ type FilterTreeDataNode = FieldDataNode
 interface FilterResetProps {
   confirm?: boolean
   closeDropdown?: boolean
-}
-
-function wrapStringListType(keys?: FilterKey) {
-  return (keys as string[]) || []
 }
 
 function useSyncState<T>(defaultValue: T) {
@@ -217,12 +234,19 @@ const FilterDropdown = defineComponent<
     })
 
     const propFilteredKeys = computed(() => props.filterState?.filteredKeys)
-    const [filteredKeysSync, setFilteredKeysSync] = useSyncState(
-      wrapStringListType(propFilteredKeys.value),
+    const [filteredKeysSync, setFilteredKeysSync] = useSyncState<FilterValue>(
+      propFilteredKeys.value ?? [],
     )
+    const filterOptions = computed(() => getFilterOptions(column.value?.filters))
 
-    const onSelectKeys = ({ selectedKeys }: { selectedKeys: string[] }) => {
-      setFilteredKeysSync(selectedKeys)
+    const onSelectKeys = ({ selectedKeys }: { selectedKeys: Key[] }) => {
+      const { getKey, byKey } = filterOptions.value
+      // Selected values can outlive their options while filters are loading.
+      const previous = new Map(filteredKeysSync.value.map(value => [getKey(value), value]))
+      setFilteredKeysSync(selectedKeys.map((key) => {
+        const stringKey = String(key)
+        return previous.get(stringKey) ?? byKey.get(stringKey) ?? key
+      }))
     }
 
     const onCheck = (
@@ -231,10 +255,10 @@ const FilterDropdown = defineComponent<
     ) => {
       const { node, checked } = info as { node: EventDataNode<FilterTreeDataNode>, checked: boolean }
       if (!props.filterMultiple) {
-        onSelectKeys({ selectedKeys: checked ? [node.key as string] : [] })
+        onSelectKeys({ selectedKeys: checked ? [node.key as Key] : [] })
       }
       else {
-        onSelectKeys({ selectedKeys: keys as string[] })
+        onSelectKeys({ selectedKeys: keys as Key[] })
       }
     }
 
@@ -242,7 +266,7 @@ const FilterDropdown = defineComponent<
       if (!nextVisible) {
         return
       }
-      onSelectKeys({ selectedKeys: wrapStringListType(nextKeys as FilterKey) })
+      setFilteredKeysSync(nextKeys ?? [])
     })
 
     const openKeys = shallowRef<string[]>([])
@@ -265,7 +289,7 @@ const FilterDropdown = defineComponent<
       }
     })
 
-    const internalTriggerFilter = (keys?: string[]) => {
+    const internalTriggerFilter = (keys?: FilterValue) => {
       const filterState = props.filterState
       const mergedKeys = keys?.length ? keys : null
       if (mergedKeys === null && (!filterState || !filterState.filteredKeys)) {
@@ -279,7 +303,7 @@ const FilterDropdown = defineComponent<
       props.triggerFilter({
         column: column.value,
         key: props.columnKey,
-        filteredKeys: mergedKeys as FilterKey,
+        filteredKeys: mergedKeys,
       })
     }
 
@@ -301,7 +325,7 @@ const FilterDropdown = defineComponent<
       searchValue.value = ''
 
       if (column.value.filterResetToDefaultFilteredValue) {
-        setFilteredKeysSync((column.value.defaultFilteredValue || []).map(key => String(key)))
+        setFilteredKeysSync(column.value.defaultFilteredValue ?? [])
       }
       else {
         setFilteredKeysSync([])
@@ -322,7 +346,7 @@ const FilterDropdown = defineComponent<
     const onDropdownOpenChange: DropdownEmits['openChange'] = (nextOpen, info) => {
       if (info?.source === 'trigger') {
         if (nextOpen && propFilteredKeys.value !== undefined) {
-          setFilteredKeysSync(wrapStringListType(propFilteredKeys.value))
+          setFilteredKeysSync(propFilteredKeys.value ?? [])
         }
 
         if (
@@ -344,18 +368,12 @@ const FilterDropdown = defineComponent<
     }))
 
     const onCheckAll = (e: CheckboxChangeEvent) => {
-      if (e.target.checked) {
-        const allFilterKeys = flattenKeys(column.value?.filters).map(key => String(key))
-        setFilteredKeysSync(allFilterKeys)
-      }
-      else {
-        setFilteredKeysSync([])
-      }
+      setFilteredKeysSync(e.target.checked ? filterOptions.value.values : [])
     }
 
     const getTreeData = ({ filters }: { filters?: ColumnFilterItem[] }) =>
       (filters || []).map((filter, index) => {
-        const key = String(filter.value)
+        const key = filterOptions.value.getKey(filter.value)
         const item: FilterTreeDataNode = {
           title: filter.text,
           key: filter.value !== undefined ? key : String(index),
@@ -366,12 +384,16 @@ const FilterDropdown = defineComponent<
         return item
       })
 
-    const getFilterData = (node: FilterTreeDataNode): TreeColumnFilterItem => ({
-      ...node,
-      text: node.title as any,
-      value: node.key,
-      children: node.children?.map(item => getFilterData(item)) || [],
-    })
+    const getFilterData = (node: FilterTreeDataNode): TreeColumnFilterItem => {
+      const key = String(filterOptions.value.byKey.get(String(node.key)) ?? node.key)
+      return {
+        ...node,
+        key,
+        text: node.title as any,
+        value: key,
+        children: node.children?.map(item => getFilterData(item)) || [],
+      }
+    }
 
     const config = useConfig()
     const direction = computed(() => config.value.direction)
@@ -384,7 +406,8 @@ const FilterDropdown = defineComponent<
         filters: props?.column?.filters || [],
         filterSearch: filterSearch.value as FilterSearchType<ColumnFilterItem>,
         prefixCls: props.prefixCls,
-        filteredKeys: filteredKeysSync.value,
+        filteredKeys: new Set(filteredKeysSync.value.map(filterOptions.value.getKey)),
+        getKey: filterOptions.value.getKey,
         filterMultiple: props.filterMultiple,
         searchValue: searchValue.value,
         normalizedSearchValue: normalizedSearchValue.value,
@@ -400,8 +423,8 @@ const FilterDropdown = defineComponent<
         let dropdownContent: any
         const baseDropdownProps = {
           prefixCls: `${dropdownPrefixCls}-custom`,
-          setSelectedKeys: (selectedKeys: any) => onSelectKeys({ selectedKeys: selectedKeys as string[] }),
-          selectedKeys: filteredKeysSync.value,
+          setSelectedKeys: (selectedKeys: any) => setFilteredKeysSync(selectedKeys),
+          selectedKeys: filteredKeysSync.value as Key[],
           confirm: doFilter,
           clearFilters: onReset,
           filters: column.value.filters,
@@ -440,7 +463,8 @@ const FilterDropdown = defineComponent<
           dropdownContent = column.value.filterDropdown
         }
         else {
-          const selectedKeys = filteredKeysSync.value || []
+          const { values: filterValues, getKey } = filterOptions.value
+          const selectedKeys = (filteredKeysSync.value || []).map(getKey)
           const getFilterComponent = () => {
             const empty = renderEmpty?.('Table.filter') ?? (
               <Empty
@@ -472,10 +496,10 @@ const FilterDropdown = defineComponent<
                     {props.filterMultiple
                       ? (
                           <Checkbox
-                            checked={selectedKeys.length === flattenKeys(column.value.filters).length}
+                            checked={selectedKeys.length === filterValues.length}
                             indeterminate={
                               selectedKeys.length > 0
-                              && selectedKeys.length < flattenKeys(column.value.filters).length
+                              && selectedKeys.length < filterValues.length
                             }
                             class={`${props.tablePrefixCls}-filter-dropdown-checkall`}
                             onChange={onCheckAll}
@@ -547,7 +571,7 @@ const FilterDropdown = defineComponent<
           const getResetDisabled = () => {
             if (column.value.filterResetToDefaultFilteredValue) {
               return isEqual(
-                (column.value.defaultFilteredValue || []).map(key => String(key)),
+                (column.value.defaultFilteredValue ?? []).map(getKey),
                 selectedKeys,
                 true,
               )

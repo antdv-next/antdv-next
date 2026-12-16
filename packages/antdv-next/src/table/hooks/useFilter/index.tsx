@@ -6,7 +6,6 @@ import type {
   ColumnsType,
   ColumnTitleProps,
   ColumnType,
-  FilterKey,
   FilterValue,
   GetPopupContainer,
   Key,
@@ -15,12 +14,12 @@ import type {
   TransformColumns,
 } from '../../interface.ts'
 import { getColumnKey, getColumnPos, PLAIN_TITLE, renderColumnTitle } from '../../util.ts'
-import FilterDropdown, { flattenKeys } from './FilterDropdown'
+import FilterDropdown, { flattenKeys, getFilterOptions } from './FilterDropdown'
 
 export interface FilterState<RecordType = AnyObject> {
   column: ColumnType<RecordType>
   key: Key
-  filteredKeys?: FilterKey
+  filteredKeys?: FilterValue | null
   forceFiltered?: boolean
 }
 
@@ -32,28 +31,13 @@ export function collectFilterStates<RecordType extends AnyObject = AnyObject>(co
     const filterDropdownIsDefined = column.filterDropdown !== undefined
 
     if (column.filters || filterDropdownIsDefined || 'onFilter' in column) {
-      if ('filteredValue' in column) {
-        let filteredValues = column.filteredValue
-        if (!filterDropdownIsDefined) {
-          filteredValues = (filteredValues as any)?.map(String) ?? filteredValues
-        }
-        filterStates.push({
-          column,
-          key: getColumnKey(column, columnPos),
-          filteredKeys: filteredValues as FilterKey,
-          forceFiltered: column.filtered,
-        })
-      }
-      else {
-        filterStates.push({
-          column,
-          key: getColumnKey(column, columnPos),
-          filteredKeys: (init && column.defaultFilteredValue
-            ? column.defaultFilteredValue!
-            : undefined) as FilterKey,
-          forceFiltered: column.filtered,
-        })
-      }
+      const defaultValue = init ? (column.defaultFilteredValue ?? undefined) : undefined
+      filterStates.push({
+        column,
+        key: getColumnKey(column, columnPos),
+        filteredKeys: 'filteredValue' in column ? column.filteredValue : defaultValue,
+        forceFiltered: column.filtered,
+      })
     }
 
     if ('children' in column) {
@@ -150,13 +134,12 @@ export function generateFilterInfo<RecordType extends AnyObject = AnyObject>(fil
     const keyAsString = key as SafeKey
     const { filters, filterDropdown } = column
     if (filterDropdown) {
-      currentFilters[keyAsString] = (filteredKeys as FilterValue) || null
+      currentFilters[keyAsString] = filteredKeys || null
     }
     else if (Array.isArray(filteredKeys)) {
-      const keys = flattenKeys(filters)
-      currentFilters[keyAsString] = keys.filter(originKey =>
-        (filteredKeys as string[]).includes(String(originKey)),
-      )
+      const { values, getKey } = getFilterOptions(filters)
+      const selectedKeys = new Set(filteredKeys.map(getKey))
+      currentFilters[keyAsString] = values.filter(value => selectedKeys.has(getKey(value)))
     }
     else {
       currentFilters[keyAsString] = null
@@ -170,22 +153,16 @@ export function getFilterData<RecordType extends AnyObject = AnyObject>(data: Re
   let childrenFiltered = false
   const filterDatas = filterStates.reduce<RecordType[]>((currentData, filterState) => {
     const {
-      column: { onFilter, filters },
+      column: { onFilter, filters, filteredValue, filterDropdown },
       filteredKeys,
     } = filterState
-    if (onFilter && filteredKeys && (filteredKeys as any).length) {
-      const flatKeys = flattenKeys(filters)
-      const keyMap = new Map<string, FilterValue[number]>()
-      flatKeys.forEach((key) => {
-        const stringKey = String(key)
-        if (!keyMap.has(stringKey))
-          keyMap.set(stringKey, key)
-      })
-
-      const realKeys = (filteredKeys as any[]).map((key) => {
-        const stringKey = String(key)
-        return keyMap.get(stringKey) ?? key
-      })
+    if (onFilter && filteredKeys && filteredKeys.length) {
+      const { getKey, byKey } = getFilterOptions(filters)
+      // Unmatched controlled keys in the built-in dropdown historically reach onFilter as strings.
+      const stringifyMissing = filteredValue !== undefined && filterDropdown === undefined
+      const realKeys = filteredKeys.map(
+        key => byKey.get(getKey(key)) ?? (stringifyMissing ? String(key) : key),
+      )
 
       const filteredData = currentData.reduce<RecordType[]>((records, record) => {
         const currentRecord = { ...record } as any
