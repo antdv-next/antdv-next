@@ -80,13 +80,19 @@ export interface OTPSlots {
 
 export type OPTSlots = OTPSlots
 
+export interface OTPRef {
+  focus: VoidFunction
+  blur: VoidFunction
+  nativeElement: HTMLDivElement
+}
+
 const OTP = defineComponent<
   OTPProps,
   OTPEmits,
   string,
   SlotsType<OTPSlots>
 >(
-  (props, { attrs, emit, slots }) => {
+  (props, { attrs, emit, slots, expose }) => {
     if (isDev) {
       const warning = devUseWarning('InputOTP')
       warning(!(typeof props.mask === 'string' && props.mask.length > 1), 'usage', '`mask` prop should be a single character.')
@@ -141,6 +147,19 @@ const OTP = defineComponent<
     const [inputLocale] = useLocale('Input')
 
     const inputRefs = shallowRef<Record<number, InputRef | null>>({})
+    const containerRef = shallowRef<HTMLDivElement>()
+
+    expose({
+      focus: () => {
+        inputRefs.value[0]?.focus?.()
+      },
+      blur: () => {
+        for (let i = 0; i < mergedLength.value; i += 1) {
+          inputRefs.value[i]?.blur?.()
+        }
+      },
+      nativeElement: containerRef,
+    })
 
     const internalFormatter = (txt: string) => (props.formatter ? props.formatter(txt) : txt)
 
@@ -247,6 +266,7 @@ const OTP = defineComponent<
       return (
         <div
           {...restAttrs}
+          ref={containerRef}
           class={clsx(
             className,
             prefixCls.value,
