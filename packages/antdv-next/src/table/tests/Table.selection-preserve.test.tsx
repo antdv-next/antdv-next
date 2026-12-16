@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import Table from '..'
 import { mount } from '/@tests/utils'
 
@@ -238,5 +239,151 @@ describe('table preserved selection records', () => {
       [{ name: 'bamboo' }, { name: 'moon' }],
     )
     wrapper.unmount()
+  })
+
+  describe('unloaded preserved keys', () => {
+    const data = [
+      { key: 0, name: 'Jack' },
+      { key: 1, name: 'Lucy' },
+      { key: 2, name: 'Tom' },
+      { key: 3, name: 'Jerry' },
+    ]
+
+    function getSelections(wrapper: any) {
+      return wrapper
+        .findAll('tbody tr.ant-table-row')
+        .filter((row: any) => (row.find('input').element as HTMLInputElement).checked)
+        .map((row: any) => Number(row.attributes('data-row-key')))
+    }
+
+    afterEach(() => {
+      vi.useRealTimers()
+      document.body.innerHTML = ''
+    })
+
+    it('preserves unloaded keys on invert but drops them on explicit clear', async () => {
+      vi.useFakeTimers()
+      const onChange = vi.fn()
+      const onSelectInvert = vi.fn()
+      const wrapper = mount(Table, {
+        props: {
+          columns,
+          dataSource: [data[1]],
+          rowSelection: {
+            selectedRowKeys: [0],
+            preserveSelectedRowKeys: true,
+            checkStrictly: false,
+            selections: [Table.SELECTION_INVERT, Table.SELECTION_NONE],
+            onSelectInvert,
+            onChange,
+          },
+        },
+        attachTo: document.body,
+      })
+      const select = async (index: number) => {
+        await wrapper.find('.ant-table-selection .ant-dropdown-trigger').trigger('mouseenter')
+        vi.runAllTimers()
+        await nextTick()
+        document.body.querySelectorAll<HTMLElement>('li.ant-dropdown-menu-item')[index]!.click()
+        await nextTick()
+      }
+
+      await select(0)
+      expect(onSelectInvert).toHaveBeenCalledWith([0, 1])
+      expect(onChange).toHaveBeenLastCalledWith([0, 1], [data[1]], { type: 'invert' })
+      await select(1)
+      expect(onChange).toHaveBeenLastCalledWith([], [], { type: 'none' })
+      wrapper.unmount()
+    })
+
+    it.each(['selectedRowKeys', 'defaultSelectedRowKeys'] as const)(
+      'does not add unloaded %s records to the selection tree',
+      async (selectionProp) => {
+        const onChange = vi.fn()
+        const rowSelection = {
+          [selectionProp]: ['unloaded'],
+          preserveSelectedRowKeys: true,
+          checkStrictly: false,
+          onChange,
+        }
+        const wrapper = mount(Table, {
+          props: { columns, dataSource: [], rowSelection },
+        })
+
+        await wrapper.setProps({ dataSource: [{ key: 'loaded' }] })
+        expect((wrapper.get('tbody input').element as HTMLInputElement).checked).toBe(false)
+
+        await wrapper.setProps({ dataSource: [{ key: 'loaded' }, { key: 'unloaded' }] })
+        expect(
+          (wrapper.get('[data-row-key="unloaded"] input').element as HTMLInputElement).checked,
+        ).toBe(true)
+        expect(onChange).not.toHaveBeenCalled()
+        wrapper.unmount()
+      },
+    )
+
+    it('keeps unloaded keys when selecting a row without emitting missing records', async () => {
+      const onChange = vi.fn()
+      const rowSelection = {
+        defaultSelectedRowKeys: [0],
+        preserveSelectedRowKeys: true,
+        checkStrictly: false,
+        onChange,
+      }
+      const wrapper = mount(Table, {
+        props: { columns, dataSource: [], rowSelection },
+      })
+      await wrapper.setProps({ dataSource: [data[1]] })
+      await wrapper.get('tbody input').setValue(true)
+      expect(onChange).toHaveBeenLastCalledWith([0, 1], [data[1]], { type: 'single' })
+
+      await wrapper.setProps({ dataSource: data })
+      expect(getSelections(wrapper)).toEqual([0, 1])
+      await wrapper.get('tbody input').setValue(false)
+      expect(onChange).toHaveBeenLastCalledWith([1], [data[1]], { type: 'single' })
+      wrapper.unmount()
+    })
+
+    it.each(['single', 'all'] as const)(
+      'includes filtered records but skips unloaded records on %s selection',
+      async (type) => {
+        const onChange = vi.fn()
+        const onSelect = vi.fn()
+        const onSelectAll = vi.fn()
+        const wrapper = mount(Table, {
+          props: {
+            columns: [
+              {
+                dataIndex: 'name',
+                defaultFilteredValue: ['Lucy'],
+                onFilter: (value: any, record: any) => record.name === value,
+              },
+            ],
+            dataSource: data,
+            rowSelection: {
+              defaultSelectedRowKeys: [0, 99],
+              preserveSelectedRowKeys: true,
+              checkStrictly: false,
+              onChange,
+              onSelect,
+              onSelectAll,
+            },
+          },
+        })
+
+        await wrapper.get(type === 'single' ? 'tbody input' : 'thead input').setValue(true)
+        const rows = [data[0], data[1]]
+        // The filtered record 0 is already cached in the selection tree, so only
+        // the never-loaded key 99 is kept as an extra key ahead of the tree keys.
+        expect(onChange).toHaveBeenCalledWith([99, 0, 1], rows, { type })
+        if (type === 'single') {
+          expect(onSelect).toHaveBeenCalledWith(data[1], true, rows, expect.anything())
+        }
+        else {
+          expect(onSelectAll).toHaveBeenCalledWith(true, rows, [data[1]])
+        }
+        wrapper.unmount()
+      },
+    )
   })
 })

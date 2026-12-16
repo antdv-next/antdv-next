@@ -212,7 +212,8 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
     if (preserveSelectedRowKeys.value) {
       const keysSet = new Set(flattedData.value.map((record, index) => getRowKey.value(record, index)))
       const preserveRecords = Array.from(preserveRecordsRef.value).reduce<RecordType[]>(
-        (total, [key, value]) => (keysSet.has(key) ? total : total.concat(value)),
+        (total, [key, value]) =>
+          keysSet.has(key) || value === undefined ? total : total.concat(value),
         [],
       )
       convertData = [...convertData, ...preserveRecords]
@@ -257,16 +258,33 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
 
   const derivedSelectedKeys = computed(() => {
     if (checkStrictly.value) {
-      return [mergedSelectedKeys.value || [], []] as const
+      return [mergedSelectedKeys.value || [], [], EMPTY_LIST] as const
+    }
+    const entities = keyEntities.value.keyEntities as Record<string, any>
+    // Only loaded records can participate in parent/child selection.
+    const unloaded: Key[] = []
+    let treeKeys = mergedSelectedKeys.value || EMPTY_LIST
+    if (preserveSelectedRowKeys.value) {
+      treeKeys = []
+      ;(mergedSelectedKeys.value || EMPTY_LIST).forEach((key) => {
+        if (Object.prototype.hasOwnProperty.call(entities, String(key))) {
+          treeKeys.push(key)
+        }
+        else {
+          unloaded.push(key)
+        }
+      })
     }
     const { checkedKeys, halfCheckedKeys } = conductCheck(
-      mergedSelectedKeys.value,
+      treeKeys,
       true,
-      keyEntities.value.keyEntities as any,
+      entities as any,
       isCheckboxDisabled as any,
     )
-    return [checkedKeys || [], halfCheckedKeys] as const
+    return [checkedKeys || [], halfCheckedKeys, unloaded] as const
   })
+
+  const unloadedKeys = computed(() => derivedSelectedKeys.value[2])
 
   const derivedSelectedKeySet = computed(() => {
     const keys = selectionType.value === 'radio'
@@ -288,17 +306,33 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
     },
   )
 
-  const setSelectedKeys = (keys: Key[], method: RowSelectMethod) => {
-    let availableKeys: Key[]
+  const setSelectedKeys = (
+    keys: Key[],
+    method: RowSelectMethod,
+    onSelectRows?: (rows: RecordType[]) => void,
+  ) => {
+    // Keys outside the selection tree may still have records hidden by a filter.
+    const keepExtraKeys = unloadedKeys.value.length > 0
+      && selectionType.value !== 'radio'
+      && method !== 'none'
+    let availableKeys = keepExtraKeys ? [...unloadedKeys.value, ...keys] : keys
     let records: RecordType[]
 
-    updatePreserveRecordsCache(keys)
+    if (method === 'invert' && selectionConfig.value.onSelectInvert) {
+      warning.deprecated(false, 'onSelectInvert', 'onChange')
+      selectionConfig.value.onSelectInvert(availableKeys)
+    }
 
     if (preserveSelectedRowKeys.value) {
-      availableKeys = keys
-      records = keys.map(key => preserveRecordsRef.value.get(key) as RecordType)
+      updatePreserveRecordsCache(availableKeys)
+      records = availableKeys.map(key => preserveRecordsRef.value.get(key) as RecordType)
+      if (keepExtraKeys) {
+        records = records.filter(record => record !== undefined && record !== null)
+      }
+      onSelectRows?.(records.slice())
     }
     else {
+      onSelectRows?.(keys.map(key => getRecordByKey(key)))
       availableKeys = []
       records = []
 
@@ -317,12 +351,12 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
   }
 
   const triggerSingleSelection = (key: Key, selected: boolean, keys: Key[], event: Event) => {
-    if (selectionConfig.value.onSelect) {
-      const rows = keys.map(k => getSelectedRecord(k))
-      selectionConfig.value.onSelect(getRecordByKey(key), selected, rows, event)
-    }
-
-    setSelectedKeys(keys, 'single')
+    const onSelect = selectionConfig.value.onSelect
+    setSelectedKeys(
+      keys,
+      'single',
+      onSelect && (rows => onSelect(getRecordByKey(key), selected, rows, event)),
+    )
   }
 
   const mergedSelections = computed<SelectionItem[] | null>(() => {
@@ -376,13 +410,7 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
                 }
               })
 
-              const keys = Array.from(keySet)
-              if (selectionConfig.value.onSelectInvert) {
-                warning.deprecated(false, 'onSelectInvert', 'onChange')
-                selectionConfig.value.onSelectInvert(keys)
-              }
-
-              setSelectedKeys(keys, 'invert')
+              setSelectedKeys(Array.from(keySet), 'invert')
             },
           }
         }
@@ -454,13 +482,13 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
 
       const keys = Array.from(keySet)
 
-      selectionConfig.value.onSelectAll?.(
-        !checkedCurrentAll,
-        keys.map(k => getSelectedRecord(k)),
-        changeKeys.map(k => getRecordByKey(k)),
+      const onSelectAll = selectionConfig.value.onSelectAll
+      setSelectedKeys(
+        keys,
+        'all',
+        onSelectAll
+        && (rows => onSelectAll(!checkedCurrentAll, rows, changeKeys.map(k => getRecordByKey(k)))),
       )
-
-      setSelectedKeys(keys, 'all')
       updatePrevSelectedIndex(null)
     }
 
