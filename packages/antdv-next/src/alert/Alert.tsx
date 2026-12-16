@@ -13,6 +13,8 @@ import { isPlainObject, isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useVariant from '../form/hooks/useVariant'
+import defaultLocale from '../locale/en_US'
+import useLocale from '../locale/useLocale'
 import useStyle from './style'
 
 export interface AlertSemanticType {
@@ -209,6 +211,7 @@ const Alert = defineComponent<
       defaultVariant: 'outlined',
     })
     const { classes, styles } = toPropsRefs(props, 'classes', 'styles')
+    const [contextLocale] = useLocale('global', defaultLocale.global)
     const closed = shallowRef(false)
     const internalRef = shallowRef<HTMLDivElement>()
     expose({ nativeElement: internalRef })
@@ -326,10 +329,16 @@ const Alert = defineComponent<
 
       const mergedAriaPropsFn = () => {
         const merged = closable ?? contextClosable.value
-        if (typeof merged === 'object' && merged) {
-          return pickAttrs(merged, { aria: true, data: true })
+        const ariaProps: AriaAttributes = typeof merged === 'object' && merged
+          ? pickAttrs(merged, { aria: true, data: true })
+          : {}
+        // Only the default icon is named here. A custom close icon or text is named by its content.
+        // `undefined` and `true` are what `CloseIconNode` replaces with the default icon.
+        const isDefaultIcon = mergedCloseIcon === undefined || mergedCloseIcon === true
+        if (isDefaultIcon && ariaProps['aria-label'] === undefined) {
+          return { ...ariaProps, 'aria-label': contextLocale.value?.close }
         }
-        return {}
+        return ariaProps
       }
       const mergedAriaProps = mergedAriaPropsFn()
 

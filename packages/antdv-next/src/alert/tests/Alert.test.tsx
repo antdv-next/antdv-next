@@ -437,6 +437,62 @@ describe('alert', () => {
     expect(wrapper.find('.ant-alert-close-icon').text()).toBe('CloseBtn')
   })
 
+  it('close button should be named from the locale', async () => {
+    const zhCN = { locale: 'zh-cn', global: { close: '关闭' } } as any
+    const locale = ref<any>(zhCN)
+    const alertProps = ref<Record<string, any>>({ closable: true })
+    const alertConfig = ref<any>(undefined)
+    const wrapper = mount(() => (
+      <ConfigProvider locale={locale.value} alert={alertConfig.value}>
+        <Alert {...alertProps.value} />
+      </ConfigProvider>
+    ))
+    const getClose = () => wrapper.find('.ant-alert-close-icon')
+    expect(getClose().attributes('aria-label')).toBe('关闭')
+
+    // `closeIcon` set to `true` also renders the default icon.
+    alertProps.value = { closeIcon: true }
+    await nextTick()
+    expect(getClose().attributes('aria-label')).toBe('关闭')
+
+    // An `aria-label` of `closable` or `ConfigProvider.alert.closable` still wins.
+    alertProps.value = { closable: { 'aria-label': '关闭提示' } }
+    await nextTick()
+    expect(getClose().attributes('aria-label')).toBe('关闭提示')
+
+    alertProps.value = {}
+    alertConfig.value = { closable: { 'aria-label': '关闭提示' } }
+    await nextTick()
+    expect(getClose().attributes('aria-label')).toBe('关闭提示')
+
+    // An undefined `aria-label` falls back to the locale.
+    alertConfig.value = undefined
+    alertProps.value = { closable: { 'aria-label': undefined } }
+    await nextTick()
+    expect(getClose().attributes('aria-label')).toBe('关闭')
+
+    // A custom close icon keeps the name of its own content.
+    for (const icon of ['知道了', h('span', null, '知道了')]) {
+      alertProps.value = { closable: { closeIcon: icon } }
+      await nextTick()
+      expect(getClose().attributes('aria-label')).toBeUndefined()
+      expect(getClose().text()).toBe('知道了')
+    }
+
+    // A custom close icon via slot keeps the name of its own content.
+    const slotWrapper = mount(() => (
+      <ConfigProvider locale={zhCN}>
+        <Alert v-slots={{ closeIcon: () => <span>知道了</span> }} />
+      </ConfigProvider>
+    ))
+    expect(slotWrapper.find('.ant-alert-close-icon').attributes('aria-label')).toBeUndefined()
+
+    locale.value = undefined
+    alertProps.value = { closable: true }
+    await nextTick()
+    expect(getClose().attributes('aria-label')).toBe('Close')
+  })
+
   it('should support id and ref', () => {
     const wrapper = mount(() => <Alert id="test-id" />)
     expect(wrapper.find('#test-id').exists()).toBe(true)
