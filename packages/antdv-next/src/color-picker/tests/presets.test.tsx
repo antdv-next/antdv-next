@@ -66,6 +66,21 @@ describe('color-picker presets', () => {
     expectPresetBlocksFilled()
   })
 
+  it('renders function label by invoking it instead of printing its source', async () => {
+    mount(ColorPicker, {
+      attachTo: document.body,
+      props: {
+        open: true,
+        presets: [{ label: () => h('b', 'preset label'), colors: ['#f5222d'] }],
+      },
+    })
+    await nextTick()
+
+    const label = document.querySelector<HTMLElement>('.ant-color-picker-presets-label')!
+    expect(label.querySelector('b')).toBeTruthy()
+    expect(label.textContent).toBe('preset label')
+  })
+
   it('shows a focus outline on keyboard focused preset colors', async () => {
     mount(ColorPicker, {
       attachTo: document.body,
