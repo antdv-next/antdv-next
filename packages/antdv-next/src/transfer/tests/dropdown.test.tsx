@@ -159,7 +159,7 @@ describe('transfer.Dropdown', () => {
           attachTo: document.body,
           props: {
             ...props,
-            targetKeys: ['b', 'c'],
+            targetKeys: ['d', 'a', 'c', 'b'],
             oneWay: true,
             onChange,
           },
@@ -171,11 +171,41 @@ describe('transfer.Dropdown', () => {
         await openDropdown(triggers[1]!)
         clickItem(0)
 
-        expect(onChange).toHaveBeenCalledWith([], 'left', ['b', 'c'])
+        expect(onChange).toHaveBeenCalledWith(['a'], 'left', ['d', 'c', 'b'])
 
         wrapper.unmount()
         vi.useRealTimers()
       })
+    })
+
+    it('looks up removed keys with a Set instead of Array#includes', async () => {
+      vi.useFakeTimers()
+
+      const onChange = vi.fn()
+      const wrapper = mount(Transfer, {
+        attachTo: document.body,
+        props: {
+          ...listProps,
+          targetKeys: ['d', 'a', 'c', 'b'],
+          oneWay: true,
+          onChange,
+        },
+      })
+
+      const triggers = wrapper.element.querySelectorAll('.ant-dropdown-trigger')
+      await openDropdown(triggers[1]!)
+
+      const hasSpy = vi.spyOn(Set.prototype, 'has')
+      clickItem(0)
+      const checkedKeys = hasSpy.mock.calls.map(([key]) => key)
+      hasSpy.mockRestore()
+
+      expect(onChange).toHaveBeenCalledWith(['a'], 'left', ['d', 'c', 'b'])
+      // every target key is checked against the removed-key Set
+      expect(checkedKeys).toEqual(expect.arrayContaining(['d', 'a', 'c', 'b']))
+
+      wrapper.unmount()
+      vi.useRealTimers()
     })
   })
 })
