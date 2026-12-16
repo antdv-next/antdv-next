@@ -14,7 +14,6 @@ import { omit } from 'es-toolkit'
 import { computed, defineComponent, isVNode, ref, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import { normalizeStyle } from '../_util/styleUtils'
-import { groupKeysMap } from '../_util/transKeys'
 import Checkbox from '../checkbox'
 import Dropdown from '../dropdown'
 import { OmitProps } from './interface'
@@ -138,17 +137,18 @@ const TransferSection = defineComponent<
       return { filterItems, filterRenderItems }
     })
 
+    const checkedKeysSet = computed(() => new Set(props.checkedKeys))
+
     const checkedActiveItems = computed(() =>
       filteredItems.value.filterItems
-        .filter(item => props.checkedKeys.includes(item.key) && !item.disabled),
+        .filter(item => checkedKeysSet.value.has(item.key) && !item.disabled),
     )
 
     const checkStatus = computed(() => {
       if (checkedActiveItems.value.length === 0) {
         return 'none'
       }
-      const checkedKeysMap = groupKeysMap(props.checkedKeys)
-      if (filteredItems.value.filterItems.every(item => checkedKeysMap.has(item.key) || !!item.disabled)) {
+      if (filteredItems.value.filterItems.every(item => checkedKeysSet.value.has(item.key) || !!item.disabled)) {
         return 'all'
       }
       return 'part'
@@ -199,6 +199,7 @@ const TransferSection = defineComponent<
             ref={listBodyRef}
             {...listProps}
             prefixCls={listPrefixCls.value}
+            selectedKeysSet={checkedKeysSet.value}
           />
         )
       }
@@ -324,10 +325,9 @@ const TransferSection = defineComponent<
               const availablePageItemKeys = getEnabledItemKeys(
                 (listBodyRef.value?.items || []).map(entity => entity.item),
               )
-              const checkedKeySet = new Set(props.checkedKeys)
-              const newCheckedKeysSet = new Set(checkedKeySet)
+              const newCheckedKeysSet = new Set(checkedKeysSet.value)
               availablePageItemKeys.forEach((key) => {
-                if (checkedKeySet.has(key)) {
+                if (checkedKeysSet.value.has(key)) {
                   newCheckedKeysSet.delete(key)
                 }
                 else {

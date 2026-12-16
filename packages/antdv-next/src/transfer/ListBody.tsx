@@ -1,10 +1,14 @@
-import type { KeyWiseTransferItem, RenderedItem, TransferListBodyProps } from './interface'
+import type { KeyWiseTransferItem, RenderedItem, TransferKey, TransferListBodyProps } from './interface'
 import { clsx } from '@v-c/util'
 import { computed, defineComponent, ref, toRaw, watch } from 'vue'
 import Pagination from '../pagination'
 import ListItem from './ListItem'
 
 export type ExistPagination = Exclude<TransferListBodyProps<KeyWiseTransferItem>['pagination'], boolean>
+
+interface DefaultListBodyProps<RecordType> extends TransferListBodyProps<RecordType> {
+  selectedKeysSet?: ReadonlySet<TransferKey>
+}
 
 export interface ListBodyRef<RecordType extends KeyWiseTransferItem> {
   items?: RenderedItem<RecordType>[]
@@ -21,10 +25,14 @@ function parsePagination(pagination?: ExistPagination) {
 }
 
 const TransferListBody = defineComponent<
-  TransferListBodyProps<KeyWiseTransferItem>
+  DefaultListBodyProps<KeyWiseTransferItem>
 >(
   (props, { expose }) => {
     const current = ref(1)
+
+    const selectedKeysSet = computed<ReadonlySet<TransferKey>>(
+      () => props.selectedKeysSet ?? new Set(props.selectedKeys),
+    )
 
     const mergedPagination = computed(() => {
       if (!props.pagination) {
@@ -70,7 +78,7 @@ const TransferListBody = defineComponent<
     })
 
     const onInternalClick = (item: KeyWiseTransferItem, e: MouseEvent) => {
-      props.onItemSelect(item.key, !props.selectedKeys.includes(item.key), e, props.filteredItems)
+      props.onItemSelect(item.key, !selectedKeysSet.value.has(item.key), e, props.filteredItems)
     }
 
     const onRemove = (item: KeyWiseTransferItem) => {
@@ -96,7 +104,6 @@ const TransferListBody = defineComponent<
         filteredRenderItems,
         disabled,
         onScroll,
-        selectedKeys,
         remove,
       } = rawProps
       const paginationNode = mergedPagination.value
@@ -139,7 +146,7 @@ const TransferListBody = defineComponent<
                 onClick={onInternalClick}
                 onRemove={onRemove}
                 removeLabel={remove}
-                checked={selectedKeys.includes(item.key)}
+                checked={selectedKeysSet.value.has(item.key)}
                 disabled={disabled}
               />
             ))}
