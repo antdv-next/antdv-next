@@ -102,7 +102,7 @@ type ColorValueType
 ```ts
 interface PresetsItem {
   label: VueNode
-  colors: ColorValueType[]
+  colors: (string | Color | { color: string | Color, percent: number }[])[]
   defaultOpen?: boolean
   key?: Key
 }
