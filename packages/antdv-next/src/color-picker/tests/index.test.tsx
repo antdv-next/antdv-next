@@ -2,6 +2,7 @@ import type { FormInstance } from '../../form'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, reactive, shallowRef } from 'vue'
 import ColorPicker from '..'
+import ConfigProvider from '../../config-provider'
 import Form, { FormItem } from '../../form'
 import { AggregationColor } from '../color'
 import mountTest from '/@tests/shared/mountTest'
@@ -359,6 +360,23 @@ describe('color-picker', () => {
 
     expect(document.querySelector('.custom-panel')).toBeTruthy()
     expect(document.querySelector('.ant-color-picker-inner-content')).toBeTruthy()
+  })
+
+  it('keeps panel slider LTR under RTL direction', async () => {
+    mount({
+      render() {
+        return (
+          <ConfigProvider direction="rtl">
+            <ColorPicker defaultValue="#1677ff" open />
+          </ConfigProvider>
+        )
+      },
+    }, { attachTo: document.body })
+    await flushColorPickerTimer()
+
+    const slider = document.querySelector<HTMLElement>('.ant-color-picker-slider')
+    expect(slider).toBeTruthy()
+    expect(slider?.classList.contains('ant-slider-rtl')).toBe(false)
   })
 
   it('supports panelRender with components API', async () => {

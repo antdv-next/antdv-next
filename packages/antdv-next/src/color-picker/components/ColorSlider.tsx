@@ -82,6 +82,7 @@ export const GradientColorSlider = defineComponent<
     }
 
     useSliderInternalContextProvider({
+      direction: computed(() => 'ltr'),
       handleRender,
     })
 
