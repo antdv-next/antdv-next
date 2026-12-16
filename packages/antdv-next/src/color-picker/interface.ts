@@ -28,7 +28,7 @@ export type ColorValueFormatType = ColorFormatType | ((value: AggregationColor) 
 
 export interface PresetsItem {
   label: VueNode
-  colors: (string | AggregationColor)[]
+  colors: (string | AggregationColor | LineGradientType)[]
   /**
    * Whether the initial state is collapsed
    * @default true

@@ -14,7 +14,7 @@ const PRESET_COLORS = [
   ['rgb(244, 170, 6)', 'rgb(229, 70, 49)'],
 ]
 
-const presets: any[] = [
+const presets = [
   {
     label: 'Liner',
     colors: PRESET_COLORS.map(colors => [
