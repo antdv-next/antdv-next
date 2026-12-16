@@ -3,6 +3,7 @@ import type { PresetsItem } from '../interface'
 import { ColorBlock, Color as VcColor } from '@v-c/color-picker'
 import { clsx } from '@v-c/util'
 import { computed, defineComponent } from 'vue'
+import { getVNode } from '../../_util/vueNode'
 import Collapse from '../../collapse'
 import useLocale from '../../locale/useLocale'
 import { useToken } from '../../theme/internal'
@@ -59,7 +60,7 @@ export default defineComponent<ColorPresetsProps>(
 
     const items = computed(() => presetsValue.value.map((preset, index) => ({
       key: genCollapsePanelKey(preset, index),
-      label: <div class={`${colorPresetsPrefixCls.value}-label`}>{preset?.label}</div>,
+      label: <div class={`${colorPresetsPrefixCls.value}-label`}>{getVNode(preset?.label)}</div>,
       content: (
         <div class={`${colorPresetsPrefixCls.value}-items`}>
           {Array.isArray(preset?.colors) && preset.colors?.length > 0
