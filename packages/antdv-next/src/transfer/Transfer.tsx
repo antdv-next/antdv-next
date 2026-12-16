@@ -353,7 +353,8 @@ const Transfer = defineComponent<
         handleSelectChange('right', [])
       }
       emitSelectedKeysUpdate(sourceSelectedKeys.value, [])
-      const nextTargetKeys = targetKeys.value.filter(key => !keys.includes(key))
+      const removedKeys = new Set(keys)
+      const nextTargetKeys = targetKeys.value.filter(key => !removedKeys.has(key))
       emit('update:targetKeys', nextTargetKeys)
       emit('change', nextTargetKeys, 'left', [...keys])
     }
