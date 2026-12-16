@@ -1,27 +1,19 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { getFilterData } from '../hooks/useFilter'
+import { getFilterOptions } from '../hooks/useFilter/FilterDropdown'
 
-const { flattenKeys } = vi.hoisted(() => ({
-  flattenKeys: vi.fn((filters?: { value: unknown, children?: any[] }[]) => {
-    const keys: unknown[] = []
-    ;(filters || []).forEach(({ value, children }) => {
-      keys.push(value)
-      if (children)
-        keys.push(...flattenKeys(children))
-    })
-    return keys
-  }),
-}))
-
-vi.mock('../hooks/useFilter/FilterDropdown', () => ({
-  default: () => null,
-  flattenKeys,
-}))
+vi.mock('../hooks/useFilter/FilterDropdown', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../hooks/useFilter/FilterDropdown')>()
+  return {
+    ...actual,
+    getFilterOptions: vi.fn(actual.getFilterOptions),
+  }
+})
 
 describe('table useFilter', () => {
   it('precomputes flattened filter keys once per filter state', () => {
-    flattenKeys.mockClear()
+    vi.mocked(getFilterOptions).mockClear()
 
     const filters = [
       {
@@ -54,6 +46,6 @@ describe('table useFilter', () => {
     )
 
     expect(result).toHaveLength(2)
-    expect(flattenKeys).toHaveBeenCalledTimes(2)
+    expect(getFilterOptions).toHaveBeenCalledTimes(1)
   })
 })

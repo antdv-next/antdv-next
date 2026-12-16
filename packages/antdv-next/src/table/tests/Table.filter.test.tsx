@@ -148,6 +148,168 @@ describe('table filter', () => {
     expect(wrapper.find('tbody tr td').text()).toBe('Jim')
   })
 
+  // https://github.com/ant-design/ant-design/pull/59926
+  it('keeps numeric and boolean default filters when sorting', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(Table, {
+      props: {
+        dataSource: [{ key: 1, name: 'Lucy' }],
+        columns: [
+          {
+            key: 'status',
+            title: 'Status',
+            filters: [
+              { text: 'Zero', value: 0 },
+              { text: 'False', value: false },
+            ],
+            defaultFilteredValue: [0, false],
+          },
+          { title: 'Name', dataIndex: 'name', sorter: true },
+        ],
+        pagination: false,
+        onChange,
+      },
+      attachTo: document.body,
+    })
+
+    await wrapper.find('.ant-table-column-sorters').trigger('click')
+    await waitFakeTimer()
+    expect(onChange.mock.calls[0]![1]).toEqual({ status: [0, false] })
+
+    await wrapper.find('.ant-table-filter-trigger').trigger('click')
+    await waitFakeTimer()
+    expect(document.querySelectorAll('.ant-dropdown-menu-item-selected')).toHaveLength(2)
+    wrapper.unmount()
+  })
+
+  it('keeps default filter types while options are loading or incomplete', async () => {
+    const dataSource = [
+      { key: 0, name: 'Jack', status: 0 },
+      { key: 1, name: 'Lucy', status: false },
+      { key: 2, name: 'Tom', status: '0' },
+    ]
+    const getColumns = (filters: any[]) => [
+      {
+        title: 'Name',
+        dataIndex: 'name',
+        filters,
+        defaultFilteredValue: [0, false],
+        onFilter: (value: any, record: any) => value === record.status,
+      },
+    ]
+    const wrapper = mount(Table, {
+      props: { columns: getColumns([]), dataSource, pagination: false },
+      attachTo: document.body,
+    })
+    const renderedNames = () => wrapper.findAll('tbody tr td').map(td => td.text())
+    expect(renderedNames()).toEqual(['Jack', 'Lucy'])
+
+    await wrapper.setProps({ columns: getColumns([{ text: 'Zero', value: 0 }]) })
+    expect(renderedNames()).toEqual(['Jack', 'Lucy'])
+
+    // The boolean option is still missing when the user adds a string filter.
+    await wrapper.setProps({
+      columns: getColumns([
+        { text: 'Zero', value: 0 },
+        { text: 'String', value: '0' },
+      ]),
+    })
+    await wrapper.find('.ant-table-filter-trigger').trigger('click')
+    await waitFakeTimer()
+    document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item')[1]!.click()
+    await waitFakeTimer()
+    document.querySelector<HTMLElement>('.ant-table-filter-dropdown-btns .ant-btn-primary')!.click()
+    await waitFakeTimer()
+    expect(renderedNames()).toEqual(['Jack', 'Lucy', 'Tom'])
+    wrapper.unmount()
+  })
+
+  it('distinguishes numeric and string filters when sorting and changing the selection', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(Table, {
+      props: {
+        dataSource: [
+          { key: 0, name: 'Jack', status: 0 },
+          { key: 1, name: 'Lucy', status: '0' },
+        ],
+        columns: [
+          {
+            title: 'Name',
+            dataIndex: 'name',
+            filters: [
+              { text: 'String', value: '0' },
+              { text: 'Number', value: 0 },
+            ],
+            defaultFilteredValue: [0],
+            onFilter: (value: any, record: any) => value === record.status,
+            sorter: true,
+          },
+        ],
+        pagination: false,
+        onChange,
+      },
+      attachTo: document.body,
+    })
+    const renderedNames = () => wrapper.findAll('tbody tr td').map(td => td.text())
+
+    await wrapper.find('.ant-table-column-sorters').trigger('click')
+    await waitFakeTimer()
+    expect(onChange.mock.calls[0]![1]).toEqual({ name: [0] })
+    expect(renderedNames()).toEqual(['Jack'])
+
+    await wrapper.find('.ant-table-filter-trigger').trigger('click')
+    await waitFakeTimer()
+    const items = () => document.querySelectorAll<HTMLElement>('.ant-dropdown-menu-item')
+    expect(items()[0]!.querySelector('input')!.checked).toBe(false)
+    expect(items()[1]!.querySelector('input')!.checked).toBe(true)
+    items()[0]!.click()
+    await waitFakeTimer()
+    items()[1]!.click()
+    await waitFakeTimer()
+    document.querySelector<HTMLElement>('.ant-table-filter-dropdown-btns .ant-btn-primary')!.click()
+    await waitFakeTimer()
+
+    expect(renderedNames()).toEqual(['Lucy'])
+    expect(onChange.mock.calls[1]![1]).toEqual({ name: ['0'] })
+    wrapper.unmount()
+  })
+
+  it('keeps a controlled boolean distinct from its string in tree filters', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(Table, {
+      props: {
+        dataSource: data,
+        columns: [
+          {
+            title: 'Name',
+            dataIndex: 'name',
+            filters: [
+              { text: 'String', value: 'false' },
+              { text: 'Boolean', value: false },
+            ],
+            filteredValue: [false],
+            filterMode: 'tree' as const,
+          },
+        ],
+        pagination: false,
+        onChange,
+      },
+      attachTo: document.body,
+    })
+
+    await wrapper.find('.ant-table-filter-trigger').trigger('click')
+    await waitFakeTimer()
+    const items = document.querySelectorAll<HTMLElement>('.ant-tree-checkbox')
+    expect(items[0]!.classList.contains('ant-tree-checkbox-checked')).toBe(false)
+    expect(items[1]!.classList.contains('ant-tree-checkbox-checked')).toBe(true)
+    items[0]!.click()
+    await waitFakeTimer()
+    document.querySelector<HTMLElement>('.ant-table-filter-dropdown-btns .ant-btn-primary')!.click()
+    await waitFakeTimer()
+    expect(onChange.mock.calls[0]![1]).toEqual({ name: ['false', false] })
+    wrapper.unmount()
+  })
+
   it('should highlight filter icon when filtered', () => {
     const columns = [
       {
