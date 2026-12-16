@@ -120,6 +120,7 @@ exports[`alert demo > renders _semantic correctly 1`] = `
             </div>
           </div>
           <button
+            aria-label="Close"
             class="ant-alert-close-icon semantic-mark-close"
             type="button"
           >
@@ -1164,6 +1165,7 @@ exports[`alert demo > renders action correctly 1`] = `
         </button>
       </div>
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
@@ -1327,6 +1329,7 @@ exports[`alert demo > renders action correctly 1`] = `
         </button>
       </div>
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
@@ -1439,6 +1442,7 @@ exports[`alert demo > renders action correctly 1`] = `
         </div>
       </div>
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
@@ -1573,6 +1577,7 @@ exports[`alert demo > renders banner correctly 1`] = `
       </div>
       <!---->
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
@@ -2804,6 +2809,7 @@ exports[`alert demo > renders icon correctly 1`] = `
       </div>
       <!---->
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
@@ -3049,6 +3055,7 @@ exports[`alert demo > renders icon correctly 1`] = `
       </div>
       <!---->
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
@@ -3231,6 +3238,7 @@ exports[`alert demo > renders smooth-closed correctly 1`] = `
       </div>
       <!---->
       <button
+        aria-label="Close"
         class="ant-alert-close-icon"
         type="button"
       >
