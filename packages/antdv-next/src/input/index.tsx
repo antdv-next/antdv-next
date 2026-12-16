@@ -8,7 +8,7 @@ import TextArea from './TextArea'
 
 export type { InputGroupProps } from './Group'
 export type { InputEmits, InputProps, InputRef, InputSlots, InputValueModifiers } from './Input'
-export type { OTPEmits, OTPProps, OTPSlots } from './OTP'
+export type { OTPEmits, OTPProps, OTPRef, OTPSlots } from './OTP'
 export type { InputPasswordRef, PasswordProps } from './Password'
 export type { InputSearchRef, SearchProps } from './Search'
 export type { InputTextAreaRef, TextAreaProps, TextAreaRef } from './TextArea'

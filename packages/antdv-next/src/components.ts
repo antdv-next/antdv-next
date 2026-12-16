@@ -85,6 +85,7 @@ export type {
   InputGroupProps,
   OTPEmits as InputOTPEmits,
   OTPProps as InputOTPProps,
+  OTPRef as InputOTPRef,
   OTPSlots as InputOTPSlots,
   PasswordProps as InputPasswordProps,
   InputPasswordRef,
