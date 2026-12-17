@@ -170,6 +170,35 @@ describe('spin.semantic', () => {
       expect(wrapper.find(`.${prefixCls}`).attributes('style')).toContain('color: rgb(0, 128, 0)')
     })
 
+    it('should normalize tip and description before calling semantic functions', () => {
+      const classesFn = vi.fn((_info: { props: SpinProps }) => ({
+        root: 'normalized-root',
+      }))
+      const stylesFn = vi.fn((_info: { props: SpinProps }) => ({
+        root: { color: 'rgb(0, 0, 255)' },
+      }))
+
+      const wrapper = mount(Spin, {
+        props: {
+          tip: 'Loading',
+          classes: classesFn,
+          styles: stylesFn,
+        },
+      })
+
+      expect(classesFn).toHaveBeenCalled()
+      expect(stylesFn).toHaveBeenCalled()
+      expect(classesFn.mock.calls[0]?.[0].props).toMatchObject({
+        tip: 'Loading',
+        description: 'Loading',
+      })
+      expect(stylesFn.mock.calls[0]?.[0].props).toMatchObject({
+        tip: 'Loading',
+        description: 'Loading',
+      })
+      expect(wrapper.find(`.${prefixCls}`).classes()).toContain('normalized-root')
+    })
+
     it('should re-evaluate function when props change', async () => {
       const classesFn = vi.fn((info: { props: SpinProps }) => ({
         root: info.props.size === 'small' ? 'is-small' : 'not-small',
