@@ -7,6 +7,7 @@ import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 import { useComponentBaseConfig, useComponentConfig } from '../config-provider/context'
@@ -141,6 +142,12 @@ const Spin = defineComponent<
 
     const warning = devUseWarning('Spin')
     const mergedSize = useSize(ctx => props.size ?? ctx)
+    const trackedSlots = useTrackedSlots(slots)
+    const mergedDescription = computed(() => {
+      const description = getSlotPropsFnRun(trackedSlots, props, 'description')
+      const tip = getSlotPropsFnRun(trackedSlots, props, 'tip')
+      return description ?? tip
+    })
 
     // =========== Merged Props for Semantic ===========
     const mergedProps = computed(() => {
@@ -148,6 +155,8 @@ const Spin = defineComponent<
         ...props,
         size: mergedSize.value,
         spinning: spinning.value,
+        description: mergedDescription.value,
+        tip: mergedDescription.value,
         fullscreen: props.fullscreen,
         percent: mergedPercent.value,
       } as SpinProps
@@ -174,9 +183,6 @@ const Spin = defineComponent<
       const contextIndicator = getSlotPropsFnRun({}, componentCtx.value, 'indicator')
       const hasChildren = children.length > 0
       const isNested = hasChildren || fullscreen
-      const description = getSlotPropsFnRun(slots, props, 'description')
-      const tip = getSlotPropsFnRun(slots, props, 'tip')
-      const mergedDescription = description ?? tip
       const { style, className, restAttrs } = getAttrStyleAndClass(attrs)
 
       // ======================== Warning =========================
@@ -210,7 +216,7 @@ const Spin = defineComponent<
             indicator={mergedIndicator}
             percent={mergedPercent.value as any}
           />
-          {mergedDescription && (
+          {mergedDescription.value && (
             <div
               class={classNames(
                 `${prefixCls.value}-description`,
@@ -222,7 +228,7 @@ const Spin = defineComponent<
                 ...mergedStyles.value.description,
               }}
             >
-              {mergedDescription}
+              {mergedDescription.value}
             </div>
           )}
         </>
