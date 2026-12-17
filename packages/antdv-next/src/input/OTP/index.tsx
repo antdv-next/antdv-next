@@ -236,8 +236,9 @@ const OTP = defineComponent<
     }
 
     const renderSeparator = (index: number) => {
-      const separator = slots.separator || props.separator
-      const separatorNode = typeof separator === 'function' ? separator({ index }) : separator
+      const separatorNode = slots.separator
+        ? slots.separator({ index })
+        : typeof props.separator === 'function' ? props.separator(index) : props.separator
       if (!isRenderable(separatorNode)) {
         return null
       }

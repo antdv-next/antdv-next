@@ -177,7 +177,7 @@ describe('otp', () => {
   it('should support separator as function', () => {
     const wrapper = mount(OTP, {
       props: {
-        separator: ({ index }: { index: number }) => (index === 1 ? '-' : ''),
+        separator: (index: number) => (index === 1 ? '-' : ''),
         length: 4,
       },
     })
@@ -188,7 +188,7 @@ describe('otp', () => {
   it('renders separator when separator returns numeric zero', () => {
     const wrapper = mount(OTP, {
       props: {
-        separator: ({ index }: { index: number }) => index,
+        separator: (index: number) => index,
         length: 4,
       },
     })
