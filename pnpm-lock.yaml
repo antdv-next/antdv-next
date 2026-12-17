@@ -387,8 +387,8 @@ catalogs:
       specifier: ^1.3.4
       version: 1.3.4
     '@v-c/picker':
-      specifier: ^1.7.6
-      version: 1.7.6
+      specifier: ^1.7.7
+      version: 1.7.7
     '@v-c/progress':
       specifier: ^1.1.3
       version: 1.1.3
@@ -884,7 +884,7 @@ importers:
         version: 1.3.4(vue@3.5.42(typescript@5.9.3))
       '@v-c/picker':
         specifier: catalog:vc
-        version: 1.7.6(dayjs@1.11.23)(vue@3.5.42(typescript@5.9.3))
+        version: 1.7.7(dayjs@1.11.23)(vue@3.5.42(typescript@5.9.3))
       '@v-c/progress':
         specifier: catalog:vc
         version: 1.1.3(vue@3.5.42(typescript@5.9.3))
@@ -3294,8 +3294,8 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  '@v-c/picker@1.7.6':
-    resolution: {integrity: sha512-l7AbsGVYVu7MBdhxsFt/Cdnu/jY2SP/bIERx5ZmpUEic4hmYmSWvfK9tuf8f6Lzq1xMAGo9tpbvYbrr8ybgGFw==}
+  '@v-c/picker@1.7.7':
+    resolution: {integrity: sha512-N2HOreikmO/Ya4wbVXL/i2shcZv+JWXki1jOEs0rvO9iX0rwHU/9gHB23YMBErDVUxEFmgehZlK6CBIkFlNehQ==}
     peerDependencies:
       date-fns: '>= 2.x'
       dayjs: '>= 1.x'
@@ -9359,7 +9359,7 @@ snapshots:
       '@v-c/util': 1.4.7(vue@3.5.42(typescript@5.9.3))
       vue: 3.5.42(typescript@5.9.3)
 
-  '@v-c/picker@1.7.6(dayjs@1.11.23)(vue@3.5.42(typescript@5.9.3))':
+  '@v-c/picker@1.7.7(dayjs@1.11.23)(vue@3.5.42(typescript@5.9.3))':
     dependencies:
       '@v-c/overflow': 1.1.4(vue@3.5.42(typescript@5.9.3))
       '@v-c/resize-observer': 1.1.5(vue@3.5.42(typescript@5.9.3))
@@ -9937,7 +9937,7 @@ snapshots:
       '@v-c/mutate-observer': 1.0.4(vue@3.5.42(typescript@5.9.3))
       '@v-c/notification': 2.0.11(vue@3.5.42(typescript@5.9.3))
       '@v-c/pagination': 1.3.4(vue@3.5.42(typescript@5.9.3))
-      '@v-c/picker': 1.7.6(dayjs@1.11.23)(vue@3.5.42(typescript@5.9.3))
+      '@v-c/picker': 1.7.7(dayjs@1.11.23)(vue@3.5.42(typescript@5.9.3))
       '@v-c/progress': 1.1.3(vue@3.5.42(typescript@5.9.3))
       '@v-c/qrcode': 1.0.5(vue@3.5.42(typescript@5.9.3))
       '@v-c/rate': 1.0.3(vue@3.5.42(typescript@5.9.3))
