@@ -202,10 +202,9 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
 
   const hasSelection = computed(() => !!rowSelectionValue.value)
 
+  // Computed values are lazy, so rows are only flattened once selection-related state is read.
   const flattedData = computed(() =>
-    hasSelection.value
-      ? flattenData(childrenColumnName.value as keyof RecordType, pageData.value as RecordType[])
-      : [],
+    flattenData(childrenColumnName.value as keyof RecordType, pageData.value as RecordType[]),
   )
 
   const keyEntities = computed(() => {
