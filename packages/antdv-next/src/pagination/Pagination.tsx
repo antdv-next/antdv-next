@@ -17,6 +17,7 @@ import { computed, defineComponent, h, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useScopeIdAttrs, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useSlotSources } from '../_util/hooks/useSlotSources'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
+import { reusableNode } from '../_util/vueNode'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useSize } from '../config-provider/hooks/useSize'
@@ -181,28 +182,28 @@ const Pagination = defineComponent<
     // ============================= Render =============================
     const defaultEllipsis = computed(() => (
       <span class={`${prefixCls.value}-item-ellipsis`}>
-        <EllipsisOutlined />
+        {reusableNode(<EllipsisOutlined />)}
       </span>
     ))
 
     const defaultPrevIcon = computed(() => (
       <button class={`${prefixCls.value}-item-link`} type="button" tabindex={-1}>
-        {direction.value === 'rtl' ? <RightOutlined /> : <LeftOutlined />}
+        {reusableNode(direction.value === 'rtl' ? <RightOutlined /> : <LeftOutlined />)}
       </button>
     ))
 
     const defaultNextIcon = computed(() => (
       <button class={`${prefixCls.value}-item-link`} type="button" tabindex={-1}>
-        {direction.value === 'rtl' ? <LeftOutlined /> : <RightOutlined />}
+        {reusableNode(direction.value === 'rtl' ? <LeftOutlined /> : <RightOutlined />)}
       </button>
     ))
 
     const defaultJumpPrevIcon = computed(() => (
       <a class={`${prefixCls.value}-item-link`}>
         <div class={`${prefixCls.value}-item-container`}>
-          {direction.value === 'rtl'
+          {reusableNode(direction.value === 'rtl'
             ? <DoubleRightOutlined class={`${prefixCls.value}-item-link-icon`} />
-            : <DoubleLeftOutlined class={`${prefixCls.value}-item-link-icon`} />}
+            : <DoubleLeftOutlined class={`${prefixCls.value}-item-link-icon`} />)}
           {defaultEllipsis.value}
         </div>
       </a>
@@ -211,9 +212,9 @@ const Pagination = defineComponent<
     const defaultJumpNextIcon = computed(() => (
       <a class={`${prefixCls.value}-item-link`}>
         <div class={`${prefixCls.value}-item-container`}>
-          {direction.value === 'rtl'
+          {reusableNode(direction.value === 'rtl'
             ? <DoubleLeftOutlined class={`${prefixCls.value}-item-link-icon`} />
-            : <DoubleRightOutlined class={`${prefixCls.value}-item-link-icon`} />}
+            : <DoubleRightOutlined class={`${prefixCls.value}-item-link-icon`} />)}
           {defaultEllipsis.value}
         </div>
       </a>
@@ -282,6 +283,12 @@ const Pagination = defineComponent<
 
       const restProps = omit(rawProps, omitKeys)
 
+      const getIcon = (name: 'prevIcon' | 'nextIcon' | 'jumpPrevIcon' | 'jumpNextIcon', defaultIcon: VueNode) => {
+        const icon = getSlotPropsFnRun(slots, rawProps, name, false) ?? defaultIcon
+        // `@v-c/pagination` merges the control props onto an element, so keep that as it is
+        return (typeof icon?.type === 'string' ? icon : reusableNode(icon)) as VueNode
+      }
+
       return (
         <>
           {token.value.wireframe && <BorderedStyle prefixCls={prefixCls.value} />}
@@ -299,10 +306,10 @@ const Pagination = defineComponent<
             pageSizeOptions={mergedPageSizeOptions.value}
             showSizeChanger={mergedShowSizeChanger.value}
             sizeChangerRender={sizeChangerRender}
-            prevIcon={(getSlotPropsFnRun(slots, rawProps, 'prevIcon', false) ?? defaultPrevIcon.value) as VueNode}
-            nextIcon={(getSlotPropsFnRun(slots, rawProps, 'nextIcon', false) ?? defaultNextIcon.value) as VueNode}
-            jumpPrevIcon={(getSlotPropsFnRun(slots, rawProps, 'jumpPrevIcon', false) ?? defaultJumpPrevIcon.value) as VueNode}
-            jumpNextIcon={(getSlotPropsFnRun(slots, rawProps, 'jumpNextIcon', false) ?? defaultJumpNextIcon.value) as VueNode}
+            prevIcon={getIcon('prevIcon', defaultPrevIcon.value)}
+            nextIcon={getIcon('nextIcon', defaultNextIcon.value)}
+            jumpPrevIcon={getIcon('jumpPrevIcon', defaultJumpPrevIcon.value)}
+            jumpNextIcon={getIcon('jumpNextIcon', defaultJumpNextIcon.value)}
             itemRender={slots.itemRender ? slotItemRender : rawProps.itemRender}
             showTotal={slots.showTotal ? slotShowTotal : rawProps.showTotal}
             onChange={handleChange}

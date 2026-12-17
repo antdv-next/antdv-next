@@ -1,6 +1,6 @@
 import type { GradientColor } from '../../color'
 import type { PanelPickerContextProps } from '../../context'
-import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { AggregationColor } from '../../color'
 import { getGradientPercentColor } from '../../util'
 import { GradientColorSlider } from '../ColorSlider'
@@ -27,15 +27,8 @@ export default defineComponent<GradientColorBarProps>(
 
     const values = computed(() => colorList.value.map(info => info.percent))
 
+    // Snapshot of the colors at drag start. Drag indexes refer to this order.
     const colorsRef = shallowRef(colorList.value)
-
-    watch(
-      colorList,
-      (val) => {
-        colorsRef.value = val
-      },
-      { deep: true },
-    )
 
     const onDragStart = ({ rawValues, draggingIndex, draggingValue }: { rawValues: number[], draggingIndex: number, draggingValue: number }) => {
       if (rawValues.length > colorList.value.length) {

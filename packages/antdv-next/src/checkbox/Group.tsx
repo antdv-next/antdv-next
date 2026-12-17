@@ -99,12 +99,16 @@ const CheckboxGroup = defineComponent<
       nativeElement: nativeElementRef,
     })
     const value = shallowRef(props?.value ?? props?.defaultValue ?? [])
+    // Values read from a deep ref are reactive proxies, so object values are compared raw.
+    // Not cached: the bound array may have been changed in place, which a computed misses.
+    const getCheckedValues = () => Array.from<any, any>(value.value, toRaw)
     // Only read when toggling, so a plain Map is enough. Checkbox cancels from a
     // watcher cleanup, which on unmount runs inside the parent's render effect,
     // where reading and writing a ref would re-render the parent.
     // Counts the mounted checkboxes per value, so a value stays registered
-    // until its last matching checkbox unmounts.
-    const registeredValues = new Map<any, number>()
+    // until its last matching checkbox unmounts. Keyed by the raw value, and
+    // keeps the value as it was passed in, which is the one to emit.
+    const registeredValues = new Map<any, { value: any, count: number }>()
     watch(
       () => props.value,
       () => {
@@ -128,23 +132,27 @@ const CheckboxGroup = defineComponent<
     })
 
     const cancelValue = (val: any) => {
-      const count = registeredValues.get(val) ?? 0
-      if (count > 1) {
-        registeredValues.set(val, count - 1)
+      const rawValue = toRaw(val)
+      const registered = registeredValues.get(rawValue)
+      if (registered && registered.count > 1) {
+        registered.count -= 1
       }
       else {
-        registeredValues.delete(val)
+        registeredValues.delete(rawValue)
       }
     }
     const registerValue = (val: any) => {
-      registeredValues.set(val, (registeredValues.get(val) ?? 0) + 1)
+      const rawValue = toRaw(val)
+      const count = registeredValues.get(rawValue)?.count ?? 0
+      registeredValues.set(rawValue, { value: val, count: count + 1 })
     }
 
     const toggleOption: CheckboxGroupContext['toggleOption'] = (option) => {
-      const optionIndex = value.value.indexOf(option.value)
-      const newValue = [...value.value]
+      const optionValue = toRaw(option.value)
+      const newValue = getCheckedValues()
+      const optionIndex = newValue.indexOf(optionValue)
       if (optionIndex === -1) {
-        newValue.push(option.value)
+        newValue.push(optionValue)
       }
       else {
         newValue.splice(optionIndex, 1)
@@ -152,10 +160,11 @@ const CheckboxGroup = defineComponent<
       const sortVals = newValue
         .filter(val => registeredValues.has(val))
         .sort((a, b) => {
-          const indexA = memoizedOptions.value.findIndex(opt => opt.value === a)
-          const indexB = memoizedOptions.value.findIndex(opt => opt.value === b)
+          const indexA = memoizedOptions.value.findIndex(opt => toRaw(opt.value) === a)
+          const indexB = memoizedOptions.value.findIndex(opt => toRaw(opt.value) === b)
           return indexA - indexB
         })
+        .map(val => registeredValues.get(val)!.value)
       emit('change', sortVals)
       emit('update:value', sortVals)
       if (props.value === undefined) {
@@ -187,7 +196,10 @@ const CheckboxGroup = defineComponent<
     const memoizedContext = computed(() => {
       return {
         toggleOption,
-        value: value.value,
+        // A getter, so a checkbox that mounts later does not read a stale copy
+        get value() {
+          return getCheckedValues()
+        },
         disabled: props.disabled,
         name: props.name,
         classes: {
@@ -215,6 +227,7 @@ const CheckboxGroup = defineComponent<
       const { restAttrs, className, style } = getAttrStyleAndClass(attrs)
 
       const labelRender = slots?.labelRender ?? rawProps?.labelRender
+      const checkedValues = getCheckedValues()
       const childrenNode = memoizedOptions.value.length
         ? memoizedOptions.value.map((option, index) => {
             const _label = labelRender ? labelRender({ item: option, index }) : option.label
@@ -224,7 +237,7 @@ const CheckboxGroup = defineComponent<
                 key={`${typeof option.value}:${String(option.value)}`}
                 disabled={'disabled' in option ? option.disabled : restProps.disabled}
                 value={option.value as any}
-                checked={value.value.includes(option.value)}
+                checked={checkedValues.includes(toRaw(option.value))}
                 {
                   ...{
                     onChange: option.onChange,

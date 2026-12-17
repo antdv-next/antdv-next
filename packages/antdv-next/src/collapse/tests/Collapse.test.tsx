@@ -332,6 +332,39 @@ describe('collapse', () => {
     expect(wrapper.find('.custom-content').exists()).toBe(true)
   })
 
+  it.each(['content', 'children'] as const)('should call function label and %s of items', async (key) => {
+    const text = ref('A')
+    const wrapper = mount(() => (
+      <Collapse
+        activeKey={['1', '2']}
+        items={[
+          { key: '1', label: () => h('b', `label ${text.value}`), [key]: () => h('i', `body ${text.value}`) },
+          { key: '2', label: () => null, [key]: () => null },
+        ]}
+      />
+    ))
+    const getTexts = (cls: string) => wrapper.findAll(cls).map(node => node.text())
+    expect(getTexts('.ant-collapse-title')).toEqual(['label A', ''])
+    expect(getTexts('.ant-collapse-body')).toEqual(['body A', ''])
+    expect(wrapper.find('b').exists()).toBe(true)
+    expect(wrapper.find('i').exists()).toBe(true)
+
+    text.value = 'B'
+    await nextTick()
+    expect(getTexts('.ant-collapse-title')).toEqual(['label B', ''])
+    expect(getTexts('.ant-collapse-body')).toEqual(['body B', ''])
+  })
+
+  it('should call function header of a panel', () => {
+    const wrapper = mount(() => (
+      <Collapse activeKey={['1']}>
+        <CollapsePanel key="1" header={() => h('b', 'header')}>body</CollapsePanel>
+      </Collapse>
+    ))
+    expect(wrapper.get('.ant-collapse-title b').text()).toBe('header')
+    expect(wrapper.get('.ant-collapse-body').text()).toBe('body')
+  })
+
   it('should support labelRender slot (takes precedence over prop)', () => {
     const wrapper = mount(Collapse, {
       props: {
@@ -557,5 +590,10 @@ describe('collapse', () => {
       },
     })
     expect(wrapper.element).toMatchSnapshot()
+  })
+
+  it('should call function extra of items', () => {
+    const wrapper = mount(() => <Collapse items={[{ key: '1', label: 'label', extra: () => h('b', 'extra') }]} />)
+    expect(wrapper.get('.ant-collapse-extra b').text()).toBe('extra')
   })
 })

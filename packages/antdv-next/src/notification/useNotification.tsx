@@ -16,6 +16,7 @@ import { resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, 
 import { computeClosable, pickClosable } from '../_util/hooks/useClosable.tsx'
 import { isRenderable } from '../_util/is.ts'
 import { toPropsRefs } from '../_util/tools.ts'
+import { wrapRenderNode } from '../_util/vueNode.ts'
 import { devUseWarning } from '../_util/warning.ts'
 import { useBaseConfig, useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
@@ -201,11 +202,11 @@ export function useInternalNotification(
         styles = {},
         ...restConfig
       } = config
-      const mergedTitle = title
+      const mergedTitle = wrapRenderNode(title)
       // An empty title still renders a title node, which would cancel the
       // closable padding on the adjacent description (antd #58096).
       const hasTitle = isRenderable(mergedTitle) && (mergedTitle as unknown) !== ''
-      const mergedActions = actions
+      const mergedActions = wrapRenderNode(actions)
 
       const realCloseIcon = getCloseIcon(
         noticePrefixCls,
@@ -233,7 +234,7 @@ export function useInternalNotification(
 
       const semanticClassNames = resolveStyleOrClass(configClassNames, { props: config })
       const semanticStyles = resolveStyleOrClass(styles, { props: config })
-      const iconNode = resolveIconNode(icon, type)
+      const iconNode = resolveIconNode(wrapRenderNode(icon), type)
       const iconWrapperClass = clsx(
         getIconWrapperClassName(noticePrefixCls, type, icon),
         semanticClassNames?.icon,
@@ -244,7 +245,7 @@ export function useInternalNotification(
         ...restConfig,
         icon: iconNode,
         title: hasTitle ? mergedTitle : null,
-        description,
+        description: wrapRenderNode(description),
         actions: mergedActions,
         role,
         classNames: { ...semanticClassNames, icon: iconWrapperClass },

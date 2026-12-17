@@ -4,6 +4,7 @@ import { DownOutlined, LeftOutlined, RightOutlined, UpOutlined } from '@antdv-ne
 import { clsx } from '@v-c/util'
 import { computed, defineComponent, isVNode, shallowRef, toRaw, watch } from 'vue'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import useLocale from '../locale/useLocale'
 import { genCssVar } from '../theme/util/genStyleUtils'
 
@@ -252,12 +253,12 @@ const SplitBar = defineComponent<SplitBarProps>(
         const startCustomize = collapsibleIconStart !== undefined
         const endCustomize = collapsibleIconEnd !== undefined
         if (vertical.value) {
-          startIcon = startCustomize ? collapsibleIconStart : <UpOutlined />
-          endIcon = endCustomize ? collapsibleIconEnd : <DownOutlined />
+          startIcon = startCustomize ? cloneIfVNode(collapsibleIconStart) : <UpOutlined />
+          endIcon = endCustomize ? cloneIfVNode(collapsibleIconEnd) : <DownOutlined />
         }
         else {
-          startIcon = startCustomize ? collapsibleIconStart : <LeftOutlined />
-          endIcon = endCustomize ? collapsibleIconEnd : <RightOutlined />
+          startIcon = startCustomize ? cloneIfVNode(collapsibleIconStart) : <LeftOutlined />
+          endIcon = endCustomize ? cloneIfVNode(collapsibleIconEnd) : <RightOutlined />
         }
         return [startIcon, endIcon, startCustomize, endCustomize]
       }
@@ -306,7 +307,7 @@ const SplitBar = defineComponent<SplitBarProps>(
           >
             {draggerIcon !== undefined
               ? (
-                  <div class={clsx(`${splitBarPrefixCls.value}-dragger-icon`)}>{draggerIcon}</div>
+                  <div class={clsx(`${splitBarPrefixCls.value}-dragger-icon`)}>{cloneIfVNode(draggerIcon)}</div>
                 )
               : null}
           </div>

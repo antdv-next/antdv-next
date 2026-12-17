@@ -1,6 +1,6 @@
-import type { PopoverRef } from '..'
+import type { PopoverEmits, PopoverRef } from '..'
 import KeyCode from '@v-c/util/dist/KeyCode'
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { createTextVNode, nextTick, ref } from 'vue'
 import Popover from '..'
 import ConfigProvider from '../../config-provider'
@@ -593,6 +593,22 @@ describe('popover', () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(true, undefined)
   })
 
+  it('accepts both openChange arguments', async () => {
+    const onOpenChange = vi.fn((open: boolean, e: MouseEvent | KeyboardEvent | undefined) => [open, e])
+    const wrapper = mount(() => (
+      <Popover title="Title" trigger="click" onOpenChange={(open, e) => onOpenChange(open, e)}>
+        <span class="trigger">trigger</span>
+      </Popover>
+    ), { attachTo: document.body })
+    expectTypeOf<Parameters<PopoverEmits['openChange']>>()
+      .toEqualTypeOf<[open: boolean, e?: MouseEvent | KeyboardEvent]>()
+
+    await wrapper.find('.trigger').trigger('click')
+    await flushPopoverTimer()
+    await wrapper.find('.trigger').trigger('keydown', { keyCode: KeyCode.ESC })
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.any(KeyboardEvent))
+  })
+
   it('exposes forceAlign, nativeElement, popupElement', () => {
     const popoverRef = ref<PopoverRef | null>(null)
     mount({
@@ -610,6 +626,7 @@ describe('popover', () => {
     }, { attachTo: document.body })
 
     expect(typeof popoverRef.value?.forceAlign).toBe('function')
+    expect(popoverRef.value?.forcePopupAlign).toBe(popoverRef.value?.forceAlign)
   })
 
   it('non-ESC keydown does not close the popover', async () => {

@@ -1,6 +1,7 @@
 import type { ColumnsType } from './interface.ts'
+import { INTERNAL_COL_DEFINE } from '@v-c/table'
 import { flattenChildren } from '@v-c/util/dist/props-util'
-import { camelize, isVNode } from 'vue'
+import { camelize, isVNode, toRaw } from 'vue'
 
 // Column children are rendered with kebab-case template attributes
 // (`data-index`, `min-width`, ...). `convertColumnsToColumnProps` reads the
@@ -56,6 +57,27 @@ export function convertColumnsToColumnProps<RecordType>(children: any): ColumnsT
       return column
     })
     .filter(Boolean)
+}
+
+/** Whether the table added this column itself, i.e. the selection or the expand column. */
+export function isInternalColumn(column: object): boolean {
+  return INTERNAL_COL_DEFINE in toRaw(column)
+}
+
+/**
+ * Copy columns with their arrays, to compare later columns with. An array that is changed in
+ * place would be equal to itself.
+ */
+export function snapshotColumns(columns: readonly any[]): any[] {
+  return columns.map((column) => {
+    const snapshot = { ...column }
+    for (const key in snapshot) {
+      if (Array.isArray(snapshot[key])) {
+        snapshot[key] = key === 'children' ? snapshotColumns(snapshot[key]) : [...snapshot[key]]
+      }
+    }
+    return snapshot
+  })
 }
 
 function isSameValue(prev: any, next: any): boolean {

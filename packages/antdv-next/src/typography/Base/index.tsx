@@ -20,6 +20,7 @@ import {
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../../_util/hooks'
 import { isStyleSupport } from '../../_util/styleChecker'
 import { toPropsRefs } from '../../_util/tools'
+import { cloneIfVNode } from '../../_util/vueNode'
 import { useComponentBaseConfig } from '../../config-provider/context'
 import useLocale from '../../locale/useLocale'
 import { genCssVar } from '../../theme/util/genStyleUtils'
@@ -431,7 +432,7 @@ const Base = defineComponent<
                 tabindex={tabIndex}
                 style={mergedStyles.value.action}
               >
-                {icon || <EditOutlined />}
+                {cloneIfVNode(icon) || <EditOutlined />}
               </button>
             </Tooltip>
           )

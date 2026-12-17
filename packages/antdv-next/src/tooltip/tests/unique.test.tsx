@@ -58,5 +58,6 @@ describe('tooltip.Unique', () => {
     expect(() => {
       tooltipRef.value?.forceAlign()
     }).not.toThrow()
+    expect(tooltipRef.value?.forcePopupAlign).toBe(tooltipRef.value?.forceAlign)
   })
 })

@@ -14,6 +14,7 @@ import { computed, defineComponent, toRaw } from 'vue'
 import { useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import useStyle from './style'
 
@@ -35,16 +36,17 @@ export const Overlay = defineComponent<OverlayProps>(
       if (!isRenderable(title) && !isRenderable(content)) {
         return null
       }
+      // With `destroyOnHidden` the same nodes are rendered again on every opening
       return (
         <>
           {isRenderable(title) && (
             <div class={clsx(`${prefixCls}-title`, classes?.title)} style={styles?.title}>
-              {title}
+              {cloneIfVNode(title)}
             </div>
           )}
           {isRenderable(content) && (
             <div class={clsx(`${prefixCls}-content`, classes?.content)} style={styles?.content}>
-              {content}
+              {cloneIfVNode(content)}
             </div>
           )}
         </>

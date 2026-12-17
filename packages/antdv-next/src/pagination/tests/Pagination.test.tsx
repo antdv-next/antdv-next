@@ -258,4 +258,17 @@ describe('pagination', () => {
     expectSemanticRootStylePriority(wrapper.find('.ant-pagination').element)
     wrapper.unmount()
   })
+
+  it('should not warn about icons with several root nodes', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const wrapper = mount(Pagination, {
+      props: { total: 50 },
+      slots: { prevIcon: () => [<i class="one" />, <b class="two" />] },
+    })
+    expect(wrapper.find('.ant-pagination-prev .one').exists()).toBe(true)
+    expect(wrapper.find('.ant-pagination-prev .two').exists()).toBe(true)
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
+    wrapper.unmount()
+  })
 })

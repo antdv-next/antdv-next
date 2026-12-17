@@ -13,6 +13,7 @@ import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw } fr
 import { useMergeSemantic, useScopeIdOnElement, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import initCollapseMotion from '../_util/motion.ts'
 import { toPropsRefs } from '../_util/tools.ts'
+import { reusableNode } from '../_util/vueNode.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
@@ -340,9 +341,9 @@ const InternalMenu = defineComponent<
       const mergedIcon = expandIcon ?? overrideObj?.value.expandIcon ?? contextExpandIcon.value
       const iconChild = filterEmpty(Array.isArray(mergedIcon) ? mergedIcon : [mergedIcon])[0]
       if (isVNode(iconChild)) {
-        return createVNode(iconChild, {
+        return reusableNode(createVNode(iconChild, {
           class: `${prefixCls.value}-submenu-expand-icon`,
-        })
+        }))
       }
     }
 

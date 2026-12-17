@@ -12,6 +12,7 @@ import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr,
 import initCollapseMotion from '../_util/motion.ts'
 import { normalizeStyle } from '../_util/styleUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
+import { reusableNode } from '../_util/vueNode.ts'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
@@ -410,7 +411,7 @@ const Tree = defineComponent<
         }
 
         if (mergedDraggable.icon !== false) {
-          mergedDraggable.icon = draggableIcon || mergedDraggable.icon || <HolderOutlined />
+          mergedDraggable.icon = reusableNode(draggableIcon || mergedDraggable.icon || <HolderOutlined />)
         }
 
         return mergedDraggable
@@ -519,7 +520,7 @@ const Tree = defineComponent<
           virtual={rawProps?.virtual ?? virtual.value}
           itemHeight={rawProps?.itemHeight ?? itemHeight.value}
           {...onAttrs}
-          icon={icon}
+          icon={reusableNode(icon)}
           titleRender={titleRender}
           motion={motion.value}
           prefixCls={prefixCls.value}

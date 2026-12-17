@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import message, { actDestroy } from '..'
 import { waitFakeTimer } from '/@tests/utils'
 
@@ -39,5 +40,22 @@ describe('message call close immediately', () => {
 
     expect(onSettled).toHaveBeenCalledTimes(1)
     expect(document.querySelectorAll('.ant-message-notice')).toHaveLength(0)
+  })
+
+  it('renders functions passed as content and icon', async () => {
+    const count = ref(1)
+    message.info({
+      content: () => <b class="fn-content">{count.value}</b>,
+      icon: () => <i class="fn-icon">{count.value}</i>,
+      duration: 0,
+    })
+    await waitFakeTimer(1, 5)
+    expect(document.querySelector('.ant-message-notice-title')?.innerHTML).toBe('<b class="fn-content">1</b>')
+    expect(document.querySelector('.ant-message-notice-icon')?.innerHTML).toBe('<i class="fn-icon">1</i>')
+
+    count.value = 2
+    await waitFakeTimer(1, 5)
+    expect(document.querySelector('.fn-content')?.textContent).toBe('2')
+    expect(document.querySelector('.fn-icon')?.textContent).toBe('2')
   })
 })

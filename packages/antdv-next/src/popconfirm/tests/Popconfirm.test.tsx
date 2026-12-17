@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
+import type { PopconfirmEmits, PopconfirmRef } from '..'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Popconfirm from '..'
 import ConfigProvider from '../../config-provider'
@@ -415,6 +416,30 @@ describe('popconfirm', () => {
     await nextTick()
     const popup = document.querySelector('.ant-popconfirm-inner-content')
     expect(popup?.innerHTML).toMatchSnapshot()
+    wrapper.unmount()
+  })
+
+  // ========================= openChange / ref =========================
+  it('accepts both openChange arguments and exposes the align methods', async () => {
+    const popconfirmRef = ref<PopconfirmRef>()
+    const onOpenChange = vi.fn((open: boolean, e: MouseEvent | KeyboardEvent | undefined) => [open, e])
+    const wrapper = mount(() => (
+      <Popconfirm ref={popconfirmRef} title="Sure?" onOpenChange={(open, e) => onOpenChange(open, e)}>
+        <button class="trigger">Delete</button>
+      </Popconfirm>
+    ), { attachTo: document.body })
+    expectTypeOf<Parameters<PopconfirmEmits['openChange']>>()
+      .toEqualTypeOf<[open: boolean, e?: MouseEvent | KeyboardEvent]>()
+
+    await wrapper.find('.trigger').trigger('click')
+    await nextTick()
+    await nextTick()
+    document.querySelector<HTMLElement>('.ant-popconfirm-buttons button')!.click()
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.any(MouseEvent))
+
+    expect(popconfirmRef.value?.forceAlign).toBeTypeOf('function')
+    expect(popconfirmRef.value?.forcePopupAlign).toBe(popconfirmRef.value?.forceAlign)
+    expect(() => popconfirmRef.value?.forcePopupAlign()).not.toThrow()
     wrapper.unmount()
   })
 

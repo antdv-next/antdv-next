@@ -5,7 +5,7 @@ import { computed, defineComponent, nextTick, shallowRef, toRaw, watch, watchEff
 import { normalizeStyle } from '../../_util/styleUtils'
 import toList from '../../_util/toList'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
-import { getTextNodeArr } from '../../_util/vueNode.ts'
+import { cloneIfVNode, getTextNodeArr } from '../../_util/vueNode.ts'
 import { isValidText } from './util'
 
 interface MeasureTextProps {
@@ -214,20 +214,22 @@ const Ellipsis = defineComponent<
       { flush: 'post', immediate: true },
     )
 
+    // The same nodes are shown and measured at once, every place needs its own vnodes
+    const renderContent = (nodes: any[], ellipsis: boolean) => slots?.default?.(cloneIfVNode(nodes), ellipsis)
+
     return () => {
       const rawProps = toRaw(props)
-      const fullContent = slots?.default?.(nodeList.value, false)
       // ========================= Text Content =========================
       const finalContentFn = () => {
         if (!props.enableMeasure) {
-          return slots?.default?.(nodeList.value, false)
+          return renderContent(nodeList.value, false)
         }
         if (
           needEllipsis.value !== STATUS_MEASURE_NEED_ELLIPSIS
           || !ellipsisCutIndex.value
           || ellipsisCutIndex.value[0] !== ellipsisCutIndex.value[1]
         ) {
-          const content = slots?.default?.(nodeList.value, false)
+          const content = renderContent(nodeList.value, false)
           // Limit the max line count to avoid scrollbar blink unless no need ellipsis
           // https://github.com/ant-design/ant-design/issues/42958
           if ([STATUS_MEASURE_NO_NEED_ELLIPSIS, STATUS_MEASURE_NONE].includes(needEllipsis.value)) {
@@ -245,7 +247,7 @@ const Ellipsis = defineComponent<
           )
         }
 
-        return slots?.default?.(
+        return renderContent(
           props.expanded ? nodeList.value : sliceNodes(nodeList.value, ellipsisCutIndex.value[0]),
           canEllipsis.value,
         )
@@ -276,7 +278,7 @@ const Ellipsis = defineComponent<
                 }}
                 ref={needEllipsisRef as any}
               >
-                {fullContent}
+                {renderContent(nodeList.value, false)}
               </MeasureText>
 
               {/** With `rows - 1` */}
@@ -288,7 +290,7 @@ const Ellipsis = defineComponent<
                 }}
                 ref={descRowsEllipsisRef as any}
               >
-                {fullContent}
+                {renderContent(nodeList.value, false)}
               </MeasureText>
 
               {/** With `rows - 1` */}
@@ -300,7 +302,7 @@ const Ellipsis = defineComponent<
                 }}
                 ref={symbolRowEllipsisRef as any}
               >
-                {slots?.default?.([], true)}
+                {renderContent([], true)}
               </MeasureText>
             </>
           )}
@@ -317,7 +319,7 @@ const Ellipsis = defineComponent<
                 }}
                 ref={cutMidRef as any}
               >
-                {slots?.default?.(sliceNodes(nodeList.value, cutMidIndex.value), true)}
+                {renderContent(sliceNodes(nodeList.value, cutMidIndex.value), true)}
               </MeasureText>
             )}
 

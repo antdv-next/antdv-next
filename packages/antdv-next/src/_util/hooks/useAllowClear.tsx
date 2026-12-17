@@ -3,6 +3,7 @@ import { useLocaleContext } from '../../locale'
 import defaultLocale from '../../locale/en_US'
 import fallbackProp from '../fallbackProp'
 import { isPlainObject } from '../is'
+import { reusableNode } from '../vueNode'
 
 // `clearIcon` is `any` on purpose: @v-c/* props ship their own VueNode alias, not assignable to this repo's `VueNode`.
 export interface AllowClearConfig {
@@ -61,13 +62,13 @@ export default function useAllowClear({
   const contextConfig = isPlainObject<AllowClearConfig>(contextAllowClear) ? contextAllowClear : undefined
 
   return {
-    clearIcon: fallbackProp(
+    clearIcon: reusableNode(fallbackProp(
       config?.clearIcon,
       clearIcon,
       contextConfig?.clearIcon,
       contextClearIcon,
       <CloseCircleFilled />,
-    ),
+    )),
     disabled: config?.disabled ?? contextConfig?.disabled,
     tabIndex: config?.tabIndex ?? contextConfig?.tabIndex,
     label: config?.label ?? contextConfig?.label ?? defaultLabel,

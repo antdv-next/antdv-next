@@ -69,7 +69,9 @@ export default function useModal(): readonly [instance: HookAPI, contextHolder: 
       let silent = false
 
       let closePatch: VoidFunction | undefined
+      let closed = false
       function closeFunc() {
+        closed = true
         closePatch?.()
         const index = destroyFns.indexOf(closeFunc)
         if (index !== -1) {
@@ -105,6 +107,11 @@ export default function useModal(): readonly [instance: HookAPI, contextHolder: 
 
       const instance: ReturnType<ModalFuncWithPromise> = {
         destroy: () => {
+          // `modalRef` is empty again once the modal is gone. Without this the
+          // branch below would call `afterClose` on every later `destroy`.
+          if (closed) {
+            return
+          }
           if (modalRef.value) {
             modalRef.value.destroy()
           }

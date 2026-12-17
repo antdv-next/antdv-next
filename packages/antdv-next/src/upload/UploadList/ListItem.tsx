@@ -16,6 +16,7 @@ import { getTransitionProps } from '@v-c/util/dist/utils/transition'
 import { computed, defineComponent, onMounted, shallowRef, toRaw, Transition, watch } from 'vue'
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import { isRenderable } from '../../_util/is'
+import { cloneIfVNode } from '../../_util/vueNode'
 import { devUseWarning, isDev } from '../../_util/warning'
 import { useComponentBaseConfig } from '../../config-provider/context.ts'
 import Progress from '../../progress'
@@ -281,7 +282,7 @@ const ListItem = defineComponent<
               >
                 {typeof customPreviewIcon === 'function'
                   ? customPreviewIcon(file)
-                  : customPreviewIcon || <EyeOutlined />}
+                  : cloneIfVNode(customPreviewIcon) || <EyeOutlined />}
               </a>
             )
           : null

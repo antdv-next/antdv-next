@@ -69,4 +69,18 @@ describe('cloneIfVNode', () => {
     const fn = () => null
     expect(cloneIfVNode(fn)).toBe(fn)
   })
+
+  it('should clone vnodes in the props of a component', () => {
+    const icon = h(Child)
+    const template = h(defineComponent({ props: ['icon'], setup: props => () => props.icon }), { icon })
+    const wrapper = mount(() => template)
+    expect((icon as any).component).toBeTruthy()
+
+    const cloned = cloneIfVNode(template) as any
+    expect(cloned.props.icon).not.toBe(icon)
+    expect(cloned.props.icon.el).toBeNull()
+    expect(cloned.props.icon.component).toBeNull()
+    expect(template.props!.icon).toBe(icon)
+    wrapper.unmount()
+  })
 })

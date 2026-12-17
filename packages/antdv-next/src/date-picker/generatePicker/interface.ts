@@ -130,6 +130,7 @@ type RcEventKeys
     | 'onFocus'
     | 'onBlur'
     | 'onKeyDown'
+    | 'onKeydown'
     | 'onClick'
     | 'onMouseDown'
     | 'onMouseEnter'

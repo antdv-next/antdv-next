@@ -59,7 +59,7 @@ tag: 1.5.0
 
 | 插槽 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
-| itemRender | 自定义项渲染插槽 | (item: any, index: number) => any | - |
+| itemRender | 自定义项渲染插槽 | (item: any) => any | - |
 
 ### Group
 

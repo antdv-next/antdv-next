@@ -15,6 +15,7 @@ import convertToTooltipProps from '../_util/convertToTooltipProps'
 import { pureAttrs, useMergeSemantic, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
+import { cloneIfVNode } from '../_util/vueNode'
 import Badge from '../badge'
 import Button from '../button'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -256,7 +257,7 @@ const FloatButton = defineComponent<
           shape={mergedShape.value}
           href={rawProps.href}
           target={rawProps.target as any}
-          icon={mergedIcon ? () => mergedIcon : undefined}
+          icon={mergedIcon ? () => cloneIfVNode(mergedIcon) : undefined}
           htmlType={rawProps.htmlType as ButtonHTMLType | undefined}
           aria-label={rawProps.ariaLabel}
           disabled={rawProps.disabled}

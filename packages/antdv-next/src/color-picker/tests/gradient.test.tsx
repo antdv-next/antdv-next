@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, shallowRef } from 'vue'
 import ColorPicker from '..'
 import { mount, waitFakeTimer } from '/@tests/utils'
 
@@ -212,5 +212,110 @@ describe('color-picker gradient', () => {
     await flushColorPickerTimer()
     expect(document.querySelector('.ant-color-picker')).toBeTruthy()
     wrapper.unmount()
+  })
+
+  describe('dragging stops', () => {
+    const stops = [
+      { color: '#ff0000', percent: 10 },
+      { color: '#00ff00', percent: 30 },
+      { color: '#0000ff', percent: 50 },
+      { color: '#ffff00', percent: 70 },
+      { color: '#ff00ff', percent: 90 },
+    ]
+
+    beforeEach(() => {
+      // 1px on the bar equals 1%
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        right: 100,
+        bottom: 10,
+        width: 100,
+        height: 10,
+      } as DOMRect)
+    })
+
+    afterEach(() => {
+      vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockRestore()
+    })
+
+    function fireMouse(target: EventTarget, type: string, pageX: number, pageY: number) {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true })
+      Object.defineProperties(event, { pageX: { value: pageX }, pageY: { value: pageY } })
+      target.dispatchEvent(event)
+    }
+
+    async function dragStop(index: number, from: number, path: [x: number, y: number][]) {
+      const handle = document.querySelectorAll<HTMLElement>('.ant-color-picker-gradient-slider [role="slider"]')[index]!
+      fireMouse(handle, 'mousedown', from, 0)
+      await flushColorPickerTimer()
+      for (const [x, y] of path) {
+        fireMouse(document, 'mousemove', x, y)
+        await flushColorPickerTimer()
+      }
+      const [endX, endY] = path[path.length - 1]!
+      fireMouse(document, 'mouseup', endX, endY)
+      await flushColorPickerTimer()
+    }
+
+    const getStops = (color: any) => color.getColors().map((item: any) => `${item.percent}${item.color.toHexString()}`)
+
+    function mountPicker(value: typeof stops, controlled: boolean) {
+      const current = shallowRef<any>(value)
+      const onChangeComplete = vi.fn()
+      mount(() => (
+        <ColorPicker
+          open
+          mode="gradient"
+          defaultValue={controlled ? undefined : value}
+          value={controlled ? current.value : undefined}
+          onChange={(color: any) => {
+            current.value = color
+          }}
+          onChangeComplete={onChangeComplete}
+        />
+      ), { attachTo: document.body })
+      return { current, onChangeComplete }
+    }
+
+    it.each([false, true])('removes only the stop dragged off the bar (controlled: %s)', async (controlled) => {
+      const { current, onChangeComplete } = mountPicker(stops, controlled)
+      await flushColorPickerTimer()
+
+      await dragStop(2, 50, [[50, 140], [50, 180], [50, 220]])
+
+      const expected = ['10#ff0000', '30#00ff00', '70#ffff00', '90#ff00ff']
+      expect(getStops(current.value)).toEqual(expected)
+      expect(getStops(onChangeComplete.mock.lastCall![0])).toEqual(expected)
+    })
+
+    it.each([false, true])('keeps dragging the same stop after it passes another one (controlled: %s)', async (controlled) => {
+      const { current, onChangeComplete } = mountPicker([stops[0]!, stops[2]!, stops[4]!], controlled)
+      await flushColorPickerTimer()
+
+      await dragStop(0, 10, [[40, 0], [60, 0], [65, 0], [70, 0]])
+
+      const expected = ['50#0000ff', '70#ff0000', '90#ff00ff']
+      expect(getStops(current.value)).toEqual(expected)
+      expect(getStops(onChangeComplete.mock.lastCall![0])).toEqual(expected)
+    })
+
+    it('starts the next drag from a controlled value changed in between', async () => {
+      const { current } = mountPicker(stops, true)
+      await flushColorPickerTimer()
+      await dragStop(0, 10, [[15, 0], [20, 0]])
+      expect(getStops(current.value)[0]).toBe('20#ff0000')
+
+      current.value = [
+        { color: '#000000', percent: 0 },
+        { color: '#ffffff', percent: 100 },
+      ]
+      await flushColorPickerTimer()
+      await dragStop(0, 0, [[20, 0], [40, 0]])
+
+      expect(getStops(current.value)).toEqual(['40#000000', '100#ffffff'])
+    })
   })
 })

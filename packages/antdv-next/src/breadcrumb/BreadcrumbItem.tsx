@@ -9,7 +9,7 @@ import { defineComponent, toRaw } from 'vue'
 import { isRenderable } from '../_util/is'
 import isNonNullable from '../_util/isNonNullable'
 import { getSlotPropsFnRun } from '../_util/tools'
-import { checkRenderNode } from '../_util/vueNode'
+import { checkRenderNode, cloneIfVNode } from '../_util/vueNode'
 import { useBaseConfig } from '../config-provider/context'
 import Dropdown from '../dropdown'
 import { useBreadcrumbContext } from './BreadcrumbContext'
@@ -83,7 +83,7 @@ export const InternalBreadcrumbItem = defineComponent<
           <Dropdown placement="bottom" {...mergeDropDownProps}>
             <span class={`${prefixCls}-overlay-link`}>
               {breadcrumbItem}
-              {dropdownIcon}
+              {cloneIfVNode(dropdownIcon)}
             </span>
           </Dropdown>
         )
@@ -104,7 +104,7 @@ export const InternalBreadcrumbItem = defineComponent<
             <li class={clsx(`${prefixCls}-item`, mergedClassNames?.item)} style={mergedStyles?.item} onClick={onClick}>
               {link}
             </li>
-            {isRenderable(separator) && <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>}
+            {isRenderable(separator) && <BreadcrumbSeparator>{cloneIfVNode(separator)}</BreadcrumbSeparator>}
           </>
         )
       }

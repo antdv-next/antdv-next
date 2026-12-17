@@ -14,6 +14,7 @@ import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import isNonNullable from '../_util/isNonNullable.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { resolveSlotsNode } from '../_util/vnode'
+import { getVNode } from '../_util/vueNode'
 import { useBaseConfig, useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import useVariant from '../form/hooks/useVariant'
@@ -226,7 +227,7 @@ const Timeline = defineComponent<
     const layoutAlternate = computed(
       () => {
         return mergedMode.value === 'alternate'
-          || (orientation.value === 'vertical' && mergedItems.value.some(item => item.title))
+          || (orientation.value === 'vertical' && mergedItems.value.some(item => getVNode(item.title)))
       },
     )
 

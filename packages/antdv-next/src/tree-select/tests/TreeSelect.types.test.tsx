@@ -34,7 +34,7 @@ export function constructTyped() {
   const titleRenderTyped: IsExact<TitleRenderNode, TreeNodeData> = true
 
   // expose methods must be visible on the instance type
-  const focusTyped: IsExact<(typeof _instance)['focus'], () => void> = true
+  const focusTyped: IsExact<(typeof _instance)['focus'], (options?: FocusOptions) => void> = true
   const scrollToTyped: IsExact<(typeof _instance)['scrollTo'], (arg: any) => void> = true
 
   return titleRenderTyped && focusTyped && scrollToTyped

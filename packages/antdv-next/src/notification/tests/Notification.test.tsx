@@ -1,7 +1,7 @@
 import type { NotificationInstance } from '../interface'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick } from 'vue'
-import { useNotification } from '..'
+import { defineComponent, h, nextTick, ref } from 'vue'
+import notification, { useNotification } from '..'
 import PurePanel, { getCloseIcon } from '../PurePanel'
 import { getCloseIconConfig, getMotion, getPlacementStyle } from '../util'
 import { mount } from '/@tests/utils'
@@ -241,6 +241,51 @@ describe('notification', () => {
       expect(document.querySelector('.custom-desc')?.textContent).toBe('JSX Desc')
 
       wrapper.unmount()
+    })
+
+    it('renders functions passed as title, description, icon and actions', async () => {
+      const { wrapper, getApi } = mountNotification()
+      await waitForNotification()
+
+      const count = ref(1)
+      const render = (name: string) => () => <b class={`fn-${name}`}>{count.value}</b>
+      getApi().info({
+        title: render('title'),
+        description: render('description'),
+        icon: render('icon'),
+        actions: render('actions'),
+        duration: 0,
+      })
+      await waitForNotification()
+
+      const names = ['title', 'description', 'icon', 'actions']
+      const read = () => names.map(name => document.querySelector(`.ant-notification-notice-${name}`)?.innerHTML)
+      expect(read()).toEqual(names.map(name => `<b class="fn-${name}">1</b>`))
+
+      // State read inside the functions stays tracked
+      count.value = 2
+      await nextTick()
+      expect(read()).toEqual(names.map(name => `<b class="fn-${name}">2</b>`))
+
+      wrapper.unmount()
+    })
+
+    it('renders functions passed to the static methods', async () => {
+      const count = ref(1)
+      notification.open({
+        title: () => `title ${count.value}`,
+        description: () => `description ${count.value}`,
+        duration: 0,
+      })
+      await vi.waitFor(() => {
+        expect(document.querySelector('.ant-notification-notice-title')?.textContent).toBe('title 1')
+      })
+      expect(document.querySelector('.ant-notification-notice-description')?.textContent).toBe('description 1')
+
+      count.value = 2
+      await nextTick()
+      expect(document.querySelector('.ant-notification-notice-title')?.textContent).toBe('title 2')
+      notification.destroy()
     })
 
     it('renders actions', async () => {

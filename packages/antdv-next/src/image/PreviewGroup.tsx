@@ -19,22 +19,26 @@ import { omit } from 'es-toolkit'
 import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
+import { reusableNode } from '../_util/vueNode'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import useMergedPreviewConfig from './hooks/useMergedPreviewConfig'
 import usePreviewConfig from './hooks/usePreviewConfig'
 import useStyle from './style'
 
-export const icons = {
-  rotateLeft: <RotateLeftOutlined />,
-  rotateRight: <RotateRightOutlined />,
-  zoomIn: <ZoomInOutlined />,
-  zoomOut: <ZoomOutOutlined />,
-  close: <CloseOutlined />,
-  left: <LeftOutlined />,
-  right: <RightOutlined />,
-  flipX: <SwapOutlined />,
-  flipY: <SwapOutlined rotate={90} />,
+/** The toolbar is mounted again each time the preview opens, so its icons have to be reusable. */
+export function getPreviewIcons(rtl = false) {
+  return {
+    rotateLeft: reusableNode(<RotateLeftOutlined />),
+    rotateRight: reusableNode(<RotateRightOutlined />),
+    zoomIn: reusableNode(<ZoomInOutlined />),
+    zoomOut: reusableNode(<ZoomOutOutlined />),
+    close: reusableNode(<CloseOutlined />),
+    left: reusableNode(rtl ? <RightOutlined /> : <LeftOutlined />),
+    right: reusableNode(rtl ? <LeftOutlined /> : <RightOutlined />),
+    flipX: reusableNode(<SwapOutlined />),
+    flipY: reusableNode(<SwapOutlined rotate={90} />),
+  }
 }
 
 type OriginPreviewConfig = NonNullable<Exclude<VcPreviewGroupProps['preview'], boolean>>
@@ -97,13 +101,7 @@ const InternalPreviewGroup = defineComponent<
     const contextPreviewMaskClassName = computed(() => contextPreviewConfigCtx.value?.[2])
 
     // ============================ Semantics =============================
-    const memoizedIcons = computed(() => {
-      return {
-        ...icons,
-        left: direction.value === 'rtl' ? <RightOutlined /> : <LeftOutlined />,
-        right: direction.value === 'rtl' ? <LeftOutlined /> : <RightOutlined />,
-      }
-    })
+    const memoizedIcons = computed(() => getPreviewIcons(direction.value === 'rtl'))
 
     const mergedPreview = useMergedPreviewConfig(
       // Preview config

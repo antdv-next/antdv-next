@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { compile, h, nextTick, ref, shallowRef, triggerRef } from 'vue'
 import Table, { Column, ColumnGroup } from '..'
+import ConfigProvider from '../../config-provider'
 import { mount } from '/@tests/utils'
 
 const data = [
@@ -119,5 +120,63 @@ describe.each([false, true])('table column content (virtual: %s)', (virtual) => 
     await nextTick()
     await nextTick()
     expect(texts(wrapper, 'body')).toEqual(['Renamed', 'Renamed'])
+  })
+
+  it('keeps the selection and expand columns out of `#bodyCell` and `#headerCell`', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount({
+      components: { ATable: Table },
+      setup: () => ({
+        base: { ...base, columns: [name, age], rowSelection: { onChange }, expandable: { showExpandAll: true } },
+      }),
+      render: compile(`
+        <a-table v-bind="base">
+          <template #bodyCell="{ text }"><b class="body">{{ text }}</b></template>
+          <template #headerCell="{ column }"><b class="head">{{ column.title }}</b></template>
+          <template #expandedRowRender="{ record }"><p class="expanded">{{ record.name }}</p></template>
+        </a-table>
+      `),
+    } as any)
+    await nextTick()
+    expect(texts(wrapper, 'body')).toEqual(['John', '32', 'Jim', '42'])
+    expect(texts(wrapper, 'head')).toEqual(['Name', 'Age'])
+    expect(wrapper.findAll('.ant-table-thead .ant-table-row-expand-icon').length).toBe(1)
+    expect(wrapper.findAll('.ant-table-thead .ant-checkbox-input').length).toBe(1)
+
+    await wrapper.findAll('.ant-table-row .ant-checkbox-input')[1]!.setValue(true)
+    expect(onChange.mock.calls[0]![0]).toEqual(['2'])
+    await wrapper.find('.ant-table-row .ant-table-row-expand-icon').trigger('click')
+    expect(texts(wrapper, 'expanded')).toEqual(['John'])
+  })
+
+  it('keeps the selection column out of the cell renderers of ConfigProvider', async () => {
+    const render = (cls: string) => () => h('b', { class: cls })
+    const wrapper = mount(() => h(ConfigProvider as any, {
+      table: { bodyCell: render('body'), headerCell: render('head') },
+    }, () => h(Table as any, { ...base, columns: [name], rowSelection: {} })))
+    await nextTick()
+    expect(wrapper.findAll('.body').length).toBe(2)
+    expect(wrapper.findAll('.head').length).toBe(1)
+    expect(wrapper.findAll('.ant-table-thead .ant-checkbox-input').length).toBe(1)
+    expect(wrapper.findAll('.ant-table-row .ant-checkbox-input').length).toBe(2)
+  })
+
+  it('keeps the selection and expand columns out of `transformCellText`', async () => {
+    const wrapper = mount(() => h(ConfigProvider as any, {
+      transformCellText: ({ text }: { text: any }) => `[${text}]`,
+    }, () => h(Table as any, {
+      ...base,
+      columns: [name],
+      rowSelection: {},
+      expandable: { expandedRowRender: () => 'more' },
+    })))
+    await nextTick()
+    const rows = wrapper.findAll('.ant-table-row')
+    expect(rows.length).toBe(2)
+    for (const row of rows) {
+      expect(row.findAll('.ant-checkbox-input').length).toBe(1)
+      expect(row.findAll('.ant-table-row-expand-icon').length).toBe(1)
+      expect(row.text()).toMatch(/^\[[^[\]]+\]$/)
+    }
   })
 })

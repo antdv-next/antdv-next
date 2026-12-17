@@ -5,6 +5,7 @@ import type { CopyConfig } from '../interface'
 import { CheckOutlined, CopyOutlined, LoadingOutlined } from '@antdv-next/icons'
 import { classNames } from '@v-c/util'
 import { defineComponent, toRaw } from 'vue'
+import { cloneIfVNode } from '../../_util/vueNode'
 import Tooltip from '../../tooltip'
 
 import { getNode, toList } from './util'
@@ -66,8 +67,8 @@ const CopyBtn = defineComponent<
             style={props.style}
           >
             {props.copied
-              ? getNode(iconNodes[1], <CheckOutlined />, true)
-              : getNode(iconNodes[0], props.loading ? <LoadingOutlined /> : <CopyOutlined />, true)}
+              ? getNode(cloneIfVNode(iconNodes[1]), <CheckOutlined />, true)
+              : getNode(cloneIfVNode(iconNodes[0]), props.loading ? <LoadingOutlined /> : <CopyOutlined />, true)}
           </button>
         </Tooltip>
       )

@@ -50,7 +50,7 @@ export interface LabeledValue {
 export type SelectValue = RawValue | RawValue[] | LabeledValue | LabeledValue[]
 
 export interface TreeSelectRef {
-  focus: () => void
+  focus: (options?: FocusOptions) => void
   blur: () => void
   scrollTo: BaseSelectRef['scrollTo']
 }
@@ -454,7 +454,7 @@ const InternalTreeSelect = defineComponent<
     const [zIndex] = useZIndex('SelectLike', computed(() => mergedStyles.value?.popup?.root?.zIndex as number))
     const treeSelectRef = shallowRef<TreeSelectRef>()
     const exposed: TreeSelectRef = {
-      focus: () => treeSelectRef.value?.focus(),
+      focus: options => treeSelectRef.value?.focus(options),
       blur: () => treeSelectRef.value?.blur(),
       scrollTo: arg => treeSelectRef.value?.scrollTo?.(arg),
     }
@@ -736,7 +736,7 @@ interface TreeSelectInstance<ValueType = any, OptionType extends DataNode = Data
     (event: 'search', ...args: Parameters<TreeSelectEmits<ValueType, OptionType>['search']>): void
   }
   $slots: TreeSelectSlots<OptionType>
-  focus: () => void
+  focus: (options?: FocusOptions) => void
   blur: () => void
   scrollTo: (arg: any) => void
 }
