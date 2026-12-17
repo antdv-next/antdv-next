@@ -281,6 +281,35 @@ describe('table row selection', () => {
     expect(keys).toHaveLength(3)
   })
 
+  // https://github.com/ant-design/ant-design/pull/60155
+  it('selects all rows when rowSelection is enabled without changing the data', async () => {
+    const wrapper = mount(Table, {
+      props: { columns, dataSource: data, pagination: false, rowSelection: undefined },
+    })
+
+    await wrapper.setProps({ rowSelection: {} })
+    await wrapper.find('thead input[type="checkbox"]').trigger('change')
+    await nextTick()
+
+    expect(getSelections(wrapper)).toEqual(['1', '2', '3'])
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60155
+  it('should skip the disabled rows scan for the header checkbox when rows are selectable', async () => {
+    const rowKey = vi.fn((record: any) => record.key)
+    const wrapper = mount(Table, {
+      props: { columns, dataSource: data, pagination: false, rowKey },
+    })
+    rowKey.mockClear()
+
+    await wrapper.setProps({ rowSelection: {} })
+
+    // Some rows are selectable, so the header checkbox must not make an extra
+    // pass over all rows to collect disabled ones (that pass would add data.length calls)
+    expect(rowKey).toHaveBeenCalledTimes(data.length * 3)
+    expect(wrapper.find('thead input[type="checkbox"]').attributes('disabled')).toBeUndefined()
+  })
+
   it('should support defaultSelectedRowKeys', () => {
     const wrapper = mount(Table, {
       props: {
