@@ -3,6 +3,7 @@ import type {
   TextAreaProps as VcTextAreaProps,
   TextAreaRef as VcTextAreaRef,
 } from '@v-c/textarea'
+import type { InputFocusOptions } from '@v-c/util/dist/Dom/focus'
 import type { CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { AllowClear } from '../_util/hooks/useAllowClear'
@@ -13,6 +14,7 @@ import type { SizeType } from '../config-provider/SizeContext'
 import type { InputValueModifiers } from './Input'
 import VcTextArea from '@v-c/textarea'
 import { clsx } from '@v-c/util'
+import { triggerFocus } from '@v-c/util/dist/Dom/focus'
 import { omit } from 'es-toolkit/compat'
 import { computed, defineComponent, onBeforeUnmount, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
@@ -52,7 +54,8 @@ export type TextAreaClassNamesType = SemanticClassNamesType<
 
 export type TextAreaStylesType = SemanticStylesType<TextAreaProps, TextAreaSemanticStyles>
 
-export interface TextAreaRef extends Pick<VcTextAreaRef, 'focus' | 'blur'> {
+export interface TextAreaRef extends Pick<VcTextAreaRef, 'blur'> {
+  focus: (options?: InputFocusOptions) => void
   resizableTextArea?: VcTextAreaRef['resizableTextArea']
   nativeElement: VcTextAreaRef['nativeElement'] | null
 }
@@ -247,7 +250,7 @@ const InternalTextArea = defineComponent<
 
     expose({
       resizableTextArea: computed(() => textAreaRef.value?.resizableTextArea),
-      focus: () => textAreaRef.value?.focus?.(),
+      focus: (options?: InputFocusOptions) => triggerFocus(textAreaRef.value?.resizableTextArea?.textArea, options),
       blur: () => textAreaRef.value?.blur?.(),
       nativeElement: computed(() => textAreaRef.value?.nativeElement),
     })

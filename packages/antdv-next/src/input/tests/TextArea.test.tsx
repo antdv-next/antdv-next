@@ -1,3 +1,4 @@
+import type { TextAreaRef } from '..'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Input from '..'
@@ -158,6 +159,26 @@ describe('textArea', () => {
     textarea.element.blur()
     await nextTick()
     expect(onBlur).toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('should support focus options cursor', async () => {
+    const areaRef = ref<TextAreaRef>()
+    const wrapper = mount(() => <TextArea ref={areaRef} value="hello" />, {
+      attachTo: document.body,
+    })
+    await nextTick()
+
+    const textarea = wrapper.find('textarea').element as HTMLTextAreaElement
+    textarea.setSelectionRange(0, 0)
+
+    areaRef.value?.focus?.({ cursor: 'end' })
+    expect(textarea.selectionStart).toBe(5)
+    expect(textarea.selectionEnd).toBe(5)
+
+    areaRef.value?.focus?.({ cursor: 'all' })
+    expect(textarea.selectionStart).toBe(0)
+    expect(textarea.selectionEnd).toBe(5)
     wrapper.unmount()
   })
 
