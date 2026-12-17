@@ -151,6 +151,7 @@ type RangeDisabledTime = (
 | calendarChange | A callback function, can be executed when the pending selected time is changing. The `info` argument is available. | (date: Dayjs \| Dayjs[], dateString: string \| string[], info: { range: 'start' \| 'end' }) => void | - |
 | change | A callback function, can be executed when the selected time is changing | (date: Dayjs \| Dayjs[] \| null, dateString: string \| string[] \| null) => void | - |
 | clear | Callback when click the clear button | () => void | 1.4.0 |
+| ok | Callback when click the ok button | (date: Dayjs \| Dayjs[]) => void | - |
 | openChange | A callback function which will be called while panel opening/closing | (open: boolean) => void | - |
 
 ## Semantic DOM
