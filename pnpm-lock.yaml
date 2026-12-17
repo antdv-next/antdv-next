@@ -423,8 +423,8 @@ catalogs:
       specifier: ^1.4.7
       version: 1.4.7
     '@v-c/textarea':
-      specifier: ^1.2.3
-      version: 1.2.3
+      specifier: ^1.2.4
+      version: 1.2.4
     '@v-c/tooltip':
       specifier: ^1.1.6
       version: 1.1.6
@@ -923,7 +923,7 @@ importers:
         version: 1.4.7(vue@3.5.42(typescript@5.9.3))
       '@v-c/textarea':
         specifier: catalog:vc
-        version: 1.2.3(vue@3.5.42(typescript@5.9.3))
+        version: 1.2.4(vue@3.5.42(typescript@5.9.3))
       '@v-c/tooltip':
         specifier: catalog:vc
         version: 1.1.6(vue@3.5.42(typescript@5.9.3))
@@ -3375,8 +3375,8 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  '@v-c/textarea@1.2.3':
-    resolution: {integrity: sha512-wVfuQJnY46bX8vYgPWdUwE1t2vBIaOtOFEMSDEL8Gos6rcZtxaSckYhX7HBYS21I7ZreLTyIhcudnziQxOi5/g==}
+  '@v-c/textarea@1.2.4':
+    resolution: {integrity: sha512-LFg3IoMQl/VU2sgHGO1WnnG+kiFEKmFWw0zplqOkxkArsM8FhZfOdyQjbkgqUiwD/PwdNeTHzE3BpogqZBdmZQ==}
     peerDependencies:
       vue: ^3.0.0
 
@@ -9312,7 +9312,7 @@ snapshots:
     dependencies:
       '@v-c/input': 1.3.5(vue@3.5.42(typescript@5.9.3))
       '@v-c/menu': 1.4.11(vue@3.5.42(typescript@5.9.3))
-      '@v-c/textarea': 1.2.3(vue@3.5.42(typescript@5.9.3))
+      '@v-c/textarea': 1.2.4(vue@3.5.42(typescript@5.9.3))
       '@v-c/trigger': 1.1.12(vue@3.5.42(typescript@5.9.3))
       '@v-c/util': 1.4.8(vue@3.5.42(typescript@5.9.3))
       vue: 3.5.42(typescript@5.9.3)
@@ -9450,7 +9450,7 @@ snapshots:
       '@v-c/util': 1.4.8(vue@3.5.42(typescript@5.9.3))
       vue: 3.5.42(typescript@5.9.3)
 
-  '@v-c/textarea@1.2.3(vue@3.5.42(typescript@5.9.3))':
+  '@v-c/textarea@1.2.4(vue@3.5.42(typescript@5.9.3))':
     dependencies:
       '@v-c/input': 1.3.5(vue@3.5.42(typescript@5.9.3))
       '@v-c/resize-observer': 1.1.5(vue@3.5.42(typescript@5.9.3))
@@ -9939,7 +9939,7 @@ snapshots:
       '@v-c/switch': 1.0.3(vue@3.5.42(typescript@5.9.3))
       '@v-c/table': 1.3.13(vue@3.5.42(typescript@5.9.3))
       '@v-c/tabs': 1.4.7(vue@3.5.42(typescript@5.9.3))
-      '@v-c/textarea': 1.2.3(vue@3.5.42(typescript@5.9.3))
+      '@v-c/textarea': 1.2.4(vue@3.5.42(typescript@5.9.3))
       '@v-c/tooltip': 1.1.6(vue@3.5.42(typescript@5.9.3))
       '@v-c/tour': 1.1.8(vue@3.5.42(typescript@5.9.3))
       '@v-c/tree': 1.2.11(vue@3.5.42(typescript@5.9.3))

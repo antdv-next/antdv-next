@@ -165,7 +165,7 @@ catalogs:
     '@v-c/switch': ^1.0.3
     '@v-c/table': ^1.3.13
     '@v-c/tabs': ^1.4.7
-    '@v-c/textarea': ^1.2.3
+    '@v-c/textarea': ^1.2.4
     '@v-c/tooltip': ^1.1.6
     '@v-c/tour': ^1.1.8
     '@v-c/tree': ^1.2.11
