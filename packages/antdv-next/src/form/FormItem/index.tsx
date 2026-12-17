@@ -10,7 +10,7 @@ import type { ItemHolderProps } from './ItemHolder.tsx'
 import { clsx, omit } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, createVNode, defineComponent, isVNode, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
-import { isRenderable } from '../../_util/is.ts'
+import { isNonNullable, isRenderable } from '../../_util/is.ts'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
 import { devUseWarning, isDev } from '../../_util/warning'
 import { useComponentBaseConfig } from '../../config-provider/context'
@@ -670,15 +670,21 @@ const InternalFormItem = defineComponent<
         // Accessibility attributes, aligned with antd React FormItem.
         const helpNode = getSlotPropsFnRun(slots, props, 'help')
         const extraNode = getSlotPropsFnRun(slots, props, 'extra')
-        const hasExtra = isRenderable(extraNode)
         const { errors: itemErrors, warnings: itemWarnings } = mergedErrorList.value
-        if (currentFieldId && (helpNode || itemErrors.length > 0 || itemWarnings.length > 0 || hasExtra)) {
+        // Explicit help replaces validation messages in ErrorList, even when hidden.
+        const hasHelp = isNonNullable(helpNode)
+          ? isRenderable(helpNode)
+          : itemErrors.length > 0 || itemWarnings.length > 0
+        const hasExtra = isRenderable(extraNode)
+        // `noStyle` skips the layout, so neither the help nor the extra container is rendered.
+        const skipLayout = props.noStyle && !props.hidden
+        if (currentFieldId && !skipLayout && (hasHelp || hasExtra)) {
           const describedbyArr: string[] = []
           // The control's own `aria-describedby` comes first, Form.Item only appends to it.
           if (childProps['aria-describedby']) {
             describedbyArr.push(childProps['aria-describedby'])
           }
-          if (helpNode || itemErrors.length > 0 || itemWarnings.length > 0) {
+          if (hasHelp) {
             describedbyArr.push(`${currentFieldId}_help`)
           }
           if (hasExtra) {

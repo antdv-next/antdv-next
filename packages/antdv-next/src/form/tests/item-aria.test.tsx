@@ -230,6 +230,62 @@ describe('formItem aria attributes', () => {
     wrapper.unmount()
   })
 
+  it('keeps only the control description when noStyle omits the description elements', async () => {
+    const wrapper = mount(defineComponent(() => () => (
+      <Form>
+        <FormItem name="test" noStyle help={0} extra="More">
+          <input aria-describedby="custom" />
+        </FormItem>
+      </Form>
+    )), { attachTo: document.body })
+
+    await flushForm()
+    expect(wrapper.find('#test_help').exists()).toBe(false)
+    expect(wrapper.find('#test_extra').exists()).toBe(false)
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe('custom')
+
+    wrapper.unmount()
+  })
+
+  it('links numeric help to the control alongside its own description and extra', async () => {
+    const wrapper = mount(defineComponent(() => () => (
+      <Form>
+        <FormItem name="test" help={0} extra="More">
+          <input aria-describedby="custom" />
+        </FormItem>
+      </Form>
+    )), { attachTo: document.body })
+
+    await flushForm()
+    expect(wrapper.find('#test_help').text()).toBe('0')
+    expect(wrapper.find('input').attributes('aria-describedby')).toBe('custom test_help test_extra')
+
+    wrapper.unmount()
+  })
+
+  it('does not reference help when an explicit empty help replaces errors', async () => {
+    const formRef = shallowRef<FormInstance>()
+    const model = reactive({ test: '' })
+
+    const wrapper = mount(defineComponent(() => () => (
+      <Form ref={formRef as any} model={model}>
+        <FormItem name="test" help="" rules={[{ required: true, message: 'Required' }]}>
+          <input value={model.test} />
+        </FormItem>
+      </Form>
+    )), { attachTo: document.body })
+
+    await flushForm()
+    await expect(formRef.value!.validateFields()).rejects.toBeTruthy()
+    await flushForm()
+
+    expect(wrapper.find('.ant-form-item-explain').text()).toBe('')
+    expect(wrapper.find('input').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.find('input').attributes('aria-describedby')).toBeUndefined()
+
+    wrapper.unmount()
+  })
+
   it('leaves the control own aria-describedby alone without help, extra or errors', async () => {
     const wrapper = mount(defineComponent(() => () => (
       <Form>
