@@ -266,7 +266,7 @@ export type FormatType
 | calendarChange | Callback function, can be executed when the start time or the end time of the range is changing. The `info` argument is available. | (dates: [Dayjs, Dayjs], dateStrings: [string, string], info: { range: 'start' \| 'end' }) => void | - |
 | panelChange | Callback when picker panel mode is changed | (value: Dayjs, mode: PickerMode) => void | - |
 | openChange | Callback function, can be executed whether the popup calendar is popped up or closed | (open: boolean) => void | - |
-| ok | Callback when click ok button | () => void | - |
+| ok | Callback when click ok button | (date: Dayjs \| Dayjs[]) => void | - |
 | clear | Callback when click clear button | () => void | 1.4.0 |
 | select | - | (date: Dayjs) => void | - |
 | focus | Trigger when get focus | (event: FocusEvent, info: { range: 'start' \| 'end' }) => void | - |
