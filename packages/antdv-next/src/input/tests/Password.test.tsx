@@ -1,3 +1,4 @@
+import type { InputPasswordRef } from '..'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Input from '..'
@@ -260,6 +261,27 @@ describe('password', () => {
       },
     })
     expect(wrapper.find('.ant-input-password-icon').text()).toBe('Hide')
+  })
+
+  it('should support nativeElement, setSelectionRange and select ref', async () => {
+    const passwordRef = ref<InputPasswordRef>()
+    const wrapper = mount(() => (
+      <Password ref={passwordRef} defaultValue="12345" />
+    ), { attachTo: document.body })
+    await nextTick()
+
+    const input = wrapper.find('input').element
+    expect(passwordRef.value?.nativeElement).toBeInstanceOf(HTMLElement)
+    expect(passwordRef.value?.nativeElement?.contains(input)).toBe(true)
+
+    passwordRef.value!.setSelectionRange(1, 3)
+    expect(input.selectionStart).toBe(1)
+    expect(input.selectionEnd).toBe(3)
+
+    passwordRef.value!.select()
+    expect(input.selectionStart).toBe(0)
+    expect(input.selectionEnd).toBe(5)
+    wrapper.unmount()
   })
 
   it('should name the visibility toggle and switch the name with the state', async () => {

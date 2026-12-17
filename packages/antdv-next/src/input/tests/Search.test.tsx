@@ -1,3 +1,4 @@
+import type { InputSearchRef } from '..'
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Input from '..'
@@ -330,6 +331,27 @@ describe('search', () => {
     input.element.blur()
     await nextTick()
     expect(onBlur).toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('should support nativeElement, setSelectionRange and select ref', async () => {
+    const searchRef = ref<InputSearchRef>()
+    const wrapper = mount(() => (
+      <Search ref={searchRef} defaultValue="12345" />
+    ), { attachTo: document.body })
+    await nextTick()
+
+    const input = wrapper.find('input').element
+    expect(searchRef.value?.nativeElement).toBeInstanceOf(HTMLElement)
+    expect(searchRef.value?.nativeElement?.contains(input)).toBe(true)
+
+    searchRef.value!.setSelectionRange(1, 3)
+    expect(input.selectionStart).toBe(1)
+    expect(input.selectionEnd).toBe(3)
+
+    searchRef.value!.select()
+    expect(input.selectionStart).toBe(0)
+    expect(input.selectionEnd).toBe(5)
     wrapper.unmount()
   })
 })
