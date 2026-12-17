@@ -38,7 +38,10 @@ export interface PasswordEmitsProps {
 export interface InputPasswordRef {
   focus: (...args: Parameters<NonNullable<InputRef['focus']>>) => void
   blur: () => void
+  setSelectionRange: (...args: Parameters<NonNullable<InputRef['setSelectionRange']>>) => void
+  select: () => void
   input: HTMLInputElement | null
+  nativeElement: HTMLElement | null
 }
 
 export interface PasswordSlots {
@@ -177,7 +180,11 @@ const InternalPassword = defineComponent<
     expose({
       focus: (...args: Parameters<NonNullable<InputRef['focus']>>) => inputRef.value?.focus?.(...args),
       blur: () => inputRef.value?.blur?.(),
+      setSelectionRange: (...args: Parameters<NonNullable<InputRef['setSelectionRange']>>) =>
+        inputRef.value?.setSelectionRange?.(...args),
+      select: () => inputRef.value?.select?.(),
       input: computed(() => inputRef.value?.input ?? null),
+      nativeElement: computed(() => inputRef.value?.nativeElement ?? null),
     })
 
     return () => {
