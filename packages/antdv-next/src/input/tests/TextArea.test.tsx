@@ -1,6 +1,7 @@
 import type { TextAreaRef } from '..'
 import { describe, expect, it, vi } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { createSSRApp, h, nextTick, ref } from 'vue'
+import { renderToString } from 'vue/server-renderer'
 import Input from '..'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
@@ -256,5 +257,16 @@ describe('textArea', () => {
       },
     })
     expect(wrapper.find('textarea').exists()).toBe(true)
+  })
+
+  it.each([
+    ['plain', {}],
+    ['showCount and allowClear', { showCount: true, allowClear: true }],
+    ['autoSize', { autoSize: true }],
+  ])('does not render defaultValue as an attribute in SSR (%s)', async (_, props) => {
+    const html = await renderToString(createSSRApp(() => h(TextArea, { ...props, defaultValue: 'hello' })))
+
+    expect(html).not.toMatch(/defaultvalue/i)
+    expect(html).toMatch(/<textarea[^>]*>hello<\/textarea>/)
   })
 })
