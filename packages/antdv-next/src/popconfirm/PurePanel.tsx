@@ -86,7 +86,7 @@ export const Overlay = defineComponent<OverlayProps>(
       return (
         <div class={`${prefixCls}-inner-content`} onClick={handlePopupClick}>
           <div class={`${prefixCls}-message`}>
-            {icon && (
+            {isRenderable(icon) && (
               <span
                 class={clsx(`${prefixCls}-message-icon`, classes?.icon)}
                 style={styles?.icon}
