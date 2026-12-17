@@ -200,6 +200,9 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
     { immediate: true },
   )
 
+  const hasSelection = computed(() => !!rowSelectionValue.value)
+
+  // Computed values are lazy, so rows are only flattened once selection-related state is read.
   const flattedData = computed(() =>
     flattenData(childrenColumnName.value as keyof RecordType, pageData.value as RecordType[]),
   )
@@ -298,9 +301,9 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
   )
 
   watch(
-    () => !!rowSelectionValue.value,
-    (hasSelection) => {
-      if (!hasSelection) {
+    hasSelection,
+    (nextHasSelection) => {
+      if (!nextHasSelection) {
         setMergedSelectedKeys(EMPTY_LIST)
       }
     },
@@ -532,7 +535,8 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
         )
       }
 
-      const allDisabledData = flattedData.value
+      // Disabled rows only affect the header checkbox when no rows are selectable.
+      const allDisabledData = (recordKeys.length ? [] : flattedData.value)
         .map((record, index) => {
           const key = getRowKey.value(record, index)
           const checkboxProps = checkboxPropsMap.value.get(key) || {}
