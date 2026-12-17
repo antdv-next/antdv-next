@@ -30,6 +30,8 @@ describe('form item help={false}', () => {
     expect(wrapper.find('.ant-form-item').classes()).toContain('ant-form-item-has-error')
     expect(wrapper.find('.ant-form-item-with-help').exists()).toBe(true)
     expect(wrapper.find('.ant-form-item-explain')?.text()).toBe('')
+    expect(wrapper.find('input').attributes('aria-invalid')).toBe('true')
+    expect(wrapper.find('input').attributes('aria-describedby')).toBeUndefined()
 
     wrapper.unmount()
   })
