@@ -36,11 +36,11 @@ Common props ref：[Common props](/docs/vue/common-props)
 | --- | --- | --- | --- | --- | --- |
 | classes | Customize class for each semantic structure inside the component. Supports object or function | Record&lt;[SemanticDOM](#semantic-dom), string&gt; \| (info: &#123; props &#125;) =&gt; Record&lt;[SemanticDOM](#semantic-dom), string&gt; | - | - | ✓ |
 | styles | Customize inline style for each semantic structure inside the component. Supports object or function | Record&lt;[SemanticDOM](#semantic-dom), CSSProperties&gt; \| (info: &#123; props &#125;) =&gt; Record&lt;[SemanticDOM](#semantic-dom), CSSProperties&gt; | - | - | ✓ |
-| columns | Number of columns, can be a fixed value or a responsive configuration | number \| &#123; xs?: number; sm?: number; md?: number; lg?: number; xl?: number; xxl?: number &#125; | 3 | - | × |
+| columns | Number of columns, can be a fixed value or a responsive configuration | number \| &#123; xs?: number; sm?: number; md?: number; lg?: number; xl?: number; xxl?: number; xxxl?: number &#125; | 3 | - | × |
 | fresh | Whether to continuously monitor the size changes of child items | boolean | false | - | × |
 | gutter | Spacing, can be a fixed value, responsive configuration, or a configuration for horizontal and vertical spacing | [Gap](#gap) \| [[Gap](#gap), [Gap](#gap)] | 0 | - | × |
 | items | Masonry items | [MasonryItem](#masonryitem)[] | - | - | × |
-| itemRender | Custom item rendering function | (item: MasonryItem) =&gt; VueNode | - | - | × |
+| itemRender | Custom item rendering function | (itemInfo: MasonryItem & &#123; index: number &#125;) =&gt; VueNode | - | - | × |
 
 ### Events
 
@@ -71,7 +71,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 `Gap` represents the spacing between items. It can either be a fixed value or a responsive configuration.
 
 ```ts
-type Gap = undefined | number | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl', number>>
+type Gap = undefined | number | Partial<Record<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' | 'xxxl', number>>
 ```
 
 ## Semantic DOM
