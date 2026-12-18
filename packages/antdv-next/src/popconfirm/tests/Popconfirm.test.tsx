@@ -81,6 +81,22 @@ describe('popconfirm', () => {
     wrapper.unmount()
   })
 
+  it('should render icon when it is the number 0', async () => {
+    const wrapper = mount(Popconfirm, {
+      props: { title: 'code', icon: 0, open: true },
+      slots: {
+        default: () => <span>show me your code</span>,
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await nextTick()
+    const iconNode = document.querySelector('.ant-popconfirm-message-icon')
+    expect(iconNode).not.toBe(null)
+    expect(iconNode?.textContent).toContain('0')
+    wrapper.unmount()
+  })
+
   it('ConfigProvider tooltip config should not leak into Popconfirm', async () => {
     const wrapper = mount(ConfigProvider, {
       props: {

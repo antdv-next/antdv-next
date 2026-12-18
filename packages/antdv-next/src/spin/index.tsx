@@ -8,6 +8,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
+import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 import { useComponentBaseConfig, useComponentConfig } from '../config-provider/context'
@@ -216,7 +217,7 @@ const Spin = defineComponent<
             indicator={mergedIndicator}
             percent={mergedPercent.value as any}
           />
-          {mergedDescription.value && (
+          {isRenderable(mergedDescription.value) && (
             <div
               class={classNames(
                 `${prefixCls.value}-description`,

@@ -201,6 +201,14 @@ describe('spin', () => {
     expect(wrapper.find(`.${prefixCls}-description`).text()).toBe('Tip Slot')
   })
 
+  it('should render numeric zero descriptions', () => {
+    const wrapper = mount(Spin, {
+      props: { description: 0 },
+    })
+    expect(wrapper.find(`.${prefixCls}-description`).exists()).toBe(true)
+    expect(wrapper.find(`.${prefixCls}-description`).text()).toBe('0')
+  })
+
   it('should not render description element when neither description nor tip provided', () => {
     const wrapper = mount(Spin)
     expect(wrapper.find(`.${prefixCls}-description`).exists()).toBe(false)
