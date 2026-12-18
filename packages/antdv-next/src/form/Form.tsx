@@ -53,6 +53,8 @@ function isPlainRecord(val: any): val is Record<string, any> {
     && Object.getPrototypeOf(val) === Object.prototype
 }
 
+type IsFieldPath = (path: PropertyKey[]) => boolean
+
 // Clones caller-owned objects and arrays before adopting them, matching antd's
 // merge. Non-plain leaves (dayjs, File, class instances) keep their references.
 function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
@@ -69,26 +71,36 @@ function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
   return cloned
 }
 
-// Merges into the user-provided reactive model in place so untouched object and
-// array references keep their identity.
+// Merges the payload into the user-provided reactive model, following antd's
+// merge: plain objects are merged recursively, anything else (arrays included)
+// replaces the current value with a clone of the payload.
+// Plain objects that only contain other values are merged in place so they
+// keep their identity. A plain object at a registered field path is the
+// field's value, which the user may also hold elsewhere (e.g. as a Radio or
+// Select option), so it is merged into a fresh copy and never written into.
 function mergeModelValue(
   target: Record<string, any>,
   source: Record<string, any>,
+  isFieldPath: IsFieldPath,
+  path: PropertyKey[] = [],
   ancestors = new Set<object>(),
 ) {
   Object.keys(source).forEach((key) => {
     const next = source[key]
     const prev = target[key]
-    if (isPlainRecord(next) && isPlainRecord(prev)) {
-      if (ancestors.has(next))
-        return
-      ancestors.add(next)
-      mergeModelValue(prev, next, ancestors)
-      ancestors.delete(next)
-    }
-    else {
+    if (!isPlainRecord(next) || !isPlainRecord(prev)) {
       target[key] = clonePayloadValue(next)
+      return
     }
+    if (ancestors.has(next))
+      return
+    const keyPath = [...path, key]
+    const merged = isFieldPath(keyPath) ? clonePayloadValue(toRaw(prev)) : prev
+    ancestors.add(next)
+    mergeModelValue(merged, next, isFieldPath, keyPath, ancestors)
+    ancestors.delete(next)
+    if (merged !== prev)
+      target[key] = merged
   })
 }
 
@@ -649,7 +661,12 @@ const InternalForm = defineComponent<
       Object.keys(values || {}).forEach((key) => {
         store = set(store, getNamePath(key), values[key])
       })
-      mergeModelValue(model.value, store)
+      // Object keys are strings, while registered name paths may hold numbers.
+      const fieldPaths = Object.values(fields).map(field => field.namePath().map(String))
+      const isFieldPath: IsFieldPath = path => fieldPaths.some(fieldPath =>
+        fieldPath.length === path.length && fieldPath.every((unit, i) => unit === String(path[i])),
+      )
+      mergeModelValue(model.value, store, isFieldPath)
       triggerFieldsChange()
     }
 
