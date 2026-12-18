@@ -710,6 +710,7 @@ exports[`layout demo > renders fixed correctly 1`] = `
           </span>
         </li>
         <li
+          aria-hidden="true"
           class="ant-breadcrumb-separator"
         >
           /
@@ -724,6 +725,7 @@ exports[`layout demo > renders fixed correctly 1`] = `
           </span>
         </li>
         <li
+          aria-hidden="true"
           class="ant-breadcrumb-separator"
         >
           /
@@ -2068,6 +2070,7 @@ exports[`layout demo > renders side correctly 1`] = `
             </span>
           </li>
           <li
+            aria-hidden="true"
             class="ant-breadcrumb-separator"
           >
             /
@@ -2432,6 +2435,7 @@ exports[`layout demo > renders top correctly 1`] = `
           </span>
         </li>
         <li
+          aria-hidden="true"
           class="ant-breadcrumb-separator"
         >
           /
@@ -2446,6 +2450,7 @@ exports[`layout demo > renders top correctly 1`] = `
           </span>
         </li>
         <li
+          aria-hidden="true"
           class="ant-breadcrumb-separator"
         >
           /
@@ -2605,6 +2610,7 @@ exports[`layout demo > renders top-side correctly 1`] = `
           </span>
         </li>
         <li
+          aria-hidden="true"
           class="ant-breadcrumb-separator"
         >
           /
@@ -2619,6 +2625,7 @@ exports[`layout demo > renders top-side correctly 1`] = `
           </span>
         </li>
         <li
+          aria-hidden="true"
           class="ant-breadcrumb-separator"
         >
           /
@@ -3369,6 +3376,7 @@ exports[`layout demo > renders top-side-2 correctly 1`] = `
             </span>
           </li>
           <li
+            aria-hidden="true"
             class="ant-breadcrumb-separator"
           >
             /
@@ -3383,6 +3391,7 @@ exports[`layout demo > renders top-side-2 correctly 1`] = `
             </span>
           </li>
           <li
+            aria-hidden="true"
             class="ant-breadcrumb-separator"
           >
             /

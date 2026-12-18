@@ -18,6 +18,7 @@ exports[`breadcrumb > rtl render > component should be rendered correctly in RTL
         </span>
       </li>
       <li
+        aria-hidden="true"
         class="ant-breadcrumb-separator"
       >
         /
@@ -41,7 +42,7 @@ exports[`breadcrumb > should match separator snapshot 1`] = `
 "<nav class="ant-breadcrumb css-var-root">
   <ol>
     <li class="ant-breadcrumb-item"><span class="ant-breadcrumb-link">Home</span></li>
-    <li class="ant-breadcrumb-separator">&gt;</li>
+    <li class="ant-breadcrumb-separator" aria-hidden="true">&gt;</li>
     <li class="ant-breadcrumb-item"><span class="ant-breadcrumb-link">Current</span></li>
     <!---->
   </ol>
@@ -52,9 +53,9 @@ exports[`breadcrumb > should match snapshot 1`] = `
 "<nav class="ant-breadcrumb css-var-root">
   <ol>
     <li class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="/">Home</a></li>
-    <li class="ant-breadcrumb-separator">/</li>
+    <li class="ant-breadcrumb-separator" aria-hidden="true">/</li>
     <li class="ant-breadcrumb-item"><a class="ant-breadcrumb-link" href="/app">Application</a></li>
-    <li class="ant-breadcrumb-separator">/</li>
+    <li class="ant-breadcrumb-separator" aria-hidden="true">/</li>
     <li class="ant-breadcrumb-item"><span class="ant-breadcrumb-link">Current</span></li>
     <!---->
   </ol>

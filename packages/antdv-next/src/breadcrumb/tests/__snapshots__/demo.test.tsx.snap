@@ -46,6 +46,7 @@ exports[`breadcrumb demo > renders _semantic correctly 1`] = `
             </a>
           </li>
           <li
+            aria-hidden="true"
             class="ant-breadcrumb-separator semantic-mark-separator"
           >
             /
@@ -82,6 +83,7 @@ exports[`breadcrumb demo > renders _semantic correctly 1`] = `
             </a>
           </li>
           <li
+            aria-hidden="true"
             class="ant-breadcrumb-separator semantic-mark-separator"
           >
             /
@@ -524,6 +526,7 @@ exports[`breadcrumb demo > renders basic correctly 1`] = `
       </span>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -539,6 +542,7 @@ exports[`breadcrumb demo > renders basic correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -554,6 +558,7 @@ exports[`breadcrumb demo > renders basic correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -588,6 +593,7 @@ exports[`breadcrumb demo > renders debug-routes correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -646,6 +652,7 @@ exports[`breadcrumb demo > renders overlay correctly 1`] = `
       </span>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -661,6 +668,7 @@ exports[`breadcrumb demo > renders overlay correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -700,6 +708,7 @@ exports[`breadcrumb demo > renders overlay correctly 1`] = `
       <!---->
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -733,6 +742,7 @@ exports[`breadcrumb demo > renders separator correctly 1`] = `
       </span>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       &gt;
@@ -748,6 +758,7 @@ exports[`breadcrumb demo > renders separator correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       &gt;
@@ -763,6 +774,7 @@ exports[`breadcrumb demo > renders separator correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       &gt;
@@ -797,6 +809,7 @@ exports[`breadcrumb demo > renders separator-component correctly 1`] = `
     </li>
     <!---->
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       :
@@ -813,6 +826,7 @@ exports[`breadcrumb demo > renders separator-component correctly 1`] = `
     </li>
     <!---->
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -829,6 +843,7 @@ exports[`breadcrumb demo > renders separator-component correctly 1`] = `
     </li>
     <!---->
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -863,6 +878,7 @@ exports[`breadcrumb demo > renders sfc correctly 1`] = `
     </li>
     <!---->
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
        &gt; 
@@ -879,6 +895,7 @@ exports[`breadcrumb demo > renders sfc correctly 1`] = `
     </li>
     <!---->
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -919,6 +936,7 @@ exports[`breadcrumb demo > renders sfc correctly 1`] = `
     </li>
     <!---->
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -960,6 +978,7 @@ exports[`breadcrumb demo > renders style-class correctly 1`] = `
         </span>
       </li>
       <li
+        aria-hidden="true"
         class="ant-breadcrumb-separator demo-breadcrumb-separator"
         style="color: rgba(0, 0, 0, 0.45);"
       >
@@ -996,6 +1015,7 @@ exports[`breadcrumb demo > renders style-class correctly 1`] = `
         </span>
       </li>
       <li
+        aria-hidden="true"
         class="ant-breadcrumb-separator demo-breadcrumb-separator"
       >
         /
@@ -1011,6 +1031,7 @@ exports[`breadcrumb demo > renders style-class correctly 1`] = `
         </span>
       </li>
       <li
+        aria-hidden="true"
         class="ant-breadcrumb-separator demo-breadcrumb-separator"
       >
         /
@@ -1065,6 +1086,7 @@ exports[`breadcrumb demo > renders with-icon correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -1103,6 +1125,7 @@ exports[`breadcrumb demo > renders with-icon correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -1136,6 +1159,7 @@ exports[`breadcrumb demo > renders with-params correctly 1`] = `
       </span>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -1189,6 +1213,7 @@ exports[`breadcrumb demo > renders withIcon correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -1225,6 +1250,7 @@ exports[`breadcrumb demo > renders withIcon correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -1258,6 +1284,7 @@ exports[`breadcrumb demo > renders withIcon correctly 1`] = `
       </a>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
@@ -1291,6 +1318,7 @@ exports[`breadcrumb demo > renders withParams correctly 1`] = `
       </span>
     </li>
     <li
+      aria-hidden="true"
       class="ant-breadcrumb-separator"
     >
       /
