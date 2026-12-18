@@ -1,4 +1,4 @@
-import type { Key } from '@v-c/tree'
+import type { DataNode, Key } from '@v-c/tree'
 import type { DirectoryTreeProps } from '..'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, ref } from 'vue'
@@ -122,6 +122,123 @@ describe('directory Tree', () => {
     await waitFakeTimer(0, 1)
     expect(wrapper.html()).toMatchSnapshot()
     wrapper.unmount()
+  })
+
+  describe.each([false, true])('invalid shift anchor (controlled: %s)', (controlled) => {
+    // Issue: https://github.com/antdv-next/antdv-next/issues/1337
+    it.each(['first', 'removed', 'collapsed'] as const)('starts a new selection when the anchor is %s', async (scenario) => {
+      const selectedKeys = ref<Key[]>([])
+      const treeData = ref<DataNode[]>([
+        { key: 'a', title: 'A', isLeaf: true },
+        { key: 'b', title: 'B', isLeaf: true },
+        { key: 'c', title: 'C', isLeaf: true },
+        { key: 'd', title: 'D', isLeaf: true },
+      ])
+      if (scenario === 'collapsed') {
+        treeData.value = [
+          { key: 'folder', title: 'Folder', children: [treeData.value[0]!] },
+          ...treeData.value.slice(1),
+        ]
+      }
+      const expandedKeys = ref<Key[]>(scenario === 'collapsed' ? ['folder'] : [])
+      const onSelect = vi.fn()
+      const wrapper = mount(() => (
+        <DirectoryTree
+          treeData={treeData.value}
+          expandedKeys={expandedKeys.value}
+          multiple
+          expandAction={false}
+          {...(controlled
+            ? { selectedKeys: selectedKeys.value, 'onUpdate:selectedKeys': (keys: Key[]) => (selectedKeys.value = keys) }
+            : {})}
+          onSelect={onSelect}
+        />
+      ))
+      const getNode = (title: string) => wrapper.findAll('.ant-tree-node-content-wrapper')
+        .find(node => node.find('.ant-tree-title').text() === title)!
+      try {
+        await waitFakeTimer(0, 1)
+        if (scenario !== 'first') {
+          await getNode('A').trigger('click')
+          await waitFakeTimer(0, 1)
+          if (scenario === 'removed')
+            treeData.value = treeData.value.filter(node => node.key !== 'a')
+          else
+            expandedKeys.value = []
+          selectedKeys.value = []
+          await waitFakeTimer(0, 1)
+        }
+
+        await getNode('B').trigger('click', { shiftKey: true })
+        await waitFakeTimer(0, 1)
+        expect(onSelect).toHaveBeenLastCalledWith(['b'], expect.objectContaining({
+          selected: true,
+          selectedNodes: [treeData.value.find(node => node.key === 'b')],
+        }))
+        expect(wrapper.findAll('.ant-tree-node-selected .ant-tree-title').map(node => node.text())).toEqual(['B'])
+
+        await getNode('D').trigger('click', { shiftKey: true })
+        await waitFakeTimer(0, 1)
+        expect(onSelect).toHaveBeenLastCalledWith(['b', 'c', 'd'], expect.objectContaining({
+          selectedNodes: treeData.value.filter(node => ['b', 'c', 'd'].includes(String(node.key))),
+        }))
+        expect(wrapper.findAll('.ant-tree-node-selected .ant-tree-title').map(node => node.text())).toEqual(['B', 'C', 'D'])
+      }
+      finally {
+        wrapper.unmount()
+      }
+    })
+
+    // Issue: https://github.com/antdv-next/antdv-next/issues/1337
+    it('uses numeric zero as the new anchor after a first Shift click', async () => {
+      const selectedKeys = ref<Key[]>([])
+      const onSelect = vi.fn()
+      const treeData = [0, 1, 2].map(key => ({ key, title: String(key), isLeaf: true }))
+      const wrapper = mount(() => (
+        <DirectoryTree
+          treeData={treeData}
+          multiple
+          expandAction={false}
+          onSelect={onSelect}
+          {...(controlled ? { selectedKeys: selectedKeys.value, 'onUpdate:selectedKeys': (keys: Key[]) => (selectedKeys.value = keys) } : {})}
+        />
+      ))
+      try {
+        await waitFakeTimer(0, 1)
+        const nodes = wrapper.findAll('.ant-tree-node-content-wrapper')
+        await nodes[0]!.trigger('click', { shiftKey: true })
+        await waitFakeTimer(0, 1)
+        expect(onSelect).toHaveBeenLastCalledWith([0], expect.objectContaining({ selectedNodes: [treeData[0]] }))
+        await nodes[2]!.trigger('click', { shiftKey: true })
+        await waitFakeTimer(0, 1)
+        expect(onSelect).toHaveBeenLastCalledWith([0, 1, 2], expect.objectContaining({ selectedNodes: treeData }))
+      }
+      finally {
+        wrapper.unmount()
+      }
+    })
+  })
+
+  // Issue: https://github.com/antdv-next/antdv-next/issues/1337
+  it('keeps controlled selection when the parent rejects a fallback Shift selection', async () => {
+    const onSelect = vi.fn()
+    const wrapper = mount(DirectoryTree, { props: {
+      multiple: true,
+      expandAction: false,
+      selectedKeys: ['a'],
+      treeData: [{ key: 'a', title: 'A', isLeaf: true }, { key: 'b', title: 'B', isLeaf: true }],
+      onSelect,
+    } })
+    try {
+      await waitFakeTimer(0, 1)
+      await wrapper.findAll('.ant-tree-node-content-wrapper')[1]!.trigger('click', { shiftKey: true })
+      await waitFakeTimer(0, 1)
+      expect(onSelect).toHaveBeenLastCalledWith(['b'], expect.objectContaining({ selected: true }))
+      expect(wrapper.findAll('.ant-tree-node-selected .ant-tree-title').map(node => node.text())).toEqual(['A'])
+    }
+    finally {
+      wrapper.unmount()
+    }
   })
 
   it('select multi nodes when shift key down', async () => {
