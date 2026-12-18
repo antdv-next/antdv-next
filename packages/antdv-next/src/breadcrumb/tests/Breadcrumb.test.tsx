@@ -33,6 +33,7 @@ describe('breadcrumb', () => {
     })
     expect(wrapper.find('.ant-breadcrumb-separator').exists()).toBe(true)
     expect(wrapper.find('.ant-breadcrumb-separator').text()).toBe('/')
+    expect(wrapper.find('.ant-breadcrumb-separator').attributes('aria-hidden')).toBe('true')
   })
 
   it('should render custom separator', () => {
