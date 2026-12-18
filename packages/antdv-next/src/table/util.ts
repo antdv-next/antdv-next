@@ -19,7 +19,7 @@ export function getColumnKey<RecordType extends AnyObject = AnyObject>(column: C
   if ('key' in column && column.key !== undefined && column.key !== null) {
     return column.key as Key
   }
-  if (column.dataIndex) {
+  if (column.dataIndex !== undefined && column.dataIndex !== null && column.dataIndex !== '') {
     return Array.isArray(column.dataIndex)
       ? (column.dataIndex.join('.') as Key)
       : (column.dataIndex as Key)
