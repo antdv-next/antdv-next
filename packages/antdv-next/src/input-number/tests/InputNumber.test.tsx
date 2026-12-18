@@ -266,6 +266,38 @@ describe('inputNumber', () => {
     await nextTick()
     expect(input.attributes('placeholder')).toBe('请填写数字')
   })
+
+  it('should not throw when passing React-cased mouse events via attrs', async () => {
+    const errors: unknown[] = []
+    const onMouseOut = vi.fn()
+    const onMouseDown = vi.fn()
+    const wrapper = mount(() => (
+      <InputNumber defaultValue={3} {...({ onMouseOut, onMouseDown } as any)} />
+    ), {
+      global: {
+        config: {
+          errorHandler: (err: unknown) => errors.push(err),
+        },
+      },
+    })
+
+    await wrapper.find('.ant-input-number').trigger('mouseout')
+    await wrapper.find('.ant-input-number').trigger('mousedown')
+
+    expect(errors).toEqual([])
+    expect(onMouseOut).not.toHaveBeenCalled()
+    expect(onMouseDown).not.toHaveBeenCalled()
+  })
+
+  it('should trigger mouseout through emits channel', async () => {
+    const onMouseout = vi.fn()
+    const wrapper = mount(() => (
+      <InputNumber defaultValue={3} onMouseout={onMouseout} />
+    ))
+
+    await wrapper.find('.ant-input-number').trigger('mouseout')
+    expect(onMouseout).toHaveBeenCalledTimes(1)
+  })
 })
 
 describe('inputNumber allowClear', () => {
