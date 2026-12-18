@@ -45,7 +45,7 @@ const StatisticNumber = defineComponent<NumberProps>(
           let int = cells[2] || '0'
           let decimal = cells[4] || ''
 
-          int = int.replace(/\B(?=(\d{3})+(?!\d))/g, groupSeparator)
+          int = int.replace(/\B(?=(\d{3})+(?!\d))/g, () => groupSeparator)
 
           if (isNumber(precision)) {
             decimal = decimal.padEnd(precision, '0').slice(0, precision > 0 ? precision : 0)
