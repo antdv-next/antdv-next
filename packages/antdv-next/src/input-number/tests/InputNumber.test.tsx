@@ -272,7 +272,7 @@ describe('inputNumber', () => {
     const onMouseOut = vi.fn()
     const onMouseDown = vi.fn()
     const wrapper = mount(() => (
-      <InputNumber defaultValue={3} {...({ onMouseOut, onMouseDown } as any)} />
+      <InputNumber defaultValue={3} {...({ onMouseOut, onMouseDown, onMouseLeave: onMouseOut } as any)} />
     ), {
       global: {
         config: {
@@ -283,6 +283,7 @@ describe('inputNumber', () => {
 
     await wrapper.find('.ant-input-number').trigger('mouseout')
     await wrapper.find('.ant-input-number').trigger('mousedown')
+    await wrapper.find('.ant-input-number').trigger('mouseleave')
 
     expect(errors).toEqual([])
     expect(onMouseOut).not.toHaveBeenCalled()
