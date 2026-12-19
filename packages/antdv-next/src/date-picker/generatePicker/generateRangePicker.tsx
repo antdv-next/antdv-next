@@ -174,7 +174,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
       ))
 
       const [contextLocale] = useLocale('DatePicker', enUS)
-      const locale = computed(() => merge(contextLocale?.value, props.locale || {}))
+      const locale = computed(() => props.locale ? merge(contextLocale?.value, props.locale) : contextLocale?.value)
 
       const [zIndex] = useZIndex('DatePicker', computed(() => mergedStyles.value?.popup?.root?.zIndex as number))
 

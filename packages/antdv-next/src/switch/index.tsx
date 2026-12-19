@@ -251,32 +251,32 @@ const Switch = defineComponent<
       }
 
       const restProps = omit(rawProps, keys)
-      return (
-        <Wave component="Switch" disabled={mergedDisabled.value}>
-          <VcSwitch
-            ref={switchRef}
-            {...restAttrs}
-            {...restProps as any}
-            classNames={mergedClassNames.value}
-            styles={mergedStyles.value}
-            checked={isChecked.value}
-            onChange={changeHandler}
-            onClick={clickHandler}
-            prefixCls={prefixCls.value}
-            className={classes}
-            style={mergedStyle}
-            disabled={mergedDisabled.value}
-            loadingIcon={loadingIcon}
-            unCheckedChildren={unCheckedChildren}
-            checkedChildren={checkedChildren}
-            {
-              ...{
-                'onUpdate:checked': handleVMHandler,
-              }
+      // Created here instead of in the slot of `Wave`, whose render would track the same state again
+      const node = (
+        <VcSwitch
+          ref={switchRef}
+          {...restAttrs}
+          {...restProps as any}
+          classNames={mergedClassNames.value}
+          styles={mergedStyles.value}
+          checked={isChecked.value}
+          onChange={changeHandler}
+          onClick={clickHandler}
+          prefixCls={prefixCls.value}
+          className={classes}
+          style={mergedStyle}
+          disabled={mergedDisabled.value}
+          loadingIcon={loadingIcon}
+          unCheckedChildren={unCheckedChildren}
+          checkedChildren={checkedChildren}
+          {
+            ...{
+              'onUpdate:checked': handleVMHandler,
             }
-          />
-        </Wave>
+          }
+        />
       )
+      return <Wave component="Switch" disabled={mergedDisabled.value}>{node}</Wave>
     }
   },
   {

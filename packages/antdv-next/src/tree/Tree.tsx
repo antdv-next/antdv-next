@@ -378,6 +378,36 @@ const Tree = defineComponent<
       scrollTo: scroll => treeRef.value?.scrollTo?.(scroll),
     }
     expose(exposed)
+
+    // Both end up in the context of every node: keep them while their inputs are the same,
+    // otherwise each render of the tree renders all nodes again.
+    let switcherInputs: any[] = []
+    let renderSwitcherIcon: (((nodeProps: AntTreeNodeProps) => any) & { pure?: boolean }) | undefined
+    const getSwitcherIconRender = (...inputs: [SwitcherIcon | undefined, any, TreeProps['showLine']]) => {
+      const nextInputs = [prefixCls.value, ...inputs]
+      // Functions of the user may read state that is not reactive, as may an object that is changed in place
+      const pure = typeof inputs[0] !== 'function' && typeof inputs[2] !== 'object'
+      if (!pure || !renderSwitcherIcon || nextInputs.some((input, index) => input !== switcherInputs[index])) {
+        const [switcherIcon, switcherLoadingIcon, showLine] = inputs
+        const treePrefixCls = prefixCls.value
+        switcherInputs = nextInputs
+        renderSwitcherIcon = nodeProps => (
+          <SwitcherIconCom
+            prefixCls={treePrefixCls}
+            switcherIcon={switcherIcon}
+            switcherLoadingIcon={switcherLoadingIcon}
+            treeNodeProps={nodeProps}
+            showLine={showLine}
+          />
+        )
+        // `@v-c/tree` renders all nodes again with the tree, unless the function is marked as pure
+        renderSwitcherIcon.pure = pure
+      }
+      return renderSwitcherIcon
+    }
+    // Never mounted itself, the nodes render clones of it
+    const checkboxInner = computed(() => <span class={`${prefixCls.value}-checkbox-inner`} />)
+
     return () => {
       const rawProps = toRaw(props)
       const {
@@ -419,15 +449,6 @@ const Tree = defineComponent<
       const draggableConfig = draggableConfigFn()
       const switcherIcon = slots?.switcherIcon ?? rawProps?.switcherIcon
       const switcherLoadingIcon = getSlotPropsFnRun(slots, props, 'switcherLoadingIcon')
-      const renderSwitcherIcon = (nodeProps: AntTreeNodeProps) => (
-        <SwitcherIconCom
-          prefixCls={prefixCls.value}
-          switcherIcon={switcherIcon}
-          switcherLoadingIcon={switcherLoadingIcon}
-          treeNodeProps={nodeProps}
-          showLine={showLine}
-        />
-      )
       const newProps = {
         ...omit(rawProps, ['icon']),
         disabled: mergedDisabled.value,
@@ -544,9 +565,9 @@ const Tree = defineComponent<
           classNames={mergedClassNames.value}
           styles={mergedStyles.value}
           direction={direction.value}
-          checkable={checkable ? <span class={`${prefixCls.value}-checkbox-inner`} /> : checkable}
+          checkable={checkable ? checkboxInner.value : checkable}
           selectable={selectable}
-          switcherIcon={renderSwitcherIcon}
+          switcherIcon={getSwitcherIconRender(switcherIcon, switcherLoadingIcon, showLine)}
           draggable={draggableConfig}
           v-slots={{
             default: slots?.default,

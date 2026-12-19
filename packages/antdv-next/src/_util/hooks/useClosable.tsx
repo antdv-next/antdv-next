@@ -126,7 +126,8 @@ export default function useClosable(
       return extendsObject(mergedFallbackCloseCollection.value, contextCloseConfig.value)
     }
     // ============= Fallback Default ==============
-    return !mergedFallbackCloseCollection.value.closable ? false : mergedFallbackCloseCollection.value
+    // Check the source first, the merged one creates the default icon
+    return !fallbackCloseCollection.value.closable ? false : mergedFallbackCloseCollection.value
   })
 
   // Calculate the final closeIcon
