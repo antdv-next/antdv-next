@@ -25,6 +25,7 @@ When a given task is complicated or has a certain sequence in the series of subt
   <demo src="./demo/nav.vue">Navigation Steps</demo>
   <demo src="./demo/inline.vue">Inline Steps</demo>
   <demo src="./demo/inline-variant.vue">Inline Style Combination</demo>
+  <demo src="./demo/filled-icon.vue" debug>Custom icons in the filled variant</demo>
   <demo src="./demo/style-class.vue">Custom semantic dom styling</demo>
 </demo-group>
 

@@ -182,6 +182,43 @@ describe('table filter', () => {
     wrapper.unmount()
   })
 
+  // https://github.com/ant-design/ant-design/pull/60191
+  it('keeps filtering and sorting when a column with dataIndex 0 moves', async () => {
+    const onChange = vi.fn()
+    const name = {
+      dataIndex: 0,
+      filters: [{ text: 'Starts with J', value: 'J' }],
+      defaultFilteredValue: ['J'],
+      onFilter: (value: any, row: any) => row[0].startsWith(String(value)),
+      sorter: (a: any, b: any) => a[0].localeCompare(b[0]),
+    }
+    const city = { dataIndex: 1 }
+    const wrapper = mount(Table, {
+      props: {
+        dataSource: [
+          ['Jerry', 'Paris'],
+          ['Lucy', 'Tokyo'],
+          ['Jack', 'London'],
+        ],
+        rowKey: (row: any) => row[0],
+        columns: [city, name],
+        pagination: false,
+        onChange,
+      },
+      attachTo: document.body,
+    })
+
+    await wrapper.find('.ant-table-column-sorters').trigger('click')
+    await waitFakeTimer()
+    expect(onChange.mock.calls[0]![1]).toEqual({ 0: ['J'] })
+
+    await wrapper.setProps({ columns: [name, city] })
+    await waitFakeTimer()
+    const names = wrapper.findAll('.ant-table-tbody tr td:first-child').map(td => td.text())
+    expect(names).toEqual(['Jack', 'Jerry'])
+    wrapper.unmount()
+  })
+
   it('keeps default filter types while options are loading or incomplete', async () => {
     const dataSource = [
       { key: 0, name: 'Jack', status: 0 },

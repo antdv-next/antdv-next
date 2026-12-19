@@ -10,7 +10,7 @@ import type {
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, ref, shallowRef, toRaw, toRef, useId, watch } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, toRef, useId, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useOrientation, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { checkRenderNode } from '../_util/vueNode.ts'
@@ -20,7 +20,7 @@ import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import { useSize } from '../config-provider/hooks/useSize.ts'
 import { useFormItemContext, useFormItemInputContext } from '../form/context'
 import { toNamePathStr } from '../form/hooks/useForm'
-import { useRadioGroupContextProvider } from './context.ts'
+import { isSameValue, useRadioGroupContextProvider } from './context.ts'
 import Radio from './radio.tsx'
 import useStyle from './style'
 
@@ -60,13 +60,15 @@ const RadioGroup = defineComponent<
     const { size: customizeSize, orientation, vertical } = toPropsRefs(props, 'size', 'orientation', 'vertical')
     const formItemContext = useFormItemContext(true)
 
-    const value = ref(props?.value ?? props?.defaultValue)
+    // A shallow ref keeps an object value as given. Values are compared through `toRaw`,
+    // since a value read from reactive state (a `ref`, reactive options) is a proxy.
+    const value = shallowRef(props?.value ?? props?.defaultValue)
 
     const onRadioChange = (e: RadioChangeEvent) => {
       const lastValue = value.value
       const val = e.target.value
       emit('update:value', val)
-      if (val !== lastValue) {
+      if (!isSameValue(val, lastValue)) {
         emit('change', e)
       }
       if (props.value === undefined) {
@@ -171,7 +173,7 @@ const RadioGroup = defineComponent<
                 prefixCls={prefixCls.value}
                 disabled={disabled}
                 value={option}
-                checked={value.value === option}
+                checked={isSameValue(value.value, option)}
               >
                 {_label}
               </Radio>
@@ -185,7 +187,7 @@ const RadioGroup = defineComponent<
               prefixCls={prefixCls.value}
               disabled={option.disabled || disabled}
               value={option.value}
-              checked={value.value === option.value}
+              checked={isSameValue(value.value, option.value)}
               title={option.title}
               style={option.style}
               class={option.class}

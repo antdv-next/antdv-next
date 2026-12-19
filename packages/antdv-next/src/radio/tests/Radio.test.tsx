@@ -972,3 +972,63 @@ describe('radio button', () => {
     expect(wrapper.element).toMatchSnapshot()
   })
 })
+
+describe('radio group with object values', () => {
+  const apple = { id: 1, name: 'Apple' }
+  const pear = { id: 2, name: 'Pear' }
+  const checkedLabels = (wrapper: any) =>
+    wrapper.findAll(`.${prefixCls}-wrapper-checked`).map((node: any) => node.text())
+
+  it('checks the radio of an uncontrolled object value', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(RadioGroup, {
+      props: { defaultValue: apple, onChange },
+      slots: {
+        default: () => [
+          <Radio value={apple}>Apple</Radio>,
+          <Radio value={pear}>Pear</Radio>,
+        ],
+      },
+    })
+    expect(checkedLabels(wrapper)).toEqual(['Apple'])
+
+    await wrapper.findAll('input')[1]!.trigger('change')
+    expect(checkedLabels(wrapper)).toEqual(['Pear'])
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    // Picking it again is no change
+    await wrapper.findAll('input')[1]!.trigger('change')
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('checks the option of an object value bound with v-model to a ref', async () => {
+    const onChange = vi.fn()
+    // `ref` makes its value a reactive proxy of the option value
+    const selected = ref<any>(apple)
+    const wrapper = mount(defineComponent(() => () => (
+      <RadioGroup
+        v-model:value={selected.value}
+        options={[{ label: 'Apple', value: apple }, { label: 'Pear', value: pear }]}
+        onChange={onChange}
+      />
+    )))
+    expect(checkedLabels(wrapper)).toEqual(['Apple'])
+
+    await wrapper.findAll('input')[1]!.trigger('change')
+    expect(selected.value.name).toBe('Pear')
+    expect(checkedLabels(wrapper)).toEqual(['Pear'])
+    expect(onChange).toHaveBeenCalledTimes(1)
+
+    await wrapper.findAll('input')[1]!.trigger('change')
+    expect(onChange).toHaveBeenCalledTimes(1)
+  })
+
+  it('checks the option of an object value when the options are reactive', async () => {
+    // Options kept in a `ref` give proxies of the option values
+    const options = ref([{ label: 'Apple', value: apple }, { label: 'Pear', value: pear }])
+    const wrapper = mount(defineComponent(() => () => (
+      <RadioGroup value={pear} options={options.value} />
+    )))
+    expect(checkedLabels(wrapper)).toEqual(['Pear'])
+  })
+})

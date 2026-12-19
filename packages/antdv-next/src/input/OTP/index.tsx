@@ -55,6 +55,7 @@ export interface OTPProps extends ComponentBaseProps,
   mask?: boolean | string
   type?: HTMLInputElement['type']
   inputMode?: string
+  autoComplete?: string
   autoFocus?: boolean
   classes?: OTPClassNamesType
   styles?: OTPStylesType
@@ -301,6 +302,7 @@ const OTP = defineComponent<
                 mask={props.mask}
                 type={props.type}
                 inputMode={props.inputMode}
+                autoComplete={props.autoComplete}
                 size={mergedSize.value}
                 variant={mergedVariant.value}
                 status={mergedStatus.value}

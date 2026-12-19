@@ -9,6 +9,7 @@ const { t } = useComponentLocale(locales)
 const semantics = computed(() => [
   { name: 'root', desc: t('root'), version: '1.0.0' },
   { name: 'mask', desc: t('mask'), version: '1.0.0' },
+  { name: 'wrapper', desc: t('wrapper'), version: '1.0.0' },
   { name: 'section', desc: t('section'), version: '1.0.0' },
   { name: 'header', desc: t('header'), version: '1.0.0' },
   { name: 'title', desc: t('title'), version: '1.0.0' },

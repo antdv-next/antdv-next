@@ -1,3 +1,4 @@
+import type { DataNode } from '@v-c/tree'
 import { describe, expect, it } from 'vitest'
 import { calcRangeKeys, convertDirectoryKeysToNodes } from '../utils/dictUtil'
 import SwitcherIconCom from '../utils/iconUtil'
@@ -15,6 +16,28 @@ describe('tree util', () => {
         ],
       },
     ]
+
+    // Issue: https://github.com/antdv-next/antdv-next/issues/1337
+    it.each([
+      ['missing', '0-1'],
+      ['0-0', 'missing'],
+      ['missing-a', 'missing-b'],
+      ['0-0-0', '0-1'],
+      ['0-1', '0-0-0'],
+    ])('rejects an incomplete visible range from %s to %s', (startKey, endKey) => {
+      expect(calcRangeKeys({ treeData, expandedKeys: [], startKey, endKey })).toEqual([])
+    })
+
+    // Issue: https://github.com/antdv-next/antdv-next/issues/1337
+    it('validates both endpoints with custom field names and numeric zero', () => {
+      const data = [
+        { id: 'folder', nodes: [{ id: 0 }] },
+        { id: 1 },
+      ]
+      const fieldNames = { key: 'id', children: 'nodes' }
+      expect(calcRangeKeys({ treeData: data as unknown as DataNode[], expandedKeys: [], startKey: 1, endKey: 0, fieldNames })).toEqual([])
+      expect(calcRangeKeys({ treeData: data as unknown as DataNode[], expandedKeys: ['folder'], startKey: 1, endKey: 0, fieldNames })).toEqual([0, 1])
+    })
 
     it('calc range keys', () => {
       const rangeKeys = calcRangeKeys({

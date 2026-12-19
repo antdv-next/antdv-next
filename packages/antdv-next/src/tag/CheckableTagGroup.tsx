@@ -5,6 +5,7 @@ import type { ComponentBaseProps } from '../config-provider/context.ts'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { clsx } from '../_util/tools.ts'
+import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
 import CheckableTag from './CheckableTag.tsx'
@@ -98,11 +99,25 @@ const CheckableTagGroup = defineComponent<
       return props.value !== undefined ? props.value : _mergedValue.value
     },
   })
+  const valueList = computed<CheckableTagDefaultValue[]>(() => {
+    const value = mergedValue.value
+    if (Array.isArray(value)) {
+      return value
+    }
+    if (value !== undefined && value !== null) {
+      return [value]
+    }
+    return []
+  })
+
+  // =============================== Warning ===============================
+  const warning = isDev ? devUseWarning('Tag.CheckableTagGroup') : undefined
+
   const handleChange = (checked: boolean, option: CheckableTagOption) => {
     let newValue: CheckableTagDefaultValue | null | CheckableTagDefaultValue[] = null
     if (props.multiple) {
-      const valueList = (mergedValue.value || []) as CheckableTagDefaultValue[]
-      newValue = checked ? [...valueList, option.value] : valueList.filter(v => v !== option.value)
+      const list = valueList.value
+      newValue = checked ? [...list, option.value] : list.filter(v => v !== option.value)
     }
     else {
       newValue = checked ? option.value : null
@@ -118,7 +133,14 @@ const CheckableTagGroup = defineComponent<
   })
   return () => {
     const rawProps = toRaw(props)
-    const { rootClass, disabled, id, multiple } = rawProps
+    const { rootClass, disabled, id, multiple, value } = rawProps
+    if (isDev) {
+      warning?.(
+        !multiple || value === undefined || value === null || Array.isArray(value),
+        'usage',
+        '`value` should be an array when `multiple` is true.',
+      )
+    }
     // ================================ ARIA ================================
     const ariaProps = pickAttrs(attrs, {
       aria: true,
@@ -154,7 +176,7 @@ const CheckableTagGroup = defineComponent<
               key={option.value}
               class={clsx(`${groupPrefixCls.value}-item`, mergedClassNames.value.item, option.class)}
               style={[mergedStyles.value.item, option.style]}
-              checked={multiple ? (mergedValue.value as CheckableTagDefaultValue[] || []).includes(option.value) : mergedValue.value === option.value}
+              checked={multiple ? valueList.value.includes(option.value) : valueList.value[0] === option.value}
               onChange={(checked: boolean) => handleChange(checked, option)}
               disabled={option.disabled ?? disabled}
             >
