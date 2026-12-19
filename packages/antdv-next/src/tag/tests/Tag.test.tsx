@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import Tag, { CheckableTag, CheckableTagGroup } from '..'
+import { resetWarned } from '../../_util/warning'
 import ConfigProvider from '../../config-provider'
 import mountTest from '/@tests/shared/mountTest'
 import rtlTest from '/@tests/shared/rtlTest'
@@ -899,6 +900,50 @@ describe('checkable-tag-group', () => {
     })
     await wrapper.findAll(`.${prefixCls}-checkable`)[0]!.trigger('click')
     expect(onChange).toHaveBeenCalledWith(['b'])
+  })
+
+  // https://github.com/ant-design/ant-design/pull/59290
+  it('should preserve the selected value when switching to multiple mode', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(CheckableTagGroup, {
+      props: { options: [1, 2], defaultValue: 1, onChange },
+    })
+
+    await wrapper.setProps({ multiple: true } as any)
+
+    const tags = wrapper.findAll(`.${prefixCls}-checkable`)
+    expect(tags[0]!.attributes('aria-checked')).toBe('true')
+    await tags[1]!.trigger('click')
+    expect(onChange).toHaveBeenCalledWith([1, 2])
+  })
+
+  it('should preserve the first selected value when switching to single mode', async () => {
+    const onChange = vi.fn()
+    const wrapper = mount(CheckableTagGroup, {
+      props: { options: [1, 2, 3], multiple: true, defaultValue: [1, 2], onChange },
+    })
+
+    await wrapper.setProps({ multiple: false } as any)
+
+    const tags = wrapper.findAll(`.${prefixCls}-checkable`)
+    expect(tags[0]!.attributes('aria-checked')).toBe('true')
+    expect(tags[1]!.attributes('aria-checked')).toBe('false')
+    await tags[2]!.trigger('click')
+    expect(onChange).toHaveBeenCalledWith(3)
+  })
+
+  it('should warn when value is not an array in multiple mode', () => {
+    resetWarned()
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    mount(CheckableTagGroup, {
+      props: { options: [1, 2], multiple: true, value: 1 } as any,
+    })
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      'Warning: [antd: Tag.CheckableTagGroup] `value` should be an array when `multiple` is true.',
+    )
+    errorSpy.mockRestore()
   })
 
   // ===================== defaultValue =====================
