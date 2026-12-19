@@ -199,4 +199,55 @@ describe('form setFieldsValue on object field values', () => {
     model.fruits[0]!.name = 'Changed'
     expect(pear).toEqual({ id: 2, name: 'Pear' })
   })
+
+  it.each([
+    { name: 'a field that is not mounted yet', items: () => null },
+    {
+      name: 'a value without a FormItem',
+      items: () => <FormItem name="other" label="Other"><input /></FormItem>,
+    },
+    {
+      name: 'a field that has a field below it',
+      items: () => [
+        <FormItem name="fruit" label="Fruit"><input /></FormItem>,
+        <FormItem name={['fruit', 'meta', 'origin']} label="Origin"><input /></FormItem>,
+      ],
+    },
+  ])('does not mutate the object of $name', async ({ items }) => {
+    const formRef = ref<FormInstance>()
+    const apple = createApple()
+    const pear = createPear()
+    const model = reactive<Record<string, any>>({ fruit: apple, other: 1 })
+
+    mount(() => <Form ref={formRef} model={model}>{items()}</Form>)
+    await nextTick()
+
+    formRef.value!.setFieldsValue({ fruit: pear })
+    await nextTick()
+
+    expect(apple).toEqual(createApple())
+    expect(pear).toEqual(createPear())
+    expect(model.fruit).toEqual({ ...createApple(), ...createPear(), meta: { origin: 'CN', season: 'fall' } })
+    expect(model.other).toBe(1)
+  })
+
+  it('skips a circular reference in the payload', async () => {
+    const formRef = ref<FormInstance>()
+    const model = reactive<Record<string, any>>({ node: { name: 'A', parent: { name: 'Root' } } })
+    const node: Record<string, any> = { name: 'B' }
+    node.parent = node
+
+    mount(() => (
+      <Form ref={formRef} model={model}>
+        <FormItem name="node" label="Node">
+          <input />
+        </FormItem>
+      </Form>
+    ))
+
+    formRef.value!.setFieldsValue({ node })
+    await nextTick()
+
+    expect(model.node).toEqual({ name: 'B', parent: { name: 'Root' } })
+  })
 })

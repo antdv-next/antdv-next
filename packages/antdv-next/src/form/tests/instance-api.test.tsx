@@ -65,7 +65,13 @@ describe('form instance api', () => {
     const tags = model.tags
     const other = model.other
 
-    mount(() => <Form ref={formRef} model={model} />)
+    mount(() => (
+      <Form ref={formRef} model={model}>
+        <FormItem name={['profile', 'name']} label="Name">
+          <input />
+        </FormItem>
+      </Form>
+    ))
 
     formRef.value!.setFieldsValue({ profile: { name: 'B' } })
     await nextTick()
