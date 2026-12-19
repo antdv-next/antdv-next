@@ -19,6 +19,7 @@ demo:
 <demo-group>
 <demo src="./demo/basic.vue">Basic</demo>
 <demo src="./demo/variant.vue">Variant</demo>
+<demo src="./demo/filled-icon.vue" debug>Custom icons in the filled variant</demo>
 <demo src="./demo/pending.vue">Pending</demo>
 <demo src="./demo/alternate.vue">Alternate</demo>
 <demo src="./demo/horizontal.vue">Horizontal</demo>
