@@ -53,6 +53,8 @@ function isPlainRecord(val: any): val is Record<string, any> {
     && Object.getPrototypeOf(val) === Object.prototype
 }
 
+type IsFieldContainer = (path: PropertyKey[]) => boolean
+
 // Clones caller-owned objects and arrays before adopting them, matching antd's
 // merge. Non-plain leaves (dayjs, File, class instances) keep their references.
 function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
@@ -69,26 +71,41 @@ function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
   return cloned
 }
 
-// Merges into the user-provided reactive model in place so untouched object and
-// array references keep their identity.
+// Merges the payload into the user-provided reactive model, following antd's
+// merge: plain objects are merged recursively, anything else (arrays included)
+// replaces the current value with a clone of the payload.
+// A plain object that only holds registered fields is merged in place so it
+// keeps its identity. Any other one may be a value the user also holds elsewhere
+// (e.g. a Radio or Select option), even while its field is not mounted, so it is
+// merged into a fresh copy and never written into.
 function mergeModelValue(
   target: Record<string, any>,
   source: Record<string, any>,
+  isFieldContainer: IsFieldContainer,
+  path: PropertyKey[] = [],
   ancestors = new Set<object>(),
 ) {
   Object.keys(source).forEach((key) => {
     const next = source[key]
     const prev = target[key]
-    if (isPlainRecord(next) && isPlainRecord(prev)) {
-      if (ancestors.has(next))
-        return
-      ancestors.add(next)
-      mergeModelValue(prev, next, ancestors)
-      ancestors.delete(next)
+    if (!isPlainRecord(next) || !isPlainRecord(prev)) {
+      target[key] = clonePayloadValue(next)
+      return
+    }
+    if (ancestors.has(next))
+      return
+    const keyPath = [...path, key]
+    ancestors.add(next)
+    if (isFieldContainer(keyPath)) {
+      mergeModelValue(prev, next, isFieldContainer, keyPath, ancestors)
     }
     else {
-      target[key] = clonePayloadValue(next)
+      const copy = clonePayloadValue(toRaw(prev))
+      // Everything inside the copy is new, so write into it directly
+      mergeModelValue(copy, next, () => true, keyPath, ancestors)
+      target[key] = copy
     }
+    ancestors.delete(next)
   })
 }
 
@@ -649,7 +666,13 @@ const InternalForm = defineComponent<
       Object.keys(values || {}).forEach((key) => {
         store = set(store, getNamePath(key), values[key])
       })
-      mergeModelValue(model.value, store)
+      // Object keys are strings, while registered name paths may hold numbers.
+      const fieldPaths = Object.values(fields).map(field => field.namePath().map(String))
+      const isFieldContainer: IsFieldContainer = (path) => {
+        const fieldsWithin = fieldPaths.filter(fieldPath => path.every((unit, i) => fieldPath[i] === String(unit)))
+        return fieldsWithin.length > 0 && fieldsWithin.every(fieldPath => fieldPath.length > path.length)
+      }
+      mergeModelValue(model.value, store, isFieldContainer)
       triggerFieldsChange()
     }
 
