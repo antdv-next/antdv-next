@@ -43,7 +43,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Property | Description | Type | Default | Version | [Global Config](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
 | allowClear | Allow clearing color selected | boolean | false | - | × |
-| arrow | Configuration for popup arrow | boolean \| &#123; pointAtCenter: boolean &#125; | true | - | ✓ |
+| arrow | Configuration for popup arrow | boolean \| &#123; pointAtCenter?: boolean &#125; | true | - | ✓ |
 | autoAdjustOverflow | Auto adjust placement when popup is invisible | boolean \| AdjustOverflow | - | - | × |
 | classes | Customize class for each semantic structure inside the component. Supports object or function. | ColorPickerClassNamesType | - | - | ✓ |
 | defaultFormat | Default format of color | ColorFormatType | `hex` | - | × |
