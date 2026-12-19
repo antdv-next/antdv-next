@@ -44,7 +44,7 @@ group:
 | 参数 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
 | allowClear | 允许清除选择的颜色 | boolean | false | - | × |
-| arrow | 配置弹出的箭头 | boolean \| &#123; pointAtCenter: boolean &#125; | true | - | ✓ |
+| arrow | 配置弹出的箭头 | boolean \| &#123; pointAtCenter?: boolean &#125; | true | - | ✓ |
 | autoAdjustOverflow | 弹窗不可见时自动调整位置 | boolean \| AdjustOverflow | - | - | × |
 | classes | 用于自定义组件内部各语义化结构的 class，支持对象或函数 | ColorPickerClassNamesType | - | - | ✓ |
 | defaultFormat | 颜色格式默认的值 | ColorFormatType | `hex` | - | × |
