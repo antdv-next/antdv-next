@@ -181,13 +181,17 @@ const Modal = defineComponent<
     const rootCls = useCSSVarCls(prefixCls)
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
 
-    const closableProps = computed(() => ({
-      ...props,
-      closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon', false),
-    }))
+    const closableProps = computed(() => {
+      // Read again on every opening, as the rest of the content
+      void props.open
+      return {
+        closable: props.closable,
+        closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon', false),
+      }
+    })
 
     const closableIconContext = useClosable(
-      pickClosable(closableProps as any) as any,
+      closableProps as any,
       pickClosable(modalContext as any) as any,
       computed(() => {
         return {

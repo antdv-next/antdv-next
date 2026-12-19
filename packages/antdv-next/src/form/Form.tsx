@@ -354,6 +354,8 @@ const InternalForm = defineComponent<
       return items.get(toNamePathStr(getNamePath(name)))
     }
 
+    const vm = getCurrentInstance()
+
     const getFieldsByNameList = (namePathList?: InternalNamePath[], partialMatch = false) => {
       const mergedNamePathList = namePathList?.length ? namePathList : undefined
       const fieldList = Object.values(fields)
@@ -430,6 +432,13 @@ const InternalForm = defineComponent<
     }
 
     const triggerFieldsChange = (namePathList?: InternalNamePath[]) => {
+      // The payload holds the data of all fields. Every changed field reports by itself,
+      // so building it for nobody is quadratic when many fields change together.
+      // In development, devtools and test utils record the event without a listener.
+      const listeners = vm?.vnode.props
+      if (!isDev && !listeners?.onFieldsChange && !listeners?.onFieldsChangeOnce) {
+        return
+      }
       emit('fieldsChange', getFields(namePathList), getFields())
     }
 
@@ -810,7 +819,6 @@ const InternalForm = defineComponent<
 
     // Connect `useForm()` hook instances from ancestor components.
     const hookRegistry = inject(FormHookRegistryKey, null)
-    const vm = getCurrentInstance()
     let boundEntry: FormHookEntry | undefined
 
     onMounted(() => {

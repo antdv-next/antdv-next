@@ -1,6 +1,6 @@
 import { SearchOutlined } from '@antdv-next/icons'
 import { describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h, nextTick, ref } from 'vue'
 import Button from '..'
 import ConfigProvider from '../../config-provider'
 import rtlTest from '/@tests/shared/rtlTest'
@@ -17,6 +17,27 @@ describe('button', () => {
     })
     expect(wrapper.find('.ant-btn').exists()).toBe(true)
     expect(wrapper.text()).toBe('Button')
+  })
+
+  it('renders once on mount, and animates a loading icon only after it', async () => {
+    const onUpdated = vi.fn()
+    const loading = ref(false)
+    const type = ref<'default' | 'primary'>('default')
+    const wrapper = mount(() => h(Button, { type: type.value, loading: loading.value, onVnodeUpdated: onUpdated }, () => 'Button'))
+    await nextTick()
+    await nextTick()
+    expect(onUpdated).not.toHaveBeenCalled()
+    expect(wrapper.find('transition-stub').attributes('appear')).toBe('false')
+
+    // An unrelated update renders the button, but not the loading icon
+    type.value = 'primary'
+    await nextTick()
+    expect(onUpdated).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('transition-stub').attributes('appear')).toBe('false')
+
+    loading.value = true
+    await nextTick()
+    expect(wrapper.find('transition-stub').attributes('appear')).toBe('true')
   })
 
   it('should render all type variants with correct classes', () => {

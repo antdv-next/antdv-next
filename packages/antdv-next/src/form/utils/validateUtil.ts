@@ -4,11 +4,12 @@ import type {
   RuleError,
   RuleObject,
   StoreValue,
+  ValidateMessages,
 } from '../types'
 import RawAsyncValidator from '@v-c/async-validator'
-import { merge } from '@v-c/util/dist/utils/set'
 import { warning } from '@v-c/util/dist/warning'
 import { createVNode, isVNode } from 'vue'
+import { cloneIfVNode } from '../../_util/vueNode'
 import { defaultValidateMessages } from './messages'
 // Remove incorrect original ts define
 const AsyncValidator: any = RawAsyncValidator
@@ -36,6 +37,16 @@ const CODE_LOGIC_ERROR = 'CODE_LOGIC_ERROR'
 // the function back on the produced errors, so ErrorList can invoke it on
 // each render instead.
 const CODE_FUNCTION_MESSAGE = 'CODE_FUNCTION_MESSAGE'
+
+/** Custom messages override the defaults, the groups (`types`, `string` ...) one level deeper */
+function mergeValidateMessages(customMessages?: ValidateMessages): ValidateMessages {
+  const messages: Record<string, any> = { ...defaultValidateMessages }
+  Object.entries(customMessages ?? {}).forEach(([key, value]) => {
+    const isGroup = [messages[key], value].every(item => item && typeof item === 'object')
+    messages[key] = isGroup ? { ...messages[key], ...value } : value
+  })
+  return messages
+}
 
 async function validateRule(
   name: string,
@@ -87,7 +98,7 @@ async function validateRule(
     [name]: [cloneRule],
   })
 
-  const messages = merge(defaultValidateMessages, options.validateMessages!)
+  const messages = mergeValidateMessages(options.validateMessages)
   validator.messages(messages)
 
   let result = []
@@ -105,8 +116,8 @@ async function validateRule(
         const mergedMessage = message === CODE_LOGIC_ERROR ? messages.default : message
 
         return isVNode(mergedMessage)
-        // Wrap ReactNode with `key`
-          ? createVNode(mergedMessage, { key: `error_${index}` })
+        // Wrap VNode with `key`. Cloned with its children, as several fields can show the same message
+          ? createVNode(cloneIfVNode(mergedMessage), { key: `error_${index}` })
           : mergedMessage
       })
     }
