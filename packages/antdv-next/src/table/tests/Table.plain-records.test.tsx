@@ -59,4 +59,20 @@ describe('table with plain records changed in place', () => {
     await replaceData()
     expect(wrapper.findAll('.ant-table-row-expand-icon-spaced').length).toBe(1)
   })
+
+  it('updates the class of an expanded row', async () => {
+    const john: Record<string, any> = { key: '1', name: 'John' }
+    const { wrapper, replaceData } = setup([john, { key: '2', name: 'Jim' }], {
+      expandable: {
+        defaultExpandAllRows: true,
+        expandedRowRender: (record: any) => record.name,
+        expandedRowClassName: (record: any) => (record.highlight ? 'highlight-row' : ''),
+      },
+    })
+    expect(wrapper.findAll('.ant-table-expanded-row.highlight-row').length).toBe(0)
+
+    john.highlight = true
+    await replaceData()
+    expect(wrapper.findAll('.ant-table-expanded-row.highlight-row').length).toBe(1)
+  })
 })
