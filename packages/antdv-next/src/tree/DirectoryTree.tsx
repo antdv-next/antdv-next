@@ -174,6 +174,15 @@ const DirectoryTree = defineComponent<
       // Windows / Mac single pick
       const ctrlPick: boolean = nativeEvent?.ctrlKey || nativeEvent?.metaKey
       const shiftPick: boolean = nativeEvent?.shiftKey
+      const rangeKeys = multiple && shiftPick && !ctrlPick
+        ? calcRangeKeys({
+            treeData,
+            expandedKeys: expandedKeys.value,
+            startKey: key,
+            endKey: lastSelectedKey.value,
+            fieldNames,
+          })
+        : []
 
       // Generate new selected keys
       let newSelectedKeys: Key[]
@@ -184,24 +193,18 @@ const DirectoryTree = defineComponent<
         cachedSelectedKeys.value = newSelectedKeys
         newEvent.selectedNodes = convertDirectoryKeysToNodes(treeData, newSelectedKeys, fieldNames)
       }
-      else if (multiple && shiftPick) {
+      else if (multiple && shiftPick && rangeKeys.length) {
         // Shift click
         newSelectedKeys = Array.from(
           new Set([
             ...(cachedSelectedKeys.value || []),
-            ...calcRangeKeys({
-              treeData,
-              expandedKeys: expandedKeys.value,
-              startKey: key,
-              endKey: lastSelectedKey.value!,
-              fieldNames,
-            }),
+            ...rangeKeys,
           ]),
         )
         newEvent.selectedNodes = convertDirectoryKeysToNodes(treeData, newSelectedKeys, fieldNames)
       }
       else {
-        // Single click
+        // Single click, or start a new range when the Shift anchor is unavailable.
         newSelectedKeys = [key]
         lastSelectedKey.value = key
         cachedSelectedKeys.value = newSelectedKeys

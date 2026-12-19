@@ -46,6 +46,7 @@ export function calcRangeKeys({
 }): Key[] {
   const keys: Key[] = []
   let record: Record = RECORD_NONE
+  let rangeComplete = false
 
   if (!isNonNullable(startKey) || !isNonNullable(endKey)) {
     return []
@@ -76,6 +77,7 @@ export function calcRangeKeys({
         }
         else if (record === RECORD_START) {
           record = RECORD_END
+          rangeComplete = true
           return false
         }
       }
@@ -88,7 +90,8 @@ export function calcRangeKeys({
     fillFieldNames(fieldNames),
   )
 
-  return keys
+  // A partial traversal must not select all nodes after the surviving endpoint.
+  return rangeComplete ? keys : []
 }
 
 export function convertDirectoryKeysToNodes(
