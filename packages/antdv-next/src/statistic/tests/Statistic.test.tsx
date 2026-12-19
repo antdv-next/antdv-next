@@ -93,6 +93,16 @@ describe('statistic', () => {
       expect(wrapper.find('.ant-statistic-content-value-int').text()).toBe('1__128')
     })
 
+    it.each([
+      ['$$', '1$$128'],
+      ['$&', '1$&128'],
+      ['$`', '1$`128'],
+      ['$\'', '1$\'128'],
+    ])('should use the groupSeparator %s literally', (groupSeparator, expected) => {
+      const wrapper = mount(Statistic, { props: { value: 1128, groupSeparator } })
+      expect(wrapper.find('.ant-statistic-content-value-int').text()).toBe(expected)
+    })
+
     it('should use custom decimalSeparator', () => {
       const wrapper = mount(Statistic, { props: { value: 11.28, decimalSeparator: '--' } })
       expect(wrapper.find('.ant-statistic-content-value-decimal').text()).toBe('--28')
