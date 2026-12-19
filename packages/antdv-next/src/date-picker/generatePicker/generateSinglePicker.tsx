@@ -87,6 +87,34 @@ export interface DatePickerEmitsProps<DateType = AnyObject> {
   onKeydown?: DatePickerEmits<DateType>['keydown']
 }
 
+/** Set one by one in the render below */
+const PICKER_OMIT_PROPS = [
+  'placeholder',
+  'components',
+  'placement',
+  'suffix',
+  'suffixIcon',
+  'prefix',
+  'allowClear',
+  'clearIcon',
+  'popupClassName',
+  'dropdownClassName',
+  'popupStyle',
+  'rootClass',
+  'classes',
+  'styles',
+  'status',
+  'variant',
+  'bordered',
+  'size',
+  'disabled',
+  'locale',
+  'getPopupContainer',
+  'autoComplete',
+  'autocomplete',
+  'onKeydown',
+]
+
 export interface InternalPickerProps<DateType extends AnyObject = AnyObject> extends PickerProps<DateType>,
   /* @vue-ignore */
   Omit<DatePickerEmitsProps<DateType>, keyof PickerProps<DateType>> {}
@@ -194,7 +222,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
         const mergedPicker = computed(() => picker || props.picker)
 
         const [contextLocale] = useLocale('DatePicker', enUS)
-        const locale = computed(() => merge(contextLocale?.value, props.locale || {}))
+        const locale = computed(() => props.locale ? merge(contextLocale?.value, props.locale) : contextLocale?.value)
 
         const [zIndex] = useZIndex('DatePicker', computed(() => mergedStyles.value?.popup?.root?.zIndex as number))
 
@@ -295,22 +323,8 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
             prefix,
             allowClear,
             clearIcon,
-            popupClassName: _popupClassName,
-            dropdownClassName: _dropdownClassName,
-            popupStyle: _popupStyle,
-            rootClass: _rootClass,
-            classes: _classes,
-            styles: _styles,
-            status: _status,
-            variant: _variant,
-            bordered: _bordered,
-            size: _size,
-            disabled: _disabled,
-            locale: _locale,
-            getPopupContainer: _getPopupContainer,
             autoComplete,
             autocomplete,
-            ...restProps
           } = rawProps as P
 
           const { className, style, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
@@ -388,7 +402,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
               <Picker
                 {...restAttrs}
                 {...additionalProps}
-                {...omitUndefined(restProps as any, ['onKeydown'])}
+                {...omitUndefined(rawProps as any, PICKER_OMIT_PROPS)}
                 ref={innerRef}
                 autoComplete={autoComplete ?? autocomplete}
                 placeholder={getPlaceholder(locale.value, mergedPicker.value, placeholder)}

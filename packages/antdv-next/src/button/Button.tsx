@@ -241,15 +241,18 @@ const InternalCompoundedButton = defineComponent<
     const [innerLoading, setInnerLoading] = useDelayState(loadingOrDelay.value.loading)
     const hasTwoCNChar = shallowRef(false)
     const buttonRef = shallowRef<HTMLButtonElement | HTMLAnchorElement>()
-    const isMountRef = shallowRef(true)
+    // Not reactive on purpose, same as the ref upstream: it must not render the button again after mount.
+    // Passed as a getter, as a changed boolean would render the loading icon again on the next update.
+    let isMount = true
+    const getIsMount = () => isMount
     onMounted(() => {
-      isMountRef.value = false
+      isMount = false
       if (props.autoFocus && buttonRef.value) {
         buttonRef.value?.focus?.()
       }
     })
     onBeforeUnmount(() => {
-      isMountRef.value = true
+      isMount = true
     })
     // Update loading state
     watch(
@@ -406,7 +409,7 @@ const InternalCompoundedButton = defineComponent<
           existIcon={hasIcon}
           prefixCls={prefixCls.value}
           loading={innerLoading.value}
-          mount={isMountRef.value}
+          isMount={getIsMount}
           {...iconSharedProps}
         />
       )

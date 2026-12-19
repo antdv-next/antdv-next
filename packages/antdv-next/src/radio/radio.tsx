@@ -12,7 +12,6 @@ import type {
 import VcCheckbox from '@v-c/checkbox'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { omit } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
@@ -88,33 +87,22 @@ const InternalRadio = defineComponent<
     // ===================== Disabled =====================
     const disabled = useDisabledContext()
 
-    const radioProps = computed(() => {
-      const _radioProps: any = {
-        ...omit(props, ['prefixCls', 'classes', 'styles', 'title', 'rootClass']),
-      }
-      _radioProps.onChange = onChange
-      if (groupContext?.value) {
-        _radioProps.name = groupContext.value.name
-        _radioProps.checked = isSameValue(props.value, groupContext.value.value)
-        _radioProps.disabled = _radioProps.disabled ?? groupContext.value.disabled
-      }
-      _radioProps.disabled = _radioProps.disabled ?? disabled.value
-
-      return _radioProps
-    })
+    const mergedDisabled = computed(() => props.disabled ?? groupContext?.value?.disabled ?? disabled.value)
+    const mergedName = computed(() => groupContext?.value ? groupContext.value.name : props.name)
 
     const mergedChecked = computed(() => {
       if (groupContext?.value) {
         return isSameValue(props.value, groupContext.value?.value)
       }
-      return radioProps.value.checked
+      return props.checked
     })
     // =========== Merged Props for Semantic ===========
     const mergedProps = computed(() => {
       return {
         ...props,
-        ...radioProps.value,
-        disabled: radioProps.value.disabled,
+        onChange,
+        name: mergedName.value,
+        disabled: mergedDisabled.value,
         checked: mergedChecked.value,
       }
     })
@@ -144,13 +132,26 @@ const InternalRadio = defineComponent<
     })
     return () => {
       const rawProps = toRaw(props)
-      const { rootClass, title } = rawProps
+      const {
+        rootClass,
+        title,
+        prefixCls: _prefixCls,
+        classes: _classes,
+        styles: _styles,
+        ...restProps
+      } = rawProps
+      const radioProps: any = {
+        ...restProps,
+        name: mergedName.value,
+        disabled: mergedDisabled.value,
+        onChange,
+      }
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const wrapperClassString = clsx(
         `${prefixCls.value}-wrapper`,
         {
           [`${prefixCls.value}-wrapper-checked`]: mergedChecked.value,
-          [`${prefixCls.value}-wrapper-disabled`]: radioProps.value.disabled,
+          [`${prefixCls.value}-wrapper-disabled`]: mergedDisabled.value,
           [`${prefixCls.value}-wrapper-rtl`]: direction.value === 'rtl',
           [`${prefixCls.value}-wrapper-in-form-item`]: formItemInputContext?.value?.isFormItemInput,
           [`${prefixCls.value}-wrapper-block`]: !!groupContext?.value?.block,
@@ -165,55 +166,55 @@ const InternalRadio = defineComponent<
       )
       const children = checkRenderNode(filterEmpty(slots?.default?.() ?? []))
       // ============================== Render ==============================
-      return (
-        <Wave component="Radio" disabled={radioProps.value.disabled}>
-          <label
-            {...restAttrs}
-            class={wrapperClassString}
-            style={{ ...mergedStyles.value.root, ...style }}
-            onMouseenter={(e) => {
-              emit('mouseenter', e)
-            }}
-            onMouseleave={(e) => {
-              emit('mouseleave', e)
-            }}
-            title={title}
-            onClick={onLabelClick}
-          >
-            <VcCheckbox
-              {...radioProps.value}
-              class={clsx(mergedClassNames.value.icon, {
-                [TARGET_CLS]: !isButtonType.value,
-              })}
-              checked={mergedChecked.value}
-              style={mergedStyles.value.icon}
-              type="radio"
-              prefixCls={prefixCls.value}
-              ref={innerRef}
-              onClick={onInputClick}
-              onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
-              onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
-              {
-                ...{
-                  'onUpdate:checked': (checked: boolean) => {
-                    emit('update:checked', checked)
-                  },
-                }
+      // Created here instead of in the slot of `Wave`, whose render would track the same state again
+      const node = (
+        <label
+          {...restAttrs}
+          class={wrapperClassString}
+          style={{ ...mergedStyles.value.root, ...style }}
+          onMouseenter={(e) => {
+            emit('mouseenter', e)
+          }}
+          onMouseleave={(e) => {
+            emit('mouseleave', e)
+          }}
+          title={title}
+          onClick={onLabelClick}
+        >
+          <VcCheckbox
+            {...radioProps}
+            class={clsx(mergedClassNames.value.icon, {
+              [TARGET_CLS]: !isButtonType.value,
+            })}
+            checked={mergedChecked.value}
+            style={mergedStyles.value.icon}
+            type="radio"
+            prefixCls={prefixCls.value}
+            ref={innerRef}
+            onClick={onInputClick}
+            onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
+            onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
+            {
+              ...{
+                'onUpdate:checked': (checked: boolean) => {
+                  emit('update:checked', checked)
+                },
               }
-            />
-            {children
-              ? (
-                  <span
-                    class={clsx(`${prefixCls.value}-label`, mergedClassNames.value.label)}
-                    style={mergedStyles.value.label}
-                  >
-                    {children}
-                  </span>
-                )
-              : null}
-          </label>
-        </Wave>
+            }
+          />
+          {children
+            ? (
+                <span
+                  class={clsx(`${prefixCls.value}-label`, mergedClassNames.value.label)}
+                  style={mergedStyles.value.label}
+                >
+                  {children}
+                </span>
+              )
+            : null}
+        </label>
       )
+      return <Wave component="Radio" disabled={mergedDisabled.value}>{node}</Wave>
     }
   },
   {

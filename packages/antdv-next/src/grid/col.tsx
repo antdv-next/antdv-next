@@ -75,33 +75,32 @@ const Col = defineComponent<ColProps>(
       // ===================== Size ======================
       const sizeStyle: Record<string, string> = {}
 
-      let sizeClassObj: Record<string, boolean | ColSpanType> = {}
+      const sizeClassObj: Record<string, boolean> = {}
       responsiveArrayReversed.forEach((size) => {
-        let sizeProps: ColSize = {}
-        const propSize = props[size]
-        if (typeof propSize === 'number') {
-          sizeProps.span = propSize
-        }
-        else if (typeof propSize === 'object') {
-          sizeProps = propSize || {}
+        const propSize = rawProps[size]
+        const sizeProps: ColSize | null | undefined = typeof propSize === 'number' ? { span: propSize } : (propSize as ColSize)
+        // Most columns set few sizes or none at all
+        const hasSize = !!sizeProps && typeof sizeProps === 'object'
+        const sizePrefixCls = `${prefixCls.value}-${size}`
+
+        if (hasSize) {
+          if (sizeProps.span !== undefined) {
+            sizeClassObj[`${sizePrefixCls}-${sizeProps.span}`] = true
+          }
+          (['order', 'offset', 'push', 'pull'] as const).forEach((key) => {
+            if (sizeProps[key] || sizeProps[key] === 0) {
+              sizeClassObj[`${sizePrefixCls}-${key}-${sizeProps[key]}`] = true
+            }
+          })
         }
 
-        // delete others[size];
-
-        sizeClassObj = {
-          ...sizeClassObj,
-          [`${prefixCls.value}-${size}-${sizeProps.span}`]: sizeProps.span !== undefined,
-          [`${prefixCls.value}-${size}-order-${sizeProps.order}`]: sizeProps.order || sizeProps.order === 0,
-          [`${prefixCls.value}-${size}-offset-${sizeProps.offset}`]:
-                    sizeProps.offset || sizeProps.offset === 0,
-          [`${prefixCls.value}-${size}-push-${sizeProps.push}`]: sizeProps.push || sizeProps.push === 0,
-          [`${prefixCls.value}-${size}-pull-${sizeProps.pull}`]: sizeProps.pull || sizeProps.pull === 0,
-          [`${prefixCls.value}-rtl`]: configCtx.value.direction === 'rtl',
+        if (configCtx.value.direction === 'rtl') {
+          sizeClassObj[`${prefixCls.value}-rtl`] = true
         }
 
         // Responsive flex layout
-        if (sizeProps.flex || sizeProps.flex === 0) {
-          sizeClassObj[`${prefixCls.value}-${size}-flex`] = true
+        if (hasSize && (sizeProps.flex || sizeProps.flex === 0)) {
+          sizeClassObj[`${sizePrefixCls}-flex`] = true
           sizeStyle[varName(`${size}-flex`)] = parseFlex(sizeProps.flex)
         }
       })

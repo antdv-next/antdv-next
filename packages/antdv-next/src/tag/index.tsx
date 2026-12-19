@@ -172,7 +172,10 @@ const InternalTag = defineComponent<
     }
 
     const closableInfo = useClosable(
-      pickClosable(computed(() => ({ ...props, closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon') }) as unknown as any)) as any,
+      computed(() => ({
+        closable: props.closable,
+        closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon'),
+      })) as any,
       pickClosable(computed(() => configContext.value.tag as any)) as any,
       computed(() => {
         return {

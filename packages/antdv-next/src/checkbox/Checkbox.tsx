@@ -285,76 +285,76 @@ const InternalCheckbox = defineComponent<
         hashId.value,
       )
       // ============================== Render ==============================
-      return (
-        <Wave component="Checkbox" disabled={mergedDisabled.value}>
-          <label
-            class={classString}
-            style={[mergedStyles.value.root, style]}
-            onMouseenter={e => emit('mouseenter', e)}
-            onMouseleave={e => emit('mouseleave', e)}
-            onClick={onLabelClick}
-            {...restAttrs}
-          >
-            <VcCheckbox
-              {...omit(props, keys) as any}
-              {
-                ...{
-                  'onChange': (e: any) => {
-                    // Native checkbox activation clears indeterminate before firing change.
-                    if (checkboxRef.value?.input) {
-                      checkboxRef.value.input.indeterminate = !!props.indeterminate
+      // Created here instead of in the slot of `Wave`, whose render would track the same state again
+      const node = (
+        <label
+          class={classString}
+          style={[mergedStyles.value.root, style]}
+          onMouseenter={e => emit('mouseenter', e)}
+          onMouseleave={e => emit('mouseleave', e)}
+          onClick={onLabelClick}
+          {...restAttrs}
+        >
+          <VcCheckbox
+            {...omit(props, keys) as any}
+            {
+              ...{
+                'onChange': (e: any) => {
+                  // Native checkbox activation clears indeterminate before firing change.
+                  if (checkboxRef.value?.input) {
+                    checkboxRef.value.input.indeterminate = !!props.indeterminate
+                  }
+                  emit('change', e)
+                },
+                'onUpdate:checked': (checked: boolean) => {
+                  if (inGroup) {
+                    // 在 Group 中使用时，保持原有行为
+                    emit('update:checked', checked)
+                    if (!skipGroup && checkboxGroup?.value?.toggleOption) {
+                      checkboxGroup.value.toggleOption({ label: children, value: props.value })
                     }
-                    emit('change', e)
-                  },
-                  'onUpdate:checked': (checked: boolean) => {
-                    if (inGroup) {
-                      // 在 Group 中使用时，保持原有行为
-                      emit('update:checked', checked)
-                      if (!skipGroup && checkboxGroup?.value?.toggleOption) {
-                        checkboxGroup.value.toggleOption({ label: children, value: props.value })
-                      }
+                  }
+                  else {
+                    // 单独使用时，返回自定义值
+                    const newValue = checked ? mergedCheckedValue.value : mergedUnCheckedValue.value
+                    if (!isControlled.value) {
+                      currentValue.value = newValue
                     }
-                    else {
-                      // 单独使用时，返回自定义值
-                      const newValue = checked ? mergedCheckedValue.value : mergedUnCheckedValue.value
-                      if (!isControlled.value) {
-                        currentValue.value = newValue
-                      }
-                      emit('update:checked', newValue)
-                    }
-                  },
-                } as any
-              }
-              name={!skipGroup && checkboxGroup?.value ? checkboxGroup.value?.name : props.name}
-              onClick={onInputClick}
-              onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
-              onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
-              checked={mergedChecked.value}
-              prefixCls={prefixCls.value}
-              class={checkboxClass}
-              style={mergedStyles.value.icon}
-              disabled={mergedDisabled.value}
-              onFocus={(e: any) => {
-                emit('focus', e)
-              }}
-              onBlur={(e: any) => {
-                formItemContext?.triggerBlur?.()
-                emit('blur', e)
-              }}
-              ref={checkboxRef}
-              value={props.value}
-            />
-            {isNonNullable(children) && (
-              <span
-                class={clsx(`${prefixCls.value}-label`, mergedClassNames.value?.label)}
-                style={mergedStyles.value?.label}
-              >
-                {children}
-              </span>
-            )}
-          </label>
-        </Wave>
+                    emit('update:checked', newValue)
+                  }
+                },
+              } as any
+            }
+            name={!skipGroup && checkboxGroup?.value ? checkboxGroup.value?.name : props.name}
+            onClick={onInputClick}
+            onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
+            onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
+            checked={mergedChecked.value}
+            prefixCls={prefixCls.value}
+            class={checkboxClass}
+            style={mergedStyles.value.icon}
+            disabled={mergedDisabled.value}
+            onFocus={(e: any) => {
+              emit('focus', e)
+            }}
+            onBlur={(e: any) => {
+              formItemContext?.triggerBlur?.()
+              emit('blur', e)
+            }}
+            ref={checkboxRef}
+            value={props.value}
+          />
+          {isNonNullable(children) && (
+            <span
+              class={clsx(`${prefixCls.value}-label`, mergedClassNames.value?.label)}
+              style={mergedStyles.value?.label}
+            >
+              {children}
+            </span>
+          )}
+        </label>
       )
+      return <Wave component="Checkbox" disabled={mergedDisabled.value}>{node}</Wave>
     }
   },
   {

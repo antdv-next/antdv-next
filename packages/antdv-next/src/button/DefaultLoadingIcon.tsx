@@ -29,7 +29,8 @@ export interface DefaultLoadingIconProps {
   prefixCls: string
   existIcon: boolean
   loading?: boolean | object
-  mount: boolean
+  /** Whether the button is still mounting, the icon does not animate then */
+  isMount: () => boolean
 }
 
 const DefaultLoadingIcon = defineComponent<DefaultLoadingIconProps>(
@@ -85,7 +86,7 @@ const DefaultLoadingIcon = defineComponent<DefaultLoadingIconProps>(
     }
     return () => {
       const rawProps = toRaw(props)
-      const { prefixCls, loading, existIcon, mount } = rawProps
+      const { prefixCls, loading, existIcon, isMount } = rawProps
       const visible = !!loading
 
       if (existIcon) {
@@ -93,7 +94,7 @@ const DefaultLoadingIcon = defineComponent<DefaultLoadingIconProps>(
       }
       return (
         <Transition
-          {...getTransitionProps(`${prefixCls}-loading-icon-motion`, { appear: !mount })}
+          {...getTransitionProps(`${prefixCls}-loading-icon-motion`, { appear: !isMount() })}
           onBeforeEnter={onBeforeEnter}
           onEnter={onEnter}
           onAfterEnter={resetStyle}
