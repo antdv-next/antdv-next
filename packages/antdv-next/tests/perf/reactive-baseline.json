@@ -21,7 +21,7 @@
   },
   "menu-item": {
     "computed": 69,
-    "watch": 20,
+    "watch": 19,
     "instances": 14
   },
   "form-item-input": {
@@ -30,8 +30,8 @@
     "instances": 16
   },
   "table-row": {
-    "computed": 9,
-    "watch": 1,
+    "computed": 8,
+    "watch": 2,
     "instances": 7
   }
 }
