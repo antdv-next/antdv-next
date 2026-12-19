@@ -19,6 +19,7 @@ const BreadcrumbSeparator = defineComponent(
             mergedClassNames?.separator,
           )}
           style={mergedStyles?.separator}
+          aria-hidden="true"
         >
           {children.length === 1 ? (children[0] === '' ? children : children[0]) : (children.length === 0 ? '/' : children)}
         </li>

@@ -20,6 +20,7 @@ demo:
 <demo-group>
 <demo src="./demo/basic.vue">基本用法</demo>
 <demo src="./demo/variant.vue">变体样式</demo>
+<demo src="./demo/filled-icon.vue" debug>填充样式下的自定义图标</demo>
 <demo src="./demo/pending.vue">等待及排序</demo>
 <demo src="./demo/alternate.vue">交替展现</demo>
 <demo src="./demo/horizontal.vue">水平布局</demo>

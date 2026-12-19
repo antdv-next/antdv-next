@@ -152,6 +152,19 @@ describe('otp', () => {
     expect(inputs[0]!.attributes('type')).toBe('password')
   })
 
+  it('should support autoComplete', () => {
+    const wrapper = mount(OTP, {
+      props: {
+        autoComplete: 'one-time-code',
+      },
+    })
+    const inputs = wrapper.findAll('input')
+    expect(inputs).toHaveLength(6)
+    inputs.forEach((input) => {
+      expect(input.attributes('autocomplete')).toBe('one-time-code')
+    })
+  })
+
   it('should support custom mask character', () => {
     const wrapper = mount(OTP, {
       props: {

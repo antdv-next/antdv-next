@@ -25,7 +25,7 @@ import { useComponentBaseConfig } from '../config-provider/context'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import { useFormItemInputContext } from '../form/context.tsx'
-import { useRadioGroupContext, useRadioOptionTypeContext } from './context'
+import { isSameValue, useRadioGroupContext, useRadioOptionTypeContext } from './context'
 
 import useStyle from './style'
 
@@ -95,7 +95,7 @@ const InternalRadio = defineComponent<
       _radioProps.onChange = onChange
       if (groupContext?.value) {
         _radioProps.name = groupContext.value.name
-        _radioProps.checked = props.value === groupContext.value.value
+        _radioProps.checked = isSameValue(props.value, groupContext.value.value)
         _radioProps.disabled = _radioProps.disabled ?? groupContext.value.disabled
       }
       _radioProps.disabled = _radioProps.disabled ?? disabled.value
@@ -105,7 +105,7 @@ const InternalRadio = defineComponent<
 
     const mergedChecked = computed(() => {
       if (groupContext?.value) {
-        return props.value === groupContext.value?.value
+        return isSameValue(props.value, groupContext.value?.value)
       }
       return radioProps.value.checked
     })

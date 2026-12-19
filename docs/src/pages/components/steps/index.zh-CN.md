@@ -26,6 +26,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*cFsBQLA0b7UAAA
   <demo src="./demo/nav.vue">导航步骤</demo>
   <demo src="./demo/inline.vue">内联步骤</demo>
   <demo src="./demo/inline-variant.vue">内联样式组合</demo>
+  <demo src="./demo/filled-icon.vue" debug>填充样式下的自定义图标</demo>
   <demo src="./demo/style-class.vue">自定义语义结构的样式和类</demo>
 </demo-group>
 

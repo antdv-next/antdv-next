@@ -1,6 +1,6 @@
 import type { InjectionKey, Ref } from 'vue'
 import type { RadioGroupContextProps, RadioOptionTypeContextProps } from './interface'
-import { inject, provide } from 'vue'
+import { inject, provide, toRaw } from 'vue'
 
 const RadioGroupContextKey: InjectionKey<Ref<RadioGroupContextProps>> = Symbol('RadioGroupContextKey')
 
@@ -20,4 +20,9 @@ export function useRadioOptionTypeContextProvider(value: Ref<RadioOptionTypeCont
 
 export function useRadioOptionTypeContext() {
   return inject(RadioOptionTypeContextKey, undefined)
+}
+
+/** Whether two radio values are the same, also when one is a reactive proxy of the other. */
+export function isSameValue(a: unknown, b: unknown) {
+  return toRaw(a) === toRaw(b)
 }
