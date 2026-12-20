@@ -958,9 +958,10 @@ exports[`divider demo > renders vertical correctly 1`] = `
     <!---->
   </div>
   <a
+    aria-label="Ant Design component examples"
     href="#"
   >
-    Link
+     Link 
   </a>
   <div
     class="ant-divider css-var-root ant-divider-vertical ant-divider-rail"
@@ -969,9 +970,10 @@ exports[`divider demo > renders vertical correctly 1`] = `
     <!---->
   </div>
   <a
+    aria-label="Ant Design component examples"
     href="#"
   >
-    Link
+     Link 
   </a>
 </div>
 `;

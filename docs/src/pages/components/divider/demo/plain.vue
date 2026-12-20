@@ -18,14 +18,14 @@ You can use `plain` prop to set a lighter style of text.
     Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed nonne merninisti licere mihi ista
     probare, quae sunt a te dicta? Refert tamen, quo modo.
   </p>
-  <a-divider title-placement="left" plain>
+  <a-divider title-placement="start" plain>
     Left Text
   </a-divider>
   <p>
     Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed nonne merninisti licere mihi ista
     probare, quae sunt a te dicta? Refert tamen, quo modo.
   </p>
-  <a-divider title-placement="right" plain>
+  <a-divider title-placement="end" plain>
     Right Text
   </a-divider>
   <p>
