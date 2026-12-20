@@ -6,7 +6,6 @@ import { useRouter } from 'vue-router'
 
 const props = defineProps<{
   item: HomeRecommendItem
-  index: number
   icon?: HomeRecommendIcon
   cardClass?: string
 }>()
@@ -19,7 +18,6 @@ const visualMouseX = shallowRef(0)
 const visualMouseY = shallowRef(0)
 let rafId = 0
 
-const isHot = computed(() => props.index === 0)
 const isExternalLink = computed(() => props.item.href.startsWith('https://'))
 const cardStyle = computed<CSSProperties>(() => ({
   '--mouse-x': `${visualMouseX.value}px`,
@@ -77,9 +75,9 @@ onBeforeUnmount(() => {
 
 <template>
   <a-badge-ribbon
-    v-if="isHot"
-    text="HOT"
-    color="red"
+    v-if="item.badge"
+    :text="item.badge"
+    :color="item.badgeColor ?? 'red'"
     root-class="antdv-home-recommend-ribbon"
   >
     <a
@@ -215,6 +213,11 @@ onBeforeUnmount(() => {
 
 .antdv-home-recommend-title {
   margin-block: 0 var(--ant-margin-xs) !important;
+}
+
+/* 给右上角的角标让位 */
+.antdv-home-recommend-ribbon .antdv-home-recommend-title {
+  padding-inline-end: var(--ant-margin-lg);
 }
 
 .antdv-home-recommend-description {

@@ -1,6 +1,6 @@
 import antd from 'antdv-next'
 import { createPinia } from 'pinia'
-import { createApp } from 'vue'
+import { createApp, defineAsyncComponent } from 'vue'
 import DocHeading from '@/components/docs/heading.vue'
 import { printCoderDayConsoleEgg } from '@/pages/1024/egg'
 import { router } from '@/routes'
@@ -29,6 +29,8 @@ app.component('InstallDependencies', InstallDependencies)
 app.component('IconSearch', IconSearch)
 app.component('stackblitz', StackBlitz)
 app.component('TokenTable', TokenTable)
+// 仅博客文章使用，按需加载，不进入首屏包
+app.component('VaneAgents', defineAsyncComponent(() => import('./components/vane-agents/index.vue')))
 app.use(createPinia())
 
 if ('scrollRestoration' in history) {
