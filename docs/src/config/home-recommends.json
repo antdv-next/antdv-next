@@ -6,14 +6,17 @@
         "description": "认识 Antdv Next 家族的移动端组件库：API 与 PC 对齐，为触屏重新设计，纯 CSS 变量主题。",
         "date": "2026-11-16",
         "source": "blog",
-        "href": "/blog/antdv-next-mobile"
+        "href": "/blog/antdv-next-mobile",
+        "badge": "HOT"
       },
       {
-        "title": "Antdv Next：Vue 3 的 Ant Design 体系",
-        "description": "从安装、按需使用到主题能力，快速开始构建一致、灵活的产品体验。",
-        "date": "Getting Started",
-        "source": "docs",
-        "href": "/docs/vue/introduce"
+        "title": "Vane 来了：让多个编程 Agent 一起干活",
+        "description": "开源、本地优先的多 Agent 工作台：主控拆解任务，Claude Code、Codex 等分工执行。",
+        "date": "2026-12-19",
+        "source": "blog",
+        "href": "/blog/vane",
+        "badge": "NEW",
+        "badgeColor": "green"
       },
       {
         "title": "组件总览",
@@ -29,14 +32,17 @@
         "description": "Meet the mobile library of the Antdv Next family: PC-aligned API, redesigned for touch, pure CSS variable theming.",
         "date": "2026-11-16",
         "source": "blog",
-        "href": "/blog/antdv-next-mobile"
+        "href": "/blog/antdv-next-mobile",
+        "badge": "HOT"
       },
       {
-        "title": "Antdv Next for Vue 3",
-        "description": "Start from installation, on-demand usage, and theme capabilities for consistent product UI.",
-        "date": "Getting Started",
-        "source": "docs",
-        "href": "/docs/vue/introduce"
+        "title": "Introducing Vane",
+        "description": "An open-source, local-first workbench where Claude Code, Codex and other coding agents work as a team.",
+        "date": "2026-12-19",
+        "source": "blog",
+        "href": "/blog/vane",
+        "badge": "NEW",
+        "badgeColor": "green"
       },
       {
         "title": "Components Overview",

@@ -8,6 +8,10 @@ export interface HomeRecommendItem {
   date: string
   source: string
   href: string
+  /** 卡片右上角的角标文字，不填则不显示 */
+  badge?: string
+  /** 角标颜色，同 BadgeRibbon 的 color，默认 red */
+  badgeColor?: string
 }
 
 export interface HomeRecommendIcon {

@@ -23,12 +23,12 @@ function getIcon(source: string) {
 <template>
   <a-carousel v-if="isMobile" class="antdv-home-recommends-carousel">
     <div
-      v-for="(item, index) in recommends"
+      v-for="item in recommends"
       :key="`mobile-${item.href}`"
+      class="antdv-home-recommends-slide"
     >
       <RecommendCard
         :item="item"
-        :index="index"
         :icon="getIcon(item.source)"
         card-class="antdv-home-recommends-slider-item"
       />
@@ -37,10 +37,9 @@ function getIcon(source: string) {
 
   <div v-else class="antdv-home-recommends-container">
     <RecommendCard
-      v-for="(item, index) in recommends"
+      v-for="item in recommends"
       :key="`desktop-${item.href}`"
       :item="item"
-      :index="index"
       :icon="getIcon(item.source)"
     />
   </div>
@@ -48,7 +47,8 @@ function getIcon(source: string) {
 
 <style scoped>
 .antdv-home-recommends-container {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
   max-width: 100%;
   min-height: 178px;
@@ -59,11 +59,9 @@ function getIcon(source: string) {
   text-align: start;
 }
 
-.antdv-home-recommends-container > :deep(*) {
-  width: calc((100% - calc(var(--ant-margin-xxl) * 2)) / 3);
-}
-
-.antdv-home-recommends-slider-item {
+/* 角标会超出卡片边缘，留白要加在外层，否则会被轮播裁掉并透到相邻一页 */
+.antdv-home-recommends-slider-item,
+.antdv-home-recommends-slide :deep(.antdv-home-recommend-ribbon) {
   margin: 0 var(--ant-margin);
 }
 

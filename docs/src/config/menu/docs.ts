@@ -34,6 +34,7 @@ function flattenDocsLocales(nestedLocales: Menu) {
     '/docs/vue/awesome': vue.awesome,
     '/docs/vue/contributing': vue.contributing,
     '/docs/vue/faq': vue.faq,
+    '/blog/vane': blog.vane,
     '/blog/antdv-next-mobile': blog.antdvNextMobile,
     '/blog/antdv-next-release': blog.antdvNextRelease,
   }
@@ -180,6 +181,10 @@ export const docsMenus: Record<string, AntdvMenuItem[]> = {
   ],
   '/components': components,
   '/blog': [
+    {
+      key: '/blog/vane',
+      label: '/blog/vane',
+    },
     {
       key: '/blog/antdv-next-mobile',
       label: '/blog/antdv-next-mobile',
