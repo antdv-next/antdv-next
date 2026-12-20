@@ -81,6 +81,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*cFsBQLA0b7UAAA
 | content | 步骤的详情描述，可选 | VueNode | - | - |
 | disabled | 禁用点击 | boolean | false | - |
 | icon | 步骤图标的类型，可选 | VueNode | - | - |
+| onClick | 点击步骤时的回调 | (e: MouseEvent) =&gt; void | - | - |
 | status | 指定状态。当不配置该属性时，会使用 Steps 的 `current` 来自动指定状态。可选：`wait` `process` `finish` `error` | `wait` \| `process` \| `finish` \| `error` | `wait` | - |
 | subTitle | 子标题 | VueNode | - | - |
 | title | 标题 | VueNode | - | - |

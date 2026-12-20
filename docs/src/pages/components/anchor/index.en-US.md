@@ -90,6 +90,7 @@ We recommend using the items form instead.
 | href | The target of hyperlink | string | - | - |
 | target | Specifies where to display the linked URL | string | - | - |
 | title | The content of hyperlink | VueNode | - | - |
+| replace | Replace item href in browser history instead of pushing it | boolean | false | - |
 
 ## Semantic DOM
 

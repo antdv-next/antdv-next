@@ -93,6 +93,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | active | Show animation effect | boolean | false | - |
+| block | Option to fit input width to its parent width | boolean | false | - |
 | size | Set the size of input | `large` \| `medium` \| `small` | `medium` | - |
 | classes | Customize class for each semantic structure inside the component | SkeletonClassNamesType | - | - |
 | styles | Customize inline style for each semantic structure inside the component | SkeletonStylesType | - | - |

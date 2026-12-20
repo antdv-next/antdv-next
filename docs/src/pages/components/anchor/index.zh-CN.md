@@ -87,6 +87,7 @@ group:
 | href | 锚点链接 | string | - | - |
 | target | 该属性指定在何处显示链接的资源 | string | - | - |
 | title | 文字内容 | VueNode | - | - |
+| replace | 替换浏览器历史记录中的项目 href 而不是推送它 | boolean | false | - |
 
 ## 语义化 DOM {#semantic-dom}
 
