@@ -45,6 +45,7 @@ The whole of the step bar.
 | initial | Set the initial step, counting from 0 | number | 0 | - | × |
 | items | StepItem content | [StepItem](#stepitem)[] | [] | - | × |
 | maxCount | Maximum number of step items to display (`>= 3`). Hidden step ranges are collapsed into disabled ellipsis steps | number | - | 1.4.0 | × |
+| offset | Set offset cell, only work when `type` is `inline` | number | 0 | - | × |
 | orientation | To specify the orientation of the step bar, `horizontal` or `vertical` | `horizontal` \| `vertical` | `horizontal` | - | × |
 | percent | Progress circle percentage of current step in `process` status (only works on basic Steps) | number | - | - | × |
 | progressDot | Steps with progress dot style, customize the progress dot by setting it to a function. `titlePlacement` will be `vertical` | boolean \| (iconDot, &#123; index, status, title, content &#125;) =&gt; VueNode | false | - | × |
