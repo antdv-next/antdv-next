@@ -489,6 +489,7 @@ const Slider = defineComponent<
 
 type SliderInstance<Props, Value extends SliderValue> = {
   $props: Props & PublicProps
+  $slots: SliderSlots
   $emit: import('vue').EmitFn<SliderEmits<Value>>
 } & SliderRef
 
