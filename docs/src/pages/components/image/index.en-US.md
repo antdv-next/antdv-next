@@ -154,6 +154,7 @@ type TransformAction
     | 'doubleClick'
     | 'move'
     | 'dragRebound'
+    | 'touchZoom'
     | 'reset'
 ```
 
