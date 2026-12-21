@@ -4,6 +4,7 @@ import ConfigProvider from '../../config-provider'
 import Input from '../../input'
 import jaJP from '../ja_JP'
 import ruRU from '../ru_RU'
+import trTR from '../tr_TR'
 import { mount } from '/@tests/utils'
 
 // https://github.com/ant-design/ant-design/pull/60059
@@ -12,9 +13,6 @@ import { mount } from '/@tests/utils'
 const modules = import.meta.glob<{ default: Locale }>('../*_*.ts', { eager: true })
 const getLocale = (name: string) => modules[`../${name}.ts`]!.default
 
-// fi_FI, hi_IN and tr_TR only gain `global.clear`: their OTP cell wording
-// awaits a native review upstream.
-const clearOnly = ['fi_FI', 'hi_IN', 'tr_TR']
 const locales = [
   'ar_EG',
   'bg_BG',
@@ -63,10 +61,6 @@ describe('locale missing keys regression', () => {
     const locale = getLocale(name)
     expect(Object.prototype.hasOwnProperty.call(locale.global ?? {}, 'clear')).toBe(true)
 
-    if (clearOnly.includes(name)) {
-      return
-    }
-
     expect(Object.prototype.hasOwnProperty.call(locale.Input ?? {}, 'otpCell')).toBe(true)
     expect(locale.Input!.otpCell).toMatch(/\$\{index\}/)
     expect(locale.Input!.otpCell).toMatch(/\$\{total\}/)
@@ -79,6 +73,15 @@ describe('locale missing keys regression', () => {
       </ConfigProvider>
     ))
     expect(wrapper.find('input').attributes('aria-label')).toBe('Символ 1 из 6')
+  })
+
+  it('tr_TR OTP cell aria-label should be localized', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider locale={trTR}>
+        <Input.OTP length={6} />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('input').attributes('aria-label')).toBe('Karakter 1 / 6')
   })
 
   it('ja_JP clear button aria-label should be localized', () => {
