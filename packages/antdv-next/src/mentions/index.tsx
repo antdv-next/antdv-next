@@ -80,7 +80,7 @@ export interface MentionsOptionProps extends VcMentionsOptionProps {
 }
 
 export interface MentionProps extends
-  Omit<VcMentionsProps, 'suffix' | 'classNames' | 'className' | 'styles' | 'onFocus' | 'onChange' | 'onBlur' | 'onSelect' | 'onPopupScroll' | 'onSearch'>,
+  Omit<VcMentionsProps, 'suffix' | 'classNames' | 'className' | 'styles' | 'onFocus' | 'onChange' | 'onBlur' | 'onSelect' | 'onPopupScroll' | 'onSearch' | 'onPressEnter' | 'onKeydown' | 'onKeyup' | 'onClear' | 'onResize' | 'onInput'>,
   ComponentBaseProps,
   /* @vue-ignore */
   MentionsEmitsProps {
@@ -107,6 +107,11 @@ export type MentionsEmits = EmitsMap<{
   'select': (option: MentionsOptionProps, prefix: string) => void
   'popupScroll': (event: Event) => void
   'search': (text: string, prefix: string) => void
+  'pressEnter': NonNullable<VcMentionsProps['onPressEnter']>
+  'keydown': (event: KeyboardEvent) => void
+  'keyup': (event: KeyboardEvent) => void
+  'clear': () => void
+  'resize': NonNullable<VcMentionsProps['onResize']>
   'update:value': (value: string) => void
 }>
 export interface MentionsEmitsProps {
@@ -116,6 +121,11 @@ export interface MentionsEmitsProps {
   onSelect?: MentionsEmits['select']
   onPopupScroll?: MentionsEmits['popupScroll']
   onSearch?: MentionsEmits['search']
+  onPressEnter?: MentionsEmits['pressEnter']
+  onKeydown?: MentionsEmits['keydown']
+  onKeyup?: MentionsEmits['keyup']
+  onClear?: MentionsEmits['clear']
+  onResize?: MentionsEmits['resize']
   'onUpdate:value'?: MentionsEmits['update:value']
 }
 
@@ -264,6 +274,26 @@ const InternalMentions = defineComponent<
 
     const handlePopupScroll = (event: Event) => {
       emit('popupScroll', event)
+    }
+
+    const handlePressEnter: MentionsEmits['pressEnter'] = (event) => {
+      emit('pressEnter', event)
+    }
+
+    const handleKeydown: MentionsEmits['keydown'] = (event) => {
+      emit('keydown', event)
+    }
+
+    const handleKeyup: MentionsEmits['keyup'] = (event) => {
+      emit('keyup', event)
+    }
+
+    const handleClear = () => {
+      emit('clear')
+    }
+
+    const handleResize: MentionsEmits['resize'] = (size) => {
+      emit('resize', size)
     }
 
     // ====================== zIndex ======================
@@ -422,6 +452,11 @@ const InternalMentions = defineComponent<
           onPopupScroll={handlePopupScroll}
           onFocus={handleFocus}
           onBlur={handleBlur}
+          onPressEnter={handlePressEnter}
+          onKeydown={handleKeydown}
+          onKeyup={handleKeyup}
+          onClear={handleClear}
+          onResize={handleResize}
         >
           {mentionOptions}
         </VcMentions>
