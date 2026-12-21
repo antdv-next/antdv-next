@@ -142,3 +142,23 @@ describe('mentions.Semantic', () => {
     wrapper.unmount()
   })
 })
+
+// https://github.com/ant-design/ant-design/pull/60240
+describe('mentions semantic inherited size', () => {
+  it.each(['large', 'small'] as const)('passes the %s size inherited from ConfigProvider to semantic functions', (size) => {
+    const wrapper = mount(() => (
+      <ConfigProvider componentSize={size}>
+        <Mentions
+          classes={({ props }) => ({ root: `semantic-size-${props.size}` })}
+          styles={({ props }) => ({ root: { fontSize: props.size === 'large' ? '18px' : '12px' } })}
+        />
+      </ConfigProvider>
+    ))
+
+    const root = wrapper.find<HTMLElement>('.ant-mentions')
+    expect(root.classes()).toContain(`semantic-size-${size}`)
+    expect(root.classes()).toContain(size === 'large' ? 'ant-mentions-lg' : 'ant-mentions-sm')
+    expect(root.element.style.fontSize).toBe(size === 'large' ? '18px' : '12px')
+    wrapper.unmount()
+  })
+})
