@@ -54,7 +54,7 @@ Customize the component token of Divider by `theme` property of `ConfigProvider`
       Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed nonne merninisti licere mihi ista
       probare, quae sunt a te dicta? Refert tamen, quo modo.
     </p>
-    <a-divider title-placement="end" :styles="{ content: { margin: '50px' } }">
+    <a-divider title-placement="end" :styles="{ content: { margin: '0 50px' } }">
       Right Text margin with 50px
     </a-divider>
     <p>
