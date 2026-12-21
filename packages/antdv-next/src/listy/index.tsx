@@ -65,6 +65,7 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
   })
   // `@v-c/listy` also passes the index, which a slot compiled for SSR takes for its `push` function
   const slotItemRender = (item: any) => slots.itemRender?.(item)
+  const defaultItemRender = (item: any) => item
 
   return () => {
     const rawProps = toRaw(props)
@@ -74,7 +75,7 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
       rootClass,
       virtual,
       rowHoverable = true,
-      itemRender = slots.itemRender ? slotItemRender : undefined,
+      itemRender = slots.itemRender ? slotItemRender : defaultItemRender,
       class: _class,
       style: _style,
       ...restProps

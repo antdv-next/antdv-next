@@ -140,6 +140,16 @@ describe('Listy', () => {
     expect(getText()).toEqual(['b 0', 'b 1'])
   })
 
+  it.each([false, true])('renders items without itemRender prop or slot, virtual: %s', (virtual) => {
+    const wrapper = mount(() => (
+      <Listy height={200} items={['A', 'B', 'C']} rowKey={item => item} virtual={virtual} />
+    ))
+    const renderedItems = wrapper.findAll('.ant-listy-item')
+    expect(renderedItems.length).toBe(3)
+    expect(renderedItems[0]!.text()).toBe('A')
+    expect(renderedItems[2]!.text()).toBe('C')
+  })
+
   it('emits scroll exactly once', () => {
     const onScroll = vi.fn()
     const wrapper = mount(() => renderListy({ onScroll } as any))
