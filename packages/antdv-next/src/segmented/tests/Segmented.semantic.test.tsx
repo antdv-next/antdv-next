@@ -1,6 +1,6 @@
 import type { SegmentedProps } from '..'
 import { describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { h, ref } from 'vue'
 import Segmented from '..'
 import ConfigProvider from '../../config-provider'
 import { expectSemanticRootStylePriority, semanticRootStylePriority } from '/@tests/shared/semanticStylePriority'
@@ -151,6 +151,73 @@ describe('segmented.semantic', () => {
     ), { attachTo: document.body })
 
     expectSemanticRootStylePriority(wrapper.find('.ant-segmented').element)
+    wrapper.unmount()
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60207
+describe('segmented semantic inherited size', () => {
+  type TestSize = 'large' | 'small'
+  type SemanticSource = 'component' | 'provider'
+
+  const semanticProps: Pick<SegmentedProps, 'classes' | 'styles'> = {
+    classes: ({ props }) => ({ root: `semantic-size-${props.size}` }),
+    styles: ({ props }) => ({ root: { fontSize: props.size === 'large' ? '18px' : '12px' } }),
+  }
+
+  const mountSegmented = (origin: SemanticSource, providerSize: TestSize, childSize?: TestSize) => {
+    const size = ref<TestSize>(providerSize)
+    const wrapper = mount(() => (
+      <ConfigProvider
+        componentSize={size.value}
+        segmented={origin === 'provider' ? semanticProps : undefined}
+      >
+        <Segmented
+          options={['Daily', 'Weekly']}
+          size={childSize}
+          {...(origin === 'component' ? semanticProps : {})}
+        />
+      </ConfigProvider>
+    ))
+    return { wrapper, size }
+  }
+
+  const expectSize = (wrapper: ReturnType<typeof mount>, size: TestSize) => {
+    const root = wrapper.find<HTMLElement>(`.${prefixCls}`)
+    expect(root.classes()).toContain(`semantic-size-${size}`)
+    expect(root.classes()).toContain(size === 'large' ? `${prefixCls}-lg` : `${prefixCls}-sm`)
+    expect(root.classes()).not.toContain(size === 'large' ? `${prefixCls}-sm` : `${prefixCls}-lg`)
+    expect(root.element.style.fontSize).toBe(size === 'large' ? '18px' : '12px')
+  }
+
+  it.each([
+    ['large', 'component'],
+    ['small', 'component'],
+    ['large', 'provider'],
+    ['small', 'provider'],
+  ] as const)('uses inherited %s size for %s semantic functions', (size, origin) => {
+    const { wrapper } = mountSegmented(origin, size)
+    expectSize(wrapper, size)
+    wrapper.unmount()
+  })
+
+  it.each(['component', 'provider'] as const)('updates %s semantic functions when the provider size changes', async (origin) => {
+    const { wrapper, size } = mountSegmented(origin, 'large')
+    expectSize(wrapper, 'large')
+
+    size.value = 'small'
+    await wrapper.vm.$nextTick()
+    expectSize(wrapper, 'small')
+    wrapper.unmount()
+  })
+
+  it.each(['component', 'provider'] as const)('keeps an explicit size for %s semantic functions when the provider changes', async (origin) => {
+    const { wrapper, size } = mountSegmented(origin, 'large', 'small')
+    expectSize(wrapper, 'small')
+
+    size.value = 'small'
+    await wrapper.vm.$nextTick()
+    expectSize(wrapper, 'small')
     wrapper.unmount()
   })
 })
