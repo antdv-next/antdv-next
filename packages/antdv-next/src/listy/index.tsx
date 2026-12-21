@@ -75,11 +75,12 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
       rootClass,
       virtual,
       rowHoverable = true,
-      itemRender = slots.itemRender ? slotItemRender : defaultItemRender,
+      itemRender,
       class: _class,
       style: _style,
       ...restProps
     } = rawProps
+    const mergedItemRender = slots.itemRender ? slotItemRender : itemRender ?? defaultItemRender
     const { className, restAttrs } = getAttrStyleAndClass(attrs, undefined, props)
 
     const rootClassNames = clsx(
@@ -107,7 +108,7 @@ const Listy = defineComponent<ListyProps, ListyEmits, string, SlotsType<ListySlo
         direction={direction.value}
         virtual={mergedVirtual}
         itemHeight={itemHeight}
-        itemRender={itemRender}
+        itemRender={mergedItemRender}
         onScroll={(e: Event) => emit('scroll', e)}
         classNames={{ ...mergedClassNames.value, root: rootClassNames }}
         styles={mergedStyles.value}
