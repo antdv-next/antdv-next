@@ -1,5 +1,5 @@
 import type { SliderProps as VcSliderProps } from '@v-c/slider'
-import type { App, CSSProperties, SlotsType } from 'vue'
+import type { App, CSSProperties, PublicProps, SlotsType } from 'vue'
 import type { Orientation, SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { EmitsMap } from '../_util/type'
 import type { TooltipPlacement, TriggerCommonApi } from '../tooltip'
@@ -51,10 +51,53 @@ export type SliderClassNamesType = SemanticClassNamesType<
 
 export type SliderStylesType = SemanticStylesType<SliderBaseProps, SliderSemanticStyles>
 
-export interface SliderProps extends Omit<VcSliderProps, 'styles' | 'classNames'> {
+type SliderValue = number | number[]
+type SliderRange = Exclude<VcSliderProps['range'], boolean>
+
+type SliderSharedProps = Omit<SliderBaseProps, 'classes' | 'styles'> & Omit<
+  VcSliderProps,
+  | 'styles'
+  | 'classNames'
+  | 'range'
+  | 'value'
+  | 'defaultValue'
+  | 'onChange'
+  | 'onBeforeChange'
+  | 'onAfterChange'
+  | 'onChangeComplete'
+  | 'handleStyle'
+  | 'trackStyle'
+> & {
   classes?: SliderClassNamesType
   styles?: SliderStylesType
 }
+
+export interface SliderSingleProps extends SliderSharedProps, SliderEmitsProps<number> {
+  range?: false
+  startPoint?: number
+  value?: number
+  defaultValue?: number
+  handleStyle?: CSSProperties
+  trackStyle?: CSSProperties
+}
+
+export interface SliderRangeProps extends SliderSharedProps, SliderEmitsProps<number[]> {
+  range: true | SliderRange
+  value?: number[]
+  defaultValue?: number[]
+  handleStyle?: CSSProperties[]
+  trackStyle?: CSSProperties[]
+}
+
+export interface SliderDynamicProps extends SliderSharedProps, SliderEmitsProps<SliderValue> {
+  range?: boolean | SliderRange
+  value?: SliderValue
+  defaultValue?: SliderValue
+  handleStyle?: CSSProperties | CSSProperties[]
+  trackStyle?: CSSProperties | CSSProperties[]
+}
+
+export type SliderProps = SliderSingleProps | SliderRangeProps | SliderDynamicProps
 
 interface HandleGeneratorInfo {
   value?: number
@@ -106,26 +149,22 @@ export interface SliderBaseProps {
   // onBlur?: FocusEventHandler<HTMLDivElement>;
 
   // Accessibility
-  tabIndex?: SliderProps['tabIndex']
-  ariaLabelForHandle?: SliderProps['ariaLabelForHandle']
-  ariaLabelledByForHandle?: SliderProps['ariaLabelledByForHandle']
-  ariaDescribedByForHandle?: SliderProps['ariaDescribedByForHandle']
-  ariaRequired?: SliderProps['ariaRequired']
-  ariaValueTextFormatterForHandle?: SliderProps['ariaValueTextFormatterForHandle']
+  tabIndex?: VcSliderProps['tabIndex']
+  ariaLabelForHandle?: VcSliderProps['ariaLabelForHandle']
+  ariaLabelledByForHandle?: VcSliderProps['ariaLabelledByForHandle']
+  ariaDescribedByForHandle?: VcSliderProps['ariaDescribedByForHandle']
+  ariaRequired?: VcSliderProps['ariaRequired']
+  ariaValueTextFormatterForHandle?: VcSliderProps['ariaValueTextFormatterForHandle']
 }
 
-export interface SliderInternalProps extends SliderBaseProps,
+interface SliderInternalProps extends SliderBaseProps,
   /* @vue-ignore */
-  SliderEmitsProps {
+  SliderEmitsProps<SliderValue> {
   range?: boolean | SliderRange
   /** The start value of the highlighted track in single mode. Defaults to `min` */
   startPoint?: number
-  value?: number | number[]
-  defaultValue?: number | number[]
-  // onChange?: (value: number) => void
-  // /** @deprecated Please use `onChangeComplete` instead */
-  // onAfterChange?: (value: number) => void
-  // onChangeComplete?: (value: number) => void
+  value?: SliderValue
+  defaultValue?: SliderValue
   /** @deprecated Please use `styles.handle` instead */
   handleStyle?: CSSProperties | CSSProperties[]
   /** @deprecated Please use `styles.track` instead */
@@ -134,15 +173,18 @@ export interface SliderInternalProps extends SliderBaseProps,
   railStyle?: CSSProperties
 }
 
-export type SliderEmits = EmitsMap<{
-  'change': (value: any) => void
-  'update:value': (value: any) => void
-  'changeComplete': (value: any) => void
+export type SliderEmits<Value extends SliderValue = SliderValue> = EmitsMap<{
+  'change': (value: Value) => void
+  'update:value': (value: Value) => void
+  'changeComplete': (value: Value) => void
 }>
-export interface SliderEmitsProps {
-  onChange?: SliderEmits['change']
-  'onUpdate:value'?: SliderEmits['update:value']
-  onChangeComplete?: SliderEmits['changeComplete']
+// Vue JSX needs bivariant listener assignment to preserve range-specific props.
+// eslint-disable-next-line ts/method-signature-style
+type SliderEventHandler<Value> = { bivarianceHack(value: Value): void }['bivarianceHack']
+export interface SliderEmitsProps<Value extends SliderValue = SliderValue> {
+  onChange?: SliderEventHandler<Value>
+  'onUpdate:value'?: SliderEventHandler<Value>
+  onChangeComplete?: SliderEventHandler<Value>
 }
 
 export interface SliderRef {
@@ -153,8 +195,6 @@ export interface SliderRef {
 export interface SliderSlots {
   mark?: (ctx: { point: number, label?: any }) => any
 }
-
-type SliderRange = VcSliderProps['range']
 
 export interface Opens { [index: number]: boolean }
 
@@ -446,4 +486,19 @@ const Slider = defineComponent<
 ;(Slider as any).install = (app: App) => {
   app.component(Slider.name, Slider)
 }
-export default Slider
+
+type SliderInstance<Props, Value extends SliderValue> = {
+  $props: Props & PublicProps
+  $emit: import('vue').EmitFn<SliderEmits<Value>>
+} & SliderRef
+
+interface SliderConstructor {
+  new (props: SliderSingleProps): SliderInstance<SliderSingleProps, number>
+  new (props: SliderRangeProps): SliderInstance<SliderRangeProps, number[]>
+  new (props: SliderDynamicProps): SliderInstance<SliderDynamicProps, SliderValue>
+  new (props: SliderInternalProps): SliderInstance<SliderInternalProps, SliderValue>
+  name: string
+  install: (app: App) => void
+}
+
+export default Slider as unknown as SliderConstructor
