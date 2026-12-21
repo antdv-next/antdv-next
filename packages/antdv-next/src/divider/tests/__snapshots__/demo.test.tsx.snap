@@ -583,7 +583,7 @@ exports[`divider demo > renders component-token correctly 1`] = `
     />
     <span
       class="ant-divider-inner-text"
-      style="margin: 50px;"
+      style="margin: 0px 50px;"
     >
        Right Text margin with 50px 
     </span>
