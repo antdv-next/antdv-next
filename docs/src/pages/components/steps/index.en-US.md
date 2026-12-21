@@ -80,6 +80,7 @@ A single step in the step bar.
 | content | Description of the step, optional property | VueNode | - | - |
 | disabled | Disable click | boolean | false | - |
 | icon | Icon of the step, optional property | VueNode | - | - |
+| onClick | Callback when the step is clicked | (e: MouseEvent) =&gt; void | - | - |
 | status | To specify the status. It will be automatically set by `current` of `Steps` if not configured. Optional values are: `wait` `process` `finish` `error` | `wait` \| `process` \| `finish` \| `error` | `wait` | - |
 | subTitle | Subtitle of the step | VueNode | - | - |
 | title | Title of the step | VueNode | - | - |

@@ -176,6 +176,7 @@ Supports all slots of `Input`.
 | length | The number of input elements | number | 6 | - | × |
 | status | Set validation status | 'error' \| 'warning' | - | - | × |
 | size | The size of the input box | `small` \| `medium` \| `large` | `medium` | - | × |
+| type | The type of input, see: [MDN](https://developer.mozilla.org/docs/Web/HTML/Element/input#Form_%3Cinput%3E_types). Defaults to `password` when `mask` is set | string | `text` | - | × |
 | variant | Variants of Input | `outlined` \| `borderless` \| `filled` \| `underlined` | `outlined` | - | ✓ |
 | value | The input content value | string | - | - | × |
 
