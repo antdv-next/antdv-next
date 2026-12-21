@@ -1,5 +1,6 @@
 import type { SlotsType } from 'vue'
-import type { UploadEmits, UploadProps, UploadSlots } from './interface'
+import type { EmptyEmit } from '../_util/type.ts'
+import type { UploadProps, UploadSlots } from './interface'
 import type { UploadEmitsProps, UploadRef } from './Upload'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
@@ -14,7 +15,7 @@ export interface DraggerProps<T = any> extends UploadProps<T>,
 
 const Dragger = defineComponent<
   DraggerProps,
-  UploadEmits,
+  EmptyEmit,
   string,
   SlotsType<UploadSlots>
 >(
