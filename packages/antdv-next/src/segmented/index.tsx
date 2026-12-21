@@ -128,7 +128,7 @@ const InternalSegmented = defineComponent<
       style: contextStyle,
       classes: contextClassNames,
       styles: contextStyles,
-    } = useComponentBaseConfig('segmented')
+    } = useComponentBaseConfig('segmented', props)
     const { classes, styles, size: customSize, orientation, vertical } = toPropsRefs(props, 'classes', 'styles', 'size', 'orientation', 'vertical')
     const name = computed(() => props?.name ?? defaultName)
 

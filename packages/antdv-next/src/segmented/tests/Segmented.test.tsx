@@ -31,6 +31,21 @@ describe('segmented', () => {
     expect(items).toHaveLength(3)
   })
 
+  it('should apply and update a custom prefixCls', async () => {
+    const wrapper = mount(Segmented, {
+      props: { options: ['Daily', 'Weekly'], prefixCls: 'custom-segmented' },
+    })
+
+    expect(wrapper.classes()).toContain('custom-segmented')
+    expect(wrapper.find('.custom-segmented-item').exists()).toBe(true)
+
+    await wrapper.setProps({ prefixCls: 'updated-segmented' })
+
+    expect(wrapper.classes()).toContain('updated-segmented')
+    expect(wrapper.classes()).not.toContain('custom-segmented')
+    expect(wrapper.find('.updated-segmented-item').exists()).toBe(true)
+  })
+
   it('should render segmented with labeled options', () => {
     const wrapper = mount(Segmented, {
       props: {
