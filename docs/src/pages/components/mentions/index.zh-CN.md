@@ -63,9 +63,11 @@ demo:
 | focus | 获得焦点时触发 | (event: FocusEvent) =&gt; void | - |
 | blur | 失去焦点时触发 | (event: FocusEvent) =&gt; void | - |
 | change | 值改变时触发 | (value: string) =&gt; void | - |
+| clear | 点击清除按钮时触发 | () =&gt; void | 1.8.7 |
 | select | 选择选项时触发 | (option: MentionsOptionProps, prefix: string) =&gt; void | - |
 | popupScroll | 滚动时触发 | (event: Event) =&gt; void | - |
 | search | 搜索时触发 | (text: string, prefix: string) =&gt; void | - |
+| resize | 文本域尺寸改变时触发 | (size: &#123; width: number, height: number &#125;) =&gt; void | 1.8.7 |
 
 ### AllowClearConfig {#allowclearconfig}
 

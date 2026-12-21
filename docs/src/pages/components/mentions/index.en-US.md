@@ -62,9 +62,11 @@ Common props ref：[Common props](/docs/vue/common-props)
 | focus | Trigger when mentions get focus | (event: FocusEvent) =&gt; void | - |
 | blur | Trigger when mentions lose focus | (event: FocusEvent) =&gt; void | - |
 | change | Trigger when value changed | (value: string) =&gt; void | - |
+| clear | Trigger when clicking the clear button | () =&gt; void | 1.8.7 |
 | select | Trigger when user select the option | (option: MentionsOptionProps, prefix: string) =&gt; void | - |
 | popupScroll | Trigger when mentions scroll | (event: Event) =&gt; void | - |
 | search | Trigger when prefix hit | (text: string, prefix: string) =&gt; void | - |
+| resize | Trigger when the textarea is resized | (size: &#123; width: number, height: number &#125;) =&gt; void | 1.8.7 |
 
 ### AllowClearConfig {#allowclearconfig}
 
