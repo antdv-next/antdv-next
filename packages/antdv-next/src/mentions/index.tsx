@@ -221,6 +221,7 @@ const InternalMentions = defineComponent<
     const mergedProps = computed(() => {
       return {
         ...props,
+        size: mergedSize.value,
         disabled: mergedDisabled.value,
         status: mergedStatus.value,
         loading: props.loading,
