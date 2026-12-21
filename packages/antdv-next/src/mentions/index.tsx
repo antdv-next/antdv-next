@@ -110,6 +110,7 @@ export type MentionsEmits = EmitsMap<{
   'pressEnter': NonNullable<VcMentionsProps['onPressEnter']>
   'keydown': (event: KeyboardEvent) => void
   'keyup': (event: KeyboardEvent) => void
+  'input': NonNullable<VcMentionsProps['onInput']>
   'clear': () => void
   'resize': NonNullable<VcMentionsProps['onResize']>
   'update:value': (value: string) => void
@@ -124,6 +125,7 @@ export interface MentionsEmitsProps {
   onPressEnter?: MentionsEmits['pressEnter']
   onKeydown?: MentionsEmits['keydown']
   onKeyup?: MentionsEmits['keyup']
+  onInput?: MentionsEmits['input']
   onClear?: MentionsEmits['clear']
   onResize?: MentionsEmits['resize']
   'onUpdate:value'?: MentionsEmits['update:value']
@@ -286,6 +288,10 @@ const InternalMentions = defineComponent<
 
     const handleKeyup: MentionsEmits['keyup'] = (event) => {
       emit('keyup', event)
+    }
+
+    const handleInput: MentionsEmits['input'] = (event) => {
+      emit('input', event)
     }
 
     const handleClear = () => {
@@ -455,6 +461,7 @@ const InternalMentions = defineComponent<
           onPressEnter={handlePressEnter}
           onKeydown={handleKeydown}
           onKeyup={handleKeyup}
+          onInput={handleInput}
           onClear={handleClear}
           onResize={handleResize}
         >

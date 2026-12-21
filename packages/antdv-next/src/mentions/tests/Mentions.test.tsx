@@ -1,4 +1,5 @@
 import type { MentionsProps } from '..'
+import { _rs } from '@v-c/resize-observer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { h, ref } from 'vue'
 import Mentions from '..'
@@ -180,6 +181,54 @@ describe('mentions', () => {
       textarea.dispatchEvent(new FocusEvent('blur'))
       await flushMentionsTimer()
       expect(document.querySelector('.ant-mentions-focused')).toBeFalsy()
+    })
+  })
+
+  // === keydown / keyup / pressEnter / input / clear / resize ===
+
+  describe('events', () => {
+    it('emits keydown, keyup, pressEnter and input exactly once per event', async () => {
+      const wrapper = mount(Mentions, {
+        attachTo: document.body,
+        props: { options: defaultOptions, allowClear: true, value: 'abc' },
+      })
+      await flushMentionsTimer()
+      const textarea = document.querySelector('textarea')!
+
+      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }))
+      textarea.dispatchEvent(new Event('input', { bubbles: true }))
+      textarea.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', bubbles: true }))
+      textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      await flushMentionsTimer()
+
+      expect(wrapper.emitted('keydown')).toHaveLength(2)
+      expect(wrapper.emitted('input')).toHaveLength(1)
+      expect(wrapper.emitted('keyup')).toHaveLength(1)
+      expect(wrapper.emitted('pressEnter')).toHaveLength(1)
+    })
+
+    it('emits clear exactly once on clear click', async () => {
+      const wrapper = mount(Mentions, {
+        attachTo: document.body,
+        props: { options: defaultOptions, allowClear: true, value: 'abc' },
+      })
+      await flushMentionsTimer()
+      const clearIcon = document.querySelector('.ant-mentions-clear-icon') as HTMLElement
+      clearIcon.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+      await flushMentionsTimer()
+      expect(wrapper.emitted('clear')).toHaveLength(1)
+    })
+
+    it('emits resize when textarea is resized', async () => {
+      const wrapper = mount(Mentions, {
+        attachTo: document.body,
+        props: { options: defaultOptions },
+      })
+      await flushMentionsTimer()
+      const textarea = document.querySelector('textarea')!
+      _rs!([{ target: textarea } as any])
+      await flushMentionsTimer()
+      expect(wrapper.emitted('resize')).toHaveLength(1)
     })
   })
 
