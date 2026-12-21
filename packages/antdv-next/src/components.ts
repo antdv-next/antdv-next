@@ -171,7 +171,7 @@ export type { SelectEmits, SelectProps, SelectRef, SelectSlots, SelectValue } fr
 export { default as Skeleton, SkeletonAvatar, SkeletonButton, SkeletonImage, SkeletonInput, SkeletonNode } from './skeleton'
 export type { SkeletonProps, SkeletonRef } from './skeleton'
 export { default as Slider } from './slider'
-export type { SliderEmits, SliderProps, SliderRef } from './slider'
+export type { SliderDynamicProps, SliderEmits, SliderProps, SliderRangeProps, SliderRef, SliderSingleProps } from './slider'
 export { default as Space, SpaceAddon, SpaceCompact } from './space'
 export type { SpaceCompactProps, SpaceCompactRef, SpaceProps, SpaceSize, SpaceSlots } from './space'
 export { default as Spin } from './spin'
