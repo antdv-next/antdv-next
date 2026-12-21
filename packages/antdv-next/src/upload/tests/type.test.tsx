@@ -87,6 +87,20 @@ describe('upload.typescript', () => {
     expect(wrapper.exists()).toBeTruthy()
   })
 
+  it('dragger event listeners keep their event payload types', () => {
+    const wrapper = mount({
+      render: () => (
+        <Dragger
+          onDrop={event => event.dataTransfer?.files}
+          onChange={({ file }) => file.uid}
+        >
+          <span>drop files here</span>
+        </Dragger>
+      ),
+    })
+    expect(wrapper.exists()).toBeTruthy()
+  })
+
   it('showUploadList', () => {
     const wrapper = mount({
       render: () => (
