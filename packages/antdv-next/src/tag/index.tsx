@@ -25,8 +25,19 @@ import useStyle from './style'
 import PresetCmp from './style/presetCmp.ts'
 import StatusCmp from './style/statusCmp.ts'
 
-export type { CheckableTagProps } from './CheckableTag.tsx'
-export type { CheckableTagGroupRef } from './CheckableTagGroup.tsx'
+export type {
+  CheckableTagEmits,
+  CheckableTagEmitsProps,
+  CheckableTagProps,
+  CheckableTagSlots,
+} from './CheckableTag.tsx'
+export type {
+  CheckableTagGroupEmits,
+  CheckableTagGroupEmitsProps,
+  CheckableTagGroupProps,
+  CheckableTagGroupRef,
+  CheckableTagOption,
+} from './CheckableTagGroup.tsx'
 
 export type TagSemanticName = keyof TagSemanticClassNames & keyof TagSemanticStyles
 
