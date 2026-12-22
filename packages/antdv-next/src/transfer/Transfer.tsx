@@ -407,6 +407,12 @@ const Transfer = defineComponent<
       return next
     }
 
+    // Every item receives these objects, so keep them while nothing changed
+    const sourceClasses = computed(() => mergeSideClasses('source'))
+    const targetClasses = computed(() => mergeSideClasses('target'))
+    const sourceStyles = computed(() => mergeSideStyles('source'))
+    const targetStyles = computed(() => mergeSideStyles('target'))
+
     const [contextLocale] = useLocale('Transfer', defaultLocale.Transfer)
 
     const listLocale = computed(() => ({
@@ -510,8 +516,8 @@ const Transfer = defineComponent<
           <Section
             prefixCls={prefixCls.value}
             style={handleListStyle('left')}
-            classes={mergeSideClasses('source')}
-            styles={mergeSideStyles('source')}
+            classes={sourceClasses.value}
+            styles={sourceStyles.value}
             titleText={leftTitle}
             dataSource={leftDataSource.value as any}
             filterOption={rawProps.filterOption}
@@ -552,8 +558,8 @@ const Transfer = defineComponent<
           <Section
             prefixCls={prefixCls.value}
             style={handleListStyle('right')}
-            classes={mergeSideClasses('target')}
-            styles={mergeSideStyles('target')}
+            classes={targetClasses.value}
+            styles={targetStyles.value}
             titleText={rightTitle}
             dataSource={rightDataSource.value as any}
             filterOption={rawProps.filterOption}
