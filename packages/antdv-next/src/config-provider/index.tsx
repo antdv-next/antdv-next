@@ -12,6 +12,7 @@ import defaultSeedToken from '../theme/themes/seed'
 import { UniqueProvider } from '../tooltip'
 import { defaultIconPrefixCls, defaultPrefixCls, useConfig, useConfigProvider } from './context'
 import { DisabledContextProvider } from './DisabledContext.tsx'
+import { createFieldRefresh } from './hooks/createFieldRefresh.ts'
 import { useExportConfig } from './hooks/useConfig.ts'
 import { useTheme } from './hooks/useTheme.ts'
 import { SizeProvider } from './SizeContext'
@@ -112,6 +113,9 @@ const PASSED_PROPS: Exclude<
   'otp',
   'anchor',
 ]
+
+// Not read while rendering, so they need no refresh
+const CALLED_ON_DEMAND = new Set<keyof ConfigConsumerProps>(['getTargetContainer', 'getPopupContainer'])
 
 const providerDefaultProps: any = {
   componentDisabled: undefined,
@@ -228,7 +232,10 @@ const ProviderChildren = defineComponent<
     if (!mergedTheme.value?.zeroRuntime) {
       useStyle(iconPrefixCls, csp)
     }
+    const refreshField = createFieldRefresh()
     const memoedConfig = computed<ConfigConsumerProps>((prevConfig) => {
+      // An inline theme is new on every parent render, even if `mergedTheme` stays the same
+      void props.theme
       const parentConfig = {
         ...props.parentContext,
       }
@@ -242,13 +249,13 @@ const ProviderChildren = defineComponent<
         popupMatchSelectWidth: props.popupMatchSelectWidth,
         popupOverflow: props.popupOverflow,
         locale: locale.value || props.legacyLocale,
-        space: props.space,
+        space: refreshField('space', props.space),
         variant: props.variant,
-        calendar: props.calendar,
-        carousel: props.carousel,
-        cardMeta: props.cardMeta,
-        ribbon: props.ribbon,
-        watermark: props.watermark,
+        calendar: refreshField('calendar', props.calendar),
+        carousel: refreshField('carousel', props.carousel),
+        cardMeta: refreshField('cardMeta', props.cardMeta),
+        ribbon: refreshField('ribbon', props.ribbon),
+        watermark: refreshField('watermark', props.watermark),
         warning: props.warning,
       } as ConfigConsumerProps
 
@@ -266,7 +273,7 @@ const ProviderChildren = defineComponent<
       PASSED_PROPS.forEach((propName) => {
         const propValue = (props as any)[propName]
         if (propValue) {
-          (config as any)[propName] = propValue
+          (config as any)[propName] = CALLED_ON_DEMAND.has(propName) ? propValue : refreshField(propName, propValue)
         }
       })
 
