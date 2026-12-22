@@ -1,6 +1,7 @@
 import type { EventArgs, InternalNamePath, NamePath, Store } from '../types'
 import getValue from '@v-c/util/dist/utils/get'
 import setValue from '@v-c/util/dist/utils/set'
+import { isReactive, toRaw } from 'vue'
 import { toArray } from './typeUtil'
 
 export { getValue, setValue }
@@ -19,6 +20,45 @@ export function getNamePath(path: NamePath | null): InternalNamePath {
     return path.split('.')
   }
   return toArray(path)
+}
+
+/**
+ * Write `value` at `namePath` of the model. As with `setValue`, the containers
+ * on the path are replaced by shallow copies, since the user may hold the
+ * current ones elsewhere, but only the changed key is assigned.
+ *
+ * `copied` holds the containers copied earlier in the same batch. The user has
+ * no reference to them, so later writes of the batch go into them directly.
+ */
+export function setModelValue(
+  model: Record<PropertyKey, any>,
+  namePath: InternalNamePath,
+  value: any,
+  copied: WeakSet<object> = new WeakSet(),
+) {
+  if (!namePath.length) {
+    Object.assign(model, value)
+    return
+  }
+
+  const lastIndex = namePath.length - 1
+  let container = model
+  let index = 0
+  for (; index < lastIndex; index += 1) {
+    const child = container[namePath[index]!]
+    // A write into a non-reactive copy would not notify its readers
+    if (!isReactive(child) || !copied.has(toRaw(child)))
+      break
+    container = child
+  }
+
+  const key = namePath[index]!
+  let copy = setValue(container[key], namePath.slice(index + 1), value)
+  container[key] = copy
+  for (index += 1; index <= lastIndex; index += 1) {
+    copied.add(copy)
+    copy = copy[namePath[index]!]
+  }
 }
 
 /**

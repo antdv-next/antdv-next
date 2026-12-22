@@ -42,7 +42,7 @@ import useStyle from './style'
 import { getFieldId, toArray, toNamePathStr } from './util.ts'
 import { allPromiseFinish } from './utils/asyncUtil'
 import { defaultValidateMessages } from './utils/messages'
-import { cloneByNamePathList, containsNamePath, getNamePath, getValue, matchNamePath, setValue } from './utils/valueUtil.ts'
+import { cloneByNamePathList, containsNamePath, getNamePath, getValue, matchNamePath, setModelValue, setValue } from './utils/valueUtil.ts'
 
 import { useValidateMessagesContext, useValidateMessagesProvider } from './validateMessagesContext.tsx'
 
@@ -484,9 +484,30 @@ const InternalForm = defineComponent<
       emit('validate', name, status, errors)
     }
 
+    // Containers copied by the running batch, see `setModelValue`
+    let copiedContainers: WeakSet<object> | undefined
+
+    const updateModelValue = (namePath: InternalNamePath, value: any) => {
+      if (model.value) {
+        setModelValue(model.value, namePath, value, copiedContainers)
+      }
+    }
+
+    const batchModelUpdate = (update: () => void) => {
+      copiedContainers = new WeakSet()
+      try {
+        update()
+      }
+      finally {
+        copiedContainers = undefined
+      }
+    }
+
     const resetFields = (nameList?: NamePath[] | InternalNamePath[]) => {
       const targetList = nameList ? nameList.map(getNamePath) : undefined
-      getFieldsByNameList(targetList).forEach(field => field.resetField())
+      batchModelUpdate(() => {
+        getFieldsByNameList(targetList).forEach(field => field.resetField())
+      })
     }
 
     const clearValidate = (nameList?: NamePath[] | InternalNamePath[]) => {
@@ -614,6 +635,7 @@ const InternalForm = defineComponent<
         addItem,
         removeItem,
         onValidate,
+        updateModelValue,
         triggerValuesChange,
         triggerFieldsChange,
         getFieldValue,
@@ -653,13 +675,6 @@ const InternalForm = defineComponent<
           scrollToField(fieldName!, scrollToFirstError)
         }
       }
-    }
-
-    const updateModelValue = (namePath: InternalNamePath, value: any) => {
-      if (!model.value)
-        return
-      const newStore = set(model.value, namePath, value)
-      Object.assign(model.value, newStore)
     }
 
     const setFieldValue = (name: NamePath, value: any) => {
@@ -744,20 +759,22 @@ const InternalForm = defineComponent<
     }
 
     const setFields = (data: FieldData[]) => {
-      data.forEach((item) => {
-        const namePath = getNamePath(item.name as NamePath)
-        const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
-        if (target?.setFieldState) {
-          target.setFieldState({
-            errors: item.errors || [],
-            warnings: item.warnings || [],
-            touched: item.touched ?? target.getMeta().touched,
-            validating: item.validating ?? target.getMeta().validating,
-          })
-        }
-        if (Object.prototype.hasOwnProperty.call(item, 'value')) {
-          updateModelValue(namePath, item.value)
-        }
+      batchModelUpdate(() => {
+        data.forEach((item) => {
+          const namePath = getNamePath(item.name as NamePath)
+          const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
+          if (target?.setFieldState) {
+            target.setFieldState({
+              errors: item.errors || [],
+              warnings: item.warnings || [],
+              touched: item.touched ?? target.getMeta().touched,
+              validating: item.validating ?? target.getMeta().validating,
+            })
+          }
+          if (Object.prototype.hasOwnProperty.call(item, 'value')) {
+            updateModelValue(namePath, item.value)
+          }
+        })
       })
       triggerFieldsChange()
     }
