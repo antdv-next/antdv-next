@@ -157,14 +157,23 @@ const CheckboxGroup = defineComponent<
       else {
         newValue.splice(optionIndex, 1)
       }
-      const sortVals = newValue
-        .filter(val => registeredValues.has(val))
-        .sort((a, b) => {
-          const indexA = memoizedOptions.value.findIndex(opt => toRaw(opt.value) === a)
-          const indexB = memoizedOptions.value.findIndex(opt => toRaw(opt.value) === b)
-          return indexA - indexB
-        })
-        .map(val => registeredValues.get(val)!.value)
+      const checkedValues = newValue.filter(val => registeredValues.has(val))
+      const mergedOptions = memoizedOptions.value
+      if (mergedOptions.length > 0 && checkedValues.length > 1) {
+        const optionOrder = new Map<any, number>(checkedValues.map(val => [val, -1]))
+
+        // Stop once each checked value has its first matching option index.
+        let remaining = optionOrder.size
+        for (let i = 0; i < mergedOptions.length && remaining > 0; i += 1) {
+          const val = toRaw(mergedOptions[i]!.value)
+          if (optionOrder.get(val) === -1 && !Number.isNaN(val)) {
+            optionOrder.set(val, i)
+            remaining -= 1
+          }
+        }
+        checkedValues.sort((a, b) => optionOrder.get(a)! - optionOrder.get(b)!)
+      }
+      const sortVals = checkedValues.map(val => registeredValues.get(val)!.value)
       emit('change', sortVals)
       emit('update:value', sortVals)
       if (props.value === undefined) {
