@@ -2,6 +2,7 @@ import type { Locale } from '..'
 import { describe, expect, it } from 'vitest'
 import ConfigProvider from '../../config-provider'
 import Input from '../../input'
+import azAZ from '../az_AZ'
 import jaJP from '../ja_JP'
 import ruRU from '../ru_RU'
 import trTR from '../tr_TR'
@@ -15,6 +16,7 @@ const getLocale = (name: string) => modules[`../${name}.ts`]!.default
 
 const locales = [
   'ar_EG',
+  'az_AZ',
   'bg_BG',
   'by_BY',
   'ca_ES',
@@ -82,6 +84,17 @@ describe('locale missing keys regression', () => {
       </ConfigProvider>
     ))
     expect(wrapper.find('input').attributes('aria-label')).toBe('Karakter 1 / 6')
+  })
+
+  it('az_AZ clear button and OTP cell aria-label should be localized', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider locale={azAZ}>
+        <Input allowClear defaultValue="a" />
+        <Input.OTP length={6} />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('.ant-input-clear-icon').attributes('aria-label')).toBe('Təmizlə')
+    expect(wrapper.find('.ant-otp input').attributes('aria-label')).toBe('Simvol 1 / 6')
   })
 
   it('ja_JP clear button aria-label should be localized', () => {
