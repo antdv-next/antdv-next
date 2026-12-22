@@ -96,4 +96,35 @@ describe('table props that are created again by the parent', () => {
     expect(wrapper.html()).toContain('count 2')
     expect(wrapper.html()).not.toContain('count 1')
   })
+
+  // Columns and records are often plain constants, and the parent render that follows a change
+  // in place is all that tells about it
+  describe.each<[string, () => any]>([
+    ['rowSelection', () => ({ rowSelection: { selectedRowKeys: [1] } })],
+    ['locale', () => ({ locale: { triggerAsc: 'Sort' } })],
+    ['classes', () => ({ classes: { root: 'root' } })],
+    ['styles', () => ({ styles: { root: { color: 'red' } } })],
+    ['showSorterTooltip', () => ({ showSorterTooltip: { target: 'sorter-icon' } })],
+  ])('with an equal %s', (_, getProps) => {
+    it('shows columns that were changed in place', async () => {
+      const plainColumns: any[] = columns.map(column => ({ ...column }))
+      const { wrapper, renderParent } = await setup(() => ({ columns: plainColumns, ...getProps() }))
+      plainColumns[0].title = 'Changed'
+      plainColumns[1].className = 'changed'
+      await renderParent()
+      expect(wrapper.find('thead').text()).toContain('Changed')
+      expect(wrapper.findAll('.changed').length).toBe(6)
+    })
+
+    it('shows the expand icon of a record that was given children', async () => {
+      const records: any[] = dataSource.map(record => ({ ...record }))
+      records[0].children = [{ key: 'first', name: 'first' }]
+      const { wrapper, renderParent } = await setup(() => ({ dataSource: records, ...getProps() }))
+      const icons = () => wrapper.findAll('.ant-table-row-expand-icon-collapsed').length
+      expect(icons()).toBe(1)
+      records[1].children = [{ key: 'second', name: 'second' }]
+      await renderParent()
+      expect(icons()).toBe(2)
+    })
+  })
 })

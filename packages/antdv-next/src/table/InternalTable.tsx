@@ -711,6 +711,60 @@ const InternalTable = defineComponent<
       mergedRowSelection,
     )
 
+    const expandType = computed(() => {
+      if (rawData.value.some(item => item?.[childrenColumnName.value])) {
+        return 'nest'
+      }
+      if (hasExpandedRowRender.value || mergedExpandable.value.expandedRowRender) {
+        return 'row'
+      }
+      return null
+    })
+
+    // Plain columns and records may be changed in place. The header and the rows notice that when the
+    // columns are built again, so do it when the parent passes something new and finds a change.
+    const inPlaceVersion = shallowRef(0)
+    // Whether each record of a tree has children, which decides on its expand icon
+    const getHasChildren = () => {
+      const list: boolean[] = []
+      const visited = new Set<unknown>()
+      const visit = (records: unknown) => {
+        if (!Array.isArray(records) || visited.has(records)) {
+          return
+        }
+        visited.add(records)
+        records.forEach((record) => {
+          const children = toRaw(toRaw(record)?.[childrenColumnName.value])
+          list.push(!!children)
+          visit(children)
+        })
+      }
+      if (expandType.value === 'nest') {
+        visit(toRaw(pageData.value))
+      }
+      return list
+    }
+    let shownColumns: any[] | undefined
+    let shownHasChildren: boolean[] = []
+    watch(
+      [mergedRowSelection, () => props.locale, () => props.showSorterTooltip, () => props.classes, () => props.styles, mergedColumns, pageData],
+      () => {
+        const nextColumns = snapshotColumns(mergedColumns.value)
+        const nextHasChildren = getHasChildren()
+        const changed = shownColumns && !(
+          isSameColumns(shownColumns, nextColumns)
+          && nextHasChildren.length === shownHasChildren.length
+          && nextHasChildren.every((hasChildren, index) => hasChildren === shownHasChildren[index])
+        )
+        shownColumns = nextColumns
+        shownHasChildren = nextHasChildren
+        if (changed) {
+          inPlaceVersion.value += 1
+        }
+      },
+      { immediate: true },
+    )
+
     const internalRowClassName = (record: AnyObject, index: number, indent: number) => {
       // Both run together with this function, and may read plain state that changes with the selection
       if (typeof props.rowClassName === 'function' || props.onRow) {
@@ -850,6 +904,7 @@ const InternalTable = defineComponent<
       rootClassName: clsx(props.rootClass, cssVarCls.value, rootCls.value, hashId.value),
     })[0])
     const transformColumns = (innerColumns: ColumnsType): ColumnsType => {
+      void inPlaceVersion.value
       if (columnsCallUserFns.value) {
         void selectionVersion.value
       }
@@ -861,15 +916,6 @@ const InternalTable = defineComponent<
         ),
       )
     }
-    const expandType = computed(() => {
-      if (rawData.value.some(item => item?.[childrenColumnName.value])) {
-        return 'nest'
-      }
-      if (hasExpandedRowRender.value || mergedExpandable.value.expandedRowRender) {
-        return 'row'
-      }
-      return null
-    })
     if (isDev) {
       const warning = devUseWarning('Table')
       warning.deprecated(!props.expandable?.expandIcon, 'expandable.expandIcon', 'components.ExpandIcon')
