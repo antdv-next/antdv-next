@@ -14,6 +14,7 @@ import { clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, Fragment, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useParentUpdates } from '../_util/hooks/useParentUpdates'
 import { toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -22,7 +23,7 @@ import { convertChildrenToItems } from './hooks/useItems.ts'
 import useResizable from './hooks/useResizable.ts'
 import useResize from './hooks/useResize.ts'
 import useSizes from './hooks/useSizes.ts'
-import { InternalPanel } from './Panel.tsx'
+import { InternalPanel, PanelContent } from './Panel.tsx'
 import SplitBar from './SplitBar.tsx'
 
 import useStyle from './style'
@@ -62,6 +63,14 @@ const Splitter = defineComponent<
 
     // ====================== Items Data ======================
     const items = shallowRef<ReturnType<typeof convertChildrenToItems>>([])
+
+    // `slots` is not reactive, so follow the parent. A render that only applies new sizes
+    // (dragging) keeps the items.
+    const parentUpdates = useParentUpdates()
+    const slotItems = computed(() => {
+      void parentUpdates.value
+      return convertChildrenToItems(slots?.default?.() ?? [])
+    })
 
     // >>> Warning for uncontrolled
 
@@ -198,7 +207,7 @@ const Splitter = defineComponent<
       const mergedCollapsibleIcon = collapsible?.icon ?? collapsibleIcon
 
       // Update items from slots in render function for reactivity
-      items.value = convertChildrenToItems(slots?.default?.() ?? [])
+      items.value = slotItems.value
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const containerClassName = clsx(
         prefixCls.value,
@@ -240,7 +249,7 @@ const Splitter = defineComponent<
                   supportMotion={collapsible?.motion && movingIndex.value === undefined}
                   destroyOnHidden={item.destroyOnHidden ?? destroyOnHidden}
                 >
-                  {item._$slots?.default?.()}
+                  <PanelContent item={item} />
                 </InternalPanel>
               )
               // Split Bar

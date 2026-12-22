@@ -945,4 +945,45 @@ describe('anchor Render', () => {
     expectSemanticRootStylePriority(wrapper.find('.ant-anchor-wrapper').element)
     wrapper.unmount()
   })
+
+  it('renders only the links whose active state changed', async () => {
+    const titles = Array.from({ length: 10 }, (_, i) => vi.fn(() => `Title ${i}`))
+    const itemSlot = vi.fn(() => null)
+    const wrapper = mount(() => (
+      <Anchor
+        affix={false}
+        items={titles.map((title, i) => ({ key: `${i}`, href: `#anchor-render-${i}`, title }))}
+        v-slots={{ item: itemSlot }}
+      />
+    ), { attachTo: document.body })
+    await waitFakeTimer()
+    const links = wrapper.findAll('.ant-anchor-link-title')
+    expect(wrapper.find('.ant-anchor-ink-visible').exists()).toBe(false)
+
+    await links[0]!.trigger('click')
+    expect(wrapper.find('.ant-anchor-ink-visible').exists()).toBe(true)
+    titles.forEach(title => title.mockClear())
+    itemSlot.mockClear()
+
+    // Scroll instead of click, a click reads the title for its event as well
+    const target = document.createElement('div')
+    target.id = 'anchor-render-5'
+    target.getBoundingClientRect = () => ({ width: 100, height: 100, top: 0 }) as DOMRect
+    document.body.appendChild(target)
+    await waitFakeTimer()
+    window.dispatchEvent(new Event('scroll'))
+    await waitFakeTimer()
+
+    expect(wrapper.findAll('.ant-anchor-link-title-active').map(link => link.text())).toEqual(['Title 5'])
+    expect(wrapper.find('.ant-anchor-ink-visible').exists()).toBe(true)
+    expect(titles.map(title => title.mock.calls.length)).toEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0])
+    expect(itemSlot).not.toHaveBeenCalled()
+
+    target.remove()
+    window.dispatchEvent(new Event('scroll'))
+    await waitFakeTimer()
+    expect(wrapper.find('.ant-anchor-link-title-active').exists()).toBe(false)
+    expect(wrapper.find('.ant-anchor-ink-visible').exists()).toBe(false)
+    wrapper.unmount()
+  })
 })

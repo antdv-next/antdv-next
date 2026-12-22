@@ -319,6 +319,9 @@ const InternalTreeSelect = defineComponent<
       virtual,
       getPrefixCls,
       rootPrefixCls,
+      renderEmpty: contextRenderEmpty,
+      popupMatchSelectWidth: contextPopupMatchSelectWidth,
+      popupOverflow: contextPopupOverflow,
     } = useComponentBaseConfig('treeSelect', props, ['switcherIcon', 'allowClear'], 'tree-select')
     const getGlobalLocale = useLocaleGetter('global')
     const configCtx = useConfig()
@@ -506,7 +509,7 @@ const InternalTreeSelect = defineComponent<
         ? customSuffix
         : getSlotPropsFnRun(slots, props, 'suffixIcon', false)
       const showSuffix = useShowArrow(mergedCustomSuffix, rawProps.showArrow)
-      const mergedPopupMatchSelectWidth = popupMatchSelectWidth ?? dropdownMatchSelectWidth ?? configCtx.value?.popupMatchSelectWidth
+      const mergedPopupMatchSelectWidth = popupMatchSelectWidth ?? dropdownMatchSelectWidth ?? contextPopupMatchSelectWidth.value
       const isMultiple = !!(treeCheckable || multiple)
       const {
         hasFeedback,
@@ -540,7 +543,8 @@ const InternalTreeSelect = defineComponent<
         mergedNotFound = notFoundContent
       }
       else {
-        mergedNotFound = configCtx?.value?.renderEmpty?.('TreeSelect') || <DefaultRenderEmpty componentName="TreeSelect" />
+        // Read the whole config only to call the function as its method
+        mergedNotFound = (contextRenderEmpty.value && configCtx.value.renderEmpty?.('TreeSelect')) || <DefaultRenderEmpty componentName="TreeSelect" />
       }
 
       // ==================== Render =====================
@@ -649,7 +653,6 @@ const InternalTreeSelect = defineComponent<
           showLine={treeLine}
         />
       )
-      const popupOverflow = configCtx.value?.popupOverflow
 
       const tagRender = slots?.tagRender ?? rawProps?.tagRender
 
@@ -665,7 +668,7 @@ const InternalTreeSelect = defineComponent<
           disabled={mergedDisabled.value}
           {...selectProps as any}
           popupMatchSelectWidth={mergedPopupMatchSelectWidth}
-          builtinPlacements={mergedBuiltinPlacements(builtinPlacements, popupOverflow)}
+          builtinPlacements={mergedBuiltinPlacements(builtinPlacements, contextPopupOverflow.value)}
           prefixCls={prefixCls.value}
           className={mergedClassName}
           style={{

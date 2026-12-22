@@ -4,6 +4,7 @@ import type { AliasToken, ComponentTokenMap, SeedToken } from '../interface'
 import { genStyleUtils } from '@antdv-next/cssinjs/cssinjs-utils'
 import { computed, effectScope } from 'vue'
 import { defaultIconPrefixCls, useConfig } from '../../config-provider/context'
+import { useConfigField } from '../../config-provider/hooks/useConfigField'
 import { genCommonStyle, genIconStyle, genLinkStyle } from '../../style'
 import useLocalToken, { unitless } from '../useToken.ts'
 
@@ -53,7 +54,8 @@ export const { genComponentStyleHook, genStyleHooks, genSubStyleComponent } = ge
   SeedToken
 >({
   usePrefix: () => memoByConfig(prefixCache, (configCtx) => {
-    const { getPrefixCls, iconPrefixCls } = configCtx.value
+    const getPrefixCls = useConfigField(configCtx, 'getPrefixCls').value
+    const iconPrefixCls = useConfigField(configCtx, 'iconPrefixCls').value
     const rootPrefixCls = getPrefixCls()
     return {
       rootPrefixCls,
@@ -61,7 +63,7 @@ export const { genComponentStyleHook, genStyleHooks, genSubStyleComponent } = ge
     }
   }),
   useToken: useStyleToken,
-  useCSP: () => memoByConfig(cspCache, configCtx => configCtx.value?.csp ?? {}),
+  useCSP: () => memoByConfig(cspCache, configCtx => useConfigField(configCtx, 'csp').value ?? {}),
   getResetStyles: (token, config) => {
     const linkStyle = genLinkStyle(token)
     const { prefix } = config ?? {}

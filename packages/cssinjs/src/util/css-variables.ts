@@ -9,23 +9,27 @@ export function token2CSSVar(token: string, prefix = '') {
     .toLowerCase()
 }
 
-export function serializeCSSVar<T extends Record<string, any>>(cssVars: T, hashId: string, options?: {
+interface CSSVarSelectorOptions {
   scope?: string | string[]
   hashCls?: string
   hashPriority?: HashPriority
-}) {
-  const { hashCls, hashPriority = 'low', scope } = options || {}
+}
+
+export function getCSSVarSelector(hashId: string, options: CSSVarSelectorOptions = {}) {
+  const { hashCls, hashPriority = 'low', scope } = options
+  const baseSelector = `${where({ hashCls, hashPriority })}.${hashId}`
+  const scopes = (Array.isArray(scope) ? scope : [scope]).filter(Boolean) as string[]
+  return scopes.length
+    ? scopes.map(scopeName => `${baseSelector}.${scopeName}`).join(', ')
+    : baseSelector
+}
+
+export function serializeCSSVar<T extends Record<string, any>>(cssVars: T, hashId: string, options?: CSSVarSelectorOptions) {
   if (!Object.keys(cssVars).length) {
     return ''
   }
 
-  const baseSelector = `${where({ hashCls, hashPriority })}.${hashId}`
-  const scopes = (Array.isArray(scope) ? scope : [scope]).filter(Boolean) as string[]
-  const selector = scopes.length
-    ? scopes.map(scopeName => `${baseSelector}.${scopeName}`).join(', ')
-    : baseSelector
-
-  return `${selector}{${Object.entries(cssVars)
+  return `${getCSSVarSelector(hashId, options)}{${Object.entries(cssVars)
     .map(([key, value]) => `${key}:${value};`)
     .join('')}}`
 }

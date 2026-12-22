@@ -9,9 +9,11 @@
  * suppressions around the `h()` calls.
  */
 import type { TransferProps } from '..'
+import type { TransferConfig } from '../../config-provider/context'
 import { describe, expect, it } from 'vitest'
 import { h } from 'vue'
 import Transfer from '..'
+import ConfigProvider from '../../config-provider'
 
 interface RecordType {
   key: string
@@ -52,10 +54,35 @@ export function constructTyped() {
   return genericInferenceKept && renderSlotTyped
 }
 
+export function renderSideSemantics() {
+  const classes: TransferProps<RecordType>['classes'] = {
+    item: 'item',
+    source: { item: 'source-item' },
+    target: { header: 'target-header' },
+  }
+  const classesFn: TransferProps<RecordType>['classes'] = ({ props }) => ({
+    source: { item: props.disabled ? 'disabled' : undefined },
+  })
+  const configClasses: TransferConfig['classes'] = classes
+  const configClassesFn: TransferConfig['classes'] = classesFn
+  const wrongSide: TransferProps<RecordType>['classes'] = {
+    // @ts-expect-error `root` belongs to the whole Transfer
+    source: { root: 'root' },
+  }
+  return [
+    h(Transfer, { classes }),
+    h(Transfer, { classes: classesFn }),
+    h(ConfigProvider, { transfer: { classes: configClasses } }),
+    h(ConfigProvider, { transfer: { classes: configClassesFn } }),
+    wrongSide,
+  ]
+}
+
 describe('transfer types', () => {
   it('type-only assertions compile', () => {
     expect(typeof renderTyped).toBe('function')
     expect(typeof renderWithTypedCallbacks).toBe('function')
     expect(typeof constructTyped).toBe('function')
+    expect(typeof renderSideSemantics).toBe('function')
   })
 })

@@ -6,6 +6,7 @@ import type { HashPriority } from '../StyleContext'
 import type Theme from '../theme/Theme'
 import type { Transformer } from '../transformers/interface.ts'
 import type { Nonce } from '../util'
+import type { RegisterMemo } from '../util/generateMemo'
 import type { ExtractStyle, OnCacheRemove } from './useGlobalCache'
 import { removeCSS, updateCSS } from '@v-c/util/dist/Dom/dynamicCSS'
 
@@ -25,6 +26,7 @@ import {
   existPath,
   getStyleAndHash,
 } from '../util/cacheMapUtil'
+import { canGenerateMemo, getObjectId } from '../util/generateMemo'
 import hash from '../util/resolveHash'
 import unitless from '../util/resolveUnitless'
 import { useGlobalCache } from './useGlobalCache'
@@ -372,10 +374,14 @@ export function uniqueHash(path: (string | number)[], styleStr: string) {
 
 export const STYLE_PREFIX = 'style'
 
-type StyleCacheValue = [
+export type GeneratedStyle = [
     styleStr: string,
     styleId: string,
     effectStyle: Record<string, string>,
+]
+
+type StyleCacheValue = [
+  ...GeneratedStyle,
     clientOnly: boolean | undefined,
     order: number,
 ]
@@ -405,6 +411,8 @@ export default function useStyleRegister(
     order?: number
   }>,
   styleFn: () => CSSInterpolation,
+  /** @private Internal usage. */
+  registerMemo?: RegisterMemo<GeneratedStyle>,
 ) {
   const styleContext = useStyleContext()
 
@@ -451,23 +459,44 @@ export default function useStyleRegister(
         }
       }
 
-      const styleObj = styleFn()
-      const [parsedStyle, effectStyle] = parseStyle(styleObj, {
-        hashId: infoValue.hashId,
-        hashPriority: context.hashPriority,
-        layer: context.layer ? infoValue.layer : undefined,
-        path: infoValue.path.join('-'),
-        transformers: (context.transformers as any[]) || [],
-        linters: context.linters || [],
-      })
+      const layer = context.layer ? infoValue.layer : undefined
+      const generate = (): GeneratedStyle => {
+        const styleObj = styleFn()
+        const [parsedStyle, effectStyle] = parseStyle(styleObj, {
+          hashId: infoValue.hashId,
+          hashPriority: context.hashPriority,
+          layer,
+          path: infoValue.path.join('-'),
+          transformers: (context.transformers as any[]) || [],
+          linters: context.linters || [],
+        })
 
-      const styleStr = normalizeStyle(parsedStyle, context.autoPrefix || false)
-      const styleId = uniqueHash(fullPath.value, styleStr)
+        const styleStr = normalizeStyle(parsedStyle, context.autoPrefix || false)
+        const styleId = uniqueHash(fullPath.value, styleStr)
+
+        return [styleStr, styleId, effectStyle]
+      }
+
+      // Custom linters should see every generation. They only run in development.
+      const lint = isDev && !!context.linters?.length
+      const deps = canGenerateMemo(context) && !lint ? registerMemo?.getDeps() : undefined
+      const generated = deps
+        ? registerMemo!.memo(
+            context.cache,
+            JSON.stringify([
+              fullPath.value,
+              context.hashPriority,
+              layer,
+              context.autoPrefix,
+              context.transformers?.map(getObjectId),
+              deps,
+            ]),
+            generate,
+          )
+        : generate()
 
       return [
-        styleStr,
-        styleId,
-        effectStyle,
+        ...generated,
         infoValue.clientOnly,
         order,
       ]

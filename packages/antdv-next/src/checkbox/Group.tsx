@@ -81,6 +81,23 @@ export interface CheckboxGroupRef {
   nativeElement: HTMLDivElement
 }
 
+/**
+ * A Checkbox always updates with its parent, because it has a slot. This renders it again
+ * only for a new prop, attr or label. `renderId` is for what a comparison can not see.
+ */
+const CheckboxGroupItem = defineComponent<{ label?: any, renderId?: object }>(
+  (props, { attrs }) => () => {
+    const { label } = props
+    return <Checkbox {...attrs}>{label}</Checkbox>
+  },
+  {
+    name: 'ACheckboxGroupItem',
+    inheritAttrs: false,
+  },
+)
+
+const isObjectLike = (value: unknown) => typeof value === 'function' || (typeof value === 'object' && value !== null)
+
 // type InternalCheckboxValueType = string | number | boolean
 const defaults = {
   options: [],
@@ -102,6 +119,13 @@ const CheckboxGroup = defineComponent<
     // Values read from a deep ref are reactive proxies, so object values are compared raw.
     // Not cached: the bound array may have been changed in place, which a computed misses.
     const getCheckedValues = () => Array.from<any, any>(value.value, toRaw)
+    const isValueChecked = (val: any) => {
+      const checkedValues = value.value as unknown
+      // `includes` tracks a reactive array. Only objects have to be compared raw.
+      return Array.isArray(checkedValues) && !isObjectLike(val)
+        ? checkedValues.includes(val)
+        : getCheckedValues().includes(toRaw(val))
+    }
     // Only read when toggling, so a plain Map is enough. Checkbox cancels from a
     // watcher cleanup, which on unmount runs inside the parent's render effect,
     // where reading and writing a ref would re-render the parent.
@@ -205,10 +229,7 @@ const CheckboxGroup = defineComponent<
     const memoizedContext = computed(() => {
       return {
         toggleOption,
-        // A getter, so a checkbox that mounts later does not read a stale copy
-        get value() {
-          return getCheckedValues()
-        },
+        isValueChecked,
         disabled: props.disabled,
         name: props.name,
         classes: {
@@ -236,30 +257,30 @@ const CheckboxGroup = defineComponent<
       const { restAttrs, className, style } = getAttrStyleAndClass(attrs)
 
       const labelRender = slots?.labelRender ?? rawProps?.labelRender
-      const checkedValues = getCheckedValues()
+      const checkedValues = new Set(getCheckedValues())
       const childrenNode = memoizedOptions.value.length
         ? memoizedOptions.value.map((option, index) => {
             const _label = labelRender ? labelRender({ item: option, index }) : option.label
             return (
-              <Checkbox
-                prefixCls={prefixCls.value}
+              <CheckboxGroupItem
                 key={`${typeof option.value}:${String(option.value)}`}
-                disabled={'disabled' in option ? option.disabled : restProps.disabled}
-                value={option.value as any}
-                checked={checkedValues.includes(toRaw(option.value))}
+                label={_label}
+                renderId={isObjectLike(_label) || isObjectLike(option.style) ? {} : undefined}
                 {
                   ...{
+                    prefixCls: prefixCls.value,
+                    disabled: 'disabled' in option ? option.disabled : restProps.disabled,
+                    value: option.value,
+                    checked: checkedValues.has(toRaw(option.value)),
                     onChange: option.onChange,
-                  }
+                    title: option.title,
+                    id: option.id,
+                    required: option.required,
+                  } as any
                 }
                 class={clsx(`${groupPrefixCls.value}-item`, option.class)}
                 style={option.style}
-                title={option.title}
-                id={option.id}
-                required={option.required}
-              >
-                {_label}
-              </Checkbox>
+              />
             )
           })
         : children

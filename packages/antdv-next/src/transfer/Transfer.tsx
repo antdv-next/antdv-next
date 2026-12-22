@@ -11,8 +11,10 @@ import type {
 } from './interface'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
+import { isEqual } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useMultipleSelect, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useParentUpdates } from '../_util/hooks/useParentUpdates'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { isNonNullable } from '../_util/is'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
@@ -76,6 +78,7 @@ const Transfer = defineComponent<
 >(
   (props = defaults, { slots, attrs, emit, expose }) => {
     const trackedSlots = useTrackedSlots(slots)
+    const parentUpdates = useParentUpdates()
     const {
       prefixCls,
       direction,
@@ -388,6 +391,10 @@ const Transfer = defineComponent<
       useToArr(contextClassNames, classes),
       useToArr(contextStyles, contextStyleRoot as any, styles),
       useToProps(mergedProps),
+      computed(() => ({
+        source: {},
+        target: {},
+      })),
     )
 
     // ant-design 6.4 #57101: merge per-side (source/target) overrides on top
@@ -415,6 +422,23 @@ const Transfer = defineComponent<
       })
       return next
     }
+
+    // Every item receives these objects, so keep them while nothing changed
+    const sourceClasses = computed(() => mergeSideClasses('source'))
+    const targetClasses = computed(() => mergeSideClasses('target'))
+    // Merged for every render: the `source` and `target` of plain styles may be changed in place
+    const createSideStyles = (side: 'source' | 'target') => {
+      let current: Record<string, any> | undefined
+      return () => {
+        const next = mergeSideStyles(side)
+        if (!isEqual(current, next)) {
+          current = next
+        }
+        return current
+      }
+    }
+    const getSourceStyles = createSideStyles('source')
+    const getTargetStyles = createSideStyles('target')
 
     const [contextLocale] = useLocale('Transfer', defaultLocale.Transfer)
 
@@ -520,8 +544,8 @@ const Transfer = defineComponent<
           <Section
             prefixCls={prefixCls.value}
             style={handleListStyle('left')}
-            classes={mergeSideClasses('source')}
-            styles={mergeSideStyles('source')}
+            classes={sourceClasses.value}
+            styles={getSourceStyles()}
             titleText={leftTitle}
             dataSource={leftDataSource.value as any}
             filterOption={rawProps.filterOption}
@@ -543,6 +567,7 @@ const Transfer = defineComponent<
             pagination={mergedPagination.value as any}
             selectionsIcon={getSelectionsIcon()}
             {...listLocale.value}
+            parentUpdates={parentUpdates.value}
           />
           <Actions
             class={clsx(`${prefixCls.value}-actions`, mergedClassNames.value.actions)}
@@ -562,8 +587,8 @@ const Transfer = defineComponent<
           <Section
             prefixCls={prefixCls.value}
             style={handleListStyle('right')}
-            classes={mergeSideClasses('target')}
-            styles={mergeSideStyles('target')}
+            classes={targetClasses.value}
+            styles={getTargetStyles()}
             titleText={rightTitle}
             dataSource={rightDataSource.value as any}
             filterOption={rawProps.filterOption}
@@ -587,6 +612,7 @@ const Transfer = defineComponent<
             pagination={mergedPagination.value as any}
             selectionsIcon={getSelectionsIcon()}
             {...listLocale.value}
+            parentUpdates={parentUpdates.value}
           />
         </div>
       )

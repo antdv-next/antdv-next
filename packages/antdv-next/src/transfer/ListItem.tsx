@@ -17,6 +17,8 @@ interface ListItemProps<RecordType> {
   styles: TransferSemanticStyles
   renderedText?: string | number
   renderedEl: VueNode
+  /** Renders a label with components again when it changes */
+  parentUpdates?: number
   disabled?: boolean
   checked?: boolean
   onClick: (item: RecordType, e: MouseEvent) => void

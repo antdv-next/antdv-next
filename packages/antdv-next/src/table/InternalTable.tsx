@@ -29,7 +29,7 @@ import VcTable, { INTERNAL_HOOKS, VirtualTable as VcVirtualTable } from '@v-c/ta
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, h, inject, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
+import { computed, defineComponent, h, inject, isReactive, isShallow, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { getAttrStyleAndClass, mergeClassNames, mergeStyles, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useSlotSources } from '../_util/hooks/useSlotSources.ts'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots.ts'
@@ -39,6 +39,7 @@ import { devUseWarning, isDev } from '../_util/warning.ts'
 import ConfigProvider from '../config-provider'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context.ts'
 import { DefaultRenderEmpty } from '../config-provider/defaultRenderEmpty.tsx'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
 import { useSize } from '../config-provider/hooks/useSize.ts'
 import { useBreakpoint } from '../grid/hooks/useBreakpoint'
@@ -61,7 +62,7 @@ import useTitleColumns, { getCellColumn } from './hooks/useTitleColumns.ts'
 import useStyle from './style'
 import { TableMeasureRowContextProvider } from './TableMeasureRowContext.ts'
 import { getPaginationSize, normalizePlacement } from './util.ts'
-import { convertColumnsToColumnProps, isInternalColumn, isSameColumns, snapshotColumns } from './utils.ts'
+import { convertColumnsToColumnProps, hasColumnFns, isInternalColumn, isSameColumns, isSameContent, isSameFields, snapshotColumns } from './utils.ts'
 
 const EMPTY_LIST: AnyObject[] = []
 
@@ -260,9 +261,14 @@ function resolvePanelRender<RecordType>(
   slots: TableSlots<RecordType>,
   props: TableProps<RecordType>,
   key: 'title' | 'footer' | 'summary',
+  /** Panels run again when it changes */
+  version?: Ref<unknown>,
 ) {
   if (slots[key] || (props as any)[key]) {
-    return (data: readonly RecordType[]) => getSlotPropsFnRun(slots, props, key, true, data)
+    return (data: readonly RecordType[]) => {
+      void version?.value
+      return getSlotPropsFnRun(slots, props, key, true, data)
+    }
   }
   return undefined
 }
@@ -297,6 +303,7 @@ const InternalTable = defineComponent<
     } = useComponentBaseConfig('table', props, ['bodyCell', 'headerCell', 'rowKey', 'scroll', 'column', 'expandable'])
 
     const configCtx = useConfig()
+    const contextTransformCellText = useConfigField(configCtx, 'transformCellText')
 
     const mergedScroll = computed(() => props.scroll ?? contextScroll.value)
 
@@ -338,7 +345,6 @@ const InternalTable = defineComponent<
 
     const [tableLocale] = useLocale('Table', defaultLocale.Table)
     const [globalLocale] = useLocale('global', defaultLocale.global)
-    const mergedLocale = computed(() => ({ ...tableLocale?.value, ...(props.locale || {}) }))
 
     const rawData = shallowRef(props?.dataSource || EMPTY_LIST)
     watch(() => props.dataSource, () => {
@@ -445,6 +451,47 @@ const InternalTable = defineComponent<
       return baseExpandable as any
     })
 
+    // These slots may show up after setup (`v-if` on the template). Only their presence
+    // feeds the columns, so swapping one for another doesn't rebuild every column.
+    const hasFilterDropdown = computed(() => !!slotSources.filterDropdown.value)
+    const hasFilterIcon = computed(() => !!slotSources.filterIcon.value)
+    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
+    // Whether new columns make the table call user functions, for its header or its rows
+    const columnsCallUserFns = computed(() =>
+      hasExpandedRowRender.value
+      || hasFilterDropdown.value
+      || hasFilterIcon.value
+      || !!mergedExpandable.value.expandedRowRender
+      || typeof mergedExpandable.value.expandedRowClassName === 'function'
+      || typeof props.components?.body === 'function'
+      || !!props.onHeaderRow
+      || !!props.rowSelection?.onCell
+      || hasColumnFns(mergedColumns.value),
+    )
+
+    // Parents often pass inline objects, so keep the last value while the next one is equal: a new
+    // one renders the header and every row. With user functions that run then it is always
+    // replaced, since they may read plain state.
+    const rendersUserFns = computed(() => {
+      const { renderCell, columnTitle, getTitleCheckboxProps } = props.rowSelection || {}
+      return columnsCallUserFns.value
+        || !!(slotSources.headerCell.value || props.headerCell || contextHeaderCell.value)
+        || !!(renderCell || columnTitle || getTitleCheckboxProps)
+    })
+    const useKeepEqual = <T,>(getValue: () => T, isSame: (prev: any, next: any) => boolean) =>
+      computed<T>((prev) => {
+        const next = getValue()
+        return prev && next && !rendersUserFns.value && isSame(prev, next) ? prev : next
+      })
+
+    const mergedLocale = useKeepEqual(() => ({ ...tableLocale?.value, ...(props.locale || {}) }), isSameFields)
+    const tableClassNames = useKeepEqual(() => mergedClassNames.value, isSameContent)
+    const tableStyles = useKeepEqual(() => mergedStyles.value, isSameContent)
+    const showSorterTooltip = useKeepEqual(() => {
+      const tooltip = props.showSorterTooltip!
+      return tooltip && typeof tooltip === 'object' ? { ...tooltip } : tooltip
+    }, isSameFields)
+
     const childrenColumnName = computed(() => mergedExpandable.value.childrenColumnName || 'children')
 
     const getRowKey = computed(() => {
@@ -470,6 +517,8 @@ const InternalTable = defineComponent<
     const [getRecordByKey] = useLazyKVMap(rawData as any, childrenColumnName, getRowKey)
 
     const changeEventInfo: Partial<ChangeEventInfo> = {}
+
+    let getCurrentDataSource: (sorterStates: SortState[], filterStates: FilterState[]) => AnyObject[]
 
     const triggerOnChange = (
       info: Partial<ChangeEventInfo>,
@@ -505,11 +554,7 @@ const InternalTable = defineComponent<
         })
       }
       emit('change', changeInfo.pagination!, changeInfo.filters!, changeInfo.sorter!, {
-        currentDataSource: getFilterData(
-          getSortData(rawData.value as any, changeInfo.sorterStates!, childrenColumnName.value),
-          changeInfo.filterStates!,
-          childrenColumnName.value,
-        ),
+        currentDataSource: getCurrentDataSource(changeInfo.sorterStates!, changeInfo.filterStates!),
         action,
       })
     }
@@ -539,7 +584,7 @@ const InternalTable = defineComponent<
       onSorterChange,
       sortDirections: computed(() => props.sortDirections || ['ascend', 'descend']),
       tableLocale: mergedLocale,
-      showSorterTooltip: computed(() => props.showSorterTooltip!),
+      showSorterTooltip,
       globalLocale,
     })
 
@@ -571,6 +616,25 @@ const InternalTable = defineComponent<
     const mergedData = computed(() =>
       getFilterData(sortedData.value as any, mergedFilterStates.value, childrenColumnName.value),
     )
+
+    // Reuses what the table shows for the part that the event doesn't change. The result is always
+    // a new array, since users may change it. Plain data or records may have been changed in place,
+    // which what is shown doesn't have yet.
+    getCurrentDataSource = (sorterStates, filterStates) => {
+      const isDeepReactive = (value: unknown) => isReactive(value) && !isShallow(value)
+      const isSortedData = sorterStates === sortStates.value
+        && isDeepReactive(rawData.value) && rawData.value.every(isDeepReactive)
+      if (isSortedData && filterStates === mergedFilterStates.value) {
+        return mergedData.value.slice()
+      }
+      return getFilterData(
+        isSortedData
+          ? sortedData.value.slice()
+          : getSortData(rawData.value as any, sorterStates, childrenColumnName.value),
+        filterStates,
+        childrenColumnName.value,
+      )
+    }
 
     const onPaginationChange = (current: number, pageSize: number) => {
       triggerOnChange(
@@ -638,7 +702,7 @@ const InternalTable = defineComponent<
       return mergedData.value.slice((current - 1) * pageSize, current * pageSize)
     })
 
-    const [transformSelectionColumns, selectedKeySet] = useSelection(
+    const [transformSelectionColumns, { selectedKeys, selectedKeySet, selectionVersion }] = useSelection(
       {
         prefixCls,
         data: mergedData,
@@ -652,13 +716,113 @@ const InternalTable = defineComponent<
       mergedRowSelection,
     )
 
+    const expandType = computed(() => {
+      if (rawData.value.some(item => item?.[childrenColumnName.value])) {
+        return 'nest'
+      }
+      if (hasExpandedRowRender.value || mergedExpandable.value.expandedRowRender) {
+        return 'row'
+      }
+      return null
+    })
+
+    // Plain columns and records may be changed in place. The header and the rows notice that when the
+    // columns are built again, so do it when the parent passes something new and finds a change.
+    const inPlaceVersion = shallowRef(0)
+    // Whether each record of a tree has children, which decides on its expand icon. Rows track
+    // that by themselves for reactive records.
+    const getHasChildren = () => {
+      const result = new Map<unknown, boolean>()
+      const visit = (records: unknown) => {
+        if (!Array.isArray(records)) {
+          return
+        }
+        records.forEach((record) => {
+          if (result.has(record) || (isReactive(record) && !isShallow(record))) {
+            return
+          }
+          const children = record?.[childrenColumnName.value]
+          result.set(record, !!children)
+          visit(children)
+        })
+      }
+      if (expandType.value === 'nest') {
+        visit(pageData.value)
+      }
+      return result
+    }
+    let shownColumns: any[] | undefined
+    let shownHasChildren = new Map<unknown, boolean>()
+    watch(
+      [mergedRowSelection, () => props.locale, () => props.showSorterTooltip, () => props.classes, () => props.styles, mergedColumns, pageData],
+      () => {
+        const nextColumns = snapshotColumns(mergedColumns.value)
+        const nextHasChildren = getHasChildren()
+        // Rows of records that were not there before are new anyway
+        const changed = shownColumns && (
+          !isSameColumns(shownColumns, nextColumns)
+          || Array.from(nextHasChildren).some(([record, hasChildren]) =>
+            hasChildren !== (shownHasChildren.get(record) ?? hasChildren))
+        )
+        shownColumns = nextColumns
+        shownHasChildren = nextHasChildren
+        if (changed) {
+          inPlaceVersion.value += 1
+        }
+      },
+      { immediate: true },
+    )
+
+    // Changes when an active filter runs again with other filtered values, sorters, columns or records,
+    // but not for a field changed in place. User functions for cells and rows may read plain state that
+    // is changed together with them, e.g. a search text to highlight, so run them again then.
+    const filterVersion = computed(() => {
+      const isActive = mergedFilterStates.value.some(({ column, filteredKeys }) => column.onFilter && filteredKeys?.length)
+      if (!isActive) {
+        return undefined
+      }
+      void sortStates.value
+      // Follows records that are added, removed or moved in place too
+      return [...rawData.value]
+    })
+    const trackedRenders = new WeakMap<object, NonNullable<ColumnType['render']>>()
+    const trackFilters = (columns: ColumnsType): ColumnsType => {
+      if (!mergedFilterStates.value.length) {
+        return columns
+      }
+      return columns.map((column: any) => {
+        if (Array.isArray(column.children)) {
+          return { ...column, children: trackFilters(column.children) }
+        }
+        const { render } = column
+        if (typeof render !== 'function' || isInternalColumn(column)) {
+          return column
+        }
+        let trackedRender = trackedRenders.get(render)
+        if (!trackedRender) {
+          // `#bodyCell` gets the column, and may call this as its method
+          trackedRender = function (this: unknown, ...args) {
+            void filterVersion.value
+            return render.apply(this, args)
+          }
+          trackedRenders.set(render, trackedRender)
+        }
+        return { ...column, render: trackedRender }
+      })
+    }
+
     const internalRowClassName = (record: AnyObject, index: number, indent: number) => {
+      // Both run together with this function, and may read plain state that changes with the selection
+      if (typeof props.rowClassName === 'function' || props.onRow) {
+        void selectedKeySet.value
+        void filterVersion.value
+      }
       const resolvedRowClassName = typeof props.rowClassName === 'function'
         ? props.rowClassName(record, index, indent)
         : props.rowClassName
       return clsx(
         {
-          [`${prefixCls.value}-row-selected`]: selectedKeySet.value.has(getRowKey.value(record, index)),
+          [`${prefixCls.value}-row-selected`]: selectedKeys.has(getRowKey.value(record, index)),
         },
         resolvedRowClassName,
       )
@@ -698,6 +862,16 @@ const InternalTable = defineComponent<
           return padding * 2 + fontHeight + lineWidth
       }
     })
+    // The virtual list only applies a new row height, e.g. of a compact theme, together with new
+    // rows. A new `rowKey` function makes the table create them.
+    const tableRowKey = computed(() => {
+      const getKey = getRowKey.value
+      if (!mergedVirtual.value) {
+        return getKey
+      }
+      void listItemHeight.value
+      return (record: any, index?: number) => getKey(record, index)
+    })
 
     const renderHeaderCell = (rawCtx: { column: ColumnType, index: number, text: any }) => {
       // Its title is the select-all checkbox or the expand-all icon
@@ -705,6 +879,7 @@ const InternalTable = defineComponent<
         return undefined
       }
       void slotSources.headerCell.value
+      void selectionVersion.value
       const ctx = {
         column: getCellColumn(rawCtx.column),
         index: rawCtx.index,
@@ -728,6 +903,7 @@ const InternalTable = defineComponent<
         return undefined
       }
       void slotSources.bodyCell.value
+      void filterVersion.value
       const ctx = {
         column: getCellColumn(rawCtx.column),
         index: rawCtx.index,
@@ -742,8 +918,9 @@ const InternalTable = defineComponent<
         if (contextBodyCell.value) {
           return contextBodyCell.value(ctx)
         }
-        else if (configCtx.value?.transformCellText) {
-          return configCtx.value.transformCellText(ctx)
+        else if (contextTransformCellText.value) {
+          // Read the whole config only to call the function as its method
+          return configCtx.value.transformCellText?.(ctx)
         }
       }
       return node
@@ -765,10 +942,6 @@ const InternalTable = defineComponent<
         expanded,
       })
     }
-    // These slots may show up after setup (`v-if` on the template). Only their presence
-    // feeds the columns, so swapping one for another doesn't rebuild every column.
-    const hasFilterDropdown = computed(() => !!slotSources.filterDropdown.value)
-    const hasFilterIcon = computed(() => !!slotSources.filterIcon.value)
     const renderFilterDropdown = (ctx: FilterDropdownProps & { column: ColumnType }) => {
       void slotSources.filterDropdown.value
       return getSlotPropsFnRun(slots, props as any, 'filterDropdown', false, ctx)
@@ -789,24 +962,22 @@ const InternalTable = defineComponent<
       locale: mergedLocale.value,
       rootClassName: clsx(props.rootClass, cssVarCls.value, rootCls.value, hashId.value),
     })[0])
-    const transformColumns = (innerColumns: ColumnsType): ColumnsType =>
-      transformTitleColumns.value(
+    const transformColumns = (innerColumns: ColumnsType): ColumnsType => {
+      void inPlaceVersion.value
+      if (columnsCallUserFns.value) {
+        void selectionVersion.value
+        void filterVersion.value
+      }
+      return transformTitleColumns.value(
         transformSelectionColumns(
-          transformFilterColumns.value(
-            transformSorterColumns(innerColumns),
+          trackFilters(
+            transformFilterColumns.value(
+              transformSorterColumns(innerColumns),
+            ),
           ),
         ),
       )
-    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
-    const expandType = computed(() => {
-      if (rawData.value.some(item => item?.[childrenColumnName.value])) {
-        return 'nest'
-      }
-      if (hasExpandedRowRender.value || mergedExpandable.value.expandedRowRender) {
-        return 'row'
-      }
-      return null
-    })
+    }
     if (isDev) {
       const warning = devUseWarning('Table')
       warning.deprecated(!props.expandable?.expandIcon, 'expandable.expandIcon', 'components.ExpandIcon')
@@ -989,8 +1160,8 @@ const InternalTable = defineComponent<
 
       const mergedStyle = { ...mergedStyles.value.root, ...style }
 
-      const title = resolvePanelRender(slots, props, 'title')
-      const footer = resolvePanelRender(slots, props, 'footer')
+      const title = resolvePanelRender(slots, props, 'title', selectionVersion)
+      const footer = resolvePanelRender(slots, props, 'footer', selectionVersion)
       const summary = resolvePanelRender(slots, props, 'summary')
 
       const tableClassName = clsx(
@@ -1023,16 +1194,16 @@ const InternalTable = defineComponent<
               ref={tblRef}
               columns={mergedColumns.value as any}
               data={pageData.value as any}
-              rowKey={getRowKey.value as any}
+              rowKey={tableRowKey.value as any}
               rowClassName={internalRowClassName as any}
               emptyText={mergedEmptyNode as any}
-              classNames={mergedClassNames.value as any}
-              styles={mergedStyles.value as any}
+              classNames={tableClassNames.value as any}
+              styles={tableStyles.value as any}
               expandable={resolveExpandableConfig()}
               prefixCls={prefixCls.value}
               direction={direction.value}
               headerCell={slots.headerCell || contextHeaderCell.value || props.headerCell ? renderHeaderCell : undefined}
-              bodyCell={slots.bodyCell || props.bodyCell || contextBodyCell.value || configCtx.value?.transformCellText ? renderBodyCell : undefined}
+              bodyCell={slots.bodyCell || props.bodyCell || contextBodyCell.value || contextTransformCellText.value ? renderBodyCell : undefined}
               className={tableClassName}
               internalHooks={INTERNAL_HOOKS}
               internalRefs={internalRefs}

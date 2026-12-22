@@ -45,6 +45,7 @@ export interface FormContextProps {
   addItem?: (namePathStr: string, instance: any) => void
   removeItem?: (namePathStr: string) => void
   onValidate?: (name: InternalNamePath, status: boolean, errors: any[] | null) => void
+  updateModelValue?: (namePath: InternalNamePath, value: any) => void
   triggerValuesChange?: (namePath: InternalNamePath, value: any) => void
   triggerFieldsChange?: (namePathList?: InternalNamePath[]) => void
   getFieldValue?: (namePath: InternalNamePath) => any

@@ -77,6 +77,123 @@ describe('transfer.Semantic', () => {
     })
   })
 
+  describe('source and target', () => {
+    const SELECTORS = {
+      section: '.ant-transfer-section',
+      header: '.ant-transfer-list-header',
+      title: '.ant-transfer-list-header-title',
+      body: '.ant-transfer-list-body',
+      list: '.ant-transfer-list-content',
+      item: '.ant-transfer-list-content-item',
+      itemIcon: '.ant-transfer-list-content-item .ant-transfer-list-checkbox',
+      itemContent: '.ant-transfer-list-content-item-text',
+      footer: '.ant-transfer-list-footer',
+    }
+    type SectionKey = keyof typeof SELECTORS
+    const KEYS = Object.keys(SELECTORS) as SectionKey[]
+
+    const createClasses = (prefix: string) =>
+      Object.fromEntries(KEYS.map(key => [key, `${prefix}-${key}`])) as Record<SectionKey, string>
+
+    const sharedProps = {
+      dataSource: [{ key: 'a', title: 'a' }, { key: 'b', title: 'b' }],
+      targetKeys: ['b'],
+      render: (item: any) => item.title,
+      footer: () => 'footer',
+    }
+
+    /** The `[source, target]` elements of a semantic key */
+    const getSides = (wrapper: { element: Element }, key: SectionKey) => {
+      const elements = wrapper.element.parentElement!.querySelectorAll(SELECTORS[key])
+      expect(elements).toHaveLength(2)
+      return [elements[0]!, elements[1]!] as const
+    }
+
+    it('applies static classes and styles to one side only', () => {
+      const wrapper = mount(Transfer, {
+        props: {
+          ...sharedProps,
+          classes: { ...createClasses('both'), source: createClasses('source'), target: createClasses('target') },
+          styles: { source: { header: { color: 'rgb(1, 2, 3)' } }, target: { header: { color: 'rgb(4, 5, 6)' } } },
+        },
+      })
+
+      KEYS.forEach((key) => {
+        const [source, target] = getSides(wrapper, key)
+        expect(source).toHaveClass(`both-${key}`, `source-${key}`)
+        expect(source).not.toHaveClass(`target-${key}`)
+        expect(target).toHaveClass(`both-${key}`, `target-${key}`)
+        expect(target).not.toHaveClass(`source-${key}`)
+      })
+      const [sourceHeader, targetHeader] = getSides(wrapper, 'header')
+      expect(sourceHeader).toHaveStyle({ color: 'rgb(1, 2, 3)' })
+      expect(targetHeader).toHaveStyle({ color: 'rgb(4, 5, 6)' })
+      expect(wrapper.html()).not.toContain('[object Object]')
+    })
+
+    it('supports one side without the other', () => {
+      const wrapper = mount(Transfer, { props: { ...sharedProps, classes: { source: { item: 'source-item' } } } })
+      const [source, target] = getSides(wrapper, 'item')
+      expect(source).toHaveClass('source-item')
+      expect(target).not.toHaveClass('source-item')
+    })
+
+    it('supports functions and updates', async () => {
+      const wrapper = mount(Transfer, {
+        props: {
+          ...sharedProps,
+          disabled: false,
+          classes: ({ props }) => ({ target: { item: props.disabled ? 'is-disabled' : 'is-enabled' } }),
+        },
+      })
+      const [source, target] = getSides(wrapper, 'item')
+      expect(target).toHaveClass('is-enabled')
+      expect(source).not.toHaveClass('is-enabled')
+
+      await wrapper.setProps({ disabled: true })
+      expect(target).toHaveClass('is-disabled')
+      expect(target).not.toHaveClass('is-enabled')
+
+      await wrapper.setProps({ classes: { source: { item: 'other' } } })
+      expect(source).toHaveClass('other')
+      expect(target).not.toHaveClass('is-disabled')
+    })
+
+    it.each([
+      ['objects', (value: any) => value],
+      ['functions', (value: any) => () => value],
+    ])('merges ConfigProvider and props given as %s', (_, wrap) => {
+      const contextClasses = {
+        item: 'context-both',
+        source: { item: 'context-source', header: 'context-source-header' },
+        target: { item: 'context-target' },
+      }
+      const classes = { item: 'props-both', source: { item: 'props-source', footer: 'props-source-footer' } }
+      const wrapper = mount(() => (
+        <ConfigProvider transfer={{ classes: wrap(contextClasses) }}>
+          <Transfer {...sharedProps} classes={wrap(classes)} />
+          <Transfer {...sharedProps} />
+        </ConfigProvider>
+      ))
+
+      const [first, second] = wrapper.findAll('.ant-transfer')
+      const [source, target] = first!.element.querySelectorAll(SELECTORS.item)
+      expect(source).toHaveClass('context-both', 'props-both', 'context-source', 'props-source')
+      expect(source).not.toHaveClass('context-target')
+      expect(target).toHaveClass('context-both', 'props-both', 'context-target')
+      expect(target).not.toHaveClass('props-source')
+      expect(first!.element.querySelectorAll('.context-source-header')).toHaveLength(1)
+      expect(first!.element.querySelectorAll('.props-source-footer')).toHaveLength(1)
+
+      // Only ConfigProvider: nothing of the first one is kept
+      const [contextSource, contextTarget] = second!.element.querySelectorAll(SELECTORS.item)
+      expect(contextSource).toHaveClass('context-both', 'context-source')
+      expect(contextTarget).toHaveClass('context-both', 'context-target')
+      expect(second!.html()).not.toContain('props-')
+      expect(contextClasses.source).toEqual({ item: 'context-source', header: 'context-source-header' })
+    })
+  })
+
   // https://github.com/ant-design/ant-design/pull/58474
   it('aligns root semantic style priority', () => {
     const wrapper = mount(() => (

@@ -149,6 +149,8 @@ const Anchor = defineComponent<
         _activeLink.value = val
       },
     })
+    // Keeps the render from depending on which link is active
+    const hasActiveLink = computed(() => !!activeLink.value)
     const rawActiveLink = shallowRef(activeLink.value)
 
     const wrapperRef = shallowRef<HTMLElement>()
@@ -400,7 +402,7 @@ const Anchor = defineComponent<
         `${prefixCls.value}-ink`,
         mergedClassNames.value?.indicator,
         {
-          [`${prefixCls.value}-ink-visible`]: activeLink.value,
+          [`${prefixCls.value}-ink-visible`]: hasActiveLink.value,
         },
       )
 

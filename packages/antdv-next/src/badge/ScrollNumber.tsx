@@ -4,6 +4,7 @@ import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { cloneVNode, computed, defineComponent, toRaw } from 'vue'
 import { useConfig } from '../config-provider/context.ts'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import SingleNumber from './SingleNumber.tsx'
 
 export interface ScrollNumberProps {
@@ -25,8 +26,8 @@ export default defineComponent<
   SlotsType<ScrollNumberSlots>
 >(
   (props, { slots, attrs }) => {
-    const configContext = useConfig()
-    const prefixCls = computed(() => configContext.value.getPrefixCls('scroll-number', props.prefixCls))
+    const getPrefixCls = useConfigField(useConfig(), 'getPrefixCls')
+    const prefixCls = computed(() => getPrefixCls.value('scroll-number', props.prefixCls))
 
     return () => {
       const rawProps = toRaw(props)

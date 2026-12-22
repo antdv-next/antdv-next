@@ -6,6 +6,7 @@ import { pureAttrs } from '../_util/hooks'
 import { clsx, getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import useStyle from './style'
 
 export interface CheckableTagProps extends ComponentBaseProps,
@@ -46,7 +47,7 @@ const CheckableTag = defineComponent<
   SlotsType<CheckableTagSlots>
 >(
   (props, { slots, emit, attrs }) => {
-    const configCtx = useConfig()
+    const contextTag = useConfigField(useConfig(), 'tag')
     const { prefixCls } = useComponentBaseConfig('tag', props)
     const { disabled: customDisabled } = toPropsRefs(props, 'disabled')
 
@@ -79,7 +80,7 @@ const CheckableTag = defineComponent<
 
     return () => {
       const rawProps = toRaw(props)
-      const tag = configCtx.value.tag
+      const tag = contextTag.value
       const { checked } = rawProps
       const cls = clsx(
         prefixCls.value,

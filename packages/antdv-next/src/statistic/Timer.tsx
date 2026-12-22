@@ -58,12 +58,18 @@ const StatisticTimer = defineComponent<
     const down = computed(() => props.type === 'countdown')
     // We reuse state here to do same as `forceUpdate`
     const showTime = shallowRef<null | object>(null)
+    const getText = (value?: valueType) => formatCounter(value as valueType, { format: props.format }, down.value)
+    // The text of the last render, not reactive
+    let renderedText: string | undefined
     // ======================== Update ========================
     const update = () => {
       const { value } = props
       const now = Date.now()
       const timestamp = getTime(value)
-      showTime.value = {}
+      // Runs every frame, while the text usually changes once a second
+      if (getText(value) !== renderedText) {
+        showTime.value = {}
+      }
       const timeDiff = !down.value ? now - timestamp : timestamp - now
       emit('change', timeDiff)
       // Only countdown will trigger `onFinish`
@@ -96,8 +102,10 @@ const StatisticTimer = defineComponent<
       showTime.value = {}
     })
     // ======================== Format ========================
-    const formatter: StatisticProps['formatter'] = (formatValue, config) =>
-      showTime.value ? formatCounter(formatValue, { ...config, format: props.format }, down.value) : '-'
+    const formatter: StatisticProps['formatter'] = (formatValue) => {
+      renderedText = showTime.value ? getText(formatValue) : undefined
+      return renderedText ?? '-'
+    }
     const valueRender: StatisticProps['valueRender'] = node =>
       cloneElement(node, { title: undefined })
     return () => {

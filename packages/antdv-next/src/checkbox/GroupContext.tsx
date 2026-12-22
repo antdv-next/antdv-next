@@ -6,7 +6,8 @@ import { inject, provide } from 'vue'
 export interface CheckboxGroupContext {
   name?: string
   toggleOption?: (option: CheckboxOptionType) => void
-  value?: any
+  /** Not cached: the bound array may be changed in place */
+  isValueChecked: (val: any) => boolean
   disabled?: boolean
   classes?: CheckboxSemanticClassNames
   styles?: CheckboxSemanticStyles

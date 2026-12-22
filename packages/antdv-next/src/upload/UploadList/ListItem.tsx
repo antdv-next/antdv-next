@@ -28,7 +28,7 @@ export interface ListItemProps {
   styles?: UploadSemanticStyles
   locale: UploadLocale
   file: UploadFile
-  items: UploadFile[]
+  items?: UploadFile[]
   listType?: UploadListType
   isImgUrl?: (file: UploadFile) => boolean
   showRemoveIcon?: boolean | ((file: UploadFile) => boolean)
@@ -52,15 +52,22 @@ export interface ListItemProps {
   onClose: (file: UploadFile) => void
   onDownload: (file: UploadFile) => void
   progress?: UploadListProgressProps
+  /** The content comes from render functions of the user, which may read anything */
+  customContent?: boolean
 }
 
-const ListItem = defineComponent<
-  ListItemProps,
+interface ListItemContentProps extends Omit<ListItemProps, 'customContent'> {
+  /** Changes when the content has to render again although no other prop changed */
+  version: number
+}
+
+const ListItemContent = defineComponent<
+  ListItemContentProps,
   EmptyEmit,
   string,
   SlotsType<Record<string, never>>
 >(
-  (props, { attrs }) => {
+  (props) => {
     const mergedStatus = shallowRef(props.file.status)
     watch(
       () => props.file.status,
@@ -340,6 +347,72 @@ const ListItem = defineComponent<
           )
         : dom
 
+      return itemRender
+        ? itemRender(item, file, items ?? [], {
+            download: () => onDownload(file),
+            preview: () => onPreview(file),
+            remove: () => onClose(file),
+          })
+        : item
+    }
+  },
+  {
+    name: 'UploadListItemContent',
+    inheritAttrs: false,
+  },
+)
+
+/** The fields of a file that its item shows. */
+function getFileSnapshot(file: UploadFile) {
+  return [
+    file.name,
+    file.url,
+    file.thumbUrl,
+    file.status,
+    'percent' in file,
+    file.percent,
+    file.type,
+    file.crossorigin,
+    file.linkProps,
+    file.response,
+    file.error,
+    file.error?.statusText,
+    file.error?.message,
+    file['aria-label'],
+    file['aria-labelledby'],
+  ]
+}
+
+/**
+ * Vue updates every child of a TransitionGroup whenever the list renders, even if its props
+ * are the same. So this only renders the container, and leaves out the content of files
+ * that did not change.
+ */
+const ListItem = defineComponent<
+  ListItemProps,
+  EmptyEmit,
+  string,
+  SlotsType<Record<string, never>>
+>(
+  (props, { attrs }) => {
+    let version = 0
+    let prevSnapshot: unknown[] = []
+
+    return () => {
+      const { customContent, ...contentProps } = toRaw(props)
+      const { file, prefixCls, itemRender, items } = contentProps
+
+      // Files are often plain objects that are mutated in place, so compare their fields
+      const snapshot = getFileSnapshot(file)
+      if (
+        customContent
+        || (file.linkProps && typeof file.linkProps === 'object')
+        || snapshot.some((value, index) => value !== prevSnapshot[index])
+      ) {
+        version += 1
+      }
+      prevSnapshot = snapshot
+
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
       return (
@@ -348,13 +421,11 @@ const ListItem = defineComponent<
           class={clsx(`${prefixCls}-list-item-container`, className)}
           style={style}
         >
-          {itemRender
-            ? itemRender(item, file, items, {
-                download: () => onDownload(file),
-                preview: () => onPreview(file),
-                remove: () => onClose(file),
-              })
-            : item}
+          <ListItemContent
+            {...contentProps}
+            items={itemRender ? items : undefined}
+            version={version}
+          />
         </div>
       )
     }

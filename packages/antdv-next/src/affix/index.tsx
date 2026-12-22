@@ -2,16 +2,17 @@ import type { App, CSSProperties } from 'vue'
 import type throttleByAnimationFrame from '../_util/throttleByAnimationFrame'
 import type { EmitsMap } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
+import type { FlowSpace } from './utils'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { unrefElement, useResizeObserver } from '@vueuse/core'
 import { computed, createVNode, defineComponent, isVNode, nextTick, onBeforeUnmount, onMounted, shallowRef, toRaw, watch } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import throttleByAnimationFrameFn from '../_util/throttleByAnimationFrame'
-import { useConfig } from '../config-provider'
-import { useComponentBaseConfig } from '../config-provider/context'
+import { useComponentBaseConfig, useConfig } from '../config-provider/context'
+import { useConfigField } from '../config-provider/hooks/useConfigField'
 import useStyle from './style'
-import { getFixedBottom, getFixedTop, getTargetRect } from './utils'
+import { getFixedBottom, getFixedTop, getFlowSpace, getTargetRect } from './utils'
 
 const TRIGGER_EVENTS: (keyof WindowEventMap)[] = [
   'resize',
@@ -66,7 +67,7 @@ export const Affix = defineComponent<
   string
 >(
   (props = affixDefaultProps, { slots, attrs, expose, emit }) => {
-    const configContext = useConfig()
+    const getTargetContainer = useConfigField(useConfig(), 'getTargetContainer')
 
     const {
       prefixCls: affixPrefixCls,
@@ -80,13 +81,15 @@ export const Affix = defineComponent<
 
     let prevTarget: Window | HTMLElement | null = null
     let prevListener: EventListener | null = null
+    let flowSpace: FlowSpace | undefined
+    let fixedHeight = 0
 
     const placeholderNodeRef = shallowRef<HTMLDivElement>()
     const fixedNodeRef = shallowRef<HTMLDivElement>()
     const contextRef = shallowRef<HTMLElement>()
     const timer = shallowRef<ReturnType<typeof setTimeout> | null>(null)
 
-    const targetFunc = computed(() => props.target ?? configContext.value.getTargetContainer ?? getDefaultTarget)
+    const targetFunc = computed(() => props.target ?? getTargetContainer.value ?? getDefaultTarget)
     const resolvedTarget = computed(() => targetFunc.value())
 
     const internalOffsetTop = computed(() => {
@@ -105,7 +108,11 @@ export const Affix = defineComponent<
         const newState: Partial<AffixState> = {}
         const placeholderRect = getTargetRect(placeholderNodeRef.value)
         const contentRect = getTargetRect(contextRef.value || fixedNodeRef.value)
-        const contentHeight = contentRect.height || placeholderRect.height
+        // The placeholder can be higher than the content, so content that gets hidden while it is
+        // fixed keeps its last height. Taking the height of the root would grow it on each measure.
+        const contentHeight = contentRect.height
+          || (affixStyle.value && fixedHeight)
+          || placeholderRect.height
 
         if (
           placeholderRect.top === 0
@@ -120,6 +127,14 @@ export const Affix = defineComponent<
         const fixedTop = getFixedTop(placeholderRect, targetRect, internalOffsetTop.value)
         const fixedBottom = getFixedBottom(placeholderRect, targetRect, props.offsetBottom)
         if (fixedTop !== undefined || fixedBottom !== undefined) {
+          // The placeholder has to take exactly the space of the content. Otherwise fixing the
+          // content moves the measured root over the threshold again and the state keeps flipping.
+          if (!affixStyle.value || !flowSpace) {
+            flowSpace = getFlowSpace(fixedNodeRef.value, contentHeight)
+          }
+          fixedHeight = contentHeight
+          const { marginTop, marginBottom, extraHeight } = flowSpace
+
           newState.affixStyle = {
             position: 'fixed',
             ...(fixedTop !== undefined ? { top: `${fixedTop}px` } : { bottom: `${fixedBottom}px` }),
@@ -128,7 +143,9 @@ export const Affix = defineComponent<
           }
           newState.placeholderStyle = {
             width: `${placeholderRect.width}px`,
-            height: `${contentHeight}px`,
+            height: `${contentHeight + extraHeight}px`,
+            ...(marginTop ? { marginTop: `${marginTop}px` } : {}),
+            ...(marginBottom ? { marginBottom: `${marginBottom}px` } : {}),
           }
         }
 
@@ -284,7 +301,8 @@ export const Affix = defineComponent<
           ref: (el: any) => {
             const _el = unrefElement(el)
             if (_el) {
-              contextRef.value = _el as any
+              // Text, or the anchor of a component with several roots, cannot be measured or observed
+              contextRef.value = _el instanceof Element ? _el as HTMLElement : undefined
             }
           },
         })

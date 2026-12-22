@@ -9,6 +9,7 @@ import { isRenderable } from '../_util/is.ts'
 import { cloneIfVNode } from '../_util/vueNode.ts'
 import Button from '../button'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context'
+import { useConfigField } from '../config-provider/hooks/useConfigField'
 import defaultLocale from '../locale/en_US'
 import useLocale from '../locale/useLocale'
 import PopoverPurePanel from '../popover/PurePanel'
@@ -43,8 +44,8 @@ export interface OverlayProps
 
 export const Overlay = defineComponent<OverlayProps>(
   (props) => {
-    const config = useConfig()
-    const btnPrefixCls = computed(() => config.value?.getPrefixCls?.('btn') ?? 'ant-btn')
+    const getPrefixCls = useConfigField(useConfig(), 'getPrefixCls')
+    const btnPrefixCls = computed(() => getPrefixCls.value?.('btn') ?? 'ant-btn')
     const [contextLocale] = useLocale('Popconfirm', defaultLocale.Popconfirm)
 
     return () => {

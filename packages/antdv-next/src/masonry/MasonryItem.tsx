@@ -24,7 +24,27 @@ interface MasonryItemProps extends Pick<MasonryProps, 'itemRender'> {
   index: number
   column: number
   onResize?: VoidFunction | null
+  /** Runs `itemRender` again when it changes */
+  parentUpdates?: number
 }
+
+type MasonryItemContentProps = Pick<MasonryItemProps, 'item' | 'index' | 'column' | 'itemRender' | 'parentUpdates'>
+
+/** Renders `itemRender` on its own, so that a new layout only moves the item. */
+const MasonryItemContent = defineComponent<MasonryItemContentProps>(
+  props => () => {
+    const { item, index, column, itemRender } = props
+    return itemRender?.({
+      ...item,
+      index,
+      column,
+    })
+  },
+  {
+    name: 'AMasonryItemContent',
+    inheritAttrs: false,
+  },
+)
 
 const MasonryItem = defineComponent<MasonryItemProps>(
   (props, { slots }) => {
@@ -61,17 +81,21 @@ const MasonryItem = defineComponent<MasonryItemProps>(
     )
     return () => {
       const rawProps = toRaw(props)
-      const { item, style, prefixCls, class: className, itemRender, index, column } = rawProps
+      const { item, style, prefixCls, class: className, itemRender, index, column, parentUpdates } = rawProps
       const itemPrefix = `${prefixCls}-item`
       // ====================== Render ======================
       const children = filterEmpty(slots?.default?.() ?? [])
       const renderNode = children.length
         ? children
-        : itemRender?.({
-            ...item,
-            index,
-            column,
-          })
+        : (
+            <MasonryItemContent
+              item={item}
+              index={index}
+              column={column}
+              itemRender={itemRender}
+              parentUpdates={parentUpdates}
+            />
+          )
 
       return (
         <div style={style} ref={domRef} class={clsx(itemPrefix, className)}>

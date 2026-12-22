@@ -13,7 +13,9 @@ import type {
   TableLocale,
   TransformColumns,
 } from '../../interface.ts'
+import { isReactive, isShallow } from 'vue'
 import { getColumnKey, getColumnPos, PLAIN_TITLE, renderColumnTitle } from '../../util.ts'
+import { isSameFields } from '../../utils.ts'
 import FilterDropdown, { flattenKeys, getFilterOptions } from './FilterDropdown'
 
 export interface FilterState<RecordType = AnyObject> {
@@ -149,6 +151,29 @@ export function generateFilterInfo<RecordType extends AnyObject = AnyObject>(fil
   return currentFilters
 }
 
+const plainCopies = new WeakMap<object, AnyObject>()
+
+/**
+ * The record to filter and render. A reactive record is used as is, since rows track the fields
+ * they read. A plain or shallow one may have been changed in place, which rows only notice when they
+ * get another object, so they get a copy that is replaced once the fields differ.
+ */
+function getFilterRecord<RecordType extends AnyObject>(record: RecordType): RecordType {
+  if (isReactive(record) && !isShallow(record)) {
+    return record
+  }
+  const copy = { ...record }
+  if (!record || typeof record !== 'object') {
+    return copy
+  }
+  const prev = plainCopies.get(record)
+  if (prev && isSameFields(prev, copy)) {
+    return prev as RecordType
+  }
+  plainCopies.set(record, copy)
+  return copy
+}
+
 export function getFilterData<RecordType extends AnyObject = AnyObject>(data: RecordType[], filterStates: FilterState<RecordType>[], childrenColumnName: string) {
   let childrenFiltered = false
   const filterDatas = filterStates.reduce<RecordType[]>((currentData, filterState) => {
@@ -165,14 +190,18 @@ export function getFilterData<RecordType extends AnyObject = AnyObject>(data: Re
       )
 
       const filteredData = currentData.reduce<RecordType[]>((records, record) => {
-        const currentRecord = { ...record } as any
+        // Later filters get the records of the first one
+        let currentRecord: any = childrenFiltered ? record : getFilterRecord(record)
 
-        if (!childrenFiltered && currentRecord[childrenColumnName]) {
-          currentRecord[childrenColumnName] = getFilterData(
-            currentRecord[childrenColumnName],
-            filterStates,
-            childrenColumnName,
-          )
+        const children = childrenFiltered ? undefined : currentRecord[childrenColumnName]
+        if (children) {
+          const filteredChildren = getFilterData<RecordType>(children, filterStates, childrenColumnName)
+          if (
+            filteredChildren.length !== children.length
+            || filteredChildren.some((child, index) => child !== children[index])
+          ) {
+            currentRecord = { ...currentRecord, [childrenColumnName]: filteredChildren }
+          }
         }
 
         if (realKeys.some(realKey => onFilter(realKey as any, currentRecord)))

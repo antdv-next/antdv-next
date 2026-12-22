@@ -144,16 +144,14 @@ export function useMergeSemantic<
 
   const mergedClassNames = computed(() => useSemanticClassNames(schema?.value, ...resolvedClassNamesList.value) as ObjectOnly<ClassNamesType>)
   const mergedStyles = computed(() => useSemanticStyles(...resolvedStylesList.value) as ObjectOnly<StylesType>)
-  const _merged = computed(() => {
-    if (!schema?.value) {
-      return [mergedClassNames.value, mergedStyles.value] as const
-    }
-    return [
-      fillObjectBySchema<ObjectOnly<ClassNamesType>>(mergedClassNames.value, schema.value),
-      fillObjectBySchema<ObjectOnly<StylesType>>(mergedStyles.value, schema.value),
-    ] as const
-  })
-  return [computed(() => _merged.value[0]), computed(() => _merged.value[1])] as const
+  // Fill separately: new styles must not give the class names a new identity
+  const fillBySchema = <T extends AnyObject>(merged: T) =>
+    schema?.value ? fillObjectBySchema(merged, schema.value) : merged
+
+  return [
+    computed(() => fillBySchema(mergedClassNames.value)),
+    computed(() => fillBySchema(mergedStyles.value)),
+  ] as const
 }
 
 export function useMergeSemanticNoRef<

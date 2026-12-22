@@ -1,7 +1,20 @@
+import type { ItemType } from './hooks/useItems'
 import type { InternalPanelProps, PanelProps } from './interface'
 import { clsx } from '@v-c/util'
 import { defineComponent, toRaw } from 'vue'
 import { normalizeStyle } from '../_util/styleUtils'
+
+/**
+ * Renders the slot of a panel on its own, so that it runs again only for a new `item` or a
+ * change of its own dependencies, not for a new size.
+ */
+export const PanelContent = defineComponent<{ item: ItemType }>(
+  props => () => props.item._$slots?.default?.(),
+  {
+    name: 'ASplitterPanelContent',
+    inheritAttrs: false,
+  },
+)
 
 export const InternalPanel = defineComponent<InternalPanelProps>(
   (props, { slots, attrs }) => {

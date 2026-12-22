@@ -6,6 +6,7 @@ import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
 import { responsiveArrayReversed } from '../_util/responsiveObserver'
 import { useConfig } from '../config-provider/context.ts'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import { genCssVar } from '../theme/util/genStyleUtils.ts'
 import { useRowContext } from './RowContext.ts'
 import { useColStyle } from './style'
@@ -59,10 +60,12 @@ function parseFlex(flex: FlexType): string {
 const Col = defineComponent<ColProps>(
   (props, { slots, attrs }) => {
     const configCtx = useConfig()
+    const getPrefixCls = useConfigField(configCtx, 'getPrefixCls')
+    const direction = useConfigField(configCtx, 'direction')
     const { gutter, wrap } = useRowContext()
 
-    const prefixCls = computed(() => configCtx.value?.getPrefixCls('col', props.prefixCls))
-    const rootPrefixCls = computed(() => configCtx.value?.getPrefixCls())
+    const prefixCls = computed(() => getPrefixCls.value?.('col', props.prefixCls))
+    const rootPrefixCls = computed(() => getPrefixCls.value?.())
     const [varName] = genCssVar(rootPrefixCls.value, 'col')
 
     const [hashId, cssVarCls] = useColStyle(prefixCls)
@@ -94,7 +97,7 @@ const Col = defineComponent<ColProps>(
           })
         }
 
-        if (configCtx.value.direction === 'rtl') {
+        if (direction.value === 'rtl') {
           sizeClassObj[`${prefixCls.value}-rtl`] = true
         }
 
