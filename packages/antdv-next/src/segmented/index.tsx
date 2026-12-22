@@ -132,9 +132,15 @@ const InternalSegmented = defineComponent<
     const { classes, styles, size: customSize, orientation, vertical } = toPropsRefs(props, 'classes', 'styles', 'size', 'orientation', 'vertical')
     const name = computed(() => props?.name ?? defaultName)
 
+    // ===================== Size =====================
+    const mergedSize = useSize(customSize)
+
     // =========== Merged Props for Semantic ==========
     const mergedProps = computed(() => {
-      return props
+      return {
+        ...props,
+        size: mergedSize.value,
+      } as SegmentedProps
     })
 
     const contextStyleRoot = useSemanticRootStyle(contextStyle)
@@ -148,9 +154,6 @@ const InternalSegmented = defineComponent<
 
     // Style
     const [hashId, cssVarCls] = useStyle(prefixCls)
-
-    // ===================== Size =====================
-    const mergedSize = useSize(customSize)
 
     const [, mergedVertical] = useOrientation(orientation, vertical)
     // syntactic sugar to support `icon` for Segmented Item
