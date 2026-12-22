@@ -486,9 +486,12 @@ function genStyleUtils<
             { deprecatedTokens: options.deprecatedTokens },
           )
 
+          // A new object: `defaultComponentToken` may be the object given by the
+          // caller, which also provides the values of the CSS variables.
+          const componentVarToken: Record<string, string> = {}
           if (defaultComponentToken && typeof defaultComponentToken === 'object') {
             Object.keys(defaultComponentToken).forEach((key) => {
-              (defaultComponentToken as any)[key] = `var(${token2CSSVar(
+              componentVarToken[key] = `var(${token2CSSVar(
                 key,
                 getCompVarPrefix(component, cssVar?.value?.prefix),
               )})`
@@ -505,7 +508,7 @@ function genStyleUtils<
               max,
               min,
             },
-            defaultComponentToken,
+            componentVarToken,
           )
 
           const styleInterpolation = styleFn(mergedToken, {

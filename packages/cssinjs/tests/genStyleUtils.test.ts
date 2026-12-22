@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { computed, defineComponent, h, nextTick, ref } from 'vue'
+import { createCache, extractStyle } from '../src'
 import { genStyleUtils } from '../src/cssinjs-utils'
 import { mountWithStyleProvider } from './utils'
 
@@ -385,5 +386,79 @@ describe('genStyleUtils', () => {
     expect(cleanedHead).toMatch(/@layer\s+parent,\s*test;/)
 
     wrapper.unmount()
+  })
+
+  // Reuse the same object, from the module or from a function
+  describe.each([
+    ['object', (defaults: any) => defaults],
+    ['function', (defaults: any) => () => defaults],
+  ])('default token given as %s', (_, toDefaultToken) => {
+    const setup = () => {
+      const defaults = { gap: 4, line: 'solid' }
+      const { config } = createMockConfig()
+      const createToken = (key: string, component = {}) => ({ _tokenKey: key, color: key, TestComponent: component })
+      const tokens = {
+        a: createToken('token-a') as any,
+        b: createToken('token-b', { line: 'dashed' }) as any,
+      }
+
+      const { genStyleHooks } = genStyleUtils<any, any, any>(config)
+      const useStyle = genStyleHooks(
+        'TestComponent',
+        (token: any) => ({ [token.componentCls]: { padding: token.gap, borderStyle: token.line } }),
+        toDefaultToken(defaults),
+      )
+      const Item = defineComponent({
+        props: ['prefixCls', 'token', 'cssVar'],
+        setup(props) {
+          const token = ref(tokens[props.token as 'a' | 'b'])
+          useStyle(ref(props.prefixCls), undefined, {
+            ...config.useToken(),
+            token,
+            realToken: token,
+            cssVar: ref(props.cssVar),
+          })
+          return () => null
+        },
+      })
+
+      const getCSS = (item: Record<string, any>) => {
+        const cache = createCache()
+        const wrapper = mountWithStyleProvider(() => h(Item, item), { cache })
+        const css = extractStyle(cache, { plain: true })
+        wrapper.unmount()
+        return css
+      }
+      return { defaults, getCSS }
+    }
+
+    const first = { prefixCls: 'first', token: 'a', cssVar: { prefix: 'css', key: 'key-a' } }
+
+    it('declares the values and keeps the object', () => {
+      const { defaults, getCSS } = setup()
+      const css = getCSS(first)
+
+      expect(css).toContain('--css-test-component-gap:4px;')
+      expect(css).toContain('--css-test-component-line:solid;')
+      expect(css).toContain('padding:var(--css-test-component-gap);')
+      expect(defaults).toEqual({ gap: 4, line: 'solid' })
+    })
+
+    it.each([
+      ['prefixCls', { ...first, prefixCls: 'second' }, 'css', 'solid'],
+      ['theme', { ...first, token: 'b' }, 'css', 'dashed'],
+      ['cssVar key', { ...first, cssVar: { prefix: 'css', key: 'key-b' } }, 'css', 'solid'],
+      ['cssVar prefix', { ...first, cssVar: { prefix: 'other', key: 'key-b' } }, 'other', 'solid'],
+    ])('works for a second %s', (_name, second, prefix, line) => {
+      const { getCSS } = setup()
+      getCSS(first)
+      const css = getCSS(second)
+
+      expect(css).toContain(`--${prefix}-test-component-gap:4px;`)
+      expect(css).toContain(`--${prefix}-test-component-line:${line};`)
+      expect(css).toContain(`padding:var(--${prefix}-test-component-gap);`)
+      // The order of the usages makes no difference
+      expect(css).toBe(setup().getCSS(second))
+    })
   })
 })
