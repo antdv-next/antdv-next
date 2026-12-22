@@ -1,5 +1,6 @@
+import type { MenuInfo } from '@v-c/menu'
 import type { SlotsType } from 'vue'
-import type { EmptyEmit, VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { SubMenuType } from './interface.ts'
 import { useFullPath, SubMenu as VcSubMenu } from '@v-c/menu'
 import { clsx } from '@v-c/util'
@@ -9,7 +10,27 @@ import { pureAttrs, useZIndex } from '../_util/hooks'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import { useMenuContext, useMenuContextProvider } from './MenuContext.tsx'
 
-export interface SubMenuProps extends Omit<SubMenuType, 'key' | 'label' | 'children' | 'title'> {
+export type SubMenuEmits = EmitsMap<{
+  'click': (info: MenuInfo) => void
+  'mouseEnter': (info: { key: string, domEvent: MouseEvent }) => void
+  'mouseLeave': (info: { key: string, domEvent: MouseEvent }) => void
+  'titleClick': (info: { key: string, domEvent: MouseEvent }) => void
+  'titleMouseEnter': (info: { key: string, domEvent: MouseEvent }) => void
+  'titleMouseLeave': (info: { key: string, domEvent: MouseEvent }) => void
+}>
+export interface SubMenuEmitsProps {
+  onClick?: SubMenuEmits['click']
+  onMouseEnter?: SubMenuEmits['mouseEnter']
+  onMouseLeave?: SubMenuEmits['mouseLeave']
+  onTitleClick?: SubMenuEmits['titleClick']
+  onTitleMouseEnter?: SubMenuEmits['titleMouseEnter']
+  onTitleMouseLeave?: SubMenuEmits['titleMouseLeave']
+}
+
+export interface SubMenuProps extends
+  Omit<SubMenuType, 'key' | 'label' | 'children' | 'title' | 'onClick' | 'onMouseEnter' | 'onMouseLeave' | 'onTitleClick' | 'onTitleMouseEnter' | 'onTitleMouseLeave'>,
+  /* @vue-ignore */
+  SubMenuEmitsProps {
   title?: VueNode
 }
 
@@ -21,11 +42,11 @@ export interface SubMenuSlots {
 
 const SubMenu = defineComponent<
   SubMenuProps,
-  EmptyEmit,
+  SubMenuEmits,
   string,
   SlotsType<SubMenuSlots>
 >(
-  (props, { slots, attrs }) => {
+  (props, { slots, attrs, emit }) => {
     const menuContext = useMenuContext()
     const parentPath = useFullPath()
 
@@ -40,6 +61,14 @@ const SubMenu = defineComponent<
 
     // ============================ zIndex ============================
     const [zIndex] = useZIndex('Menu')
+
+    const handleClick = (info: MenuInfo) => emit('click', info)
+    const handleMouseEnter = (info: { key: string, domEvent: MouseEvent }) => emit('mouseEnter', info)
+    const handleMouseLeave = (info: { key: string, domEvent: MouseEvent }) => emit('mouseLeave', info)
+    const handleTitleClick = (info: { key: string, domEvent: MouseEvent }) => emit('titleClick', info)
+    const handleTitleMouseEnter = (info: { key: string, domEvent: MouseEvent }) => emit('titleMouseEnter', info)
+    const handleTitleMouseLeave = (info: { key: string, domEvent: MouseEvent }) => emit('titleMouseLeave', info)
+
     return () => {
       const rawProps = toRaw(props)
       const { popupClassName, theme: customTheme } = rawProps
@@ -76,6 +105,12 @@ const SubMenu = defineComponent<
         <VcSubMenu
           {...pureAttrs(attrs)}
           {...omit(rawProps, ['icon'])}
+          onClick={handleClick}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          onTitleClick={handleTitleClick}
+          onTitleMouseEnter={handleTitleMouseEnter}
+          onTitleMouseLeave={handleTitleMouseLeave}
           title={titleNode}
           classes={{
             list: classes?.subMenu?.list,

@@ -1,6 +1,6 @@
-import type { MenuItemType } from '@v-c/menu'
+import type { MenuInfo, MenuItemType } from '@v-c/menu'
 import type { SlotsType } from 'vue'
-import type { EmptyEmit, VueNode } from '../_util/type.ts'
+import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { TooltipProps, TooltipSemanticClassNames } from '../tooltip'
 import { Item } from '@v-c/menu'
 import { clsx } from '@v-c/util'
@@ -16,7 +16,25 @@ import { useSiderCtx } from '../layout/Sider.tsx'
 import Tooltip from '../tooltip'
 import { useMenuContext } from './MenuContext.tsx'
 
-export interface MenuItemProps extends Omit<MenuItemType, 'key'> {
+export type MenuItemEmits = EmitsMap<{
+  'click': (info: MenuInfo) => void
+  'mouseEnter': (info: { key: string, domEvent: MouseEvent }) => void
+  'mouseLeave': (info: { key: string, domEvent: MouseEvent }) => void
+  'keyDown': (e: KeyboardEvent) => void
+  'focus': (e: FocusEvent) => void
+}>
+export interface MenuItemEmitsProps {
+  onClick?: MenuItemEmits['click']
+  onMouseEnter?: MenuItemEmits['mouseEnter']
+  onMouseLeave?: MenuItemEmits['mouseLeave']
+  onKeyDown?: MenuItemEmits['keyDown']
+  onFocus?: MenuItemEmits['focus']
+}
+
+export interface MenuItemProps extends
+  Omit<MenuItemType, 'key' | 'onClick' | 'onMouseEnter' | 'onMouseLeave'>,
+  /* @vue-ignore */
+  MenuItemEmitsProps {
   icon?: VueNode
   danger?: boolean
   title?: VueNode
@@ -29,8 +47,6 @@ export interface MenuItemProps extends Omit<MenuItemType, 'key'> {
   /** @deprecated No place to use this. Should remove */
   attribute?: Record<string, string>
 
-  onKeyDown?: (e: KeyboardEvent) => void
-  onFocus?: (e: FocusEvent) => void
   role?: string
 }
 
@@ -43,11 +59,11 @@ export interface MenuItemSlots {
 
 const MenuItem = defineComponent<
   MenuItemProps,
-  EmptyEmit,
+  MenuItemEmits,
   string,
   SlotsType<MenuItemSlots>
 >(
-  (props, { slots, attrs }) => {
+  (props, { slots, attrs, emit }) => {
     const menuContext = useMenuContext()
     const { siderCollapsed } = useSiderCtx()
 
@@ -60,6 +76,12 @@ const MenuItem = defineComponent<
     watch(mergedCollapsed, () => {
       tooltipOpen.value = false
     })
+
+    const handleClick = (info: MenuInfo) => emit('click', info)
+    const handleMouseEnter = (info: { key: string, domEvent: MouseEvent }) => emit('mouseEnter', info)
+    const handleMouseLeave = (info: { key: string, domEvent: MouseEvent }) => emit('mouseLeave', info)
+    const handleKeyDown = (e: KeyboardEvent) => emit('keyDown', e)
+    const handleFocus = (e: FocusEvent) => emit('focus', e)
 
     return () => {
       const rawProps = toRaw(props)
@@ -155,6 +177,11 @@ const MenuItem = defineComponent<
           )}
           style={[firstLevel ? styles?.item : styles?.subMenu?.item, style] as any}
           title={typeof title === 'string' ? title : undefined}
+          onClick={handleClick}
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
+          onKeyDown={handleKeyDown}
+          onFocus={handleFocus}
         >
           {
             icon
