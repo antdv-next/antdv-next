@@ -29,7 +29,7 @@ import VcTable, { INTERNAL_HOOKS, VirtualTable as VcVirtualTable } from '@v-c/ta
 import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
-import { computed, defineComponent, h, inject, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
+import { computed, defineComponent, h, inject, isReactive, isShallow, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
 import { getAttrStyleAndClass, mergeClassNames, mergeStyles, resolveStyleOrClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useSlotSources } from '../_util/hooks/useSlotSources.ts'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots.ts'
@@ -616,9 +616,11 @@ const InternalTable = defineComponent<
     )
 
     // Reuses what the table shows for the part that the event doesn't change. The result is always
-    // a new array, since users may change it.
+    // a new array, since users may change it. Plain data may have been changed in place, which
+    // what is shown doesn't have yet.
     getCurrentDataSource = (sorterStates, filterStates) => {
       const isSortedData = sorterStates === sortStates.value
+        && isReactive(rawData.value) && !isShallow(rawData.value)
       if (isSortedData && filterStates === mergedFilterStates.value) {
         return mergedData.value.slice()
       }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import Table from '..'
 import { mount, waitFakeTimer } from '/@tests/utils'
 
@@ -110,5 +110,17 @@ describe('currentDataSource of the change event', () => {
     })
     await wrapper.find('th').trigger('click')
     expect(ages()[0]).toBe(39)
+  })
+
+  it.each([true, false])('has plain records that were changed in place (filtered: %s)', async (filtered) => {
+    const onChange = vi.fn()
+    const records = dataSource.map(record => ({ ...record }))
+    const plainColumns = filtered ? columns : [columns[0]!]
+    const wrapper = mount(() => h(Table, { columns: plainColumns as any, dataSource: records, onChange }))
+    Object.assign(records[1]!, { age: 0 })
+    records.push({ key: 40, age: -1, group: 'odd' })
+    await wrapper.find('.ant-pagination-item-2 a').trigger('click')
+    const { currentDataSource } = onChange.mock.lastCall![3]
+    expect(currentDataSource.slice(0, 3).map((record: any) => record.age)).toEqual([-1, 0, 1])
   })
 })
