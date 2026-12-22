@@ -477,7 +477,9 @@ export default function useStyleRegister(
         return [styleStr, styleId, effectStyle]
       }
 
-      const deps = canGenerateMemo(context) ? registerMemo?.getDeps() : undefined
+      // Custom linters should see every generation. They only run in development.
+      const lint = isDev && !!context.linters?.length
+      const deps = canGenerateMemo(context) && !lint ? registerMemo?.getDeps() : undefined
       const generated = deps
         ? registerMemo!.memo(
             context.cache,

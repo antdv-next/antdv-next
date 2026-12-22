@@ -2,8 +2,6 @@ import type CacheEntity from '../Cache'
 import type { StyleContextProps } from '../StyleContext'
 import { isClientSide } from '../util'
 
-const isDev = process.env.NODE_ENV !== 'production'
-
 /**
  * Remembers generated plain values after their reference-counted cache entry is
  * gone, so a component type that comes back later does not generate them again.
@@ -52,11 +50,8 @@ export function createGenerateMemo<T>(maxSize = 5): GenerateMemo<T> {
 }
 
 /** Never on the server: nothing may be kept there between requests. */
-export function canGenerateMemo({ mock, linters }: StyleContextProps) {
-  return isClientSide
-    && mock !== 'server'
-    // Custom linters should see every generation. They only run in development.
-    && !(isDev && linters?.length)
+export function canGenerateMemo({ mock }: StyleContextProps) {
+  return isClientSide && mock !== 'server'
 }
 
 let uuid = 0

@@ -9,7 +9,8 @@ import { computed } from 'vue'
 import { collectStyleText } from '../ssr/styleCollector'
 import { ATTR_MARK, ATTR_TOKEN, CSS_IN_JS_INSTANCE, useStyleContext } from '../StyleContext'
 import { flattenToken, injectCSPNonce, memoResult, token2key, toStyleStr } from '../util'
-import { transformToken } from '../util/css-variables'
+import { getCSSVarSelector, transformToken } from '../util/css-variables'
+import { canGenerateMemo, createGenerateMemo, getObjectId } from '../util/generateMemo'
 import hash from '../util/resolveHash'
 import { createGlobalCache, useGlobalCacheEntry } from './useGlobalCache'
 
@@ -141,6 +142,16 @@ type TokenCacheValue<DerivativeToken> = [
   cssVarKey: string,
 ]
 
+/** Everything which does not depend on `cssVar.key`. */
+type GeneratedToken = [
+  token: any,
+  realToken: any,
+  cssVarDeclarations: string,
+]
+
+// Providers with the same theme only differ in `cssVar.key`.
+const tokenMemo = createGenerateMemo<GeneratedToken>(10)
+
 // Module-level on purpose: see `OnCacheRemove` in useGlobalCache.ts.
 const removeTokenCache: OnCacheRemove<TokenCacheValue<any>> = (cacheValue, _fromHMR, context) => {
   const [, , , , themeKey] = cacheValue
@@ -221,36 +232,65 @@ export function createCacheToken<
     () => {
       const { salt = '', formatToken, getComputedToken: compute, cssVar } = option.value
       const override = option.value.override || EMPTY_OVERRIDE
-      const mergedDerivativeToken = compute
-        ? compute(mergedToken.value as DesignToken, override, theme.value)
-        : getComputedToken(mergedToken.value as DesignToken, override, theme.value, formatToken)
-
-      const actualToken = { ...mergedDerivativeToken }
-      // Optimize for `useStyleRegister` performance
+      const context = styleContext.value
+      const { hashPriority } = context
       const mergedSalt = `${salt}_${cssVar.prefix || ''}`
       const hashId = hash(mergedSalt)
       const hashCls = `${hashPrefix}-${hashId}`
-      actualToken._tokenKey = token2key(actualToken, mergedSalt)
+      const selector = getCSSVarSelector(cssVar.key, {
+        hashPriority,
+        hashCls: cssVar.hashed ? hashCls : undefined,
+      })
 
-      const [tokenWithCssVar, cssVarsStr] = transformToken(
-        mergedDerivativeToken,
-        cssVar.key,
-        {
-          prefix: cssVar.prefix,
-          ignore: cssVar.ignore,
-          unitless: cssVar.unitless,
-          preserve: cssVar.preserve,
-          hashPriority: styleContext.value.hashPriority,
-          hashCls: cssVar.hashed ? hashCls : undefined,
-        },
-      ) as [any, string]
-      tokenWithCssVar._hashId = hashId
+      const generate = (): GeneratedToken => {
+        const mergedDerivativeToken = compute
+          ? compute(mergedToken.value as DesignToken, override, theme.value)
+          : getComputedToken(mergedToken.value as DesignToken, override, theme.value, formatToken)
+
+        const actualToken: any = { ...mergedDerivativeToken }
+        // Optimize for `useStyleRegister` performance
+        actualToken._tokenKey = token2key(actualToken, mergedSalt)
+
+        const [tokenWithCssVar, cssVarsStr] = transformToken(
+          mergedDerivativeToken as any,
+          cssVar.key,
+          {
+            prefix: cssVar.prefix,
+            ignore: cssVar.ignore,
+            unitless: cssVar.unitless,
+            preserve: cssVar.preserve,
+            hashPriority,
+            hashCls: cssVar.hashed ? hashCls : undefined,
+          },
+        ) as [any, string]
+        tokenWithCssVar._hashId = hashId
+        return [tokenWithCssVar, actualToken, cssVarsStr.slice(selector.length)]
+      }
+
+      const [token, realToken, declarations] = canGenerateMemo(context)
+        ? tokenMemo(
+            context.cache,
+            JSON.stringify([
+              salt,
+              flattenToken(mergedToken.value),
+              flattenToken(override),
+              cssVar.prefix,
+              !!cssVar.hashed,
+              hashPriority,
+              // Compare by reference, their content is not part of the key
+              [theme.value, compute, formatToken, cssVar.unitless, cssVar.ignore, cssVar.preserve].map(getObjectId),
+            ]),
+            generate,
+          )
+        : generate()
+
       recordCleanToken(cssVar.key)
       return [
-        tokenWithCssVar,
+        // Copy so that providers never share a token object
+        { ...token },
         hashCls,
-        actualToken,
-        cssVarsStr,
+        { ...realToken },
+        declarations && `${selector}${declarations}`,
         cssVar.key,
       ]
     },
