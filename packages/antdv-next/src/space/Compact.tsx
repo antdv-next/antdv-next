@@ -56,9 +56,13 @@ export function useCompactItemContext(prefixCls: Ref<string>, direction: Ref<Dir
   }
 }
 
+export function useNoCompactStyle() {
+  provide(SpaceCompactItemContext, ref(null))
+}
+
 export const NoCompactStyle = defineComponent(
   (_, { slots }) => {
-    provide(SpaceCompactItemContext, ref(null))
+    useNoCompactStyle()
     return () => {
       return slots?.default?.()
     }

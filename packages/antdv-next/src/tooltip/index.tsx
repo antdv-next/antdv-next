@@ -17,7 +17,7 @@ import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex
 import getPlacements from '../_util/placements.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { cloneIfVNode } from '../_util/vueNode.ts'
-import { ZIndexProvider } from '../_util/zindexContext.ts'
+import { useZIndexProvider } from '../_util/zindexContext.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
 import { useTableMeasureRowContext } from '../table/TableMeasureRowContext.ts'
@@ -263,6 +263,7 @@ const InternalTooltip = defineComponent<
 
     // ============================ zIndex ============================
     const [zIndex, contextZIndex] = useZIndex('Tooltip', computed(() => props.zIndex))
+    useZIndexProvider(contextZIndex)
     return () => {
       const rawProps = toRaw(props)
       const {
@@ -315,7 +316,7 @@ const InternalTooltip = defineComponent<
       if ((!(rawProps.open !== undefined) && noTitle) || inTableMeasureRow.value) {
         tempOpen = false
       }
-      const content = (
+      return (
         <VcTooltip
           unique
           {...removeUndefined(restProps)}
@@ -364,7 +365,6 @@ const InternalTooltip = defineComponent<
           {tempOpen && !props.disabled ? createVNode(child, { class: childCls }) : child}
         </VcTooltip>
       )
-      return <ZIndexProvider value={contextZIndex.value}>{content}</ZIndexProvider>
     }
   },
   {

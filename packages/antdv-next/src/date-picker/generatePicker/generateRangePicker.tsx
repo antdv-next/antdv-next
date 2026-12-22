@@ -10,7 +10,7 @@ import { RangePicker } from '@v-c/picker'
 import { clsx, merge } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
-import { ContextIsolator } from '../../_util/ContextIsolator'
+import { useContextIsolator } from '../../_util/ContextIsolator'
 import fallbackProp from '../../_util/fallbackProp'
 import { getAttrStyleAndClass, useScopeIdOnElement, useZIndex } from '../../_util/hooks'
 import { isNonNullable } from '../../_util/is'
@@ -176,6 +176,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
       const [contextLocale] = useLocale('DatePicker', enUS)
       const locale = computed(() => props.locale ? merge(contextLocale?.value, props.locale) : contextLocale?.value)
 
+      useContextIsolator({ space: true })
       const [zIndex] = useZIndex('DatePicker', computed(() => mergedStyles.value?.popup?.root?.zIndex as number))
 
       const triggerChange = (dates: DateType[] | null, dateStrings: [string, string]) => {
@@ -350,71 +351,69 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
         const hasCustomSeparator = isNonNullable(separator)
 
         return (
-          <ContextIsolator space>
-            <RangePicker
-              {...restAttrs}
-              {...restProps}
-              ref={innerRef as any}
-              autoComplete={autoComplete ?? autocomplete}
-              separator={(
-                <span
-                  aria-hidden={hasCustomSeparator ? undefined : true}
-                  class={`${prefixCls.value}-separator`}
-                >
-                  {hasCustomSeparator ? separator : <SwapRightOutlined />}
-                </span>
-              )}
-              disabled={mergedDisabled.value}
-              placement={placement}
-              placeholder={getRangePlaceholder(locale.value, props.picker, placeholder)}
-              suffix={mergedSuffix}
-              prefix={mergedPrefix}
-              prevIcon={<span class={`${prefixCls.value}-prev-icon`} />}
-              nextIcon={<span class={`${prefixCls.value}-next-icon`} />}
-              superPrevIcon={<span class={`${prefixCls.value}-super-prev-icon`} />}
-              superNextIcon={<span class={`${prefixCls.value}-super-next-icon`} />}
-              transitionName={getTransitionName(rootPrefixCls.value, 'slide-up')}
-              picker={props.picker}
-              onCalendarChange={handleCalendarChange}
-              onChange={triggerChange}
-              onPanelChange={handlePanelChange as any}
-              onOpenChange={handleOpenChange}
-              onOk={handleOk}
-              onClear={handleClear}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-              onKeyDown={handleKeyDown}
-              locale={locale.value?.lang}
-              getPopupContainer={props.getPopupContainer || getPopupContainer}
-              generateConfig={generateConfig}
-              components={mergedComponents as any}
-              direction={direction.value}
-              // Style
-              prefixCls={prefixCls.value}
-              rootClassName={mergedRootClassName.value}
-              className={mergedClassName}
-              style={mergedStyle}
-              // Semantic Style
-              classNames={mergedClassNames.value}
-              styles={{
-                ...mergedStyles.value,
-                popup: {
-                  ...mergedStyles.value.popup,
-                  root: {
-                    ...mergedStyles.value.popup?.root,
-                    zIndex: zIndex.value,
-                  },
+          <RangePicker
+            {...restAttrs}
+            {...restProps}
+            ref={innerRef as any}
+            autoComplete={autoComplete ?? autocomplete}
+            separator={(
+              <span
+                aria-hidden={hasCustomSeparator ? undefined : true}
+                class={`${prefixCls.value}-separator`}
+              >
+                {hasCustomSeparator ? separator : <SwapRightOutlined />}
+              </span>
+            )}
+            disabled={mergedDisabled.value}
+            placement={placement}
+            placeholder={getRangePlaceholder(locale.value, props.picker, placeholder)}
+            suffix={mergedSuffix}
+            prefix={mergedPrefix}
+            prevIcon={<span class={`${prefixCls.value}-prev-icon`} />}
+            nextIcon={<span class={`${prefixCls.value}-next-icon`} />}
+            superPrevIcon={<span class={`${prefixCls.value}-super-prev-icon`} />}
+            superNextIcon={<span class={`${prefixCls.value}-super-next-icon`} />}
+            transitionName={getTransitionName(rootPrefixCls.value, 'slide-up')}
+            picker={props.picker}
+            onCalendarChange={handleCalendarChange}
+            onChange={triggerChange}
+            onPanelChange={handlePanelChange as any}
+            onOpenChange={handleOpenChange}
+            onOk={handleOk}
+            onClear={handleClear}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
+            locale={locale.value?.lang}
+            getPopupContainer={props.getPopupContainer || getPopupContainer}
+            generateConfig={generateConfig}
+            components={mergedComponents as any}
+            direction={direction.value}
+            // Style
+            prefixCls={prefixCls.value}
+            rootClassName={mergedRootClassName.value}
+            className={mergedClassName}
+            style={mergedStyle}
+            // Semantic Style
+            classNames={mergedClassNames.value}
+            styles={{
+              ...mergedStyles.value,
+              popup: {
+                ...mergedStyles.value.popup,
+                root: {
+                  ...mergedStyles.value.popup?.root,
+                  zIndex: zIndex.value,
                 },
-              }}
-              allowClear={mergedAllowClear as any}
-              cellRender={cellRender}
-              dateRender={dateRender}
-              monthCellRender={monthCellRender}
-              renderExtraFooter={renderExtraFooter as any}
-              panelRender={panelRender as any}
-              inputRender={inputRender}
-            />
-          </ContextIsolator>
+              },
+            }}
+            allowClear={mergedAllowClear as any}
+            cellRender={cellRender}
+            dateRender={dateRender}
+            monthCellRender={monthCellRender}
+            renderExtraFooter={renderExtraFooter as any}
+            panelRender={panelRender as any}
+            inputRender={inputRender}
+          />
         )
       }
     },
