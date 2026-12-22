@@ -17,7 +17,7 @@ import { isRenderable } from '../_util/is'
 import { toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
-import useStyle from './style'
+import useStyle, { PurePanelStyle } from './style'
 
 export interface PureContentProps {
   prefixCls: string
@@ -135,39 +135,45 @@ const PurePanel = defineComponent<PurePanelProps>(
       const typeIconCls = rawProps.type ? `${noticePrefixCls}-icon-${rawProps.type}` : undefined
 
       return (
-        <Notification
-          {...pureAttrs(attrs)}
-          {...restProps as NotificationProps}
-          prefixCls={prefixCls.value}
-          duration={null}
-          classNames={{
-            wrapper: clsx(rawProps.type && `${prefixCls.value}-${rawProps.type}`, mergedClassNames.value?.wrapper),
-            icon: clsx(typeIconCls, mergedClassNames.value?.icon),
-            title: mergedClassNames.value?.title,
-          }}
-          styles={{
-            wrapper: mergedStyles.value?.wrapper,
-            icon: mergedStyles.value?.icon,
-            title: mergedStyles.value?.title,
-          }}
+        <div
           class={clsx(
-            contextClassName.value,
-            mergedClassNames.value?.root,
-            rawProps.class,
+            `${noticePrefixCls}-pure-panel`,
             hashId.value,
+            rawProps.class,
             cssVarCls.value,
             rootCls.value,
-            `${prefixCls.value}-notice-pure-panel`,
-            rawProps.type && `${noticePrefixCls}-${rawProps.type}`,
+            mergedClassNames.value?.root,
           )}
-          style={{
-            ...mergedStyles.value.root,
-            ...contextStyle.value,
-            ...(attrs as any).style,
-          }}
-          icon={iconNode}
-          title={rawProps.content}
-        />
+          style={mergedStyles.value?.root}
+        >
+          <PurePanelStyle prefixCls={prefixCls.value} />
+          <Notification
+            {...pureAttrs(attrs)}
+            {...restProps as NotificationProps}
+            prefixCls={prefixCls.value}
+            duration={null}
+            classNames={{
+              wrapper: clsx(rawProps.type && `${prefixCls.value}-${rawProps.type}`, mergedClassNames.value?.wrapper),
+              icon: clsx(typeIconCls, mergedClassNames.value?.icon),
+              title: mergedClassNames.value?.title,
+            }}
+            styles={{
+              wrapper: mergedStyles.value?.wrapper,
+              icon: mergedStyles.value?.icon,
+              title: mergedStyles.value?.title,
+            }}
+            class={clsx(
+              contextClassName.value,
+              rawProps.type && `${noticePrefixCls}-${rawProps.type}`,
+            )}
+            style={{
+              ...contextStyle.value,
+              ...(attrs as any).style,
+            }}
+            icon={iconNode}
+            title={rawProps.content}
+          />
+        </div>
       )
     }
   },

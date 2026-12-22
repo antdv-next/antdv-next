@@ -8,6 +8,7 @@ import koKR from '../ko_KR'
 import msMY from '../ms_MY'
 import neNP from '../ne_NP'
 import ptBR from '../pt_BR'
+import trTR from '../tr_TR'
 import zhTW from '../zh_TW'
 
 describe('locale es_US', () => {
@@ -140,5 +141,13 @@ describe('locale ms_MY', () => {
 
   it('should translate ColorPicker transparent as transparent', () => {
     expect(msMY.ColorPicker?.transparent).toBe('Lut sinar')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60237
+describe('locale tr_TR', () => {
+  it('describes Table and Transfer actions without implying data removal', () => {
+    expect(trTR.Table?.selectNone).toBe('Seçimi kaldır')
+    expect(trTR.Transfer?.removeCurrent).toBe('Bu sayfadaki öğeleri kaldır')
   })
 })

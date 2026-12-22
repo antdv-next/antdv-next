@@ -547,4 +547,25 @@ describe('message', () => {
     expect(notice?.innerHTML).toMatchSnapshot()
     wrapper.unmount()
   })
+
+  it('purePanel keeps wrapper structure and injects pure panel styles', () => {
+    const wrapper = mount(PurePanel, {
+      props: { content: 'Styled Content' } as any,
+      attachTo: document.body,
+    })
+
+    const purePanel = document.querySelector('.ant-message-notice-pure-panel')
+    const notice = document.querySelector('.ant-message-notice')
+    expect(purePanel).toBeTruthy()
+    expect(notice).toBeTruthy()
+    expect(purePanel).not.toBe(notice)
+    expect(purePanel?.contains(notice!)).toBe(true)
+
+    const hasPurePanelStyle = Array.from(document.querySelectorAll('style')).some(style =>
+      style.textContent?.includes('-pure-panel'),
+    )
+    expect(hasPurePanelStyle).toBe(true)
+
+    wrapper.unmount()
+  })
 })

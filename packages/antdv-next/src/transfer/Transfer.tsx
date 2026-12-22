@@ -16,6 +16,7 @@ import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useMultipleSelect, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useParentUpdates } from '../_util/hooks/useParentUpdates'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
+import { isNonNullable } from '../_util/is'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { groupDisabledKeysMap, groupKeysMap } from '../_util/transKeys'
@@ -59,6 +60,14 @@ export interface TransferEmitsProps {
 
 export interface TransferRef {
   nativeElement: HTMLDivElement
+}
+
+function hasEnabledSelection(items: KeyWiseTransferItem[], keys: TransferKey[]) {
+  if (!keys.length) {
+    return false
+  }
+  const selected = new Set(keys)
+  return items.some(({ key, disabled }) => isNonNullable(key) && selected.has(key) && !disabled)
 }
 
 const Transfer = defineComponent<
@@ -454,12 +463,13 @@ const Transfer = defineComponent<
     const mergedShowSelectAll = computed(() => props.showSelectAll ?? true)
     const mergedSelectAllLabels = computed(() => props.selectAllLabels ?? [])
 
-    const hasActiveItem = (data: KeyWiseTransferItem[], selectedKeys: TransferKey[]) => {
-      const selectedKeysSet = new Set(selectedKeys)
-      return data.some(d => selectedKeysSet.has(d.key) && !d.disabled)
-    }
-    const leftActive = computed(() => hasActiveItem(rightDataSource.value as any, targetSelectedKeys.value))
-    const rightActive = computed(() => hasActiveItem(leftDataSource.value as any, sourceSelectedKeys.value))
+    const leftActive = computed(() =>
+      hasEnabledSelection(rightDataSource.value, targetSelectedKeys.value),
+    )
+
+    const rightActive = computed(() =>
+      hasEnabledSelection(leftDataSource.value, sourceSelectedKeys.value),
+    )
 
     const renderList = computed(() => {
       if (!trackedSlots.default) {

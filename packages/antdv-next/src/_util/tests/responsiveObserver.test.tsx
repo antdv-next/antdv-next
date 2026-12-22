@@ -66,10 +66,44 @@ describe('responsiveObserver', () => {
     wrapper.findAll('.ant-avatar').map((avatar: any) => avatar.element.style.width)
 
   it.each([1, 20])('registers every media query once for %i instances mounted together', async (count) => {
-    const wrapper = mount(() => Array.from({ length: count }, (_, i) => <Row key={i} />))
+    const wrapper = mount(() => Array.from({ length: count }, (_, i) => <Row key={i} gutter={{ xs: 8 }} />))
     await flush()
     expect(window.matchMedia).toHaveBeenCalledTimes(7)
     expect(countListeners()).toBe(7)
+
+    wrapper.unmount()
+    expect(countListeners()).toBe(0)
+  })
+
+  it('keeps the other rows up to date while rows start and stop using breakpoints', async () => {
+    const responsive = { xs: 'top', md: 'middle', xl: 'bottom' } as const
+    const aligns = ref<any[]>([responsive, 'top', 'top'])
+    const wrapper = mount(() => aligns.value.map((align, i) => <Row key={i} align={align} />))
+    const getAligns = () => wrapper.findAll('.ant-row').map(row => row.classes().find(cls => /top|middle|bottom/.test(cls)))
+    await flush()
+    expect(getAligns()).toEqual(['ant-row-middle', 'ant-row-top', 'ant-row-top'])
+    expect(countListeners()).toBe(7)
+
+    // The first row goes on observing, the others join and leave
+    await resize(1300)
+    aligns.value = [responsive, responsive, responsive]
+    await nextTick()
+    expect(getAligns()).toEqual(['ant-row-bottom', 'ant-row-bottom', 'ant-row-bottom'])
+    await resize(800)
+    expect(getAligns()).toEqual(['ant-row-middle', 'ant-row-middle', 'ant-row-middle'])
+    aligns.value = [responsive, 'top', 'top']
+    await flush()
+    await resize(1300)
+    expect(getAligns()).toEqual(['ant-row-bottom', 'ant-row-top', 'ant-row-top'])
+
+    // Nobody observes while the screen changes, then two rows start again
+    aligns.value = ['top', 'top', 'top']
+    await flush()
+    expect(countListeners()).toBe(0)
+    await resize(800)
+    aligns.value = ['top', responsive, responsive]
+    await nextTick()
+    expect(getAligns()).toEqual(['ant-row-top', 'ant-row-middle', 'ant-row-middle'])
 
     wrapper.unmount()
     expect(countListeners()).toBe(0)
