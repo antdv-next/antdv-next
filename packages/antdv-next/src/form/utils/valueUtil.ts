@@ -85,8 +85,10 @@ export function commitModelWrites(model: Record<PropertyKey, any>, { copied, rew
     if (!copied.has(raw))
       return value
     const copy: any = Array.isArray(raw) ? [...raw] : { ...raw }
-    Object.keys(copy).forEach((key) => {
-      copy[key] = copyContainer(copy[key])
+    // Keys of the source: a field name can also be set on an array, e.g. on an
+    // empty object that the backend sent as `[]`
+    Object.keys(raw).forEach((key) => {
+      copy[key] = copyContainer(raw[key])
     })
     return copy
   }

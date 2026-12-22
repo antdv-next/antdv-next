@@ -111,6 +111,19 @@ describe('form model writes', () => {
     expect(watched).toEqual({ user: createState('init').user, address: createState('init').user.address })
   })
 
+  it('keeps named values written into an array container', async () => {
+    // e.g. PHP encodes an empty object as `[]`
+    const model = reactive<any>({ user: [] })
+    const formRef = mountFields(model, [['user', 'name'], ['user', 'age']])
+    formRef.value!.setFields([
+      { name: ['user', 'name'], value: 'Jack' },
+      { name: ['user', 'age'], value: 18 },
+    ] as any)
+    await nextTick()
+    expect(model.user.age).toBe(18)
+    expect(formRef.value!.getFieldValue(['user', 'age'])).toBe(18)
+  })
+
   it('never writes into containers the user holds elsewhere', async () => {
     const jack = { name: 'Jack', age: 1 }
     const users = [jack, { name: 'Lucy', age: 2 }]
