@@ -12,6 +12,11 @@ body {
   scrollbar-color: #eaeaea transparent;
 }
 
+/* The demo box of docs-plugins has `overflow: hidden`, which makes it the scroll container of sticky content */
+section.ant-doc-demo-box {
+  overflow: clip;
+}
+
 .custom-carousel-item {
   margin: 0;
   height: 160px;
