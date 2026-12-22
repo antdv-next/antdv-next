@@ -116,6 +116,45 @@ describe('rows of a table with an active filter', () => {
     expect(wrapper.findAll('tbody tr')[3]!.text()).toContain('Paris')
   })
 
+  // Rows that stay where they are, with functions that read a plain variable
+  it.each<[string, (text: () => string) => any, ((text: () => string) => any)?]>([
+    ['column.render', text => ({ column: { render: text } })],
+    ['rowClassName', text => ({ rowClassName: text })],
+    ['onRow', text => ({ onRow: () => ({ title: text() }) })],
+    ['#bodyCell', () => ({}), text => ({ bodyCell: text })],
+  ])('runs %s again when the filters change', async (_, getProps, getSlots) => {
+    let search = 'none'
+    let context: any
+    const text = () => `search-${search}`
+    const dataSource = ref(createRecords())
+    const { column, ...props } = getProps(text)
+    const searchColumns = [
+      {
+        ...columns[1],
+        onFilter: (value: any, record: any) => record.name.includes(value),
+        filterDropdown: (ctx: any) => {
+          context = ctx
+          return h('div')
+        },
+      },
+      { title: 'Name', dataIndex: 'name', key: 'name', ...column },
+    ]
+    const wrapper = mount(() => h(Table, {
+      columns: searchColumns,
+      dataSource: dataSource.value,
+      pagination: false,
+      ...props,
+    }, getSlots?.(text)))
+    for (const value of ['name', 'name 0']) {
+      search = value.replace(' ', '-')
+      context.setSelectedKeys([value])
+      context.confirm()
+      await nextTick()
+      expect(wrapper.find('tbody').html()).toContain(`search-${search}`)
+    }
+    expect(wrapper.find('tbody').html()).not.toContain('search-none')
+  })
+
   it('leaves the children of the data untouched', async () => {
     const dataSource = ref([{
       key: 'parent',

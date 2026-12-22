@@ -27,6 +27,7 @@ import type {
 } from './interface.ts'
 import VcTable, { INTERNAL_HOOKS, VirtualTable as VcVirtualTable } from '@v-c/table'
 import { clsx } from '@v-c/util'
+import isEqual from '@v-c/util/dist/isEqual'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, h, inject, isReactive, isShallow, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
@@ -767,10 +768,42 @@ const InternalTable = defineComponent<
       { immediate: true },
     )
 
+    // Changes along with the filtered values. User functions for cells and rows may read plain state
+    // that is changed together with them, e.g. a search text to highlight, so run them again then.
+    const filterVersion = computed<unknown[]>((prev) => {
+      const next = mergedFilterStates.value.map(({ filteredKeys }) => (Array.isArray(filteredKeys) ? [...filteredKeys] : filteredKeys))
+      return prev && isEqual(prev, next) ? prev : next
+    })
+    const trackedRenders = new WeakMap<object, NonNullable<ColumnType['render']>>()
+    const trackFilters = (columns: ColumnsType): ColumnsType => {
+      if (!mergedFilterStates.value.length) {
+        return columns
+      }
+      return columns.map((column: any) => {
+        if (Array.isArray(column.children)) {
+          return { ...column, children: trackFilters(column.children) }
+        }
+        const { render } = column
+        if (typeof render !== 'function' || isInternalColumn(column)) {
+          return column
+        }
+        let trackedRender = trackedRenders.get(render)
+        if (!trackedRender) {
+          trackedRender = (...args) => {
+            void filterVersion.value
+            return render(...args)
+          }
+          trackedRenders.set(render, trackedRender)
+        }
+        return { ...column, render: trackedRender }
+      })
+    }
+
     const internalRowClassName = (record: AnyObject, index: number, indent: number) => {
       // Both run together with this function, and may read plain state that changes with the selection
       if (typeof props.rowClassName === 'function' || props.onRow) {
         void selectedKeySet.value
+        void filterVersion.value
       }
       const resolvedRowClassName = typeof props.rowClassName === 'function'
         ? props.rowClassName(record, index, indent)
@@ -848,6 +881,7 @@ const InternalTable = defineComponent<
         return undefined
       }
       void slotSources.bodyCell.value
+      void filterVersion.value
       const ctx = {
         column: getCellColumn(rawCtx.column),
         index: rawCtx.index,
@@ -912,8 +946,10 @@ const InternalTable = defineComponent<
       }
       return transformTitleColumns.value(
         transformSelectionColumns(
-          transformFilterColumns.value(
-            transformSorterColumns(innerColumns),
+          trackFilters(
+            transformFilterColumns.value(
+              transformSorterColumns(innerColumns),
+            ),
           ),
         ),
       )
