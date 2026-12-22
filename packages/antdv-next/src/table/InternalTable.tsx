@@ -61,7 +61,7 @@ import useTitleColumns, { getCellColumn } from './hooks/useTitleColumns.ts'
 import useStyle from './style'
 import { TableMeasureRowContextProvider } from './TableMeasureRowContext.ts'
 import { getPaginationSize, normalizePlacement } from './util.ts'
-import { convertColumnsToColumnProps, hasColumnFns, isInternalColumn, isSameColumns, snapshotColumns } from './utils.ts'
+import { convertColumnsToColumnProps, hasColumnFns, isInternalColumn, isSameColumns, isSameContent, isSameFields, snapshotColumns } from './utils.ts'
 
 const EMPTY_LIST: AnyObject[] = []
 
@@ -343,7 +343,6 @@ const InternalTable = defineComponent<
 
     const [tableLocale] = useLocale('Table', defaultLocale.Table)
     const [globalLocale] = useLocale('global', defaultLocale.global)
-    const mergedLocale = computed(() => ({ ...tableLocale?.value, ...(props.locale || {}) }))
 
     const rawData = shallowRef(props?.dataSource || EMPTY_LIST)
     watch(() => props.dataSource, () => {
@@ -450,6 +449,47 @@ const InternalTable = defineComponent<
       return baseExpandable as any
     })
 
+    // These slots may show up after setup (`v-if` on the template). Only their presence
+    // feeds the columns, so swapping one for another doesn't rebuild every column.
+    const hasFilterDropdown = computed(() => !!slotSources.filterDropdown.value)
+    const hasFilterIcon = computed(() => !!slotSources.filterIcon.value)
+    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
+    // Whether new columns make the table call user functions, for its header or its rows
+    const columnsCallUserFns = computed(() =>
+      hasExpandedRowRender.value
+      || hasFilterDropdown.value
+      || hasFilterIcon.value
+      || !!mergedExpandable.value.expandedRowRender
+      || typeof mergedExpandable.value.expandedRowClassName === 'function'
+      || typeof props.components?.body === 'function'
+      || !!props.onHeaderRow
+      || !!props.rowSelection?.onCell
+      || hasColumnFns(mergedColumns.value),
+    )
+
+    // Parents often pass inline objects, so keep the last value while the next one is equal: a new
+    // one renders the header and every row. With user functions that run then it is always
+    // replaced, since they may read plain state.
+    const rendersUserFns = computed(() => {
+      const { renderCell, columnTitle, getTitleCheckboxProps } = props.rowSelection || {}
+      return columnsCallUserFns.value
+        || !!(slotSources.headerCell.value || props.headerCell || contextHeaderCell.value)
+        || !!(renderCell || columnTitle || getTitleCheckboxProps)
+    })
+    const useKeepEqual = <T,>(getValue: () => T, isSame: (prev: any, next: any) => boolean) =>
+      computed<T>((prev) => {
+        const next = getValue()
+        return prev && next && !rendersUserFns.value && isSame(prev, next) ? prev : next
+      })
+
+    const mergedLocale = useKeepEqual(() => ({ ...tableLocale?.value, ...(props.locale || {}) }), isSameFields)
+    const tableClassNames = useKeepEqual(() => mergedClassNames.value, isSameContent)
+    const tableStyles = useKeepEqual(() => mergedStyles.value, isSameContent)
+    const showSorterTooltip = useKeepEqual(() => {
+      const tooltip = props.showSorterTooltip!
+      return tooltip && typeof tooltip === 'object' ? { ...tooltip } : tooltip
+    }, isSameFields)
+
     const childrenColumnName = computed(() => mergedExpandable.value.childrenColumnName || 'children')
 
     const getRowKey = computed(() => {
@@ -542,7 +582,7 @@ const InternalTable = defineComponent<
       onSorterChange,
       sortDirections: computed(() => props.sortDirections || ['ascend', 'descend']),
       tableLocale: mergedLocale,
-      showSorterTooltip: computed(() => props.showSorterTooltip!),
+      showSorterTooltip,
       globalLocale,
     })
 
@@ -789,10 +829,6 @@ const InternalTable = defineComponent<
         expanded,
       })
     }
-    // These slots may show up after setup (`v-if` on the template). Only their presence
-    // feeds the columns, so swapping one for another doesn't rebuild every column.
-    const hasFilterDropdown = computed(() => !!slotSources.filterDropdown.value)
-    const hasFilterIcon = computed(() => !!slotSources.filterIcon.value)
     const renderFilterDropdown = (ctx: FilterDropdownProps & { column: ColumnType }) => {
       void slotSources.filterDropdown.value
       return getSlotPropsFnRun(slots, props as any, 'filterDropdown', false, ctx)
@@ -813,19 +849,6 @@ const InternalTable = defineComponent<
       locale: mergedLocale.value,
       rootClassName: clsx(props.rootClass, cssVarCls.value, rootCls.value, hashId.value),
     })[0])
-    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
-    // Whether new columns make the table call user functions, for its header or its rows
-    const columnsCallUserFns = computed(() =>
-      hasExpandedRowRender.value
-      || hasFilterDropdown.value
-      || hasFilterIcon.value
-      || !!mergedExpandable.value.expandedRowRender
-      || typeof mergedExpandable.value.expandedRowClassName === 'function'
-      || typeof props.components?.body === 'function'
-      || !!props.onHeaderRow
-      || !!props.rowSelection?.onCell
-      || hasColumnFns(mergedColumns.value),
-    )
     const transformColumns = (innerColumns: ColumnsType): ColumnsType => {
       if (columnsCallUserFns.value) {
         void selectionVersion.value
@@ -1066,8 +1089,8 @@ const InternalTable = defineComponent<
               rowKey={getRowKey.value as any}
               rowClassName={internalRowClassName as any}
               emptyText={mergedEmptyNode as any}
-              classNames={mergedClassNames.value as any}
-              styles={mergedStyles.value as any}
+              classNames={tableClassNames.value as any}
+              styles={tableStyles.value as any}
               expandable={resolveExpandableConfig()}
               prefixCls={prefixCls.value}
               direction={direction.value}

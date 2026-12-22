@@ -125,3 +125,14 @@ export function isSameFields(prev: Record<string, any>, next: Record<string, any
   return keys.length === Object.keys(next).length
     && keys.every(key => key in next && Object.is(prev[key], next[key]) && !isObject(next[key]))
 }
+
+/** Like `isSameFields`, for objects that are created again with everything in them. */
+export function isSameContent(prev: any, next: any): boolean {
+  if (!isObject(prev) || !isObject(next)) {
+    return Object.is(prev, next)
+  }
+  const keys = Object.keys(prev)
+  return prev !== next
+    && keys.length === Object.keys(next).length
+    && keys.every(key => key in next && isSameContent((prev as any)[key], (next as any)[key]))
+}
