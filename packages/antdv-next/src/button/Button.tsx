@@ -17,7 +17,7 @@ import {
   useToProps,
 } from '../_util/hooks'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
-import Wave from '../_util/wave'
+import Wave, { useWaveTrigger } from '../_util/wave'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
 import { useSize } from '../config-provider/hooks/useSize.ts'
@@ -339,10 +339,60 @@ const InternalCompoundedButton = defineComponent<
       useToArr(...(props._skipSemantic ? [ref(), styles] : [contextStyles, contextStyleRoot as any, styles])),
       useToProps(mergedProps),
     )
+
+    // ========================== Class =========================
+    // Only `icon-only` depends on the slots. The rest is split around it to keep the order.
+    // `attrs` is tracked by Vue, so a changed class is picked up here as well.
+    const mergedCls = computed(() => {
+      const cls = prefixCls.value
+      const sizeCls = sizeFullName.value ? (sizeClassNameMap?.[sizeFullName.value] ?? '') : ''
+      return [
+        classNames(cls, hashId.value, cssVarCls.value, {
+          [`${cls}-${mergedShape.value}`]: mergedShape.value !== 'default' && mergedShape.value,
+          // Compatible with versions earlier than 5.21.0
+          [`${cls}-${mergedType.value}`]: mergedType.value,
+          [`${cls}-dangerous`]: props.danger,
+
+          [`${cls}-color-${mergedColorText.value}`]: mergedColorText.value,
+          [`${cls}-variant-${mergedVariant.value}`]: mergedVariant.value,
+          [`${cls}-${sizeCls}`]: sizeCls,
+        }),
+        classNames(
+          {
+            [`${cls}-background-ghost`]: props.ghost && !isUnBorderedButtonVariant(mergedVariant.value),
+            [`${cls}-loading`]: innerLoading.value,
+            [`${cls}-two-chinese-chars`]: hasTwoCNChar.value && mergedInsertSpace.value && !innerLoading.value,
+            [`${cls}-block`]: props.block,
+            [`${cls}-rtl`]: direction.value === 'rtl',
+            [`${cls}-icon-end`]: mergedIconPlacement.value === 'end',
+          },
+          compactItemClassnames.value,
+          (attrs as any).class,
+          props.rootClass,
+          contextClassName.value,
+          mergedClassNames.value.root,
+        ),
+      ] as const
+    })
+
+    // ========================== Wave ==========================
+    // Text and link buttons have no wave, and links never use it. When one of them turns into
+    // a bordered button later, `Wave` is rendered around it.
+    const ownWave = props.href === undefined && !isUnBorderedButtonVariant(mergedVariant.value)
+    const waveRef = ownWave
+      ? useWaveTrigger({
+          component: 'Button',
+          disabled: () => innerLoading.value || isUnBorderedButtonVariant(mergedVariant.value),
+        })
+      : undefined
+    const setButtonRef = (el: any) => {
+      buttonRef.value = el
+      waveRef?.(el)
+    }
+
     return () => {
       const rawProps = toRaw(props)
       const { loading } = rawProps
-      const sizeCls = sizeFullName.value ? (sizeClassNameMap?.[sizeFullName.value] ?? '') : ''
       const iconChildren = getSlotPropsFnRun(slots, props, 'icon')
       const hasIcon = !!iconChildren
       const iconType = innerLoading.value ? 'loading' : hasIcon
@@ -357,32 +407,11 @@ const InternalCompoundedButton = defineComponent<
           )
         : null
 
+      const [leadingCls, trailingCls] = mergedCls.value
       const cls = classNames(
-        prefixCls.value,
-        hashId.value,
-        cssVarCls.value,
-        {
-          [`${prefixCls.value}-${mergedShape.value}`]: mergedShape.value !== 'default' && mergedShape.value,
-          // Compatible with versions earlier than 5.21.0
-          [`${prefixCls.value}-${mergedType.value}`]: mergedType.value,
-          [`${prefixCls.value}-dangerous`]: rawProps.danger,
-
-          [`${prefixCls.value}-color-${mergedColorText.value}`]: mergedColorText.value,
-          [`${prefixCls.value}-variant-${mergedVariant.value}`]: mergedVariant.value,
-          [`${prefixCls.value}-${sizeCls}`]: sizeCls,
-          [`${prefixCls.value}-icon-only`]: !children.length && !!iconType,
-          [`${prefixCls.value}-background-ghost`]: rawProps.ghost && !isUnBorderedButtonVariant(mergedVariant.value),
-          [`${prefixCls.value}-loading`]: innerLoading.value,
-          [`${prefixCls.value}-two-chinese-chars`]: hasTwoCNChar.value && mergedInsertSpace.value && !innerLoading.value,
-          [`${prefixCls.value}-block`]: rawProps.block,
-          [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
-          [`${prefixCls.value}-icon-end`]: mergedIconPlacement.value === 'end',
-        },
-        compactItemClassnames.value,
-        (attrs as any).class,
-        rawProps.rootClass,
-        contextClassName.value,
-        mergedClassNames.value.root,
+        leadingCls,
+        !children.length && !!iconType && `${prefixCls.value}-icon-only`,
+        trailingCls,
       )
 
       const fullStyle: any[] = [
@@ -402,16 +431,6 @@ const InternalCompoundedButton = defineComponent<
         <IconWrapper prefixCls={prefixCls.value} {...iconSharedProps}>
           {child}
         </IconWrapper>
-      )
-
-      const defaultLoadingIconElement = (
-        <DefaultLoadingIcon
-          existIcon={hasIcon}
-          prefixCls={prefixCls.value}
-          loading={innerLoading.value}
-          isMount={getIsMount}
-          {...iconSharedProps}
-        />
       )
 
       // Resolve merged loading icon: slot > loading.icon > context loadingIcon
@@ -435,7 +454,15 @@ const InternalCompoundedButton = defineComponent<
         iconNode = iconWrapperElement(mergedLoadingIcon)
       }
       else {
-        iconNode = defaultLoadingIconElement
+        // A single object without merging, so the icon does not render again when nothing changed
+        const loadingIconProps = {
+          existIcon: hasIcon,
+          prefixCls: prefixCls.value,
+          loading: innerLoading.value,
+          isMount: getIsMount,
+          ...iconSharedProps,
+        }
+        iconNode = <DefaultLoadingIcon {...loadingIconProps} />
       }
       const mergedHref = rawProps.href
       const htmlType = rawProps.htmlType ?? 'button'
@@ -463,7 +490,7 @@ const InternalCompoundedButton = defineComponent<
       let buttonNodes = (
         <button
           {...omit(attrs, ['class', 'style'])}
-          ref={buttonRef as any}
+          ref={setButtonRef}
           type={htmlType}
           class={cls}
           style={fullStyle}
@@ -475,7 +502,7 @@ const InternalCompoundedButton = defineComponent<
           {compactItemClassnames.value ? <CompactStyle prefixCls={prefixCls.value} /> : null}
         </button>
       )
-      if (!isUnBorderedButtonVariant(mergedVariant.value)) {
+      if (!waveRef && !isUnBorderedButtonVariant(mergedVariant.value)) {
         buttonNodes = <Wave component="Button" disabled={innerLoading.value}>{buttonNodes}</Wave>
       }
       return buttonNodes
