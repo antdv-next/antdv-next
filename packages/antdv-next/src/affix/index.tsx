@@ -301,7 +301,8 @@ export const Affix = defineComponent<
           ref: (el: any) => {
             const _el = unrefElement(el)
             if (_el) {
-              contextRef.value = _el as any
+              // Text, or the anchor of a component with several roots, cannot be measured or observed
+              contextRef.value = _el instanceof Element ? _el as HTMLElement : undefined
             }
           },
         })

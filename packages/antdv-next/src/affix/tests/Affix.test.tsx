@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'vue'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, onMounted, shallowRef } from 'vue'
+import { defineComponent, h, nextTick, onMounted, shallowRef } from 'vue'
 import Affix from '..'
 import Button from '../../button'
 import ConfigProvider from '../../config-provider'
@@ -50,6 +50,28 @@ const AffixMounter = defineComponent<AffixMounterProps>(
     inheritAttrs: false,
   },
 )
+
+describe('affix content without a root element', () => {
+  const Fragment2 = defineComponent(() => () => [h('b', 'a'), h('i', 'b')])
+
+  it.each([
+    ['text', () => 'plain text'],
+    ['a component with several roots', () => h(Fragment2)],
+  ])('only observes elements when the content is %s', async (_, content) => {
+    const observed: unknown[] = []
+    const spy = vi.spyOn(window.ResizeObserver.prototype, 'observe').mockImplementation((el) => {
+      observed.push(el)
+    })
+    const wrapper = mount(Affix, { slots: { default: content } })
+    await nextTick()
+    await nextTick()
+
+    expect(observed.length).toBeGreaterThan(0)
+    expect(observed.every(el => el instanceof Element)).toBe(true)
+    wrapper.unmount()
+    spy.mockRestore()
+  })
+})
 
 describe('affix Render', () => {
   rtlTest(() => h(Affix, null, { default: () => 'test' }))
