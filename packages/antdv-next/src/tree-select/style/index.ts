@@ -84,6 +84,9 @@ export default function useTreeSelectStyle(
   treePrefixCls: Ref<string>,
   rootCls: Ref<string>,
 ) {
+  // One hook per instance on purpose: the style reads `treePrefixCls`, which is not
+  // part of what a shared hook uses to recognize a generated style and which can
+  // change while the component is mounted.
   return genStyleHooks(
     'TreeSelect',
     (token) => {

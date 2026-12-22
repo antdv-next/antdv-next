@@ -212,8 +212,9 @@ export const prepareComponentToken: GetDefaultToken<'Tooltip'> = token => ({
     }),
   ),
 })
-export default (prefixCls: Ref<string>, rootCls: Ref<string>, injectStyle = true) => {
-  const useStyle = genStyleHooks(
+
+function genTooltipStyleHooks(injectStyle: boolean) {
+  return genStyleHooks(
     'Tooltip',
     (token) => {
       const { borderRadius, colorTextLightSolid, colorBgSpotlight, maxWidth } = token
@@ -235,6 +236,16 @@ export default (prefixCls: Ref<string>, rootCls: Ref<string>, injectStyle = true
       injectStyle,
     },
   )
+}
+
+// Shared by all instances so generated styles can be reused, and created on first use.
+let useInjectedStyle: ReturnType<typeof genTooltipStyleHooks> | undefined
+let useVarOnlyStyle: ReturnType<typeof genTooltipStyleHooks> | undefined
+
+export default (prefixCls: Ref<string>, rootCls: Ref<string>, injectStyle = true) => {
+  const useStyle = injectStyle
+    ? (useInjectedStyle ||= genTooltipStyleHooks(true))
+    : (useVarOnlyStyle ||= genTooltipStyleHooks(false))
 
   return useStyle(prefixCls, rootCls)
 }
