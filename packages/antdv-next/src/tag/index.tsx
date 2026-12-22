@@ -249,25 +249,26 @@ const InternalTag = defineComponent<
       return nextTagStyle as CSSProperties
     })
 
+    // `attrs` is tracked by Vue, so a changed class is picked up here as well
+    const tagClassName = computed(() => classNames(
+      prefixCls.value,
+      contextClassName.value,
+      mergedClassNames.value.root,
+      `${prefixCls.value}-${mergedVariant.value}`,
+      {
+        [`${prefixCls.value}-${mergedColor.value}`]: isInternalColor.value,
+        [`${prefixCls.value}-hidden`]: !visible.value,
+        [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
+        [`${prefixCls.value}-disabled`]: mergedDisabled.value,
+      },
+      (attrs as any).class,
+      props.rootClass,
+      hashId.value,
+      cssVarCls.value,
+    ))
+
     return () => {
       const rawProps = toRaw(props)
-      // Style
-      const tagClassName = classNames(
-        prefixCls.value,
-        contextClassName.value,
-        mergedClassNames.value.root,
-        `${prefixCls.value}-${mergedVariant.value}`,
-        {
-          [`${prefixCls.value}-${mergedColor.value}`]: isInternalColor.value,
-          [`${prefixCls.value}-hidden`]: !visible.value,
-          [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
-          [`${prefixCls.value}-disabled`]: mergedDisabled.value,
-        },
-        (attrs as any).class,
-        rawProps.rootClass,
-        hashId.value,
-        cssVarCls.value,
-      )
       const children = filterEmpty(slots?.default?.())
       // ====================== Render ======================
       const isNeedWave = (children.length === 1 && children[0].type === 'a') || typeof rawProps.onClick === 'function'
@@ -298,19 +299,20 @@ const InternalTag = defineComponent<
       const TagWrapper = href.value ? 'a' : 'span'
 
       const mergedCloseIcon = closableInfo.value?.[1]
+      const isDisabled = mergedDisabled.value
+      const tagProps: Record<string, any> = {
+        ...pureAttrs(attrs),
+        class: tagClassName.value,
+        style: tagStyle.value,
+        href: isDisabled ? undefined : href.value,
+        target: target.value,
+        onClick: isDisabled ? undefined : rawProps.onClick,
+      }
+      if (href.value && isDisabled) {
+        tagProps['aria-disabled'] = true
+      }
       const tagNode = (
-        <TagWrapper
-          ref={tagRef}
-          {...pureAttrs(attrs)}
-          class={tagClassName}
-          style={tagStyle.value}
-          href={mergedDisabled.value ? undefined : href.value}
-          target={target.value}
-          onClick={mergedDisabled.value ? undefined : rawProps.onClick}
-          {
-            ...(href.value && mergedDisabled.value ? { 'aria-disabled': true } : {})
-          }
-        >
+        <TagWrapper ref={tagRef} {...tagProps}>
           {kids}
           {mergedCloseIcon}
           {isPreset.value && <PresetCmp key="preset" prefixCls={prefixCls.value} />}
