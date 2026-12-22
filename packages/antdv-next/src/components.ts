@@ -130,7 +130,7 @@ export type {
   MentionsStylesType,
 } from './mentions'
 export { default as Menu, MenuDivider, MenuItem, MenuItemGroup, SubMenu } from './menu'
-export type { MenuEmits, MenuInfo, MenuItemGroupProps, MenuItemProps, MenuItemType, MenuProps, MenuRef, MenuSlots, MenuTheme, SelectInfo, SubMenuProps } from './menu'
+export type { MenuEmits, MenuInfo, MenuItemEmits, MenuItemGroupProps, MenuItemProps, MenuItemType, MenuProps, MenuRef, MenuSlots, MenuTheme, SelectInfo, SubMenuEmits, SubMenuProps } from './menu'
 export { default as message, useMessage } from './message'
 export type { ArgsProps as MessageArgsProps } from './message'
 export { default as Modal, useModal } from './modal'
