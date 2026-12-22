@@ -5,15 +5,14 @@ import type { ComponentBaseProps } from '../config-provider/context.ts'
 import type { SizeType } from '../config-provider/SizeContext'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, shallowRef, toRaw } from 'vue'
+import { computed, defineComponent, Fragment, toRaw } from 'vue'
 import { isPresetSize, isValidGapNumber } from '../_util/gapSize.ts'
 import { pureAttrs, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { getSlotPropFn, toPropsRefs } from '../_util/tools.ts'
+import { cloneIfVNode } from '../_util/vueNode.ts'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import Addon from './Addon.tsx'
 import Compact from './Compact.tsx'
-import { useSpaceContextProvider } from './context.ts'
-import Item from './Item.tsx'
 import useStyle from './style'
 
 export type SpaceSize = SizeType | number
@@ -57,6 +56,11 @@ const defaultSizeProps = {
 export interface SpaceSlots {
   default?: () => any
   separator?: () => any
+}
+
+/** What Vue renders as a comment or as blank text, for values that did not pass through a slot */
+function isRenderedNode(node: any) {
+  return node !== null && node !== undefined && typeof node !== 'boolean' && (typeof node !== 'string' || !!node.trim())
 }
 
 const InternalSpace = defineComponent<
@@ -118,12 +122,6 @@ const InternalSpace = defineComponent<
       useToProps(mergedProps),
     )
 
-    const latestIndex = shallowRef(0)
-    useSpaceContextProvider(computed(() => {
-      return {
-        latestIndex: latestIndex.value,
-      }
-    }))
     return () => {
       const rawProps = toRaw(props)
       const verticalSize = sizes.value?.[1]
@@ -149,26 +147,30 @@ const InternalSpace = defineComponent<
         `${prefixCls.value}-item`,
         mergedClassNames.value.item,
       )
-      // Calculate latest one
+      const renderSeparator = getSlotPropFn(slots, props, 'separator')
+      // Plain nodes instead of a component per item: its content comes from a slot, so it would
+      // render again with every render of Space anyway.
       const nodes = childNodes.map((child, i) => {
-        if (child !== null && child !== undefined) {
-          latestIndex.value = i
+        const children = filterEmpty(child)
+        if (children.length === 0) {
+          return null
         }
-        const key = child?.key || `${itemClassName}-${i}`
+        const separator = i < childNodes.length - 1 ? filterEmpty(renderSeparator()).filter(isRenderedNode) : []
         return (
-          <Item
-            prefix={prefixCls.value}
-            className={itemClassName}
-            classes={mergedClassNames.value}
-            styles={mergedStyles.value}
-            key={key}
-            index={i}
-            v-slots={{
-              default: () => child,
-              separator: getSlotPropFn(slots, props, 'separator'),
-            }}
-            style={mergedStyles.value.item}
-          />
+          <Fragment key={child?.key || `${itemClassName}-${i}`}>
+            <div class={itemClassName} style={mergedStyles.value.item}>
+              {children}
+            </div>
+            {!!separator.length && (
+              <span
+                class={[`${prefixCls.value}-item-separator`, mergedClassNames.value.separator]}
+                style={mergedStyles.value.separator}
+              >
+                {/* Passed as a prop it is the same vnode for every item */}
+                {cloneIfVNode(separator)}
+              </span>
+            )}
+          </Fragment>
         )
       })
 
