@@ -82,6 +82,7 @@ export const Affix = defineComponent<
     let prevTarget: Window | HTMLElement | null = null
     let prevListener: EventListener | null = null
     let flowSpace: FlowSpace | undefined
+    let fixedHeight = 0
 
     const placeholderNodeRef = shallowRef<HTMLDivElement>()
     const fixedNodeRef = shallowRef<HTMLDivElement>()
@@ -107,7 +108,11 @@ export const Affix = defineComponent<
         const newState: Partial<AffixState> = {}
         const placeholderRect = getTargetRect(placeholderNodeRef.value)
         const contentRect = getTargetRect(contextRef.value || fixedNodeRef.value)
-        const contentHeight = contentRect.height || placeholderRect.height
+        // The placeholder can be higher than the content, so content that gets hidden while it is
+        // fixed keeps its last height. Taking the height of the root would grow it on each measure.
+        const contentHeight = contentRect.height
+          || (affixStyle.value && fixedHeight)
+          || placeholderRect.height
 
         if (
           placeholderRect.top === 0
@@ -127,6 +132,7 @@ export const Affix = defineComponent<
           if (!affixStyle.value || !flowSpace) {
             flowSpace = getFlowSpace(fixedNodeRef.value, contentHeight)
           }
+          fixedHeight = contentHeight
           const { marginTop, marginBottom, extraHeight } = flowSpace
 
           newState.affixStyle = {

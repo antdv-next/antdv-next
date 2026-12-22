@@ -460,9 +460,19 @@ describe('affix Render', () => {
   describe('keeps a stable state around the threshold', () => {
     // Simulate the layout: margins of the content collapse through its parents until a padding
     // or the fixed position stops them, and the parent of the content can be higher than it.
-    const mockLayout = (content: { marginTop?: number, marginBottom?: number, height: number, lineHeight?: number }) => {
-      const { marginTop = 0, marginBottom = 0, height, lineHeight = height } = content
+    const mockLayout = (content: {
+      marginTop?: number
+      marginBottom?: number
+      height: number
+      lineHeight?: number
+      /** CSS `zoom`, which scales the measured values */
+      zoom?: number
+      /** The size of the parent of the content is given by CSS, a padding does not change it */
+      fixedSize?: boolean
+    }) => {
+      const { marginTop = 0, marginBottom = 0, height, lineHeight = height, zoom = 1, fixedSize } = content
       const flow = { top: 0 }
+      const state = { hidden: false }
       const px = (value?: string) => Number.parseFloat(value || '0')
       const toRect = (top: number, rectHeight: number) =>
         ({ top, bottom: top + rectHeight, left: 0, width: 100, height: rectHeight }) as DOMRect
@@ -479,19 +489,23 @@ describe('affix Render', () => {
             : toRect(flow.top + marginTop, lineHeight)
         }
         if (this.classList.contains('ant-btn')) {
-          return toRect(0, height)
+          return toRect(0, state.hidden ? 0 : height)
         }
         const { paddingTop, paddingBottom } = this.style
         return toRect(
           0,
-          lineHeight
-          + (paddingTop ? px(paddingTop) + marginTop : 0)
-          + (paddingBottom ? px(paddingBottom) + marginBottom : 0),
+          fixedSize
+            ? lineHeight
+            : lineHeight + zoom * (
+              (paddingTop ? px(paddingTop) + marginTop : 0)
+              + (paddingBottom ? px(paddingBottom) + marginBottom : 0)
+            ),
         )
       })
 
       return {
         flow,
+        state,
         restore: () => domMock.mockImplementation(defaultRectMock),
       }
     }
@@ -554,6 +568,54 @@ describe('affix Render', () => {
         }
         expect(onChange.mock.calls).toEqual([[false], [true]])
         expect(wrapper.element.querySelector('div[aria-hidden="true"]')).toHaveStyle({ height: '30px' })
+      }
+      finally {
+        wrapper.unmount()
+        restore()
+      }
+    })
+
+    it('when the content is hidden while it is fixed', async () => {
+      const { flow, state, restore } = mockLayout({ height: 32, lineHeight: 44 })
+      const wrapper = mount(AffixMounter, { props: { offsetTop: 0 }, attachTo: document.body })
+      const getHeights = () => [
+        (wrapper.element as HTMLElement).querySelector<HTMLElement>('div[aria-hidden="true"]')!.style.height,
+        (wrapper.element as HTMLElement).querySelector<HTMLElement>('.ant-affix')!.style.height,
+      ]
+
+      try {
+        await waitFakeTimer()
+        await scrollTo(flow, -20)
+        expect(getHeights()).toEqual(['44px', '32px'])
+
+        state.hidden = true
+        for (let i = 0; i < 3; i += 1) {
+          // A new position makes Affix measure again, like a resize of the root does
+          await scrollTo(flow, -20 - i)
+          await wrapper.setProps({ offsetTop: i + 1 })
+          await waitFakeTimer()
+          expect(getHeights()).toEqual(['44px', '32px'])
+        }
+      }
+      finally {
+        wrapper.unmount()
+        restore()
+      }
+    })
+
+    it.each([
+      ['the page is zoomed', { marginTop: 10, marginBottom: 20, height: 40, zoom: 1.5 }, '10px', '20px'],
+      ['the page is zoomed and there is no margin', { height: 40, zoom: 1.5 }, '', ''],
+      ['the size of the parent is given by CSS', { height: 40, lineHeight: 64, fixedSize: true }, '', ''],
+    ])('measures the margins when %s', async (_, content, marginTop, marginBottom) => {
+      const { flow, restore } = mockLayout(content)
+      const wrapper = mount(AffixMounter, { props: { offsetTop: 0 }, attachTo: document.body })
+
+      try {
+        await waitFakeTimer()
+        await scrollTo(flow, -20)
+        const { style } = (wrapper.element as HTMLElement).querySelector<HTMLElement>('div[aria-hidden="true"]')!
+        expect([style.marginTop, style.marginBottom]).toEqual([marginTop, marginBottom])
       }
       finally {
         wrapper.unmount()
