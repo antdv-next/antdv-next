@@ -34,7 +34,7 @@ describe('message.Semantic', () => {
       attachTo: document.body,
     })
 
-    const root = document.querySelector('.ant-message-notice')
+    const root = document.querySelector('.ant-message-notice-pure-panel')
     expect(root?.classList.contains('custom-root')).toBe(true)
     expect((root as HTMLElement)?.style.margin).toBe('10px')
 
@@ -67,7 +67,7 @@ describe('message.Semantic', () => {
 
     expect(classNamesFn).toHaveBeenCalled()
 
-    const root = document.querySelector('.ant-message-notice')
+    const root = document.querySelector('.ant-message-notice-pure-panel')
     expect(root?.classList.contains('fn-root')).toBe(true)
 
     const icon = document.querySelector('.ant-message-notice-icon')
@@ -96,11 +96,13 @@ describe('message.Semantic', () => {
       },
     }, { attachTo: document.body })
 
-    const root = document.querySelector('.ant-message-notice')
+    const root = document.querySelector('.ant-message-notice-pure-panel')
     expect(root?.classList.contains('provider-root')).toBe(true)
     expect(root?.classList.contains('comp-root')).toBe(true)
-    expect(root?.classList.contains('provider-cls')).toBe(true)
     expect((root as HTMLElement)?.style.color).toBe('blue')
+
+    const notice = document.querySelector('.ant-message-notice')
+    expect(notice?.classList.contains('provider-cls')).toBe(true)
 
     const icon = document.querySelector('.ant-message-notice-icon')
     expect(icon?.classList.contains('provider-icon')).toBe(true)
