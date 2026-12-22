@@ -1,0 +1,155 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { h, nextTick, ref, shallowRef } from 'vue'
+import Table from '..'
+import { mount } from '/@tests/utils'
+
+const updates: Record<string, number> = {}
+const countUpdates = {
+  mixins: [{
+    updated(this: any) {
+      const name = this.$options.name
+      updates[name] = (updates[name] || 0) + 1
+    },
+  }],
+}
+
+function resetUpdates() {
+  Object.keys(updates).forEach(key => delete updates[key])
+}
+
+function createRecords() {
+  return Array.from({ length: 20 }, (_, index) => ({
+    key: index,
+    name: `name ${index}`,
+    age: index,
+    enabled: true,
+  }))
+}
+
+const onFilter = vi.fn((value: any, record: any) => record.enabled === value)
+const columns = [
+  {
+    title: 'Name',
+    dataIndex: 'name',
+    key: 'name',
+    filters: [{ text: 'Enabled', value: true }],
+    defaultFilteredValue: [true],
+    onFilter,
+  },
+  { title: 'Age', dataIndex: 'age', key: 'age' },
+]
+
+afterEach(() => {
+  onFilter.mockClear()
+})
+
+describe('rows of a table with an active filter', () => {
+  it.each(['reactive', 'plain'])('only renders the replaced row with %s data', async (type) => {
+    const dataSource = type === 'reactive' ? ref(createRecords()) : shallowRef(createRecords())
+    const wrapper = mount(() => h(Table, { columns, dataSource: dataSource.value, pagination: false }), {
+      global: countUpdates,
+    })
+    await nextTick()
+    resetUpdates()
+
+    dataSource.value = dataSource.value.map(record => (record.key === 3 ? { ...record, age: 99 } : record))
+    await nextTick()
+    expect(updates.TableBodyRow).toBe(1)
+    expect(updates.TableCell).toBe(2)
+    expect(wrapper.findAll('tbody tr')[3]!.text()).toBe('name 399')
+  })
+
+  it('only renders the cell of a field changed in place', async () => {
+    const dataSource = ref(createRecords())
+    const wrapper = mount(() => h(Table, { columns, dataSource: dataSource.value, pagination: false }), {
+      global: countUpdates,
+    })
+    await nextTick()
+    resetUpdates()
+    onFilter.mockClear()
+
+    dataSource.value[3]!.age = 99
+    await nextTick()
+    expect(updates.TableBodyRow).toBeUndefined()
+    expect(updates.TableCell).toBe(1)
+    expect(onFilter).not.toHaveBeenCalled()
+    expect(wrapper.findAll('tbody tr')[3]!.text()).toBe('name 399')
+  })
+
+  it('filters again when the filtered field changes in place', async () => {
+    const dataSource = ref(createRecords())
+    const wrapper = mount(() => h(Table, { columns, dataSource: dataSource.value, pagination: false }))
+    dataSource.value[3]!.enabled = false
+    await nextTick()
+    expect(wrapper.findAll('tbody tr').length).toBe(19)
+    expect(wrapper.text()).not.toContain('name 3')
+  })
+
+  it.each([
+    ['a field', (record: any) => { record.info = { city: 'Paris' } }],
+    ['a nested field', (record: any) => { record.info.city = 'Paris' }],
+  ])('shows %s of a plain record changed in place before the data is replaced', async (_, change) => {
+    const records: any[] = createRecords().map(record => ({ ...record, info: { city: 'London' } }))
+    const dataSource = shallowRef(records)
+    const wrapper = mount(() => h(Table, {
+      columns: [...columns, { title: 'City', dataIndex: ['info', 'city'], key: 'city' }],
+      dataSource: dataSource.value,
+      pagination: false,
+    }))
+    change(records[3])
+    dataSource.value = [...records]
+    await nextTick()
+    expect(wrapper.findAll('tbody tr')[3]!.text()).toContain('Paris')
+  })
+
+  it('leaves the children of the data untouched', async () => {
+    const dataSource = ref([{
+      key: 'parent',
+      name: 'parent',
+      enabled: true,
+      children: [
+        { key: 'kept', name: 'kept', enabled: true },
+        { key: 'removed', name: 'removed', enabled: false },
+      ],
+    }])
+    const wrapper = mount(() => h(Table, {
+      columns,
+      dataSource: dataSource.value,
+      pagination: false,
+      expandable: { defaultExpandAllRows: true },
+    }))
+    expect(wrapper.findAll('tbody tr').map(row => row.text())).toEqual(['parent', 'kept'])
+    expect(dataSource.value[0]!.children.length).toBe(2)
+
+    dataSource.value[0]!.children[1]!.enabled = true
+    await nextTick()
+    expect(wrapper.findAll('tbody tr').map(row => row.text())).toEqual(['parent', 'kept', 'removed'])
+  })
+
+  it('only renders the changed cell of a tree whose children all match', async () => {
+    const dataSource = ref([{
+      key: 'parent',
+      name: 'parent',
+      age: 1,
+      enabled: true,
+      children: [
+        { key: 'first', name: 'first', age: 2, enabled: true },
+        { key: 'second', name: 'second', age: 3, enabled: true },
+      ],
+    }])
+    const wrapper = mount(() => h(Table, {
+      columns,
+      dataSource: dataSource.value,
+      pagination: false,
+      expandable: { defaultExpandAllRows: true },
+    }), { global: countUpdates })
+    await nextTick()
+    resetUpdates()
+
+    dataSource.value[0]!.children[0]!.age = 99
+    await nextTick()
+    expect(updates.TableBodyRow).toBeUndefined()
+    expect(updates.TableCell).toBe(1)
+    expect(wrapper.findAll('tbody tr')[1]!.text()).toBe('first99')
+  })
+})

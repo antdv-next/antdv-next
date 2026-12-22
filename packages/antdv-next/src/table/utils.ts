@@ -59,6 +59,10 @@ export function convertColumnsToColumnProps<RecordType>(children: any): ColumnsT
     .filter(Boolean)
 }
 
+function isObject(value: any): value is object {
+  return typeof value === 'object' && value !== null
+}
+
 /** Whether the table added this column itself, i.e. the selection or the expand column. */
 export function isInternalColumn(column: object): boolean {
   return INTERNAL_COL_DEFINE in toRaw(column)
@@ -99,4 +103,14 @@ export function isSameColumns(prev: readonly any[], next: readonly any[]): boole
         ? isSameColumns(prevColumn[key], nextColumn[key])
         : isSameValue(prevColumn[key], nextColumn[key])))
   })
+}
+
+/**
+ * Whether two plain copies hold the same fields. The same object in both counts as a change:
+ * it may have been changed in place, and that can't be told from here.
+ */
+export function isSameFields(prev: Record<string, any>, next: Record<string, any>): boolean {
+  const keys = Object.keys(prev)
+  return keys.length === Object.keys(next).length
+    && keys.every(key => key in next && Object.is(prev[key], next[key]) && !isObject(next[key]))
 }
