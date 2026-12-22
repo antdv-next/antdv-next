@@ -311,15 +311,15 @@ describe('masonry', () => {
     expect(wrapper.find('.ant-masonry').attributes('style')).toContain('height: 150px')
   })
 
-  it('should fall back vertical gutter to horizontal when array has one entry', async () => {
-    // gutter=[8] → verticalGutter defaults to horizontalGutter=8:
+  it('should fall back vertical gutter to horizontal when array gutter omits vertical', async () => {
+    // gutter=[8, undefined] → verticalGutter defaults to horizontalGutter=8:
     // tops = [0, 0, 108, 108], totalHeight = 150 + 8 = 158
     const items = createItems([100, 100, 50, 50])
     const wrapper = mount(() => (
       <div style={{ width: '600px' }}>
         <Masonry
           columns={2}
-          gutter={[8]}
+          gutter={[8, undefined]}
           items={items}
           itemRender={({ data }) => (
             <div style={{ height: `${data}px` }} class="bamboo" data-height={data}>
