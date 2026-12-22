@@ -185,6 +185,12 @@ function unwrapLocale(locale?: Locale): Locale | undefined {
   return locale
 }
 
+function isShallowEqual(prev: ConfigConsumerProps, next: ConfigConsumerProps) {
+  const keys = Object.keys(next) as (keyof ConfigConsumerProps)[]
+  return keys.length === Object.keys(prev).length
+    && keys.every(key => key in prev && prev[key] === next[key])
+}
+
 const ProviderChildren = defineComponent<
   ProviderChildrenProps,
   ConfigProviderEmits,
@@ -222,7 +228,7 @@ const ProviderChildren = defineComponent<
     if (!mergedTheme.value?.zeroRuntime) {
       useStyle(iconPrefixCls, csp)
     }
-    const memoedConfig = computed(() => {
+    const memoedConfig = computed<ConfigConsumerProps>((prevConfig) => {
       const parentConfig = {
         ...props.parentContext,
       }
@@ -264,7 +270,7 @@ const ProviderChildren = defineComponent<
         }
       })
 
-      return config
+      return prevConfig && isShallowEqual(prevConfig, config) ? prevConfig : config
     })
     const styleContext = useStyleContext()
     const layer = computed(() => styleContext.value.layer)
