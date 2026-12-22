@@ -14,6 +14,7 @@ import { createElementRef } from '@v-c/util/dist/vnode'
 import { computed, defineComponent, onMounted, ref, shallowRef, toRaw, TransitionGroup, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useChildLoadEvents } from '../_util/hooks/useChildLoadEvents.ts'
+import { useParentUpdates } from '../_util/hooks/useParentUpdates'
 import { responsiveArray } from '../_util/responsiveObserver'
 import { toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -137,6 +138,7 @@ const Masonry = defineComponent<
     })
 
     const [setItemRef, getItemRef] = useRefs()
+    const parentUpdates = useParentUpdates()
 
     // ======================= Item =======================
     const mergedItems = shallowRef<MasonryItemType[]>([])
@@ -350,6 +352,7 @@ const Masonry = defineComponent<
                     index={itemIndex}
                     itemRender={itemRender}
                     column={columnIndex}
+                    parentUpdates={parentUpdates.value}
                     {
                       ...{
                         onResize: fresh ? collectItemSize : null,
