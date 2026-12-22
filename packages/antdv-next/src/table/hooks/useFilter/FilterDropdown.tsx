@@ -419,8 +419,7 @@ const FilterDropdown = defineComponent<
       const { dropdownPrefixCls, prefixCls, tablePrefixCls } = rawProps
       const renderEmpty = config.value.renderEmpty
 
-      const getDropdownContent = () => {
-        let dropdownContent: any
+      const getCustomContent = (): { node: any } | undefined => {
         const baseDropdownProps = {
           prefixCls: `${dropdownPrefixCls}-custom`,
           setSelectedKeys: (selectedKeys: any) => setFilteredKeysSync(selectedKeys),
@@ -452,15 +451,22 @@ const FilterDropdown = defineComponent<
           }
         }
         if (filterNode) {
-          dropdownContent = filterNode
+          return { node: filterNode }
         }
-        else if (typeof column.value.filterDropdown === 'function') {
-          dropdownContent = column.value.filterDropdown({
-            ...baseDropdownProps,
-          })
+        if (typeof column.value.filterDropdown === 'function') {
+          return {
+            node: column.value.filterDropdown({
+              ...baseDropdownProps,
+            }),
+          }
         }
-        else if (column.value.filterDropdown) {
-          dropdownContent = column.value.filterDropdown
+        return column.value.filterDropdown ? { node: column.value.filterDropdown } : undefined
+      }
+
+      const getDropdownContent = (customContent: { node: any } | undefined) => {
+        let dropdownContent: any
+        if (customContent) {
+          dropdownContent = customContent.node
         }
         else {
           const { values: filterValues, getKey } = filterOptions.value
@@ -646,7 +652,8 @@ const FilterDropdown = defineComponent<
           </div>
         )
       }
-      const dropdownContent = getDropdownContent()
+      // Custom content is created even while closed: users may keep `confirm` or `clearFilters`
+      const customContent = getCustomContent()
       const dropdownRootClassName = clsx(
         rawProps.rootClassName,
         filterDropdownProps.value.rootClassName,
@@ -665,6 +672,7 @@ const FilterDropdown = defineComponent<
           open: mergedVisible.value,
           onOpenChange: onDropdownOpenChange,
           popupRender: () => {
+            const dropdownContent = getDropdownContent(customContent)
             if (typeof filterDropdownProps.value.popupRender === 'function') {
               return filterDropdownProps.value.popupRender(dropdownContent)
             }
