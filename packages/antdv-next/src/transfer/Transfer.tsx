@@ -11,6 +11,7 @@ import type {
 } from './interface'
 import { clsx } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
+import { isEqual } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useMultipleSelect, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
@@ -410,8 +411,19 @@ const Transfer = defineComponent<
     // Every item receives these objects, so keep them while nothing changed
     const sourceClasses = computed(() => mergeSideClasses('source'))
     const targetClasses = computed(() => mergeSideClasses('target'))
-    const sourceStyles = computed(() => mergeSideStyles('source'))
-    const targetStyles = computed(() => mergeSideStyles('target'))
+    // Merged for every render: the `source` and `target` of plain styles may be changed in place
+    const createSideStyles = (side: 'source' | 'target') => {
+      let current: Record<string, any> | undefined
+      return () => {
+        const next = mergeSideStyles(side)
+        if (!isEqual(current, next)) {
+          current = next
+        }
+        return current
+      }
+    }
+    const getSourceStyles = createSideStyles('source')
+    const getTargetStyles = createSideStyles('target')
 
     const [contextLocale] = useLocale('Transfer', defaultLocale.Transfer)
 
@@ -517,7 +529,7 @@ const Transfer = defineComponent<
             prefixCls={prefixCls.value}
             style={handleListStyle('left')}
             classes={sourceClasses.value}
-            styles={sourceStyles.value}
+            styles={getSourceStyles()}
             titleText={leftTitle}
             dataSource={leftDataSource.value as any}
             filterOption={rawProps.filterOption}
@@ -559,7 +571,7 @@ const Transfer = defineComponent<
             prefixCls={prefixCls.value}
             style={handleListStyle('right')}
             classes={targetClasses.value}
-            styles={targetStyles.value}
+            styles={getTargetStyles()}
             titleText={rightTitle}
             dataSource={rightDataSource.value as any}
             filterOption={rawProps.filterOption}

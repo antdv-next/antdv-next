@@ -71,6 +71,22 @@ describe('transfer item rendering', () => {
     expect(getItems(wrapper)[0]!.attributes('style')).toContain('width: 2px')
   })
 
+  it('refreshes plain side styles that are changed in place when the parent renders', async () => {
+    const styles: any = { source: { item: { width: '1px' } }, target: { item: { width: '2px' } } }
+    const titles = ref(['a', 'b'])
+    const wrapper = mount(() => (
+      <Transfer dataSource={createItems(2)} targetKeys={['1']} styles={styles} titles={titles.value} />
+    ))
+    const getStyles = () => getItems(wrapper).map(item => item.attributes('style'))
+    expect(getStyles()).toEqual(['width: 1px;', 'width: 2px;'])
+
+    styles.source.item.width = '3px'
+    styles.target.item.width = '4px'
+    titles.value = ['c', 'd']
+    await nextTick()
+    expect(getStyles()).toEqual(['width: 3px;', 'width: 4px;'])
+  })
+
   it('follows items that are disabled in place', async () => {
     const reactiveSource = reactive(createItems(3))
     const plainSource = createItems(3)
