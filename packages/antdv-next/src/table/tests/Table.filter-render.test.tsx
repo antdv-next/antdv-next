@@ -197,6 +197,23 @@ describe('rows of a table with an active filter', () => {
     })
   })
 
+  it('lets #bodyCell call render as a method of its column', () => {
+    const wrapper = mount(() => h(Table, {
+      columns: [columns[0]!, {
+        title: 'Age',
+        dataIndex: 'age',
+        key: 'age',
+        suffix: 'years',
+        render(this: any, value: any) {
+          return `${value} ${this?.suffix}`
+        },
+      }] as any,
+      dataSource: createRecords(),
+      pagination: false,
+    }, { bodyCell: ({ column, record, index }: any) => column.render?.(record.age, record, index) }))
+    expect(wrapper.findAll('tbody tr')[3]!.text()).toBe('name 33 years')
+  })
+
   it('leaves the children of the data untouched', async () => {
     const dataSource = ref([{
       key: 'parent',

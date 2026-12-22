@@ -800,9 +800,10 @@ const InternalTable = defineComponent<
         }
         let trackedRender = trackedRenders.get(render)
         if (!trackedRender) {
-          trackedRender = (...args) => {
+          // `#bodyCell` gets the column, and may call this as its method
+          trackedRender = function (this: unknown, ...args) {
             void filterVersion.value
-            return render(...args)
+            return render.apply(this, args)
           }
           trackedRenders.set(render, trackedRender)
         }
