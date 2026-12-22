@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick } from 'vue'
+import { h, markRaw, nextTick, reactive } from 'vue'
 import Table from '..'
 import { mount, waitFakeTimer } from '/@tests/utils'
 
@@ -122,5 +122,16 @@ describe('currentDataSource of the change event', () => {
     await wrapper.find('.ant-pagination-item-2 a').trigger('click')
     const { currentDataSource } = onChange.mock.lastCall![3]
     expect(currentDataSource.slice(0, 3).map((record: any) => record.age)).toEqual([-1, 0, 1])
+  })
+
+  it.each([true, false])('has raw records of a reactive array that were changed in place (filtered: %s)', async (filtered) => {
+    const onChange = vi.fn()
+    const records = dataSource.map(record => markRaw({ ...record }))
+    const plainColumns = filtered ? columns : [columns[0]!]
+    const wrapper = mount(Table, { props: { columns: plainColumns, dataSource: reactive(records), onChange } })
+    records[1]!.age = 0
+    await wrapper.find('.ant-pagination-item-2 a').trigger('click')
+    const { currentDataSource } = onChange.mock.lastCall![3]
+    expect(currentDataSource[0]).toMatchObject({ key: 1, age: 0 })
   })
 })

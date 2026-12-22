@@ -619,11 +619,12 @@ const InternalTable = defineComponent<
     )
 
     // Reuses what the table shows for the part that the event doesn't change. The result is always
-    // a new array, since users may change it. Plain data may have been changed in place, which
-    // what is shown doesn't have yet.
+    // a new array, since users may change it. Plain data or records may have been changed in place,
+    // which what is shown doesn't have yet.
+      const isDeepReactive = (value: unknown) => isReactive(value) && !isShallow(value)
     getCurrentDataSource = (sorterStates, filterStates) => {
       const isSortedData = sorterStates === sortStates.value
-        && isReactive(rawData.value) && !isShallow(rawData.value)
+        && isDeepReactive(rawData.value) && rawData.value.every(isDeepReactive)
       if (isSortedData && filterStates === mergedFilterStates.value) {
         return mergedData.value.slice()
       }
