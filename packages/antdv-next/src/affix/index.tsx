@@ -2,6 +2,7 @@ import type { App, CSSProperties } from 'vue'
 import type throttleByAnimationFrame from '../_util/throttleByAnimationFrame'
 import type { EmitsMap } from '../_util/type'
 import type { ComponentBaseProps } from '../config-provider/context'
+import type { FlowSpace } from './utils'
 import { classNames } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { unrefElement, useResizeObserver } from '@vueuse/core'
@@ -11,7 +12,7 @@ import throttleByAnimationFrameFn from '../_util/throttleByAnimationFrame'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context'
 import { useConfigField } from '../config-provider/hooks/useConfigField'
 import useStyle from './style'
-import { getFixedBottom, getFixedTop, getTargetRect } from './utils'
+import { getFixedBottom, getFixedTop, getFlowSpace, getTargetRect } from './utils'
 
 const TRIGGER_EVENTS: (keyof WindowEventMap)[] = [
   'resize',
@@ -80,6 +81,7 @@ export const Affix = defineComponent<
 
     let prevTarget: Window | HTMLElement | null = null
     let prevListener: EventListener | null = null
+    let flowSpace: FlowSpace | undefined
 
     const placeholderNodeRef = shallowRef<HTMLDivElement>()
     const fixedNodeRef = shallowRef<HTMLDivElement>()
@@ -120,6 +122,13 @@ export const Affix = defineComponent<
         const fixedTop = getFixedTop(placeholderRect, targetRect, internalOffsetTop.value)
         const fixedBottom = getFixedBottom(placeholderRect, targetRect, props.offsetBottom)
         if (fixedTop !== undefined || fixedBottom !== undefined) {
+          // The placeholder has to take exactly the space of the content. Otherwise fixing the
+          // content moves the measured root over the threshold again and the state keeps flipping.
+          if (!affixStyle.value || !flowSpace) {
+            flowSpace = getFlowSpace(fixedNodeRef.value, contentHeight)
+          }
+          const { marginTop, marginBottom, extraHeight } = flowSpace
+
           newState.affixStyle = {
             position: 'fixed',
             ...(fixedTop !== undefined ? { top: `${fixedTop}px` } : { bottom: `${fixedBottom}px` }),
@@ -128,7 +137,9 @@ export const Affix = defineComponent<
           }
           newState.placeholderStyle = {
             width: `${placeholderRect.width}px`,
-            height: `${contentHeight}px`,
+            height: `${contentHeight + extraHeight}px`,
+            ...(marginTop ? { marginTop: `${marginTop}px` } : {}),
+            ...(marginBottom ? { marginBottom: `${marginBottom}px` } : {}),
           }
         }
 

@@ -456,4 +456,109 @@ describe('affix Render', () => {
 
     wrapper.unmount()
   })
+
+  describe('keeps a stable state around the threshold', () => {
+    // Simulate the layout: margins of the content collapse through its parents until a padding
+    // or the fixed position stops them, and the parent of the content can be higher than it.
+    const mockLayout = (content: { marginTop?: number, marginBottom?: number, height: number, lineHeight?: number }) => {
+      const { marginTop = 0, marginBottom = 0, height, lineHeight = height } = content
+      const flow = { top: 0 }
+      const px = (value?: string) => Number.parseFloat(value || '0')
+      const toRect = (top: number, rectHeight: number) =>
+        ({ top, bottom: top + rectHeight, left: 0, width: 100, height: rectHeight }) as DOMRect
+
+      const defaultRectMock = domMock.getMockImplementation()!
+      domMock.mockImplementation(function layoutRect(this: HTMLElement) {
+        if (this.className === 'container') {
+          return toRect(0, 100)
+        }
+        if (this.className === 'placeholder') {
+          const holder = this.querySelector<HTMLElement>('div[aria-hidden="true"]')
+          return holder
+            ? toRect(flow.top + px(holder.style.marginTop), px(holder.style.height))
+            : toRect(flow.top + marginTop, lineHeight)
+        }
+        if (this.classList.contains('ant-btn')) {
+          return toRect(0, height)
+        }
+        const { paddingTop, paddingBottom } = this.style
+        return toRect(
+          0,
+          lineHeight
+          + (paddingTop ? px(paddingTop) + marginTop : 0)
+          + (paddingBottom ? px(paddingBottom) + marginBottom : 0),
+        )
+      })
+
+      return {
+        flow,
+        restore: () => domMock.mockImplementation(defaultRectMock),
+      }
+    }
+
+    const scrollTo = async (flow: { top: number }, top: number) => {
+      flow.top = top
+      events.scroll!({ type: 'scroll' })
+      await waitFakeTimer()
+    }
+
+    it('when the margin of the content collapses', async () => {
+      const { flow, restore } = mockLayout({ marginTop: -4, marginBottom: 10, height: 40 })
+      const onChange = vi.fn()
+      const wrapper = mount(AffixMounter, { props: { offsetTop: 0, onChange }, attachTo: document.body })
+
+      try {
+        await waitFakeTimer()
+        await scrollTo(flow, 20)
+        onChange.mockClear()
+
+        for (let top = 20; top >= -20; top -= 1) {
+          await scrollTo(flow, top)
+        }
+        expect(onChange.mock.calls).toEqual([[true]])
+        expect(wrapper.element.querySelector('div[aria-hidden="true"]')).toHaveStyle({
+          marginTop: '-4px',
+          marginBottom: '10px',
+          height: '40px',
+        })
+
+        for (let top = -20; top <= 20; top += 1) {
+          await scrollTo(flow, top)
+        }
+        expect(onChange.mock.calls).toEqual([[true], [false]])
+        expect(wrapper.element.querySelector('.placeholder > div')?.getAttribute('style')).toBeNull()
+      }
+      finally {
+        wrapper.unmount()
+        restore()
+      }
+    })
+
+    it('when the line of the content is higher than the content', async () => {
+      const { flow, restore } = mockLayout({ height: 20, lineHeight: 30 })
+      const onChange = vi.fn()
+      const wrapper = mount(AffixMounter, { props: { offsetBottom: 0, onChange }, attachTo: document.body })
+
+      try {
+        await waitFakeTimer()
+        await scrollTo(flow, 100)
+        onChange.mockClear()
+
+        for (let top = 100; top >= 50; top -= 1) {
+          await scrollTo(flow, top)
+        }
+        expect(onChange.mock.calls).toEqual([[false]])
+
+        for (let top = 50; top <= 100; top += 1) {
+          await scrollTo(flow, top)
+        }
+        expect(onChange.mock.calls).toEqual([[false], [true]])
+        expect(wrapper.element.querySelector('div[aria-hidden="true"]')).toHaveStyle({ height: '30px' })
+      }
+      finally {
+        wrapper.unmount()
+        restore()
+      }
+    })
+  })
 })
