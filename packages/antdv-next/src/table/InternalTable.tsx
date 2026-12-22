@@ -476,6 +476,8 @@ const InternalTable = defineComponent<
 
     const changeEventInfo: Partial<ChangeEventInfo> = {}
 
+    let getCurrentDataSource: (sorterStates: SortState[], filterStates: FilterState[]) => AnyObject[]
+
     const triggerOnChange = (
       info: Partial<ChangeEventInfo>,
       action: TableAction,
@@ -510,11 +512,7 @@ const InternalTable = defineComponent<
         })
       }
       emit('change', changeInfo.pagination!, changeInfo.filters!, changeInfo.sorter!, {
-        currentDataSource: getFilterData(
-          getSortData(rawData.value as any, changeInfo.sorterStates!, childrenColumnName.value),
-          changeInfo.filterStates!,
-          childrenColumnName.value,
-        ),
+        currentDataSource: getCurrentDataSource(changeInfo.sorterStates!, changeInfo.filterStates!),
         action,
       })
     }
@@ -576,6 +574,22 @@ const InternalTable = defineComponent<
     const mergedData = computed(() =>
       getFilterData(sortedData.value as any, mergedFilterStates.value, childrenColumnName.value),
     )
+
+    // Reuses what the table shows for the part that the event doesn't change. The result is always
+    // a new array, since users may change it.
+    getCurrentDataSource = (sorterStates, filterStates) => {
+      const isSortedData = sorterStates === sortStates.value
+      if (isSortedData && filterStates === mergedFilterStates.value) {
+        return mergedData.value.slice()
+      }
+      return getFilterData(
+        isSortedData
+          ? sortedData.value.slice()
+          : getSortData(rawData.value as any, sorterStates, childrenColumnName.value),
+        filterStates,
+        childrenColumnName.value,
+      )
+    }
 
     const onPaginationChange = (current: number, pageSize: number) => {
       triggerOnChange(
