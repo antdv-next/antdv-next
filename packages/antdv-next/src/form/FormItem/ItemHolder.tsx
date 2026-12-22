@@ -1,4 +1,3 @@
-import type { ReportMetaChange } from '../context'
 import type { Meta } from '../types'
 import type { FormItemProps } from './index'
 import { clsx } from '@v-c/util'
@@ -7,11 +6,10 @@ import { computed, defineComponent, nextTick, shallowRef, toRaw, watch } from 'v
 import { getAttrStyleAndClass } from '../../_util/hooks'
 import isNonNullable from '../../_util/isNonNullable.ts'
 import { Row } from '../../grid'
-import { NoStyleItemContextProvider, useFormContext } from '../context'
+import { useFormContext } from '../context'
 import FormItemInput from '../FormItemInput.tsx'
 import FormItemLabel from '../FormItemLabel.tsx'
 import { getStatus } from '../util.ts'
-import StatusProvider from './StatusProvider.tsx'
 
 export type ItemHolderProps = Omit<FormItemProps, 'preserve'> & {
   errors: any[]
@@ -19,7 +17,6 @@ export type ItemHolderProps = Omit<FormItemProps, 'preserve'> & {
   meta: Meta
   fieldId?: string
   isRequired?: boolean
-  onSubItemMetaChange: ReportMetaChange
 }
 
 const ItemHolder = defineComponent<ItemHolderProps>(
@@ -74,8 +71,6 @@ const ItemHolder = defineComponent<ItemHolderProps>(
         isRequired,
         meta,
         help,
-        onSubItemMetaChange,
-        name,
       } = rawProps
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const debounceErrors = rawProps?.errors
@@ -126,20 +121,7 @@ const ItemHolder = defineComponent<ItemHolderProps>(
               marginBottom={marginBottom.value}
               onErrorVisibleChanged={onErrorVisibleChanged}
             >
-              <NoStyleItemContextProvider value={onSubItemMetaChange}>
-                <StatusProvider
-                  prefixCls={prefixCls!}
-                  meta={meta}
-                  errors={meta.errors}
-                  warnings={meta.warnings}
-                  hasFeedback={hasFeedback}
-                  // Already calculated
-                  validateStatus={mergedValidateStatus}
-                  name={name}
-                >
-                  {slots?.default?.()}
-                </StatusProvider>
-              </NoStyleItemContextProvider>
+              {slots?.default?.()}
             </FormItemInput>
           </Row>
           {!!marginBottom.value && (

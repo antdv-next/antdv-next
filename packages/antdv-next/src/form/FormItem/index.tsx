@@ -1,12 +1,11 @@
 import type { SlotsType } from 'vue'
 import type { EmitsMap } from '../../_util/type.ts'
 import type { ComponentBaseProps } from '../../config-provider/context'
-import type { FormFieldRegister } from '../context.tsx'
+import type { FormFieldRegister, ReportMetaChange } from '../context.tsx'
 import type { FormItemLayout } from '../Form'
 import type { FormItemInputProps } from '../FormItemInput'
 import type { FormItemLabelProps } from '../FormItemLabel'
 import type { InternalNamePath, Meta, NamePath, Rule, RuleError, RuleObject, TriggerType, ValidateOptions } from '../types'
-import type { ItemHolderProps } from './ItemHolder.tsx'
 import { clsx, omit } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, createVNode, defineComponent, isVNode, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
@@ -451,7 +450,7 @@ const InternalFormItem = defineComponent<
       { immediate: false },
     )
 
-    const onSubItemMetaChange: ItemHolderProps['onSubItemMetaChange'] = (subMeta, uniqueKeys) => {
+    const onSubItemMetaChange: ReportMetaChange = (subMeta, uniqueKeys) => {
       const clone: Record<string, FieldError> = { ...subFieldErrors.value }
       const mergedNamePath = [...subMeta.name.slice(0, -1), ...uniqueKeys]
       const mergedNameKey = mergedNamePath.join(NAME_SPLIT)
@@ -766,7 +765,6 @@ const InternalFormItem = defineComponent<
           errors={mergedErrorList.value.errors}
           warnings={mergedErrorList.value.warnings}
           meta={meta.value}
-          onSubItemMetaChange={onSubItemMetaChange}
           layout={props.layout}
           name={props.name}
         >
@@ -778,6 +776,7 @@ const InternalFormItem = defineComponent<
             hasFeedback={props.hasFeedback}
             validateStatus={props.validateStatus}
             name={props.name}
+            reportSubItemMeta={onSubItemMetaChange}
           >
             {baseChildren}
           </StatusProvider>

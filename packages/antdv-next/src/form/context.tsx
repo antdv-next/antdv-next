@@ -128,18 +128,6 @@ export function useNoStyleItemContextProvider(value: ReportMetaChange) {
   provide(NoStyleItemContextKey, value)
 }
 
-export const NoStyleItemContextProvider = defineComponent<{ value: ReportMetaChange }>(
-  (props, { slots }) => {
-    useNoStyleItemContextProvider(props.value)
-    return () => {
-      return slots?.default?.()
-    }
-  },
-  {
-    name: 'NoStyleItemContext',
-  },
-)
-
 export function useNoStyleItemContext() {
   return inject(NoStyleItemContextKey, null)
 }
