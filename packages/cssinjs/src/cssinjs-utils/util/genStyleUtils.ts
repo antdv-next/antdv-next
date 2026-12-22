@@ -217,24 +217,34 @@ function genStyleUtils<
     }
 
     // Fill unitless
-    const originUnitless = options?.unitless || {}
+    let compUnitless: any
+    const getMergedUnitless = () => {
+      if (!compUnitless) {
+        const originUnitless = options?.unitless || {}
 
-    const originCompUnitless
-      = typeof getCompUnitless === 'function' ? getCompUnitless(component) : {}
+        const originCompUnitless
+          = typeof getCompUnitless === 'function' ? getCompUnitless(component) : {}
 
-    const compUnitless: any = {
-      ...originCompUnitless,
-      [prefixToken('zIndexPopup')]: true,
+        compUnitless = {
+          ...originCompUnitless,
+          [prefixToken('zIndexPopup')]: true,
+        }
+        Object.keys(originUnitless).forEach((key) => {
+          compUnitless[prefixToken(key)]
+            = originUnitless[key as keyof ComponentTokenKey<CompTokenMap, AliasToken, C>]
+        })
+      }
+      return compUnitless
     }
-    Object.keys(originUnitless).forEach((key) => {
-      compUnitless[prefixToken(key)]
-        = originUnitless[key as keyof ComponentTokenKey<CompTokenMap, AliasToken, C>]
-    })
 
     // Options
     const mergedOptions = {
       ...options,
-      unitless: compUnitless,
+      // Only read while generating styles. Keep it lazy since some components
+      // create their hooks once per instance.
+      get unitless() {
+        return getMergedUnitless()
+      },
       prefixToken,
     }
 
@@ -286,7 +296,7 @@ function genStyleUtils<
       prefixToken: (key: string) => string
     },
   ) {
-    const { unitless: compUnitless, prefixToken, ignore } = options
+    const { prefixToken, ignore } = options
     const cssVarMemo = createGenerateMemo<GeneratedCSSVar<any, any>>()
 
     return (rootCls: Ref<string | string[] | undefined>, tokenResult: TokenResult = useToken()) => {
@@ -299,7 +309,9 @@ function genStyleUtils<
             path: [component],
             prefix: _cssVar?.prefix,
             key: _cssVar.key,
-            unitless: compUnitless,
+            get unitless() {
+              return options.unitless
+            },
             ignore,
             token: realToken?.value,
             scope: rootCls.value,

@@ -140,6 +140,37 @@ describe('genStyleUtils', () => {
     wrapper.unmount()
   })
 
+  it('only resolves the unitless table while generating styles', () => {
+    const { config, mocks } = createMockConfig()
+    mocks.getCompUnitless.mockImplementation(() => ({ TestComponentSize: true }))
+    const { genStyleHooks } = genStyleUtils<TestCompTokenMap, AliasToken, AliasToken>(config)
+
+    // Some components (e.g. Tooltip) create their style hook per instance.
+    const Item = defineComponent({
+      setup() {
+        genStyleHooks(
+          'TestComponent',
+          token => ({ [token.componentCls]: { lineHeight: token.calc(token.size).mul(2).equal() } }) as any,
+          () => ({ color: 'red', size: 16, ratio: 3, gap: 4 }) as any,
+          { unitless: { ratio: true } as any },
+        )(ref('test-prefix'))
+        return () => null
+      },
+    })
+
+    const wrapper = mountWithStyleProvider(() => Array.from({ length: 10 }, (_, key) => h(Item, { key })))
+
+    expect(mocks.getCompUnitless).toHaveBeenCalledTimes(1)
+
+    const css = Array.from(document.querySelectorAll('style')).map(ele => ele.innerHTML).join('')
+    expect(css).toContain('-size:14;')
+    expect(css).toContain('-ratio:3;')
+    expect(css).toContain('-gap:4px;')
+    expect(css).toContain('-color:green;')
+
+    wrapper.unmount()
+  })
+
   it('generates sub style component', async () => {
     const { config } = createMockConfig()
     const { genSubStyleComponent } = genStyleUtils<TestCompTokenMap, AliasToken, AliasToken>(config)
