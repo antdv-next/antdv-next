@@ -991,8 +991,8 @@ export const prepareComponentToken: GetDefaultToken<'Menu'> = (token) => {
 }
 
 // ============================== Export ==============================
-export default (prefixCls: ComputedRef<string>, rootCls: ComputedRef<string> = prefixCls, injectStyle = true) => {
-  const useStyle = genStyleHooks(
+function genMenuStyleHook(injectStyle: boolean) {
+  return genStyleHooks(
     'Menu',
     (token) => {
       const {
@@ -1120,6 +1120,11 @@ export default (prefixCls: ComputedRef<string>, rootCls: ComputedRef<string> = p
       },
     },
   )
-
-  return useStyle(prefixCls, rootCls)
 }
+
+// Generated once: a hook shares its style entries between all instances that use it
+const useMenuStyle = genMenuStyleHook(true)
+const useMenuStyleWithoutInject = genMenuStyleHook(false)
+
+export default (prefixCls: ComputedRef<string>, rootCls: ComputedRef<string> = prefixCls, injectStyle = true) =>
+  (injectStyle ? useMenuStyle : useMenuStyleWithoutInject)(prefixCls, rootCls)
