@@ -1,5 +1,5 @@
 import type { GlobalToken } from '../theme'
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 import { useToken } from '../theme/internal.ts'
 import { addMediaQueryListener, removeMediaQueryListener } from './mediaQueryUtil.ts'
 
@@ -91,56 +91,87 @@ interface ResponsiveObserverType {
   >
 }
 
+function createResponsiveObserver(responsiveMap: BreakpointMap): ResponsiveObserverType {
+  const subscribers = new Map<number, SubscribeFunc>()
+  let subUid = -1
+  let screens: Partial<Record<Breakpoint, boolean>> = {}
+  return {
+    responsiveMap,
+    matchHandlers: {},
+    dispatch(pointMap: ScreenMap) {
+      screens = pointMap
+      subscribers.forEach(func => func(screens))
+      return subscribers.size >= 1
+    },
+    subscribe(func: SubscribeFunc): number {
+      if (!subscribers.size) {
+        this.register()
+      }
+      subUid += 1
+      subscribers.set(subUid, func)
+      func(screens)
+      return subUid
+    },
+    unsubscribe(paramToken: number) {
+      subscribers.delete(paramToken)
+      if (!subscribers.size) {
+        this.unregister()
+      }
+    },
+    register() {
+      Object.entries(responsiveMap).forEach(([screen, mediaQuery]) => {
+        const listener = ({ matches }: { matches: boolean }) => {
+          this.dispatch({ ...screens, [screen]: matches })
+        }
+        const mql = window.matchMedia(mediaQuery)
+        addMediaQueryListener(mql, listener)
+        this.matchHandlers[mediaQuery] = { mql, listener }
+        listener(mql)
+      })
+    },
+    unregister() {
+      Object.values(responsiveMap).forEach((mediaQuery) => {
+        const handler: any = this.matchHandlers[mediaQuery]
+        removeMediaQueryListener(handler?.mql, handler?.listener)
+      })
+      subscribers.clear()
+    },
+  }
+}
+
+// Observers created in the current tick, keyed by their media queries
+let tickObservers: Map<string, ResponsiveObserverType> | undefined
+
+/**
+ * Components mounted together share one observer, so a list of them registers
+ * its media queries once. Components mounted later get their own observer and
+ * query the screen again.
+ */
+function getTickObserver(responsiveMap: BreakpointMap) {
+  if (!tickObservers) {
+    tickObservers = new Map()
+    nextTick(() => {
+      tickObservers = undefined
+    })
+  }
+  const key = Object.values(responsiveMap).join()
+  let observer = tickObservers.get(key)
+  if (!observer) {
+    observer = createResponsiveObserver(responsiveMap)
+    tickObservers.set(key, observer)
+  }
+  return observer
+}
+
 function useResponsiveObserver() {
   const [,token] = useToken()
 
-  return computed<ResponsiveObserverType>(() => {
+  return computed<ResponsiveObserverType>((prev) => {
     const responsiveMap = getResponsiveMap(validateBreakpoints(token.value))
-    const subscribers = new Map<number, SubscribeFunc>()
-    let subUid = -1
-    let screens: Partial<Record<Breakpoint, boolean>> = {}
-    return {
-      responsiveMap,
-      matchHandlers: {},
-      dispatch(pointMap: ScreenMap) {
-        screens = pointMap
-        subscribers.forEach(func => func(screens))
-        return subscribers.size >= 1
-      },
-      subscribe(func: SubscribeFunc): number {
-        if (!subscribers.size) {
-          this.register()
-        }
-        subUid += 1
-        subscribers.set(subUid, func)
-        func(screens)
-        return subUid
-      },
-      unsubscribe(paramToken: number) {
-        subscribers.delete(paramToken)
-        if (!subscribers.size) {
-          this.unregister()
-        }
-      },
-      register() {
-        Object.entries(responsiveMap).forEach(([screen, mediaQuery]) => {
-          const listener = ({ matches }: { matches: boolean }) => {
-            this.dispatch({ ...screens, [screen]: matches })
-          }
-          const mql = window.matchMedia(mediaQuery)
-          addMediaQueryListener(mql, listener)
-          this.matchHandlers[mediaQuery] = { mql, listener }
-          listener(mql)
-        })
-      },
-      unregister() {
-        Object.values(responsiveMap).forEach((mediaQuery) => {
-          const handler: any = this.matchHandlers[mediaQuery]
-          removeMediaQueryListener(handler?.mql, handler?.listener)
-        })
-        subscribers.clear()
-      },
-    }
+    // Most token changes do not touch the breakpoints, keep the subscription then
+    return prev && responsiveArray.every(screen => prev.responsiveMap[screen] === responsiveMap[screen])
+      ? prev
+      : getTickObserver(responsiveMap)
   })
 }
 
