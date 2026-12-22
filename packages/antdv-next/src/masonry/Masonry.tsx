@@ -259,7 +259,8 @@ const Masonry = defineComponent<
             item,
             position!.column,
           ])
-          if (!isEqual(itemColumns.value, nextItemColumns)) {
+          // Compare raw items: the same item is equal by reference, its proxy is not
+          if (!isEqual(toRaw(itemColumns.value), nextItemColumns)) {
             itemColumns.value = nextItemColumns
           }
         }

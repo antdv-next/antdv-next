@@ -466,6 +466,47 @@ describe('masonry', () => {
       expect(itemRender.mock.calls.map(([info]) => [info.key, info.column])).toEqual([['item-2', 1]])
     })
 
+    it('compares the columns of a new layout without reading the item data', async () => {
+      const read = vi.fn()
+      // Items often share a nested object
+      const author = { name: 'author' }
+      const items = Array.from({ length: 4 }, (_, i) => ({
+        key: `item-${i}`,
+        data: {
+          author,
+          get text() {
+            read()
+            return `text-${i}`
+          },
+        },
+      }))
+      items.forEach(item => heights.set(item.key, 10))
+      const onLayoutChange = vi.fn()
+      const wrapper = mount(() => (
+        <Masonry
+          columns={2}
+          items={items}
+          itemRender={({ key }) => <img data-key={key} src="masonry.png" alt="" />}
+          onLayoutChange={onLayoutChange}
+        />
+      ))
+      await resizeMasonry()
+      expect(onLayoutChange.mock.lastCall![0].map((item: any) => item.column)).toEqual([0, 1, 0, 1])
+      read.mockClear()
+      onLayoutChange.mockClear()
+
+      items.forEach(item => heights.set(item.key, 11))
+      await loadImage(wrapper, 0)
+      expect(tops(wrapper)).toEqual(['0px', '0px', '11px', '11px'])
+      expect(read).not.toHaveBeenCalled()
+      expect(onLayoutChange).not.toHaveBeenCalled()
+
+      heights.set('item-0', 50)
+      await loadImage(wrapper, 1)
+      expect(onLayoutChange).toHaveBeenCalledTimes(1)
+      expect(onLayoutChange.mock.lastCall![0].map((item: any) => item.column)).toEqual([0, 1, 1, 1])
+    })
+
     it('follows reactive items that are mutated in place', async () => {
       const items = reactive([{ key: 'a', data: { text: 'x' } }])
       const wrapper = mount(() => (
