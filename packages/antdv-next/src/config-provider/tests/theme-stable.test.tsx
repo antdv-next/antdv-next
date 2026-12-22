@@ -228,14 +228,22 @@ describe('ConfigProvider with an inline theme', () => {
       expect(getUpdates()).toBe(2)
     })
 
-    it('runs functions of a component config again when the parent renders', async () => {
+    it.each(['plain', 'reactive'])('runs functions of a %s component config again when the parent renders', async (type) => {
       let cls = 'foo'
-      const { rerender, wrapper } = mountTable({ button: { classes: () => ({ root: cls }) } })
+      const source: any = { classes: () => ({ root: cls }), class: 'first' }
+      const button = type === 'reactive' ? reactive(source) : source
+      const { rerender, wrapper } = mountTable({ button })
       expect(wrapper.find('button').classes()).toContain('foo')
 
       cls = 'bar'
       await rerender()
       expect(wrapper.find('button').classes()).toContain('bar')
+
+      if (type === 'reactive') {
+        button.class = 'second'
+        await nextTick()
+        expect(wrapper.find('button').classes()).toContain('second')
+      }
     })
   })
 })

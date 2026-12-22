@@ -1,7 +1,7 @@
 import type { ConfigConsumerProps } from '../context'
 import canUseDom from '@v-c/util/dist/Dom/canUseDom'
 import { isPlainObject } from 'es-toolkit'
-import { isProxy, isVNode } from 'vue'
+import { isProxy, isVNode, toRaw } from 'vue'
 
 interface FieldEntry {
   source: unknown
@@ -13,7 +13,8 @@ interface FieldEntry {
 function getContent(config: object): string | undefined {
   let isData = true
   try {
-    const content = JSON.stringify(config, (_, value) => {
+    // Raw, so that the provider does not subscribe to the content of a reactive config
+    const content = JSON.stringify(toRaw(config), (_, value) => {
       if (
         typeof value === 'function'
         || (value && typeof value === 'object' && (isProxy(value) || isVNode(value) || !(Array.isArray(value) || isPlainObject(value))))
@@ -40,8 +41,8 @@ export function createFieldRefresh() {
 
   return <T>(field: keyof ConfigConsumerProps, source: T): T => {
     const isFunction = typeof source === 'function'
-    // The server renders once. Reactive objects notify their readers on their own.
-    if (!canUseDom() || !(isFunction || isPlainObject(source)) || isProxy(source)) {
+    // The server renders once
+    if (!canUseDom() || !(isFunction || isPlainObject(source))) {
       entries.delete(field)
       return source
     }
@@ -58,7 +59,8 @@ export function createFieldRefresh() {
         ? function (this: unknown, ...args: unknown[]) {
           return source.apply(this, args)
         }
-        : { ...source }
+        // Still reads the source, which may be reactive or change again
+        : new Proxy(source as object, {})
     }
     return entry.value as T
   }
