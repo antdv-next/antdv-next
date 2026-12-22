@@ -12,6 +12,8 @@ import ListItem from './ListItem'
 
 const APPEND_ACTION_KEY = '__upload_append_action__'
 
+const isFunctionOrObject = (value: unknown) => typeof value === 'function' || (!!value && typeof value === 'object')
+
 const defaults = {
   listType: 'text',
   items: [],
@@ -214,6 +216,19 @@ const UploadList = defineComponent<
       const previewIcon = slots.previewIcon
         ? (file: UploadFile) => slots.previewIcon?.({ file })
         : rawProps.previewIcon
+      const customContent = [
+        slots.iconRender,
+        rawProps.iconRender,
+        rawProps.isImageUrl,
+        rawProps.extra,
+        rawProps.showPreviewIcon,
+        rawProps.showRemoveIcon,
+        rawProps.showDownloadIcon,
+        itemRender,
+        removeIcon,
+        downloadIcon,
+        previewIcon,
+      ].some(isFunctionOrObject)
 
       return (
         <TransitionGroup
@@ -252,6 +267,7 @@ const UploadList = defineComponent<
               hasPreview={hasPreviewListener.value}
               onDownload={onInternalDownload}
               onClose={onInternalClose}
+              customContent={customContent}
             />
           ))}
           {appendAction}
