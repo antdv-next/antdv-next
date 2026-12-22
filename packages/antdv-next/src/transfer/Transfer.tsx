@@ -430,17 +430,12 @@ const Transfer = defineComponent<
     const mergedShowSelectAll = computed(() => props.showSelectAll ?? true)
     const mergedSelectAllLabels = computed(() => props.selectAllLabels ?? [])
 
-    const leftActive = computed(() =>
-      rightDataSource.value
-        .filter(d => targetSelectedKeys.value.includes(d.key) && !d.disabled)
-        .length > 0,
-    )
-
-    const rightActive = computed(() =>
-      leftDataSource.value
-        .filter(d => sourceSelectedKeys.value.includes(d.key) && !d.disabled)
-        .length > 0,
-    )
+    const hasActiveItem = (data: KeyWiseTransferItem[], selectedKeys: TransferKey[]) => {
+      const selectedKeysSet = new Set(selectedKeys)
+      return data.some(d => selectedKeysSet.has(d.key) && !d.disabled)
+    }
+    const leftActive = computed(() => hasActiveItem(rightDataSource.value as any, targetSelectedKeys.value))
+    const rightActive = computed(() => hasActiveItem(leftDataSource.value as any, sourceSelectedKeys.value))
 
     const renderList = computed(() => {
       if (!trackedSlots.default) {
