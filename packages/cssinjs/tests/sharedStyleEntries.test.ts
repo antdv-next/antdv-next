@@ -1,0 +1,120 @@
+import { mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { defineComponent, h, nextTick, ref, toRef } from 'vue'
+import { createCache, StyleProvider } from '../src'
+import { genStyleUtils } from '../src/cssinjs-utils'
+
+// Keep in sync with REMOVE_STYLE_DELAY in useGlobalCache.ts
+const REMOVE_STYLE_DELAY = 500
+
+interface TestTokenMap {
+  TestComponent: { size: number }
+}
+
+function setup() {
+  // The refs come from the providers in real use, so every instance gets the same ones
+  const token = ref<any>({ _tokenKey: 'token-a', color: 'red', TestComponent: { size: 12 } })
+  const prefix = ref({ rootPrefixCls: 'ant', iconPrefixCls: 'anticon' })
+  const csp = ref({ nonce: 'nonce' })
+  const tokenResult: any = {
+    theme: ref({}),
+    token,
+    realToken: token,
+    hashId: ref('hash'),
+    cssVar: ref({ key: 'css-var-key', prefix: 'ant' }),
+    zeroRuntime: ref(false),
+  }
+  const { genStyleHooks } = genStyleUtils<TestTokenMap, any, any>({
+    usePrefix: () => prefix,
+    useToken: () => tokenResult,
+    useCSP: () => csp,
+  } as any)
+  const styleFn = vi.fn((info: any) => ({ [info.componentCls]: { color: info.color } }))
+  const useStyle = genStyleHooks('TestComponent', styleFn as any, () => ({ size: 12 }))
+
+  const Item = defineComponent({
+    props: { prefixCls: { type: String, required: true } },
+    setup(props) {
+      const [hashId, cssVarCls] = useStyle(toRef(props, 'prefixCls'))
+      return () => h('i', { class: [hashId.value, cssVarCls.value] })
+    },
+  })
+  return { Item, styleFn, token }
+}
+
+function styleText() {
+  return Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\n')
+}
+
+function refCounts(cache: ReturnType<typeof createCache>, name: string) {
+  return Array.from(cache.cache.entries()).filter(([key]) => key.includes(name)).map(([, value]) => value[0])
+}
+
+describe('shared style entries', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    document.head.innerHTML = ''
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    document.head.innerHTML = ''
+  })
+
+  it('counts every instance and cleans up after the last one', async () => {
+    const { Item, styleFn } = setup()
+    const cache = createCache()
+    const count = ref(3)
+    const wrapper = mount(() => h(StyleProvider, { cache }, () => Array.from({ length: count.value }, (_, key) => h(Item, { key, prefixCls: 'a' }))))
+
+    expect(styleFn).toHaveBeenCalledTimes(1)
+    // Style and CSS variables
+    expect(refCounts(cache, 'TestComponent')).toEqual([3, 3])
+
+    count.value = 1
+    await nextTick()
+    expect(refCounts(cache, 'TestComponent')).toEqual([1, 1])
+
+    wrapper.unmount()
+    vi.advanceTimersByTime(REMOVE_STYLE_DELAY)
+    expect(refCounts(cache, 'TestComponent')).toEqual([])
+  })
+
+  it('moves only the instance whose prefix changes', async () => {
+    const { Item } = setup()
+    const cache = createCache()
+    const second = ref('a')
+    const wrapper = mount(() => h(StyleProvider, { cache }, () => [h(Item, { prefixCls: 'a' }), h(Item, { prefixCls: second.value })]))
+    expect(styleText()).toContain('.a{')
+    expect(styleText()).not.toContain('.b{')
+
+    second.value = 'b'
+    await nextTick()
+    expect(styleText()).toContain('.b{')
+    expect(refCounts(cache, 'TestComponent')).toEqual([1, 1, 1, 1])
+    wrapper.unmount()
+  })
+
+  it('follows a token change for all instances', async () => {
+    const { Item, token } = setup()
+    const cache = createCache()
+    const wrapper = mount(() => h(StyleProvider, { cache }, () => [h(Item, { prefixCls: 'a' }), h(Item, { prefixCls: 'a' })]))
+    expect(styleText()).toContain('color:red')
+
+    token.value = { ...token.value, _tokenKey: 'token-b', color: 'blue' }
+    await nextTick()
+    // The CSS variables depend on the token key, the style on the class names only
+    expect(refCounts(cache, 'token-b')).toEqual([2])
+    expect(refCounts(cache, 'token-a')).toEqual([])
+    wrapper.unmount()
+  })
+
+  it('does not share between style providers', () => {
+    const { Item, styleFn } = setup()
+    const caches = [createCache(), createCache()]
+    const wrapper = mount(() => caches.map(cache => h(StyleProvider, { cache }, () => h(Item, { prefixCls: 'a' }))))
+    expect(styleFn).toHaveBeenCalledTimes(2)
+    caches.forEach(cache => expect(refCounts(cache, 'TestComponent')).toEqual([1, 1]))
+    wrapper.unmount()
+  })
+})

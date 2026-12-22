@@ -5,9 +5,9 @@ import type { AbstractCalculator, DerivativeFunc, TokenType } from './theme'
 import type { Transformer } from './transformers/interface'
 import extractStyle from './extractStyle'
 import useCacheToken, { createCacheToken, getComputedToken } from './hooks/useCacheToken'
-import useCSSVarRegister from './hooks/useCSSVarRegister'
-import { createGlobalCache, useGlobalCache, useGlobalCacheEntry } from './hooks/useGlobalCache'
-import useStyleRegister from './hooks/useStyleRegister'
+import useCSSVarRegister, { createCSSVarRegister } from './hooks/useCSSVarRegister'
+import { createGlobalCache, useGlobalCache, useGlobalCacheEntry, useSharedCacheEntries } from './hooks/useGlobalCache'
+import useStyleRegister, { createStyleRegister } from './hooks/useStyleRegister'
 import Keyframes from './Keyframes'
 import {
   legacyNotSelectorLinter,
@@ -29,7 +29,9 @@ export {
   collectStyleText,
   createCache,
   createCacheToken,
+  createCSSVarRegister,
   createGlobalCache,
+  createStyleRegister,
   createTheme,
   extractStyle,
   genCalc,
@@ -56,6 +58,7 @@ export {
   useCSSVarRegister,
   useGlobalCache,
   useGlobalCacheEntry,
+  useSharedCacheEntries,
 
   // StyleContext,
   useStyleContext,

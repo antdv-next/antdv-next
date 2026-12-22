@@ -1,4 +1,5 @@
 import type { Ref } from 'vue'
+import type { StyleContextProps } from '../StyleContext'
 import type { Nonce } from '../util'
 import type { TokenWithCSSVar } from '../util/css-variables'
 import type { ExtractStyle, OnCacheRemove } from './useGlobalCache'
@@ -9,7 +10,7 @@ import { collectStyleText } from '../ssr/styleCollector'
 import { ATTR_MARK, ATTR_TOKEN, CSS_IN_JS_INSTANCE, useStyleContext } from '../StyleContext'
 import { injectCSPNonce, isClientSide, toStyleStr } from '../util'
 import { transformToken } from '../util/css-variables'
-import { useGlobalCache } from './useGlobalCache'
+import { createGlobalCache, useGlobalCacheEntry } from './useGlobalCache'
 import { uniqueHash } from './useStyleRegister'
 
 export const CSS_VAR_PREFIX = 'cssVar'
@@ -78,8 +79,15 @@ export default function useCSSVarRegister<V, T extends Record<string, V>>(
   config: Ref<CSSVarRegisterConfig>,
   fn: () => T,
 ) {
-  const styleContext = useStyleContext()
+  return useGlobalCacheEntry(createCSSVarRegister<V, T>(useStyleContext(), config, fn))
+}
 
+/** The CSS variable entry without the binding to a component, so instances can share one. */
+export function createCSSVarRegister<V, T extends Record<string, V>>(
+  styleContext: Ref<StyleContextProps>,
+  config: Ref<CSSVarRegisterConfig>,
+  fn: () => T,
+) {
   const stylePath = computed<any[]>(() => {
     const { key, scope, token } = config.value
     const tokenKey = token?._tokenKey
@@ -92,7 +100,8 @@ export default function useCSSVarRegister<V, T extends Record<string, V>>(
     ]
   })
 
-  return useGlobalCache<CSSVarCacheValue<V, T>>(
+  return createGlobalCache<CSSVarCacheValue<V, T>>(
+    styleContext,
     CSS_VAR_PREFIX,
     stylePath,
     () => {

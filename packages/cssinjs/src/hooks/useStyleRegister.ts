@@ -2,7 +2,7 @@ import type * as CSS from 'csstype'
 import type { Ref } from 'vue'
 import type Keyframes from '../Keyframes'
 import type { Linter } from '../linters'
-import type { HashPriority } from '../StyleContext'
+import type { HashPriority, StyleContextProps } from '../StyleContext'
 import type Theme from '../theme/Theme'
 import type { Transformer } from '../transformers/interface.ts'
 import type { Nonce } from '../util'
@@ -27,7 +27,7 @@ import {
 } from '../util/cacheMapUtil'
 import hash from '../util/resolveHash'
 import unitless from '../util/resolveUnitless'
-import { useGlobalCache } from './useGlobalCache'
+import { createGlobalCache, useGlobalCacheEntry } from './useGlobalCache'
 
 const isDev = process.env.NODE_ENV !== 'production'
 
@@ -388,26 +388,32 @@ const removeStyleCache: OnCacheRemove<StyleCacheValue> = (cacheValue, fromHMR) =
   }
 }
 
-export default function useStyleRegister(
-  info: Ref<{
-    theme: Theme<any, any>
-    token: any
-    path: string[]
-    hashId?: string
-    layer?: LayerConfig
-    nonce?: Nonce
-    clientOnly?: boolean
-    /**
-     * Tell cssinjs the insert order of style.
-     * It's useful when you need to insert style
-     * before other style to overwrite for the same selector priority.
-     */
-    order?: number
-  }>,
+export interface StyleRegisterInfo {
+  theme: Theme<any, any>
+  token: any
+  path: string[]
+  hashId?: string
+  layer?: LayerConfig
+  nonce?: Nonce
+  clientOnly?: boolean
+  /**
+   * Tell cssinjs the insert order of style.
+   * It's useful when you need to insert style
+   * before other style to overwrite for the same selector priority.
+   */
+  order?: number
+}
+
+export default function useStyleRegister(info: Ref<StyleRegisterInfo>, styleFn: () => CSSInterpolation) {
+  useGlobalCacheEntry(createStyleRegister(useStyleContext(), info, styleFn))
+}
+
+/** The style entry without the binding to a component, so instances can share one. */
+export function createStyleRegister(
+  styleContext: Ref<StyleContextProps>,
+  info: Ref<StyleRegisterInfo>,
   styleFn: () => CSSInterpolation,
 ) {
-  const styleContext = useStyleContext()
-
   // The only reactive derivation this hook needs: everything else is read from
   // `info` / `styleContext` at the time the cache entry is created or injected.
   const fullPath = computed<string []>(() => {
@@ -428,7 +434,8 @@ export default function useStyleRegister(
     return merged
   }
 
-  useGlobalCache<StyleCacheValue>(
+  return createGlobalCache<StyleCacheValue>(
+    styleContext,
     STYLE_PREFIX,
     fullPath,
     () => {
