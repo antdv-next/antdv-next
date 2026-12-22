@@ -147,7 +147,8 @@ const TransferListBody = defineComponent<
                 onRemove={onRemove}
                 removeLabel={remove}
                 checked={selectedKeysSet.value.has(item.key)}
-                disabled={disabled}
+                // Of the item as well: a plain item can be changed in place
+                disabled={disabled || item.disabled}
               />
             ))}
           </ul>
