@@ -6,6 +6,7 @@ import type { AliasToken, GlobalToken, SeedToken } from './interface'
 import { createCacheToken, useGlobalCacheEntry, useStyleContext } from '@antdv-next/cssinjs'
 import { computed, effectScope } from 'vue'
 import { useConfig } from '../config-provider/context'
+import { useConfigField } from '../config-provider/hooks/useConfigField'
 import version from '../version'
 import { defaultTheme, useDesignToken } from './context'
 import defaultSeedToken from './themes/seed'
@@ -126,12 +127,14 @@ function createSharedToken(
   config: Ref<ConfigConsumerProps>,
   styleContext: Ref<StyleProviderProps>,
 ): SharedToken {
+  const getPrefixCls = useConfigField(config, 'getPrefixCls')
+  const csp = useConfigField(config, 'csp')
   const salt = computed(() => `${version}-${designContext.value.hashed || ''}`)
   const mergedTheme = computed(() => (designContext.value?.theme || defaultTheme) as Theme<SeedToken, AliasToken>)
   const cssVar = computed(() => {
     const cssVar = designContext.value.cssVar
     return {
-      prefix: cssVar?.prefix ?? config.value?.getPrefixCls?.() ?? 'ant',
+      prefix: cssVar?.prefix ?? getPrefixCls.value?.() ?? 'ant',
       key: cssVar?.key ?? 'css-var-root',
     }
   })
@@ -150,7 +153,7 @@ function createSharedToken(
           ignore,
           preserve,
         },
-        nonce: (designContext.value as { csp?: { nonce?: string } }).csp?.nonce ?? config.value?.csp?.nonce,
+        nonce: (designContext.value as { csp?: { nonce?: string } }).csp?.nonce ?? csp.value?.nonce,
       } as any
     }),
   )

@@ -73,6 +73,7 @@ import type { BlockProps as TypographyBaseProps } from '../typography/interface'
 import type { UploadProps } from '../upload/interface.ts'
 import type { RenderEmptyHandler } from './defaultRenderEmpty'
 import { computed, inject, provide, ref, toRef } from 'vue'
+import { useConfigField } from './hooks/useConfigField'
 
 export const defaultPrefixCls = 'ant'
 export const defaultIconPrefixCls = 'anticon'
@@ -645,17 +646,17 @@ export type ConfigRefs<R extends ConfigConsumerProps = ConfigConsumerProps> = {
 
 export function useBaseConfig<K extends string>(suffixCls?: K, props?: ComponentBaseProps) {
   const config = useConfig()
-  // `toRef(getter)` refs are plain getters: no ComputedRefImpl / Dep / Link per
-  // instance, while reads inside render or computed still track `config`.
+  const configGetPrefixCls = useConfigField(config, 'getPrefixCls')
+  // The field refs are shared by all instances under the same provider.
   // `prefixCls` is the exception, see `useComponentBaseConfig`.
   return {
-    result: toRef(() => config.value?.result),
-    modal: toRef(() => config.value?.modal),
-    timeline: toRef(() => config.value?.timeline),
-    notification: toRef(() => config.value?.notification),
-    getPrefixCls: (suffixCls?: string, prefixCls?: string) => config.value?.getPrefixCls(suffixCls, prefixCls),
-    prefixCls: computed(() => config.value?.getPrefixCls(suffixCls, props?.prefixCls)),
-    direction: toRef(() => config.value?.direction),
+    result: useConfigField(config, 'result'),
+    modal: useConfigField(config, 'modal'),
+    timeline: useConfigField(config, 'timeline'),
+    notification: useConfigField(config, 'notification'),
+    getPrefixCls: (suffixCls?: string, prefixCls?: string) => configGetPrefixCls.value?.(suffixCls, prefixCls),
+    prefixCls: computed(() => configGetPrefixCls.value?.(suffixCls, props?.prefixCls)),
+    direction: useConfigField(config, 'direction'),
     getPopupContainer: ((...args: Parameters<NonNullable<ConfigConsumerProps['getPopupContainer']>>) =>
       config.value?.getPopupContainer?.(...args)) as NonNullable<ConfigConsumerProps['getPopupContainer']>,
   }
@@ -671,17 +672,18 @@ export function useBaseConfig<K extends string>(suffixCls?: K, props?: Component
  */
 export function useComponentConfig<T extends keyof ConfigComponentProps>(propName: T) {
   const context = useConfig()
+  const propValue = useConfigField(context, propName)
+  const getPrefixCls = useConfigField(context, 'getPrefixCls')
+  const direction = useConfigField(context, 'direction')
+  const getPopupContainer = useConfigField(context, 'getPopupContainer')
   return computed(() => {
-    const { getPrefixCls, direction, getPopupContainer } = context.value
-    const propValue: ConfigConsumerProps[T] = context.value[propName]
-
     return {
       classes: EMPTY_OBJECT,
       styles: EMPTY_OBJECT,
-      ...propValue,
-      getPrefixCls,
-      direction,
-      getPopupContainer,
+      ...propValue.value,
+      getPrefixCls: getPrefixCls.value,
+      direction: direction.value,
+      getPopupContainer: getPopupContainer.value,
     } as ComponentReturnType<T>
   })
 }
@@ -694,7 +696,9 @@ export function useComponentBaseConfig<
   // Index through `any`: with real (non-any) config types the raw indexed
   // access forms a union of every component config, which trips TS2590
   // (union too complex). The result is cast to the precise type anyway.
-  const getPropValue = () => (context.value as any)[propName] as { classes?: any, styles?: any } & ConfigComponentProps[T]
+  const propValue = useConfigField(context, propName) as Ref<any>
+  const configGetPrefixCls = useConfigField(context, 'getPrefixCls')
+  const getPropValue = () => propValue.value as { classes?: any, styles?: any } & ConfigComponentProps[T]
 
   // Every field is a `toRef(getter)`: a plain getter object instead of a
   // computed, so a component pays no reactive bookkeeping for config fields.
@@ -720,20 +724,20 @@ export function useComponentBaseConfig<
   const refsData = toRefs(getPropValue)
   return {
     ...refsData,
-    direction: toRef(() => context.value.direction),
+    direction: useConfigField(context, 'direction'),
     // A computed, unlike the getters above: renders read `prefixCls.value` many
     // times (18 in Button), and a getter would call `getPrefixCls` and build the
     // string again on every read of every re-render.
-    prefixCls: computed(() => context.value?.getPrefixCls(suffixCls ?? propName, props?.prefixCls)),
-    rootPrefixCls: toRef(() => context.value?.getPrefixCls()),
+    prefixCls: computed(() => configGetPrefixCls.value?.(suffixCls ?? propName, props?.prefixCls)),
+    rootPrefixCls: toRef(() => configGetPrefixCls.value?.()),
     getPopupContainer: ((...args: Parameters<NonNullable<ConfigConsumerProps['getPopupContainer']>>) =>
       context.value?.getPopupContainer?.(...args)) as NonNullable<ConfigConsumerProps['getPopupContainer']>,
     getPrefixCls: context.value.getPrefixCls,
     getTargetContainer: (() =>
       context.value?.getTargetContainer?.()) as NonNullable<ConfigConsumerProps['getTargetContainer']>,
-    virtual: toRef(() => context.value.virtual),
-    renderEmpty: toRef(() => context.value.renderEmpty),
-    popupMatchSelectWidth: toRef(() => context.value.popupMatchSelectWidth),
-    popupOverflow: toRef(() => context.value.popupOverflow),
+    virtual: useConfigField(context, 'virtual'),
+    renderEmpty: useConfigField(context, 'renderEmpty'),
+    popupMatchSelectWidth: useConfigField(context, 'popupMatchSelectWidth'),
+    popupOverflow: useConfigField(context, 'popupOverflow'),
   }
 }
