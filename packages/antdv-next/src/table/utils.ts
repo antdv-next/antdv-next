@@ -68,6 +68,17 @@ export function isInternalColumn(column: object): boolean {
   return INTERNAL_COL_DEFINE in toRaw(column)
 }
 
+// Called while the header or the rows render, apart from `render`: cells only call that again
+// when something they use has changed
+const COLUMN_RENDER_FNS = ['title', 'sortIcon', 'filterIcon', 'filterDropdown', 'onHeaderCell', 'onCell', 'shouldCellUpdate']
+
+/** Whether any column has functions that the table calls when it gets new columns. */
+export function hasColumnFns(columns: readonly any[]): boolean {
+  return columns.some(column =>
+    COLUMN_RENDER_FNS.some(key => typeof column[key] === 'function')
+    || (Array.isArray(column.children) && hasColumnFns(column.children)))
+}
+
 /**
  * Copy columns with their arrays, to compare later columns with. An array that is changed in
  * place would be equal to itself.

@@ -61,7 +61,7 @@ import useTitleColumns, { getCellColumn } from './hooks/useTitleColumns.ts'
 import useStyle from './style'
 import { TableMeasureRowContextProvider } from './TableMeasureRowContext.ts'
 import { getPaginationSize, normalizePlacement } from './util.ts'
-import { convertColumnsToColumnProps, isInternalColumn, isSameColumns, snapshotColumns } from './utils.ts'
+import { convertColumnsToColumnProps, hasColumnFns, isInternalColumn, isSameColumns, snapshotColumns } from './utils.ts'
 
 const EMPTY_LIST: AnyObject[] = []
 
@@ -260,9 +260,14 @@ function resolvePanelRender<RecordType>(
   slots: TableSlots<RecordType>,
   props: TableProps<RecordType>,
   key: 'title' | 'footer' | 'summary',
+  /** Panels run again when it changes */
+  version?: Ref<unknown>,
 ) {
   if (slots[key] || (props as any)[key]) {
-    return (data: readonly RecordType[]) => getSlotPropsFnRun(slots, props, key, true, data)
+    return (data: readonly RecordType[]) => {
+      void version?.value
+      return getSlotPropsFnRun(slots, props, key, true, data)
+    }
   }
   return undefined
 }
@@ -638,7 +643,7 @@ const InternalTable = defineComponent<
       return mergedData.value.slice((current - 1) * pageSize, current * pageSize)
     })
 
-    const [transformSelectionColumns, selectedKeySet] = useSelection(
+    const [transformSelectionColumns, { selectedKeys, selectedKeySet, selectionVersion }] = useSelection(
       {
         prefixCls,
         data: mergedData,
@@ -653,12 +658,16 @@ const InternalTable = defineComponent<
     )
 
     const internalRowClassName = (record: AnyObject, index: number, indent: number) => {
+      // Both run together with this function, and may read plain state that changes with the selection
+      if (typeof props.rowClassName === 'function' || props.onRow) {
+        void selectedKeySet.value
+      }
       const resolvedRowClassName = typeof props.rowClassName === 'function'
         ? props.rowClassName(record, index, indent)
         : props.rowClassName
       return clsx(
         {
-          [`${prefixCls.value}-row-selected`]: selectedKeySet.value.has(getRowKey.value(record, index)),
+          [`${prefixCls.value}-row-selected`]: selectedKeys.has(getRowKey.value(record, index)),
         },
         resolvedRowClassName,
       )
@@ -705,6 +714,7 @@ const InternalTable = defineComponent<
         return undefined
       }
       void slotSources.headerCell.value
+      void selectionVersion.value
       const ctx = {
         column: getCellColumn(rawCtx.column),
         index: rawCtx.index,
@@ -789,15 +799,31 @@ const InternalTable = defineComponent<
       locale: mergedLocale.value,
       rootClassName: clsx(props.rootClass, cssVarCls.value, rootCls.value, hashId.value),
     })[0])
-    const transformColumns = (innerColumns: ColumnsType): ColumnsType =>
-      transformTitleColumns.value(
+    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
+    // Whether new columns make the table call user functions, for its header or its rows
+    const columnsCallUserFns = computed(() =>
+      hasExpandedRowRender.value
+      || hasFilterDropdown.value
+      || hasFilterIcon.value
+      || !!mergedExpandable.value.expandedRowRender
+      || typeof mergedExpandable.value.expandedRowClassName === 'function'
+      || typeof props.components?.body === 'function'
+      || !!props.onHeaderRow
+      || !!props.rowSelection?.onCell
+      || hasColumnFns(mergedColumns.value),
+    )
+    const transformColumns = (innerColumns: ColumnsType): ColumnsType => {
+      if (columnsCallUserFns.value) {
+        void selectionVersion.value
+      }
+      return transformTitleColumns.value(
         transformSelectionColumns(
           transformFilterColumns.value(
             transformSorterColumns(innerColumns),
           ),
         ),
       )
-    const hasExpandedRowRender = computed(() => !!slotSources.expandedRowRender.value)
+    }
     const expandType = computed(() => {
       if (rawData.value.some(item => item?.[childrenColumnName.value])) {
         return 'nest'
@@ -989,8 +1015,8 @@ const InternalTable = defineComponent<
 
       const mergedStyle = { ...mergedStyles.value.root, ...style }
 
-      const title = resolvePanelRender(slots, props, 'title')
-      const footer = resolvePanelRender(slots, props, 'footer')
+      const title = resolvePanelRender(slots, props, 'title', selectionVersion)
+      const footer = resolvePanelRender(slots, props, 'footer', selectionVersion)
       const summary = resolvePanelRender(slots, props, 'summary')
 
       const tableClassName = clsx(
