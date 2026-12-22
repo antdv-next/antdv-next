@@ -286,6 +286,22 @@ describe('ConfigProvider field subscription of components', () => {
     expect(placements().top.overflow.shiftX).toBeGreaterThan(before)
   })
 
+  it('estimates the rows of a virtual table again when the theme changes their height', async () => {
+    const props = reactive<any>({ theme: { token: { colorPrimary: '#ff0000' } } })
+    const VirtualTable = defineComponent(() => () => (
+      <Table virtual scroll={{ x: 500, y: 300 }} columns={columns} dataSource={dataSource} pagination={false} />
+    ))
+    const wrapper = mount(() => <ConfigProvider {...props}><VirtualTable /></ConfigProvider>)
+    const getHeight = () => wrapper.find<HTMLElement>('.ant-table-tbody-virtual-holder > div').element.style.height
+    await nextTick()
+    expect(getHeight()).toBe('55px')
+
+    props.theme = { algorithm: theme.compactAlgorithm }
+    await nextTick()
+    await nextTick()
+    expect(getHeight()).toBe('37px')
+  })
+
   it('keeps tooltip placements per provider and after the first tooltip is gone', async () => {
     const outer = reactive<any>({ theme: { token: { marginXXS: 10 } } })
     const first = shallowRef(true)

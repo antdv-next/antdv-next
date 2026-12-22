@@ -862,6 +862,16 @@ const InternalTable = defineComponent<
           return padding * 2 + fontHeight + lineWidth
       }
     })
+    // The virtual list only applies a new row height, e.g. of a compact theme, together with new
+    // rows. A new `rowKey` function makes the table create them.
+    const tableRowKey = computed(() => {
+      const getKey = getRowKey.value
+      if (!mergedVirtual.value) {
+        return getKey
+      }
+      void listItemHeight.value
+      return (record: any, index?: number) => getKey(record, index)
+    })
 
     const renderHeaderCell = (rawCtx: { column: ColumnType, index: number, text: any }) => {
       // Its title is the select-all checkbox or the expand-all icon
@@ -1184,7 +1194,7 @@ const InternalTable = defineComponent<
               ref={tblRef}
               columns={mergedColumns.value as any}
               data={pageData.value as any}
-              rowKey={getRowKey.value as any}
+              rowKey={tableRowKey.value as any}
               rowClassName={internalRowClassName as any}
               emptyText={mergedEmptyNode as any}
               classNames={tableClassNames.value as any}
