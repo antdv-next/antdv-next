@@ -382,6 +382,10 @@ const Transfer = defineComponent<
       useToArr(contextClassNames, classes),
       useToArr(contextStyles, contextStyleRoot as any, styles),
       useToProps(mergedProps),
+      computed(() => ({
+        source: {},
+        target: {},
+      })),
     )
 
     // ant-design 6.4 #57101: merge per-side (source/target) overrides on top
