@@ -144,6 +144,17 @@ describe('splitter panel content rendering', () => {
     expect(wrapper!.text()).toBe('b')
   })
 
+  it('refreshes non-reactive content on `$forceUpdate`', async () => {
+    let text = 'first'
+    const splitter = ref()
+    const slots = { $stable: true, default: () => [<SplitterPanel>{{ default: () => text }}</SplitterPanel>, <SplitterPanel>b</SplitterPanel>] }
+    await mountSplitter(() => <Splitter ref={splitter} v-slots={slots} />)
+    text = 'second'
+    splitter.value.$forceUpdate()
+    await nextTick()
+    expect(document.querySelector('.ant-splitter-panel')!.textContent).toBe('second')
+  })
+
   it('follows panels that are added, resized or removed', async () => {
     const panels = shallowRef<(PanelProps & { text: string })[]>([{ text: 'a' }, { text: 'b' }])
     await mountSplitter(() => (

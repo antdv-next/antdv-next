@@ -2,12 +2,13 @@ import type { ShallowRef } from 'vue'
 import { getCurrentInstance, onBeforeUpdate, shallowRef } from 'vue'
 
 /**
- * Counts the updates of the current component that come from its parent, as opposed to the
- * ones caused by its own state.
+ * Counts the updates of the current component that come from its parent or from `$forceUpdate()`,
+ * as opposed to the ones caused by its own state.
  *
  * Slots and render props may read values that are not reactive, and users expect them to
  * run again when the parent renders. A component that skips them while it only follows its
- * own state (a drag, a new layout) can depend on this count to keep that.
+ * own state (a drag, a new layout) can depend on this count to keep that. Its render has to
+ * read the count.
  */
 export function useParentUpdates(): Readonly<ShallowRef<number>> {
   const instance = getCurrentInstance()!
@@ -22,6 +23,12 @@ export function useParentUpdates(): Readonly<ShallowRef<number>> {
       count.value += 1
     }
   })
+
+  // `f` is where Vue keeps the function behind `$forceUpdate`. The render depends on the count,
+  // so changing it is enough; calling the original too would render twice.
+  ;(instance as unknown as { f: () => void }).f = () => {
+    count.value += 1
+  }
 
   return count
 }
