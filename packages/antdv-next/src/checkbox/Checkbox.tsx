@@ -5,7 +5,7 @@ import type { EmitsMap } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context'
 import VcCheckbox from '@v-c/checkbox'
 import { clsx } from '@v-c/util'
-import { omit } from 'es-toolkit'
+import pickDefined from '@v-c/util/dist/pickDefined'
 import { computed, defineComponent, nextTick, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { isValueEqual } from '../_util/isEqual'
@@ -13,7 +13,7 @@ import isNonNullable from '../_util/isNonNullable.ts'
 import { toPropsRefs } from '../_util/tools'
 import { checkRenderNode } from '../_util/vueNode.ts'
 import { devUseWarning, isDev } from '../_util/warning'
-import Wave from '../_util/wave'
+import { useWaveTrigger } from '../_util/wave'
 import { TARGET_CLS } from '../_util/wave/interface.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useDisabledContext } from '../config-provider/DisabledContext'
@@ -252,14 +252,56 @@ const InternalCheckbox = defineComponent<
       focus: () => checkboxRef.value?.focus?.(),
       input: computed(() => checkboxRef.value?.input),
     })
+    const waveRef = useWaveTrigger({ component: 'Checkbox', disabled: mergedDisabled })
+
+    // ============================== Events ==============================
+    // Created once and reading the current state when they run. New functions on every render
+    // would make the inner checkbox render again with its parent.
+    let lastChildren: any
+    // 是否在 Group 中使用
+    const isInGroup = () => !!checkboxGroup?.value && !props.skipGroup
+    const vcHandlers = {
+      'onChange': (e: any) => {
+        // Native checkbox activation clears indeterminate before firing change.
+        if (checkboxRef.value?.input) {
+          checkboxRef.value.input.indeterminate = !!props.indeterminate
+        }
+        emit('change', e)
+      },
+      'onUpdate:checked': (checked: boolean) => {
+        if (isInGroup()) {
+          // 在 Group 中使用时，保持原有行为
+          emit('update:checked', checked)
+          checkboxGroup?.value?.toggleOption?.({ label: lastChildren, value: props.value })
+        }
+        else {
+          // 单独使用时，返回自定义值
+          const newValue = checked ? mergedCheckedValue.value : mergedUnCheckedValue.value
+          if (!isControlled.value) {
+            currentValue.value = newValue
+          }
+          emit('update:checked', newValue)
+        }
+      },
+      'onClick': onInputClick,
+      'onKeydown': (e: KeyboardEvent) => emit('keydown', e),
+      'onKeypress': (e: KeyboardEvent) => emit('keypress', e),
+      'onFocus': (e: any) => emit('focus', e),
+      'onBlur': (e: any) => {
+        formItemContext?.triggerBlur?.()
+        emit('blur', e)
+      },
+    }
+    const onMouseenter = (e: MouseEvent) => emit('mouseenter', e)
+    const onMouseleave = (e: MouseEvent) => emit('mouseleave', e)
     return () => {
       const rawProps = toRaw(props)
-      const { skipGroup, rootClass, indeterminate } = rawProps
+      const { rootClass, indeterminate } = rawProps
       const children = checkRenderNode(slots?.default?.() ?? [])
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
-      // 是否在 Group 中使用
-      const inGroup = checkboxGroup?.value && !skipGroup
+      lastChildren = children
+      const inGroup = isInGroup()
 
       const classString = clsx(
         `${prefixCls.value}-wrapper`,
@@ -284,66 +326,32 @@ const InternalCheckbox = defineComponent<
         TARGET_CLS,
         hashId.value,
       )
+      // One plain object instead of a spread plus attributes: merging those creates a new `style`
+      // on every render, and the inner checkbox would render again without any change.
+      const vcCheckboxProps: any = {
+        ...pickDefined(rawProps, keys),
+        ...vcHandlers,
+        name: inGroup ? checkboxGroup?.value?.name : rawProps.name,
+        checked: mergedChecked.value,
+        prefixCls: prefixCls.value,
+        class: checkboxClass,
+        style: mergedStyles.value.icon,
+        disabled: mergedDisabled.value,
+        ref: checkboxRef,
+        value: rawProps.value,
+      }
       // ============================== Render ==============================
-      // Created here instead of in the slot of `Wave`, whose render would track the same state again
-      const node = (
+      return (
         <label
+          ref={waveRef as any}
           class={classString}
           style={[mergedStyles.value.root, style]}
-          onMouseenter={e => emit('mouseenter', e)}
-          onMouseleave={e => emit('mouseleave', e)}
+          onMouseenter={onMouseenter}
+          onMouseleave={onMouseleave}
           onClick={onLabelClick}
           {...restAttrs}
         >
-          <VcCheckbox
-            {...omit(props, keys) as any}
-            {
-              ...{
-                'onChange': (e: any) => {
-                  // Native checkbox activation clears indeterminate before firing change.
-                  if (checkboxRef.value?.input) {
-                    checkboxRef.value.input.indeterminate = !!props.indeterminate
-                  }
-                  emit('change', e)
-                },
-                'onUpdate:checked': (checked: boolean) => {
-                  if (inGroup) {
-                    // 在 Group 中使用时，保持原有行为
-                    emit('update:checked', checked)
-                    if (!skipGroup && checkboxGroup?.value?.toggleOption) {
-                      checkboxGroup.value.toggleOption({ label: children, value: props.value })
-                    }
-                  }
-                  else {
-                    // 单独使用时，返回自定义值
-                    const newValue = checked ? mergedCheckedValue.value : mergedUnCheckedValue.value
-                    if (!isControlled.value) {
-                      currentValue.value = newValue
-                    }
-                    emit('update:checked', newValue)
-                  }
-                },
-              } as any
-            }
-            name={!skipGroup && checkboxGroup?.value ? checkboxGroup.value?.name : props.name}
-            onClick={onInputClick}
-            onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
-            onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
-            checked={mergedChecked.value}
-            prefixCls={prefixCls.value}
-            class={checkboxClass}
-            style={mergedStyles.value.icon}
-            disabled={mergedDisabled.value}
-            onFocus={(e: any) => {
-              emit('focus', e)
-            }}
-            onBlur={(e: any) => {
-              formItemContext?.triggerBlur?.()
-              emit('blur', e)
-            }}
-            ref={checkboxRef}
-            value={props.value}
-          />
+          <VcCheckbox {...vcCheckboxProps} />
           {isNonNullable(children) && (
             <span
               class={clsx(`${prefixCls.value}-label`, mergedClassNames.value?.label)}
@@ -354,7 +362,6 @@ const InternalCheckbox = defineComponent<
           )}
         </label>
       )
-      return <Wave component="Checkbox" disabled={mergedDisabled.value}>{node}</Wave>
     }
   },
   {
