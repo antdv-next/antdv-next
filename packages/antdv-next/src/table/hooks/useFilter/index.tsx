@@ -13,7 +13,7 @@ import type {
   TableLocale,
   TransformColumns,
 } from '../../interface.ts'
-import { isReactive } from 'vue'
+import { isReactive, isShallow } from 'vue'
 import { getColumnKey, getColumnPos, PLAIN_TITLE, renderColumnTitle } from '../../util.ts'
 import { isSameFields } from '../../utils.ts'
 import FilterDropdown, { flattenKeys, getFilterOptions } from './FilterDropdown'
@@ -155,11 +155,11 @@ const plainCopies = new WeakMap<object, AnyObject>()
 
 /**
  * The record to filter and render. A reactive record is used as is, since rows track the fields
- * they read. A plain one may have been changed in place, which rows only notice when they get
- * another object, so they get a copy that is replaced once the fields differ.
+ * they read. A plain or shallow one may have been changed in place, which rows only notice when they
+ * get another object, so they get a copy that is replaced once the fields differ.
  */
 function getFilterRecord<RecordType extends AnyObject>(record: RecordType): RecordType {
-  if (isReactive(record)) {
+  if (isReactive(record) && !isShallow(record)) {
     return record
   }
   const copy = { ...record }

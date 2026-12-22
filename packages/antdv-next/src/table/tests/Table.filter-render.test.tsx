@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick, ref, shallowRef } from 'vue'
+import { h, nextTick, ref, shallowReactive, shallowRef } from 'vue'
 import Table from '..'
 import { mount } from '/@tests/utils'
 
@@ -97,6 +97,20 @@ describe('rows of a table with an active filter', () => {
       pagination: false,
     }))
     change(records[3])
+    dataSource.value = [...records]
+    await nextTick()
+    expect(wrapper.findAll('tbody tr')[3]!.text()).toContain('Paris')
+  })
+
+  it('shows a nested field of a shallow record changed in place before the data is replaced', async () => {
+    const records = createRecords().map(record => shallowReactive({ ...record, info: { city: 'London' } }))
+    const dataSource = shallowRef(records)
+    const wrapper = mount(() => h(Table, {
+      columns: [...columns, { title: 'City', dataIndex: ['info', 'city'], key: 'city' }],
+      dataSource: dataSource.value,
+      pagination: false,
+    }))
+    records[3]!.info.city = 'Paris'
     dataSource.value = [...records]
     await nextTick()
     expect(wrapper.findAll('tbody tr')[3]!.text()).toContain('Paris')
