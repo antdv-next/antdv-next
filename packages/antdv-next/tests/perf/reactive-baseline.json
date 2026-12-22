@@ -1,36 +1,36 @@
 {
   "button": {
-    "computed": 52.4,
-    "watch": 10,
-    "instances": 4
+    "computed": 20.4,
+    "watch": 7,
+    "instances": 3
   },
   "input": {
-    "computed": 65,
-    "watch": 11,
+    "computed": 28.6,
+    "watch": 7,
     "instances": 3
   },
   "select": {
-    "computed": 137,
-    "watch": 23,
+    "computed": 114.8,
+    "watch": 21,
     "instances": 15
   },
   "date-picker": {
-    "computed": 108,
-    "watch": 30,
-    "instances": 12
+    "computed": 87.8,
+    "watch": 28,
+    "instances": 10
   },
   "menu-item": {
-    "computed": 69,
-    "watch": 19,
-    "instances": 14
+    "computed": 59,
+    "watch": 17,
+    "instances": 13
   },
   "form-item-input": {
-    "computed": 169,
-    "watch": 40,
-    "instances": 16
+    "computed": 67.4,
+    "watch": 23,
+    "instances": 11
   },
   "table-row": {
-    "computed": 8,
+    "computed": 5.6,
     "watch": 2,
     "instances": 7
   }
