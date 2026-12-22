@@ -14,6 +14,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { isEqual } from 'es-toolkit'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useMultipleSelect, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { useParentUpdates } from '../_util/hooks/useParentUpdates'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { getMergedStatus, getStatusClassNames } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
@@ -68,6 +69,7 @@ const Transfer = defineComponent<
 >(
   (props = defaults, { slots, attrs, emit, expose }) => {
     const trackedSlots = useTrackedSlots(slots)
+    const parentUpdates = useParentUpdates()
     const {
       prefixCls,
       direction,
@@ -551,6 +553,7 @@ const Transfer = defineComponent<
             pagination={mergedPagination.value as any}
             selectionsIcon={getSelectionsIcon()}
             {...listLocale.value}
+            parentUpdates={parentUpdates.value}
           />
           <Actions
             class={clsx(`${prefixCls.value}-actions`, mergedClassNames.value.actions)}
@@ -595,6 +598,7 @@ const Transfer = defineComponent<
             pagination={mergedPagination.value as any}
             selectionsIcon={getSelectionsIcon()}
             {...listLocale.value}
+            parentUpdates={parentUpdates.value}
           />
         </div>
       )

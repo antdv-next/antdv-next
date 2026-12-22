@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextTick, reactive, ref } from 'vue'
+import { defineComponent, nextTick, reactive, ref } from 'vue'
 import Transfer from '..'
 import { mount } from '/@tests/utils'
 
@@ -85,6 +85,52 @@ describe('transfer item rendering', () => {
     titles.value = ['c', 'd']
     await nextTick()
     expect(getStyles()).toEqual(['width: 3px;', 'width: 4px;'])
+  })
+
+  it.each(['component', 'nested', 'array'])('refreshes the slots of components in labels when the parent renders: %s', async (type) => {
+    let plain = 'a'
+    const Tag = defineComponent((_, { slots }) => () => <i>{slots.default?.()}</i>)
+    const label = () => <Tag>{{ default: () => plain }}</Tag>
+    const labelRender = { component: label, nested: () => <b>{label()}</b>, array: () => [label(), '!'] }[type]
+    const dataSource = createItems(2)
+    const id = ref('one')
+    const wrapper = mount(() => <Transfer dataSource={dataSource} data-id={id.value} labelRender={labelRender} />)
+    const getLabels = () => wrapper.findAll('i').map(node => node.text())
+    expect(getLabels()).toEqual(['a', 'a'])
+    plain = 'b'
+    id.value = 'two'
+    await nextTick()
+    expect(getLabels()).toEqual(['b', 'b'])
+  })
+
+  it('refreshes plain values read by stable render functions when the parent renders', async () => {
+    let plain = 'a'
+    const id = ref('one')
+    const dataSource = createItems(2)
+    const listStyle = { width: '100px' }
+    const footer = () => <u>{plain}</u>
+    const selectAllLabels = [() => `label-${plain}`, () => 'right']
+    const slots = { default: () => <s>{plain}</s> }
+    const wrapper = mount(() => (
+      <div>
+        <Transfer
+          dataSource={dataSource}
+          data-id={id.value}
+          listStyle={listStyle}
+          footer={footer}
+          selectAllLabels={selectAllLabels}
+        />
+        <Transfer dataSource={dataSource} data-id={id.value} listStyle={listStyle} v-slots={slots} />
+      </div>
+    ))
+    plain = 'b'
+    dataSource[0]!.disabled = true
+    id.value = 'two'
+    await nextTick()
+    expect(wrapper.findAll('u').map(node => node.text())).toEqual(['b', 'b'])
+    expect(wrapper.findAll('s').map(node => node.text())).toEqual(['b', 'b'])
+    expect(wrapper.find('.ant-transfer-list-header-selected').text()).toBe('label-b')
+    expect(disabledTitles(wrapper)).toEqual(['item-0'])
   })
 
   it('follows items that are disabled in place', async () => {

@@ -63,9 +63,12 @@ function getShowSearchOption(showSearch: boolean | TransferSearchOption) {
   }
 }
 
-const TransferSection = defineComponent<
-  TransferListProps<KeyWiseTransferItem>
->(
+interface TransferSectionProps extends TransferListProps<KeyWiseTransferItem> {
+  /** Renders again when it changes, as slots and render functions may read plain values */
+  parentUpdates?: number
+}
+
+const TransferSection = defineComponent<TransferSectionProps>(
   (props) => {
     const sectionPrefixCls = computed(() => `${props.prefixCls}-section`)
     const listPrefixCls = computed(() => `${props.prefixCls}-list`)
@@ -172,7 +175,7 @@ const TransferSection = defineComponent<
         : null
 
       const listProps = {
-        ...omit(toRaw(props), [...OmitProps]),
+        ...omit(toRaw(props), [...OmitProps, 'parentUpdates']),
         filteredItems: filteredItems.value.filterItems,
         filteredRenderItems: filteredItems.value.filterRenderItems,
         selectedKeys: props.checkedKeys,
@@ -201,6 +204,7 @@ const TransferSection = defineComponent<
             {...listProps}
             prefixCls={listPrefixCls.value}
             selectedKeysSet={checkedKeysSet.value}
+            parentUpdates={props.parentUpdates}
           />
         )
       }
