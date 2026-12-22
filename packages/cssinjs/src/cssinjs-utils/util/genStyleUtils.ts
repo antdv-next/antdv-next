@@ -1,4 +1,6 @@
 import type { ComputedRef, Ref, UnwrapRef } from 'vue'
+import type { GeneratedCSSVar } from '../../hooks/useCSSVarRegister'
+import type { GeneratedStyle } from '../../hooks/useStyleRegister'
 import type { AbstractCalculator, CSSInterpolation, CSSObject, TokenType } from '../../index'
 import type { UseCSP } from '../hooks/useCSP'
 import type { UsePrefix } from '../hooks/usePrefix'
@@ -13,6 +15,8 @@ import type {
 import { computed, defineComponent, effectScope } from 'vue'
 
 import { genCalc, token2CSSVar, useCSSVarRegister, useStyleRegister } from '../../index'
+import { flattenToken } from '../../util'
+import { createGenerateMemo } from '../../util/generateMemo'
 import useUniqueMemo from '../_util/hooks/useUniqueMemo'
 import useDefaultCSP from '../hooks/useCSP'
 
@@ -147,6 +151,17 @@ function genStyleUtils<
 
   type TokenResult = UseTokenReturn<CompTokenMap, AliasToken, DesignToken>
 
+  // The reset style is the same for every component.
+  const resetStyleMemo = createGenerateMemo<GeneratedStyle>()
+
+  /** `undefined` when the token has no key to tell its content. */
+  function getTokenDeps({ token, realToken, cssVar }: TokenResult) {
+    const tokenKey = realToken?.value?._tokenKey
+    return tokenKey
+      ? [tokenKey, flattenToken(token.value), cssVar?.value?.prefix]
+      : undefined
+  }
+
   function genStyleHooks<C extends TokenMapKey<CompTokenMap>>(
     component: C | [C, string],
     styleFn: GenStyleFn<CompTokenMap, AliasToken, C>,
@@ -272,6 +287,8 @@ function genStyleUtils<
     },
   ) {
     const { unitless: compUnitless, prefixToken, ignore } = options
+    const cssVarMemo = createGenerateMemo<GeneratedCSSVar<any, any>>()
+
     return (rootCls: Ref<string | string[] | undefined>, tokenResult: TokenResult = useToken()) => {
       const { cssVar, realToken } = tokenResult
       const csp = useCSP()
@@ -310,6 +327,10 @@ function genStyleUtils<
             })
           }
           return componentToken
+        },
+        {
+          memo: cssVarMemo,
+          getDeps: () => getTokenDeps(tokenResult),
         },
       )
 
@@ -351,6 +372,8 @@ function genStyleUtils<
     const mergedLayer = config.layer || {
       name: 'antd',
     }
+
+    const styleMemo = createGenerateMemo<GeneratedStyle>()
 
     // Return new style hook
     return (
@@ -414,6 +437,14 @@ function genStyleUtils<
               csp,
             },
           ),
+          {
+            memo: resetStyleMemo,
+            getDeps: () => {
+              const deps = getTokenDeps(tokenResult)
+              const { rootPrefixCls, iconPrefixCls } = prefix.value
+              return deps && [...deps, rootPrefixCls, iconPrefixCls, csp.value.nonce]
+            },
+          },
         )
       }
       useStyleRegister(
@@ -478,6 +509,14 @@ function genStyleUtils<
               ? getCommonStyle(mergedToken, prefixCls.value, rootCls?.value, options.resetFont)
               : null
           return [options.resetStyle === false ? null : commonStyle, styleInterpolation]
+        },
+        {
+          memo: styleMemo,
+          getDeps: () => {
+            const deps = getTokenDeps(tokenResult)
+            const { rootPrefixCls, iconPrefixCls } = prefix.value
+            return deps && [...deps, rootPrefixCls, iconPrefixCls, prefixCls.value, rootCls?.value]
+          },
         },
       )
 

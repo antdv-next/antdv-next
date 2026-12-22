@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import type { Nonce } from '../util'
 import type { TokenWithCSSVar } from '../util/css-variables'
+import type { RegisterMemo } from '../util/generateMemo'
 import type { ExtractStyle, OnCacheRemove } from './useGlobalCache'
 import canUseDom from '@v-c/util/dist/Dom/canUseDom'
 import { removeCSS, updateCSS } from '@v-c/util/dist/Dom/dynamicCSS'
@@ -9,15 +10,20 @@ import { collectStyleText } from '../ssr/styleCollector'
 import { ATTR_MARK, ATTR_TOKEN, CSS_IN_JS_INSTANCE, useStyleContext } from '../StyleContext'
 import { injectCSPNonce, isClientSide, toStyleStr } from '../util'
 import { transformToken } from '../util/css-variables'
+import { canGenerateMemo } from '../util/generateMemo'
 import { useGlobalCache } from './useGlobalCache'
 import { uniqueHash } from './useStyleRegister'
 
 export const CSS_VAR_PREFIX = 'cssVar'
 
-export type CSSVarCacheValue<V, T extends Record<string, V> = Record<string, V>> = [
+export type GeneratedCSSVar<V, T extends Record<string, V> = Record<string, V>> = [
     cssVarToken: TokenWithCSSVar<V, T>,
     cssVarStr: string,
     styleId: string,
+]
+
+export type CSSVarCacheValue<V, T extends Record<string, V> = Record<string, V>> = [
+  ...GeneratedCSSVar<V, T>,
     cssVarKey: string,
 ]
 
@@ -77,6 +83,8 @@ export const extract: ExtractStyle<CSSVarCacheValue<any>> = (
 export default function useCSSVarRegister<V, T extends Record<string, V>>(
   config: Ref<CSSVarRegisterConfig>,
   fn: () => T,
+  /** @private Internal usage. */
+  registerMemo?: RegisterMemo<GeneratedCSSVar<V, T>>,
 ) {
   const styleContext = useStyleContext()
 
@@ -96,20 +104,34 @@ export default function useCSSVarRegister<V, T extends Record<string, V>>(
     CSS_VAR_PREFIX,
     stylePath,
     () => {
-      const originToken = fn()
       const { key, prefix, unitless, ignore, preserve, hashId, scope } = config.value
-      const hashPriority = styleContext.value.hashPriority!
-      const [mergedToken, cssVarsStr] = transformToken<V, T>(originToken, key, {
-        prefix,
-        unitless,
-        ignore,
-        preserve,
-        scope,
-        hashPriority,
-        hashCls: hashId,
-      })
-      const styleId = uniqueHash(stylePath.value, cssVarsStr)
-      return [mergedToken, cssVarsStr, styleId, key]
+      const context = styleContext.value
+      const hashPriority = context.hashPriority!
+      const generate = (): GeneratedCSSVar<V, T> => {
+        const originToken = fn()
+        const [mergedToken, cssVarsStr] = transformToken<V, T>(originToken, key, {
+          prefix,
+          unitless,
+          ignore,
+          preserve,
+          scope,
+          hashPriority,
+          hashCls: hashId,
+        })
+        const styleId = uniqueHash(stylePath.value, cssVarsStr)
+        return [mergedToken, cssVarsStr, styleId]
+      }
+
+      const deps = canGenerateMemo(context) ? registerMemo?.getDeps() : undefined
+      const generated = deps
+        ? registerMemo!.memo(
+            context.cache,
+            JSON.stringify([stylePath.value, prefix, hashId, hashPriority, deps]),
+            generate,
+          )
+        : generate()
+
+      return [...generated, key]
     },
     removeCSSVarCache,
     (cacheValue) => {
