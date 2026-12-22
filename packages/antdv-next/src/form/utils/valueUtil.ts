@@ -22,19 +22,31 @@ export function getNamePath(path: NamePath | null): InternalNamePath {
   return toArray(path)
 }
 
+/** Writes of one `resetFields` or `setFields` call, see `setModelValue` */
+export interface ModelWriteBatch {
+  /** Containers copied by this batch. */
+  copied: WeakSet<object>
+  /** Model keys whose copied containers were written again. */
+  rewritten: Set<PropertyKey>
+}
+
+export function createModelWriteBatch(): ModelWriteBatch {
+  return { copied: new WeakSet(), rewritten: new Set() }
+}
+
 /**
  * Write `value` at `namePath` of the model. As with `setValue`, the containers
  * on the path are replaced by shallow copies, since the user may hold the
  * current ones elsewhere, but only the changed key is assigned.
  *
- * `copied` holds the containers copied earlier in the same batch. The user has
- * no reference to them, so later writes of the batch go into them directly.
+ * Containers copied earlier in the same `batch` are written directly. Call
+ * `commitModelWrites` at the end of the batch.
  */
 export function setModelValue(
   model: Record<PropertyKey, any>,
   namePath: InternalNamePath,
   value: any,
-  copied: WeakSet<object> = new WeakSet(),
+  { copied, rewritten }: ModelWriteBatch = createModelWriteBatch(),
 ) {
   if (!namePath.length) {
     Object.assign(model, value)
@@ -51,6 +63,8 @@ export function setModelValue(
       break
     container = child
   }
+  if (index)
+    rewritten.add(namePath[0]!)
 
   const key = namePath[index]!
   let copy = setValue(container[key], namePath.slice(index + 1), value)
@@ -59,6 +73,27 @@ export function setModelValue(
     copied.add(copy)
     copy = copy[namePath[index]!]
   }
+}
+
+/**
+ * Assign the containers that were written more than once again. A setter or a
+ * sync watcher of the container has only seen the first of these writes.
+ */
+export function commitModelWrites(model: Record<PropertyKey, any>, { copied, rewritten }: ModelWriteBatch) {
+  const copyContainer = (value: any): any => {
+    const raw = toRaw(value)
+    if (!copied.has(raw))
+      return value
+    const copy: any = Array.isArray(raw) ? [...raw] : { ...raw }
+    Object.keys(copy).forEach((key) => {
+      copy[key] = copyContainer(copy[key])
+    })
+    return copy
+  }
+  rewritten.forEach((key) => {
+    if (copied.has(toRaw(model[key])))
+      model[key] = copyContainer(model[key])
+  })
 }
 
 /**

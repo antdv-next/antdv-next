@@ -1,4 +1,5 @@
 import type { FormInstance } from '..'
+import { cloneDeep } from 'es-toolkit'
 import { describe, expect, it, vi } from 'vitest'
 import { computed, nextTick, reactive, ref, shallowReactive, toRaw, watch } from 'vue'
 import Form, { FormItem } from '..'
@@ -58,7 +59,7 @@ describe('form model writes', () => {
     expect(formRef.value!.getFieldsError()[count - 1]!.errors).toEqual(['bad'])
   })
 
-  it('copies a list once when all of its rows are reset', async () => {
+  it('does not copy a list for each of its rows on reset', async () => {
     const model = reactive({ users: Array.from({ length: 10 }, (_, i) => ({ name: `n${i}`, age: i })) })
     const names = model.users.flatMap((_, i) => [['users', i, 'name'], ['users', i, 'age']])
     const formRef = mountFields(model, names)
@@ -72,8 +73,42 @@ describe('form model writes', () => {
     watch(() => model.users, users => lists.add(toRaw(users)), { flush: 'sync' })
     formRef.value!.resetFields()
 
-    expect(lists.size).toBe(1)
+    expect(lists.size).toBe(2)
     expect(model.users).toEqual(Array.from({ length: 10 }, (_, i) => ({ name: `n${i}`, age: i })))
+  })
+
+  it('hands setters and sync watchers of a container all writes of a batch', () => {
+    const names = [['user', 'name'], ['user', 'age'], ['user', 'address', 'city'], ['user', 'address', 'zip'], ['users', 0, 'name'], ['users', 1, 'name']]
+    const createState = (value: string) => ({
+      user: { name: value, age: value, address: { city: value, zip: value } },
+      users: [{ name: value }, { name: value }],
+    })
+    const state = reactive<Record<string, any>>(createState('init'))
+    const written: Record<string, any> = {}
+    // A model whose keys are written by the user, e.g. to emit `update:xxx`
+    const model = reactive<Record<string, any>>({})
+    Object.keys(state).forEach((key) => {
+      model[key] = computed({
+        get: () => state[key],
+        set: (value) => {
+          written[key] = cloneDeep(value)
+          state[key] = value
+        },
+      })
+    })
+    const watched: Record<string, any> = {}
+    watch(() => state.user, value => watched.user = cloneDeep(value), { flush: 'sync' })
+    watch(() => state.user.address, value => watched.address = cloneDeep(value), { flush: 'sync' })
+    const formRef = mountFields(model, names)
+
+    formRef.value!.setFields(names.map(name => ({ name, value: 'server' })) as any)
+    expect(written).toEqual(createState('server'))
+    expect(watched).toEqual({ user: createState('server').user, address: createState('server').user.address })
+
+    formRef.value!.resetFields()
+    expect(state).toEqual(createState('init'))
+    expect(written).toEqual(createState('init'))
+    expect(watched).toEqual({ user: createState('init').user, address: createState('init').user.address })
   })
 
   it('never writes into containers the user holds elsewhere', async () => {

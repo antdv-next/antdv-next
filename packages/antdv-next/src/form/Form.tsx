@@ -22,6 +22,7 @@ import type {
   ValidateMessages,
   ValidateOptions,
 } from './types.ts'
+import type { ModelWriteBatch } from './utils/valueUtil.ts'
 import { clsx, get, set } from '@v-c/util'
 import { getDOM } from '@v-c/util/dist/Dom/findDOMNode'
 import { cloneDeep, pick } from 'es-toolkit'
@@ -42,7 +43,7 @@ import useStyle from './style'
 import { getFieldId, toArray, toNamePathStr } from './util.ts'
 import { allPromiseFinish } from './utils/asyncUtil'
 import { defaultValidateMessages } from './utils/messages'
-import { cloneByNamePathList, containsNamePath, getNamePath, getValue, matchNamePath, setModelValue, setValue } from './utils/valueUtil.ts'
+import { cloneByNamePathList, commitModelWrites, containsNamePath, createModelWriteBatch, getNamePath, getValue, matchNamePath, setModelValue, setValue } from './utils/valueUtil.ts'
 
 import { useValidateMessagesContext, useValidateMessagesProvider } from './validateMessagesContext.tsx'
 
@@ -484,22 +485,24 @@ const InternalForm = defineComponent<
       emit('validate', name, status, errors)
     }
 
-    // Containers copied by the running batch, see `setModelValue`
-    let copiedContainers: WeakSet<object> | undefined
+    let writeBatch: ModelWriteBatch | undefined
 
     const updateModelValue = (namePath: InternalNamePath, value: any) => {
       if (model.value) {
-        setModelValue(model.value, namePath, value, copiedContainers)
+        setModelValue(model.value, namePath, value, writeBatch)
       }
     }
 
     const batchModelUpdate = (update: () => void) => {
-      copiedContainers = new WeakSet()
+      const batch = writeBatch = createModelWriteBatch()
       try {
         update()
       }
       finally {
-        copiedContainers = undefined
+        writeBatch = undefined
+        if (model.value) {
+          commitModelWrites(model.value, batch)
+        }
       }
     }
 
