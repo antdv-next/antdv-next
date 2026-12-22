@@ -155,6 +155,48 @@ describe('rows of a table with an active filter', () => {
     expect(wrapper.find('tbody').html()).not.toContain('search-none')
   })
 
+  // The rows show the same records as before, and the functions read a plain variable
+  describe.each<[string, (text: () => string) => any, ((text: () => string) => any)?]>([
+    ['column.render', text => ({ column: { render: text } })],
+    ['column.onCell', text => ({ column: { onCell: () => ({ title: text() }) } })],
+    ['rowClassName', text => ({ rowClassName: text })],
+    ['onRow', text => ({ onRow: () => ({ title: text() }) })],
+    ['#bodyCell', () => ({}), text => ({ bodyCell: text })],
+  ])('with %s', (_, getProps, getSlots) => {
+    it.each<[string, (state: any) => void]>([
+      ['the data is replaced', ({ dataSource }) => {
+        dataSource.value = [...dataSource.value]
+      }],
+      ['a record is added in place', ({ dataSource }) => {
+        dataSource.value.push({ key: 'new', name: 'new', age: 0, enabled: true })
+      }],
+      ['the parent renders with new columns', ({ tick }) => {
+        tick.value += 1
+      }],
+    ])('runs it again when %s', async (__, update) => {
+      let search = 'none'
+      const dataSource = ref<any[]>(createRecords())
+      const tick = ref(0)
+      const { column, ...props } = getProps(() => `search-${search}`)
+      const getColumns = () => [
+        { ...columns[0], defaultFilteredValue: undefined, filteredValue: [true] },
+        { title: 'Age', dataIndex: 'age', key: 'age', ...column },
+      ]
+      const constantColumns = getColumns()
+      const wrapper = mount(() => h(Table, {
+        columns: tick.value ? getColumns() : constantColumns,
+        dataSource: dataSource.value,
+        pagination: false,
+        ...props,
+      }, getSlots?.(() => `search-${search}`)))
+      search = 'text'
+      update({ dataSource, tick })
+      await nextTick()
+      expect(wrapper.find('tbody').html()).toContain('search-text')
+      expect(wrapper.find('tbody').html()).not.toContain('search-none')
+    })
+  })
+
   it('leaves the children of the data untouched', async () => {
     const dataSource = ref([{
       key: 'parent',

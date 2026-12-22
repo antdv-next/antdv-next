@@ -27,7 +27,6 @@ import type {
 } from './interface.ts'
 import VcTable, { INTERNAL_HOOKS, VirtualTable as VcVirtualTable } from '@v-c/table'
 import { clsx } from '@v-c/util'
-import isEqual from '@v-c/util/dist/isEqual'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, h, inject, isReactive, isShallow, provide, shallowRef, toRaw, watch, watchEffect } from 'vue'
@@ -621,8 +620,8 @@ const InternalTable = defineComponent<
     // Reuses what the table shows for the part that the event doesn't change. The result is always
     // a new array, since users may change it. Plain data or records may have been changed in place,
     // which what is shown doesn't have yet.
-      const isDeepReactive = (value: unknown) => isReactive(value) && !isShallow(value)
     getCurrentDataSource = (sorterStates, filterStates) => {
+      const isDeepReactive = (value: unknown) => isReactive(value) && !isShallow(value)
       const isSortedData = sorterStates === sortStates.value
         && isDeepReactive(rawData.value) && rawData.value.every(isDeepReactive)
       if (isSortedData && filterStates === mergedFilterStates.value) {
@@ -774,11 +773,17 @@ const InternalTable = defineComponent<
       { immediate: true },
     )
 
-    // Changes along with the filtered values. User functions for cells and rows may read plain state
-    // that is changed together with them, e.g. a search text to highlight, so run them again then.
-    const filterVersion = computed<unknown[]>((prev) => {
-      const next = mergedFilterStates.value.map(({ filteredKeys }) => (Array.isArray(filteredKeys) ? [...filteredKeys] : filteredKeys))
-      return prev && isEqual(prev, next) ? prev : next
+    // Changes when an active filter runs again with other filtered values, sorters, columns or records,
+    // but not for a field changed in place. User functions for cells and rows may read plain state that
+    // is changed together with them, e.g. a search text to highlight, so run them again then.
+    const filterVersion = computed(() => {
+      const isActive = mergedFilterStates.value.some(({ column, filteredKeys }) => column.onFilter && filteredKeys?.length)
+      if (!isActive) {
+        return undefined
+      }
+      void sortStates.value
+      // Follows records that are added, removed or moved in place too
+      return [...rawData.value]
     })
     const trackedRenders = new WeakMap<object, NonNullable<ColumnType['render']>>()
     const trackFilters = (columns: ColumnsType): ColumnsType => {
@@ -950,6 +955,7 @@ const InternalTable = defineComponent<
       void inPlaceVersion.value
       if (columnsCallUserFns.value) {
         void selectionVersion.value
+        void filterVersion.value
       }
       return transformTitleColumns.value(
         transformSelectionColumns(
