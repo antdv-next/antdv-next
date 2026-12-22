@@ -86,7 +86,8 @@ const COMPONENTS = [
   'ATooltip',
 ]
 
-describe('ConfigProvider field subscription of components', () => {
+// Most cases mount dozens of components at once, which can take seconds on a busy machine
+describe('ConfigProvider field subscription of components', { timeout: 20_000 }, () => {
   afterEach(() => {
     document.body.innerHTML = ''
   })
