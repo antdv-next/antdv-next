@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { h, nextTick, reactive, ref } from 'vue'
+import { h, nextTick, reactive, ref, shallowRef } from 'vue'
 import Table from '..'
 import { mount } from '/@tests/utils'
 
@@ -95,6 +95,18 @@ describe('table props that are created again by the parent', () => {
     await renderParent()
     expect(wrapper.html()).toContain('count 2')
     expect(wrapper.html()).not.toContain('count 1')
+  })
+
+  it.each<[string, (records: any[]) => any]>([
+    ['plain', shallowRef],
+    ['reactive', ref],
+  ])('does not render the other rows when a row is added to %s tree data', async (_, createData) => {
+    const data = createData(dataSource.map(record => ({ ...record, children: [{ ...record, key: `child-${record.key}` }] })))
+    const { wrapper, updates } = await setup(() => ({ dataSource: data.value }))
+    data.value = [...data.value, { key: 5, name: 'name 5', age: 5 }]
+    await nextTick()
+    expect(wrapper.findAll('tbody tr').length).toBe(6)
+    expect(updates).toEqual({ rows: 0, headerCells: 0 })
   })
 
   // Columns and records are often plain constants, and the parent render that follows a change

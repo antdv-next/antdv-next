@@ -730,37 +730,40 @@ const InternalTable = defineComponent<
     // Plain columns and records may be changed in place. The header and the rows notice that when the
     // columns are built again, so do it when the parent passes something new and finds a change.
     const inPlaceVersion = shallowRef(0)
-    // Whether each record of a tree has children, which decides on its expand icon
+    // Whether each record of a tree has children, which decides on its expand icon. Rows track
+    // that by themselves for reactive records.
     const getHasChildren = () => {
-      const list: boolean[] = []
-      const visited = new Set<unknown>()
+      const result = new Map<unknown, boolean>()
       const visit = (records: unknown) => {
-        if (!Array.isArray(records) || visited.has(records)) {
+        if (!Array.isArray(records)) {
           return
         }
-        visited.add(records)
         records.forEach((record) => {
-          const children = toRaw(toRaw(record)?.[childrenColumnName.value])
-          list.push(!!children)
+          if (result.has(record) || (isReactive(record) && !isShallow(record))) {
+            return
+          }
+          const children = record?.[childrenColumnName.value]
+          result.set(record, !!children)
           visit(children)
         })
       }
       if (expandType.value === 'nest') {
-        visit(toRaw(pageData.value))
+        visit(pageData.value)
       }
-      return list
+      return result
     }
     let shownColumns: any[] | undefined
-    let shownHasChildren: boolean[] = []
+    let shownHasChildren = new Map<unknown, boolean>()
     watch(
       [mergedRowSelection, () => props.locale, () => props.showSorterTooltip, () => props.classes, () => props.styles, mergedColumns, pageData],
       () => {
         const nextColumns = snapshotColumns(mergedColumns.value)
         const nextHasChildren = getHasChildren()
-        const changed = shownColumns && !(
-          isSameColumns(shownColumns, nextColumns)
-          && nextHasChildren.length === shownHasChildren.length
-          && nextHasChildren.every((hasChildren, index) => hasChildren === shownHasChildren[index])
+        // Rows of records that were not there before are new anyway
+        const changed = shownColumns && (
+          !isSameColumns(shownColumns, nextColumns)
+          || Array.from(nextHasChildren).some(([record, hasChildren]) =>
+            hasChildren !== (shownHasChildren.get(record) ?? hasChildren))
         )
         shownColumns = nextColumns
         shownHasChildren = nextHasChildren
