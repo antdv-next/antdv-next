@@ -27,6 +27,7 @@ import { devUseWarning, isDev } from '../../../_util/warning.ts'
 import Button from '../../../button'
 import Checkbox from '../../../checkbox'
 import { useConfig } from '../../../config-provider/context.ts'
+import { useConfigField } from '../../../config-provider/hooks/useConfigField.ts'
 import Dropdown from '../../../dropdown'
 import Empty from '../../../empty'
 import Menu from '../../../menu'
@@ -396,7 +397,8 @@ const FilterDropdown = defineComponent<
     }
 
     const config = useConfig()
-    const direction = computed(() => config.value.direction)
+    const direction = useConfigField(config, 'direction')
+    const contextRenderEmpty = useConfigField(config, 'renderEmpty')
 
     const menuItems = computed(() => {
       if (filterMode.value === 'tree') {
@@ -417,7 +419,7 @@ const FilterDropdown = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { dropdownPrefixCls, prefixCls, tablePrefixCls } = rawProps
-      const renderEmpty = config.value.renderEmpty
+      const renderEmpty = contextRenderEmpty.value
 
       const getCustomContent = (): { node: any } | undefined => {
         const baseDropdownProps = {

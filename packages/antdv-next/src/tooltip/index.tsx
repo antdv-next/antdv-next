@@ -1,17 +1,18 @@
 import type { placements as Placements } from '@v-c/tooltip'
 import type { ActionType, AlignType } from '@v-c/trigger'
 import type { LiteralUnion } from '@v-c/util/dist/type'
-import type { App, CSSProperties, SlotsType } from 'vue'
+import type { App, ComputedRef, CSSProperties, Ref, SlotsType } from 'vue'
 import type { PresetColorType } from '../_util/colors.ts'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { AdjustOverflow } from '../_util/placements.ts'
 import type { EmitsMap, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
+import type { GlobalToken } from '../theme/internal.ts'
 import VcTooltip from '@v-c/tooltip'
 import { clsx } from '@v-c/util'
 import { filterEmpty, removeUndefined } from '@v-c/util/dist/props-util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
-import { computed, createVNode, defineComponent, isVNode, shallowRef, toRaw, watch } from 'vue'
+import { computed, createVNode, defineComponent, effectScope, isVNode, shallowRef, toRaw, watch } from 'vue'
 import { ContextIsolator } from '../_util/ContextIsolator.tsx'
 import { useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import getPlacements from '../_util/placements.ts'
@@ -143,6 +144,34 @@ const defaults = {
   autoAdjustOverflow: true,
   placement: 'top',
 } as any
+
+type PlacementToken = Pick<GlobalToken, 'sizePopupArrow' | 'borderRadius' | 'marginXXS'>
+
+const placementTokenCache = new WeakMap<object, ComputedRef<PlacementToken>>()
+
+/**
+ * `getPlacements` returns a new object, so keep the sizes it reads stable when the
+ * token changes in other parts, e.g. only in its colors. The token ref is shared by
+ * the components under a provider, so derive this once per ref and not per instance.
+ */
+function getPlacementToken(token: Ref<GlobalToken>) {
+  let result = placementTokenCache.get(token)
+  if (!result) {
+    // Detached scope: it must outlive the tooltip that happens to create it first.
+    result = effectScope(true).run(() => computed<PlacementToken>((prev) => {
+      const { sizePopupArrow, borderRadius, marginXXS } = token.value
+      return prev
+        && prev.sizePopupArrow === sizePopupArrow
+        && prev.borderRadius === borderRadius
+        && prev.marginXXS === marginXXS
+        ? prev
+        : { sizePopupArrow, borderRadius, marginXXS }
+    }))!
+    placementTokenCache.set(token, result)
+  }
+  return result
+}
+
 const InternalTooltip = defineComponent<
   InternalTooltipProps,
   TooltipEmits,
@@ -151,6 +180,7 @@ const InternalTooltip = defineComponent<
 >(
   (props = defaults, { slots, attrs, expose, emit }) => {
     const [,token] = useToken()
+    const placementToken = getPlacementToken(token)
     const {
       prefixCls,
       rootPrefixCls,
@@ -230,9 +260,9 @@ const InternalTooltip = defineComponent<
         || getPlacements({
           arrowPointAtCenter: mergedArrow?.value?.pointAtCenter ?? false,
           autoAdjustOverflow: autoAdjustOverflow.value,
-          arrowWidth: mergedShowArrow.value ? token.value.sizePopupArrow : 0,
-          borderRadius: token.value.borderRadius,
-          offset: token.value.marginXXS,
+          arrowWidth: mergedShowArrow.value ? placementToken.value.sizePopupArrow : 0,
+          borderRadius: placementToken.value.borderRadius,
+          offset: placementToken.value.marginXXS,
           visibleFirst: true,
         })
       )

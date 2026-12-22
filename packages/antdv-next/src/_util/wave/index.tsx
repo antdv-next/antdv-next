@@ -6,6 +6,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { unrefElement } from '@vueuse/core'
 import { cloneVNode, computed, defineComponent, isVNode, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 import { useConfig } from '../../config-provider/context.ts'
+import { useConfigField } from '../../config-provider/hooks/useConfigField.ts'
 import { useStyleToken } from '../../theme/util/genStyleUtils'
 import useStyle from './style'
 
@@ -57,9 +58,11 @@ function isVisible(element: HTMLElement | null) {
 export default defineComponent<WaveProps, WaveEmits, string, SlotsType<WaveSlots>>(
   (props, { slots }) => {
     const configCtx = useConfig()
+    const getPrefixCls = useConfigField(configCtx, 'getPrefixCls')
+    const waveConfig = useConfigField(configCtx, 'wave')
     const containerRef = shallowRef<HTMLElement | null>(null)
 
-    const prefixCls = computed(() => configCtx.value.getPrefixCls('wave'))
+    const prefixCls = computed(() => getPrefixCls.value('wave'))
     // Resolve the token once for both the style hook and the wave effect.
     const tokenResult = useStyleToken()
     const hashId = useStyle(prefixCls, undefined, tokenResult)
@@ -107,7 +110,7 @@ export default defineComponent<WaveProps, WaveEmits, string, SlotsType<WaveSlots
         return
       }
 
-      const triggerType = configCtx.value.wave?.triggerType
+      const triggerType = waveConfig.value?.triggerType
       const eventName = triggerType && triggerType in TRIGGER_TYPE_TO_EVENT_MAP
         ? TRIGGER_TYPE_TO_EVENT_MAP[triggerType]
         : 'click'
@@ -118,7 +121,7 @@ export default defineComponent<WaveProps, WaveEmits, string, SlotsType<WaveSlots
 
     onMounted(attachListener)
     watch(
-      [containerRef, () => props.disabled, () => configCtx.value.wave?.triggerType],
+      [containerRef, () => props.disabled, () => waveConfig.value?.triggerType],
       attachListener,
     )
     onBeforeUnmount(() => {

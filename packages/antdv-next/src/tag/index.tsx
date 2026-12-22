@@ -17,6 +17,7 @@ import { replaceElement } from '../_util/vueNode.ts'
 import Wave from '../_util/wave'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import useVariant from '../form/hooks/useVariant'
 import CheckableTag from './CheckableTag.tsx'
 import CheckableTagGroup from './CheckableTagGroup.tsx'
@@ -95,7 +96,7 @@ const InternalTag = defineComponent<
 >(
   (props = defaultProps, { slots, attrs, emit, expose }) => {
     const trackedSlots = useTrackedSlots(slots)
-    const configContext = useConfig()
+    const contextTag = useConfigField(useConfig(), 'tag')
     const {
       prefixCls,
       direction,
@@ -176,7 +177,7 @@ const InternalTag = defineComponent<
         closable: props.closable,
         closeIcon: getSlotPropsFnRun(trackedSlots, props, 'closeIcon'),
       })) as any,
-      pickClosable(computed(() => configContext.value.tag as any)) as any,
+      pickClosable(contextTag as any) as any,
       computed(() => {
         return {
           closable: false,

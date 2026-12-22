@@ -40,6 +40,7 @@ import { devUseWarning, isDev } from '../_util/warning.ts'
 import ConfigProvider from '../config-provider'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context.ts'
 import { DefaultRenderEmpty } from '../config-provider/defaultRenderEmpty.tsx'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls.ts'
 import { useSize } from '../config-provider/hooks/useSize.ts'
 import { useBreakpoint } from '../grid/hooks/useBreakpoint'
@@ -303,6 +304,7 @@ const InternalTable = defineComponent<
     } = useComponentBaseConfig('table', props, ['bodyCell', 'headerCell', 'rowKey', 'scroll', 'column', 'expandable'])
 
     const configCtx = useConfig()
+    const contextTransformCellText = useConfigField(configCtx, 'transformCellText')
 
     const mergedScroll = computed(() => props.scroll ?? contextScroll.value)
 
@@ -896,8 +898,9 @@ const InternalTable = defineComponent<
         if (contextBodyCell.value) {
           return contextBodyCell.value(ctx)
         }
-        else if (configCtx.value?.transformCellText) {
-          return configCtx.value.transformCellText(ctx)
+        else if (contextTransformCellText.value) {
+          // Read the whole config only to call the function as its method
+          return configCtx.value.transformCellText?.(ctx)
         }
       }
       return node
@@ -1179,7 +1182,7 @@ const InternalTable = defineComponent<
               prefixCls={prefixCls.value}
               direction={direction.value}
               headerCell={slots.headerCell || contextHeaderCell.value || props.headerCell ? renderHeaderCell : undefined}
-              bodyCell={slots.bodyCell || props.bodyCell || contextBodyCell.value || configCtx.value?.transformCellText ? renderBodyCell : undefined}
+              bodyCell={slots.bodyCell || props.bodyCell || contextBodyCell.value || contextTransformCellText.value ? renderBodyCell : undefined}
               className={tableClassName}
               internalHooks={INTERNAL_HOOKS}
               internalRefs={internalRefs}
