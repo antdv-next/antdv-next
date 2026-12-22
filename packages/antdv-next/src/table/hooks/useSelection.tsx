@@ -32,6 +32,7 @@ export const SELECTION_INVERT = 'SELECT_INVERT' as const
 export const SELECTION_NONE = 'SELECT_NONE' as const
 
 const EMPTY_LIST: Key[] = []
+const EMPTY_MAP = new Map<Key, Partial<any>>()
 
 interface SelectionMenuProps {
   menu: Record<string, any>
@@ -321,7 +322,8 @@ export default function useSelection<RecordType extends AnyObject = AnyObject>(
   watch(derivedSelectedKeySet, keys => syncSet(selectedKeys, keys), { immediate: true })
   watch(derivedHalfSelectedKeySet, keys => syncSet(halfSelectedKeys, keys), { immediate: true })
   watch(
-    checkboxPropsMap,
+    // Without a selection the records are left alone: `children` may be any data then
+    () => (hasSelection.value ? checkboxPropsMap.value : EMPTY_MAP),
     (map) => {
       const current = toRaw(rowCheckboxProps)
       current.forEach((_, key) => {

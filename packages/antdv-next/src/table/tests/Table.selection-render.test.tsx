@@ -214,3 +214,19 @@ describe('rendering of a table with rowSelection', () => {
     expect(wrapper.find('.ant-table-selection').exists()).toBe(false)
   })
 })
+
+describe('table without rowSelection', () => {
+  it('accepts a `children` field that is not a list of records', () => {
+    const dataSource = [{ key: 1, name: 'John', children: 3 }]
+    const wrapper = mount(() => h(Table, { columns, dataSource }))
+    expect(wrapper.find('.ant-table-row').text()).toBe('John')
+  })
+
+  it('does not ask for the keys of records that are not shown', () => {
+    const rowKey = vi.fn((record: any) => record.key)
+    const child = { name: 'Not loaded' }
+    mount(() => h(Table, { columns, rowKey, dataSource: [{ key: 1, name: 'John', children: [child] }] }))
+    expect(rowKey).toHaveBeenCalled()
+    expect(rowKey.mock.calls.map(([record]) => record)).not.toContain(child)
+  })
+})
