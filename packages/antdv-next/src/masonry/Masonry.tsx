@@ -156,7 +156,7 @@ const Masonry = defineComponent<
     const screens = useBreakpoint()
     const gutters = useGutter(gutter, screens)
     const horizontalGutter = computed(() => gutters.value[0] || 0)
-    const verticalGutter = computed(() => gutters.value[1] || horizontalGutter.value)
+    const verticalGutter = computed(() => gutters.value[1] ?? horizontalGutter.value)
 
     // ====================== Layout ======================
     const columnCount = computed(() => {
