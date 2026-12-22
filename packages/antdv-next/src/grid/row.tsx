@@ -3,6 +3,7 @@ import type { Breakpoint, ScreenMap } from '../_util/responsiveObserver.ts'
 import { classNames } from '@v-c/util'
 import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
+import { isPlainObject } from '../_util/is'
 import { responsiveArray } from '../_util/responsiveObserver.ts'
 import { useConfig } from '../config-provider/context.ts'
 import { useBreakpoint } from './hooks/useBreakpoint.tsx'
@@ -69,7 +70,13 @@ const defaults = {
 const Row = defineComponent<RowProps>(
   (props = defaults, { attrs, slots }) => {
     const configCtx = useConfig()
-    const screens = useBreakpoint(true, null)
+    const needsBreakpoints = computed(() => {
+      const { align, justify, gutter } = props
+      return isPlainObject(align)
+        || isPlainObject(justify)
+        || (Array.isArray(gutter) ? gutter.some(isPlainObject) : isPlainObject(gutter))
+    })
+    const screens = useBreakpoint(true, null, needsBreakpoints)
 
     const mergedAlign = useMergedPropByScreen(computed(() => props.align), screens)
     const mergedJustify = useMergedPropByScreen(computed(() => props.justify), screens)
