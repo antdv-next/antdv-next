@@ -179,6 +179,8 @@ const UploadList = defineComponent<
     }
 
     return () => {
+      // Thumbnails are written to the plain file objects
+      void forceUpdate.value
       const rawProps = toRaw(props)
       const items = rawProps.items ?? []
       const listClassNames = clsx(
