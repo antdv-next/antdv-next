@@ -52,6 +52,39 @@ describe('transfer item rendering', () => {
     expect(updates).toBe(1)
   })
 
+  it.each([
+    ['none', undefined],
+    ['shared', { item: 'custom-item' }],
+    ['per side', { source: { item: 'custom-item' }, target: { item: 'custom-item' } }],
+  ])('keeps the items when the parent renders equal inline styles (classes: %s)', async (_, classes) => {
+    let updates = 0
+    const mixin = {
+      updated(this: any) {
+        if (this.$options.name === 'ATransferListItem') {
+          updates += 1
+        }
+      },
+    }
+    const dataSource = createItems(20)
+    const targetKeys = dataSource.slice(10).map(item => item.key)
+    const id = ref('one')
+    const wrapper = mount(() => (
+      <Transfer
+        dataSource={dataSource}
+        targetKeys={targetKeys}
+        data-id={id.value}
+        classes={classes}
+        styles={{ item: { height: '9px' }, source: { item: { width: '1px' } } }}
+      />
+    ), { global: { mixins: [mixin] } } as any)
+
+    updates = 0
+    id.value = 'two'
+    await nextTick()
+    expect(wrapper.find('.ant-transfer').attributes('data-id')).toBe('two')
+    expect(updates).toBe(0)
+  })
+
   it('follows classes and styles that change', async () => {
     const dataSource = createItems(2)
     const name = ref('a')
