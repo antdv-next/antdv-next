@@ -1,6 +1,7 @@
 import type CacheEntity from '../Cache'
 import type { StyleContextProps } from '../StyleContext'
-import { isClientSide } from '../util'
+import Theme from '../theme/Theme'
+import { hash, isClientSide } from '../util'
 
 /**
  * Remembers generated plain values after their reference-counted cache entry is
@@ -69,4 +70,36 @@ export function getObjectId(obj: object | undefined | null) {
     objectIds.set(obj, id)
   }
   return id
+}
+
+/**
+ * Hash the content of a token. Unlike `flattenToken` it tells `4` from `'4'`:
+ * they share a cache path but not the generated CSS (`4px` / `4`).
+ */
+export function hashContent(content: unknown): string {
+  return hash(JSON.stringify(content, (_, value) => {
+    if (value instanceof Theme) {
+      return ['theme', value.id]
+    }
+    if (typeof value === 'function') {
+      return ['function', getObjectId(value)]
+    }
+    // Not supported by JSON
+    if (value === undefined || typeof value === 'bigint' || (typeof value === 'number' && !Number.isFinite(value))) {
+      return [typeof value, String(value)]
+    }
+    return value
+  }))
+}
+
+const contentHashes = new WeakMap<object, string>()
+
+/** Same as `hashContent`, once per object. Only for objects which never change. */
+export function getContentHash(obj: object) {
+  let contentHash = contentHashes.get(obj)
+  if (!contentHash) {
+    contentHash = hashContent(obj)
+    contentHashes.set(obj, contentHash)
+  }
+  return contentHash
 }

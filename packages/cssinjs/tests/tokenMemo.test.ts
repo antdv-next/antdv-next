@@ -17,11 +17,11 @@ interface ProviderConfig {
   unitless?: Record<string, boolean>
 }
 
-const unitlessMap = { ratio: true }
-
 function setup(context: Partial<StyleContextProps> = {}) {
-  const derivative = vi.fn((token: any) => ({ ...token, colorHover: `${token.color}80` }))
-  const theme = createTheme(derivative)
+  // Read once for every serialization of the token
+  const serialize = vi.fn(() => true)
+  const unitlessMap = Object.defineProperty({} as Record<string, boolean>, 'ratio', { get: serialize })
+  const theme = createTheme((token: any) => ({ ...token, colorHover: `${token.color}80` }))
   const tokens: Record<string, any> = {}
   const cache = createCache()
 
@@ -63,7 +63,7 @@ function setup(context: Partial<StyleContextProps> = {}) {
   }
 
   return {
-    derivative,
+    serialize,
     tokens,
     cache,
     css,
@@ -85,12 +85,12 @@ describe('share derived token between providers with the same theme', () => {
     document.head.innerHTML = ''
   })
 
-  it('derives once and keeps the output of each provider', async () => {
-    const { render, derivative, tokens, css, cache, wrapper } = setup()
+  it('serializes once and keeps the output of each provider', async () => {
+    const { render, serialize, tokens, css, cache, wrapper } = setup()
     const keys = Array.from({ length: 10 }, (_, index) => `key-${index}`)
     await render(...keys.map(cssVarKey => ({ cssVarKey })))
 
-    expect(derivative).toHaveBeenCalledTimes(1)
+    expect(serialize).toHaveBeenCalledTimes(1)
     keys.forEach((key) => {
       expect(css(key)).toBe(`.${key}{--ant-color:red;--ant-ratio:2;--ant-size:3px;--ant-color-hover:red80;}`)
       expect(extractStyle(cache)).toContain(css(key))
@@ -108,9 +108,9 @@ describe('share derived token between providers with the same theme', () => {
     wrapper.unmount()
   })
 
-  it('derives again when any input is different', async () => {
-    const { render, derivative, css, tokens, wrapper } = setup()
-    const otherDerivative = vi.fn((token: any) => ({ ...token, other: 1 }))
+  it('serializes again when any input is different', async () => {
+    const { render, serialize, css, tokens, wrapper } = setup()
+    const otherDerivative = (token: any) => ({ ...token, other: 1 })
     await render(
       { cssVarKey: 'base' },
       { cssVarKey: 'color', color: 'blue' },
@@ -122,8 +122,8 @@ describe('share derived token between providers with the same theme', () => {
       { cssVarKey: 'theme', theme: createTheme(otherDerivative) },
     )
 
-    expect(derivative).toHaveBeenCalledTimes(7)
-    expect(otherDerivative).toHaveBeenCalledTimes(1)
+    // `unitless` has its own map
+    expect(serialize).toHaveBeenCalledTimes(7)
     expect(css('color')).toContain('--ant-color:blue;')
     expect(tokens.salt[1]).not.toBe(tokens.base[1])
     expect(css('override')).toContain('--ant-size:5px;')
@@ -135,8 +135,39 @@ describe('share derived token between providers with the same theme', () => {
     wrapper.unmount()
   })
 
-  it('does not derive again when toggling between themes', async () => {
-    const { render, derivative, css, wrapper } = setup()
+  it('separates values which only differ in type', async () => {
+    const { render, css, tokens, wrapper } = setup()
+    await render(
+      { cssVarKey: 'number', override: { size: 4 } },
+      { cssVarKey: 'string', override: { size: '4' } },
+    )
+    expect(css('number')).toContain('--ant-size:4px;')
+    expect(css('string')).toContain('--ant-size:4;')
+    expect(tokens.string[2].size).toBe('4')
+
+    wrapper.unmount()
+  })
+
+  it('uses the latest state read by an algorithm or changed in place', async () => {
+    const { render, css, tokens, wrapper } = setup()
+    const color = shallowRef('red')
+    const theme = createTheme((token: any) => ({ ...token, color: color.value }))
+    const override = { size: 1, Comp: { size: 1 } }
+    await render({ cssVarKey: 'before', theme, override })
+    expect(css('before')).toContain('--ant-color:red;')
+
+    color.value = 'blue'
+    override.size = 2
+    await render({ cssVarKey: 'after', theme, override })
+    expect(css('after')).toContain('--ant-color:blue;')
+    expect(css('after')).toContain('--ant-size:2px;')
+    expect(tokens.after[2]).toMatchObject({ color: 'blue', size: 2 })
+
+    wrapper.unmount()
+  })
+
+  it('does not serialize again when toggling between themes', async () => {
+    const { render, serialize, css, wrapper } = setup()
     await render({ cssVarKey: 'toggle' })
     const light = css('toggle')
     await render({ cssVarKey: 'toggle', color: 'black' })
@@ -149,7 +180,7 @@ describe('share derived token between providers with the same theme', () => {
       await render({ cssVarKey: 'toggle', color: 'black' })
       expect(css('toggle')).toBe(dark)
     }
-    expect(derivative).toHaveBeenCalledTimes(2)
+    expect(serialize).toHaveBeenCalledTimes(2)
 
     wrapper.unmount()
   })
@@ -169,9 +200,9 @@ describe('share derived token between providers with the same theme', () => {
   })
 
   it('does not share on the server', async () => {
-    const { render, derivative, wrapper } = setup({ mock: 'server' })
+    const { render, serialize, wrapper } = setup({ mock: 'server' })
     await render({ cssVarKey: 'a' }, { cssVarKey: 'b' })
-    expect(derivative).toHaveBeenCalledTimes(2)
+    expect(serialize).toHaveBeenCalledTimes(2)
     wrapper.unmount()
   })
 })

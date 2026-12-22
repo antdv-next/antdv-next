@@ -10,7 +10,7 @@ import { collectStyleText } from '../ssr/styleCollector'
 import { ATTR_MARK, ATTR_TOKEN, CSS_IN_JS_INSTANCE, useStyleContext } from '../StyleContext'
 import { flattenToken, injectCSPNonce, memoResult, token2key, toStyleStr } from '../util'
 import { getCSSVarSelector, transformToken } from '../util/css-variables'
-import { canGenerateMemo, createGenerateMemo, getObjectId } from '../util/generateMemo'
+import { canGenerateMemo, createGenerateMemo, getObjectId, hashContent } from '../util/generateMemo'
 import hash from '../util/resolveHash'
 import { createGlobalCache, useGlobalCacheEntry } from './useGlobalCache'
 
@@ -145,7 +145,7 @@ type TokenCacheValue<DerivativeToken> = [
 /** Everything which does not depend on `cssVar.key`. */
 type GeneratedToken = [
   token: any,
-  realToken: any,
+  tokenKey: string,
   cssVarDeclarations: string,
 ]
 
@@ -242,17 +242,14 @@ export function createCacheToken<
         hashCls: cssVar.hashed ? hashCls : undefined,
       })
 
+      // Always derive: algorithms are user code and may read state we do not know.
+      const mergedDerivativeToken: any = compute
+        ? compute(mergedToken.value as DesignToken, override, theme.value)
+        : getComputedToken(mergedToken.value as DesignToken, override, theme.value, formatToken)
+
       const generate = (): GeneratedToken => {
-        const mergedDerivativeToken = compute
-          ? compute(mergedToken.value as DesignToken, override, theme.value)
-          : getComputedToken(mergedToken.value as DesignToken, override, theme.value, formatToken)
-
-        const actualToken: any = { ...mergedDerivativeToken }
-        // Optimize for `useStyleRegister` performance
-        actualToken._tokenKey = token2key(actualToken, mergedSalt)
-
         const [tokenWithCssVar, cssVarsStr] = transformToken(
-          mergedDerivativeToken as any,
+          mergedDerivativeToken,
           cssVar.key,
           {
             prefix: cssVar.prefix,
@@ -264,21 +261,24 @@ export function createCacheToken<
           },
         ) as [any, string]
         tokenWithCssVar._hashId = hashId
-        return [tokenWithCssVar, actualToken, cssVarsStr.slice(selector.length)]
+        return [
+          tokenWithCssVar,
+          token2key({ ...mergedDerivativeToken }, mergedSalt),
+          cssVarsStr.slice(selector.length),
+        ]
       }
 
-      const [token, realToken, declarations] = canGenerateMemo(context)
+      const [token, tokenKey, declarations] = canGenerateMemo(context)
         ? tokenMemo(
             context.cache,
             JSON.stringify([
               salt,
-              flattenToken(mergedToken.value),
-              flattenToken(override),
+              hashContent(mergedDerivativeToken),
               cssVar.prefix,
               !!cssVar.hashed,
               hashPriority,
               // Compare by reference, their content is not part of the key
-              [theme.value, compute, formatToken, cssVar.unitless, cssVar.ignore, cssVar.preserve].map(getObjectId),
+              [cssVar.unitless, cssVar.ignore, cssVar.preserve].map(getObjectId),
             ]),
             generate,
           )
@@ -289,7 +289,8 @@ export function createCacheToken<
         // Copy so that providers never share a token object
         { ...token },
         hashCls,
-        { ...realToken },
+        // Optimize for `useStyleRegister` performance
+        { ...mergedDerivativeToken, _tokenKey: tokenKey },
         declarations && `${selector}${declarations}`,
         cssVar.key,
       ]

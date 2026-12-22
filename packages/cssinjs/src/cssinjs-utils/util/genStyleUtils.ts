@@ -15,8 +15,7 @@ import type {
 import { computed, defineComponent, effectScope } from 'vue'
 
 import { genCalc, token2CSSVar, useCSSVarRegister, useStyleRegister } from '../../index'
-import { flattenToken } from '../../util'
-import { createGenerateMemo } from '../../util/generateMemo'
+import { createGenerateMemo, getContentHash } from '../../util/generateMemo'
 import useUniqueMemo from '../_util/hooks/useUniqueMemo'
 import useDefaultCSP from '../hooks/useCSP'
 
@@ -158,7 +157,7 @@ function genStyleUtils<
   function getTokenDeps({ token, realToken, cssVar }: TokenResult) {
     const tokenKey = realToken?.value?._tokenKey
     return tokenKey
-      ? [tokenKey, flattenToken(token.value), cssVar?.value?.prefix]
+      ? [tokenKey, getContentHash(realToken.value!), getContentHash(token.value), cssVar?.value?.prefix]
       : undefined
   }
 

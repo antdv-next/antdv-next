@@ -6,8 +6,9 @@ import { computed, createApp, defineComponent, h, ref } from 'vue'
 import { createCache, extractStyle, Keyframes, StyleProvider } from '../src'
 import { genStyleUtils } from '../src/cssinjs-utils'
 import { ATTR_MARK } from '../src/StyleContext'
+import { createTheme } from '../src/theme'
 import { reset as resetCacheMap } from '../src/util/cacheMapUtil'
-import { createGenerateMemo } from '../src/util/generateMemo'
+import { createGenerateMemo, hashContent } from '../src/util/generateMemo'
 
 // 与 useGlobalCache.ts 中的 REMOVE_STYLE_DELAY 保持一致
 const REMOVE_STYLE_DELAY = 500
@@ -142,6 +143,18 @@ describe('reuse generated style after the cache entry is removed', () => {
     expect(hooks.counts()).toEqual([3, 3])
   })
 
+  it('generates again when a token value only changes its type', () => {
+    const hooks = createHooks()
+    const context = { cache: createCache() }
+
+    // Same content for `flattenToken`, so the token key is the same as well
+    hooks.token.value = { _tokenKey: 'token', color: 'red', Comp: { size: 4 } }
+    expect(visit(hooks, context).extracted).toContain('size:4px')
+    hooks.token.value = { _tokenKey: 'token', color: 'red', Comp: { size: '4' } }
+    expect(visit(hooks, context).extracted).not.toContain('size:4px')
+    expect(hooks.counts()).toEqual([2, 2])
+  })
+
   it('separates style context options', () => {
     const hooks = createHooks()
     const cache = createCache()
@@ -237,6 +250,16 @@ describe('reuse generated style after the cache entry is removed', () => {
     mountScenario()
     expect(hooks.counts()).toEqual([1, 1])
     await new Promise(resolve => setTimeout(resolve, REMOVE_STYLE_DELAY + 100))
+  })
+
+  it('hashes the content with types', () => {
+    const theme = createTheme(() => ({}))
+    const fn = () => {}
+    const create = (value: unknown) => ({ value, nested: { value } })
+    const values = [1, '1', true, 'true', null, 'null', undefined, Number.NaN, 'NaN', fn, () => {}, theme, createTheme(() => ({}))]
+
+    expect(new Set(values.map(value => hashContent(create(value)))).size).toBe(values.length)
+    values.forEach(value => expect(hashContent(create(value))).toBe(hashContent(create(value))))
   })
 
   it('is bounded and drops the least recently used value', () => {
