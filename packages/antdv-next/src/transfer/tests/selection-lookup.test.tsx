@@ -1,5 +1,6 @@
 import type { KeyWiseTransferItem, TransferListProps } from '..'
 import { describe, expect, it, vi } from 'vitest'
+import Transfer from '..'
 import Section from '../Section'
 import { mountComponent } from '/@tests/utils'
 
@@ -51,6 +52,37 @@ describe('transfer selection lookup', () => {
         pagination ? 10 : count,
       )
       expect(wrapper.find('.ant-transfer-list-header-selected').text()).toContain('600/600')
+      // Allow bounded re-renders without relying on execution time.
+      expect(reads).toBeLessThan(count * 20)
+    },
+  )
+
+  it.each([false, { pageSize: 10 }] as const)(
+    'reads selected keys a linear number of times for action buttons (pagination=%j)',
+    (pagination) => {
+      const count = 600
+      const dataSource = Array.from({ length: count }, (_, i) => ({ key: `item-${i}` }))
+      let reads = 0
+      // Keep the first movable item near the end so the action button must scan the list.
+      const selectedKeys = new Proxy(
+        dataSource.slice(400).map(item => item.key),
+        {
+          get(target, property, receiver) {
+            if (typeof property === 'string' && /^\d+$/.test(property)) {
+              reads += 1
+            }
+            return Reflect.get(target, property, receiver)
+          },
+        },
+      )
+      const wrapper = mountComponent(Transfer, {
+        props: { dataSource, selectedKeys, pagination },
+      })
+      expect(wrapper.findAll('.ant-transfer-list-content-item')).toHaveLength(
+        pagination ? 10 : count,
+      )
+      expect(wrapper.find('.ant-transfer-list-header-selected').text()).toContain('200/600')
+      expect(wrapper.find<HTMLButtonElement>('.ant-transfer-actions button').element.disabled).toBe(false)
       // Allow bounded re-renders without relying on execution time.
       expect(reads).toBeLessThan(count * 20)
     },
