@@ -118,6 +118,24 @@ export const router = createRouter({
       path: '/1024-cn',
       component: () => import('@/pages/1024/index.vue'),
     },
+    // 圣诞彩蛋
+    {
+      path: '/christmas',
+      component: () => import('@/pages/christmas/index.vue'),
+    },
+    {
+      path: '/christmas-cn',
+      component: () => import('@/pages/christmas/index.vue'),
+    },
+    // 元旦彩蛋
+    {
+      path: '/new-year',
+      component: () => import('@/pages/new-year/index.vue'),
+    },
+    {
+      path: '/new-year-cn',
+      component: () => import('@/pages/new-year/index.vue'),
+    },
     // 七夕彩蛋已下线，旧链接回首页
     {
       path: '/qixi',
