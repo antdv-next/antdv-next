@@ -97,7 +97,7 @@ export interface ArgsProps {
   appContext?: any
 }
 
-export type JointContent = ArgsProps | string | any
+export type JointContent = ArgsProps | VueNode
 
 export interface MessageType extends PromiseLike<boolean> {
   (): void
