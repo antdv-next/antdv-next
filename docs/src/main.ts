@@ -2,6 +2,7 @@ import antd from 'antdv-next'
 import { createPinia } from 'pinia'
 import { createApp, defineAsyncComponent } from 'vue'
 import DocHeading from '@/components/docs/heading.vue'
+import { season } from '@/composables/season'
 import { printCoderDayConsoleEgg } from '@/pages/1024/egg'
 import { router } from '@/routes'
 import { setupRouterGuard } from '@/routes/guard'
@@ -38,5 +39,7 @@ if ('scrollRestoration' in history) {
 }
 
 printCoderDayConsoleEgg()
+if (season.value === 'christmas')
+  import('@/pages/christmas/egg').then(m => m.printChristmasConsoleEgg())
 
 app.mount('#app')
