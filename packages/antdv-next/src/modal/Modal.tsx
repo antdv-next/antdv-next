@@ -94,12 +94,14 @@ const Modal = defineComponent<
       okButtonProps: contextOkButtonProps,
       mask: contextMask,
       focusable: contextFocusable,
+      destroyOnHidden: contextDestroyOnHidden,
     } = useComponentBaseConfig('modal', props, [
       'centered',
       'cancelButtonProps',
       'okButtonProps',
       'mask',
       'focusable',
+      'destroyOnHidden',
     ])
 
     const {
@@ -421,7 +423,7 @@ const Modal = defineComponent<
               }}
               styles={dialogStyles}
               panelRef={mergedPanelRef}
-              destroyOnHidden={destroyOnHidden ?? destroyOnClose}
+              destroyOnHidden={destroyOnHidden ?? destroyOnClose ?? contextDestroyOnHidden.value}
               modalRender={mergedModalRender}
             >
               {loading

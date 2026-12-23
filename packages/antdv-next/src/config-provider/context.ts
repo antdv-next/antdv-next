@@ -436,6 +436,7 @@ export type ModalConfig = ComponentStyleConfig
     | 'okButtonProps'
     | 'cancelButtonProps'
     | 'mask'
+    | 'destroyOnHidden'
   >
   & {
     focusable?: any

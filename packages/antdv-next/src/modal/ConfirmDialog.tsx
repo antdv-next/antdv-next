@@ -281,6 +281,7 @@ const ConfirmDialog = defineComponent<ConfirmDialogProps>(
           width={width}
           zIndex={mergedZIndex.value}
           closable={closable}
+          destroyOnHidden={props.destroyOnHidden ?? false}
           _semanticOmit={CONFIRM_OMIT_SEMANTIC_NAMES}
           _renderSemanticContent={({ classNames: mergedClassNames, styles: mergedStyles }) => (
             <ConfirmContent
