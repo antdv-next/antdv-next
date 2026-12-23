@@ -120,6 +120,58 @@ describe('grid', () => {
         expect(style).toContain('row-gap')
       })
 
+      it('should support CSS unit string gutter on row and col', () => {
+        const wrapper = mount(() => (
+          <Row gutter="2rem">
+            <Col span={12}>col</Col>
+          </Row>
+        ))
+        // jsdom evaluates the division when serializing, so assert the simplified form
+        const rowStyle = wrapper.find('.ant-row').attributes('style') ?? ''
+        expect(rowStyle).toContain('margin-left: calc(-1rem)')
+        expect(rowStyle).toContain('margin-right: calc(-1rem)')
+        const colStyle = wrapper.find('.ant-col').attributes('style') ?? ''
+        expect(colStyle).toContain('padding-left: calc(1rem)')
+        expect(colStyle).toContain('padding-right: calc(1rem)')
+      })
+
+      it('should support CSS unit string gutter in array form', () => {
+        const wrapper = mount(() => (
+          <Row gutter={['2rem', '3rem']}>
+            <Col span={12}>col</Col>
+          </Row>
+        ))
+        const style = wrapper.find('.ant-row').attributes('style') ?? ''
+        expect(style).toContain('margin-left: calc(-1rem)')
+        expect(style).toContain('row-gap: 3rem')
+        expect(style).not.toContain('rempx')
+      })
+
+      it('should apply a negative gutter instead of dropping it', () => {
+        const wrapper = mount(() => (
+          <Row gutter={-16}>
+            <Col span={12}>col</Col>
+          </Row>
+        ))
+        // Halving a negative gutter yields a positive margin; upstream keeps it because the
+        // guard is a truthiness check, not `> 0`.
+        expect(wrapper.find('.ant-row').attributes('style')).toContain('margin-left: 8px')
+        // The paired Col padding becomes a negative padding, which no CSS engine accepts.
+        expect(wrapper.find('.ant-col').attributes('style') ?? '').not.toContain('padding-left')
+      })
+
+      it('should not warn invalid prop for a string gutter', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+        mount(() => (
+          <Row gutter="2rem">
+            <Col span={12}>col</Col>
+          </Row>
+        ))
+        const messages = warn.mock.calls.flat().map(String).join('')
+        warn.mockRestore()
+        expect(messages).not.toContain('Invalid prop')
+      })
+
       describe('unmatched breakpoint', () => {
         afterEach(() => {
           vi.restoreAllMocks()

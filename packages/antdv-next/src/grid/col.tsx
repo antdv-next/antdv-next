@@ -4,6 +4,7 @@ import type { App, CSSProperties } from 'vue'
 import { classNames } from '@v-c/util'
 import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
+import { isNumber } from '../_util/is'
 import { responsiveArrayReversed } from '../_util/responsiveObserver'
 import { useConfig } from '../config-provider/context.ts'
 import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
@@ -39,10 +40,6 @@ export interface ColProps {
   xl?: ColSpanType | ColSize
   xxl?: ColSpanType | ColSize
   xxxl?: ColSpanType | ColSize
-}
-
-function isNumber(value: any): value is number {
-  return typeof value === 'number' && !Number.isNaN(value)
 }
 
 function parseFlex(flex: FlexType): string {
@@ -126,10 +123,13 @@ const Col = defineComponent<ColProps>(
       const mergedStyle: CSSProperties = {}
 
       // Horizontal gutter use padding
-      if (gutter?.value && gutter.value[0] > 0) {
-        const horizontalGutter = gutter.value[0] / 2
-        mergedStyle.paddingLeft = `${horizontalGutter}px`
-        mergedStyle.paddingRight = `${horizontalGutter}px`
+      const [gutterH] = gutter?.value ?? []
+      if (gutterH) {
+        const horizontalGutter = isNumber(gutterH)
+          ? `${gutterH / 2}px`
+          : `calc(${gutterH} / 2)`
+        mergedStyle.paddingLeft = horizontalGutter
+        mergedStyle.paddingRight = horizontalGutter
       }
       if (flex || flex === 0) {
         mergedStyle.flex = parseFlex(flex)

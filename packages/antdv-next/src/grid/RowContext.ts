@@ -1,8 +1,11 @@
-import type { InjectionKey, Ref } from 'vue'
+import type { ComputedRef, InjectionKey, Ref } from 'vue'
+import type { Gap } from './hooks/useGutter.ts'
 import { inject, provide } from 'vue'
 
+export type RowContextGutter = readonly [Gap, Gap]
+
 export interface RowContextState {
-  gutter?: Ref<[number, number]>
+  gutter?: ComputedRef<RowContextGutter>
   wrap?: Ref<boolean | undefined>
 }
 

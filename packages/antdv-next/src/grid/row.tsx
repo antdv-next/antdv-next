@@ -3,7 +3,7 @@ import type { Breakpoint, ScreenMap } from '../_util/responsiveObserver.ts'
 import { classNames } from '@v-c/util'
 import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
-import { isPlainObject } from '../_util/is'
+import { isNumber, isPlainObject } from '../_util/is'
 import { responsiveArray } from '../_util/responsiveObserver.ts'
 import { useConfig } from '../config-provider/context.ts'
 import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
@@ -26,7 +26,7 @@ type ResponsiveLike<T> = {
   [key in Breakpoint]?: T;
 }
 
-export type Gutter = number | undefined | Partial<Record<Breakpoint, number>>
+export type Gutter = number | string | undefined | Partial<Record<Breakpoint, number>>
 
 type ResponsiveAligns = ResponsiveLike<(typeof _RowAligns)[number]>
 type ResponsiveJustify = ResponsiveLike<(typeof _RowJustify)[number]>
@@ -89,7 +89,7 @@ const Row = defineComponent<RowProps>(
     const gutters = useGutter(computed(() => props.gutter), screens)
 
     useRowContextProvider({
-      gutter: gutters as Ref<[number, number]>,
+      gutter: gutters,
       wrap: computed(() => props.wrap),
     })
 
@@ -112,16 +112,18 @@ const Row = defineComponent<RowProps>(
 
       // Add gutter related style
       const rowStyle: CSSProperties = {}
-      const horizontalGutter = gutters.value[0] != null && gutters.value[0] > 0 ? gutters.value[0] / -2 : undefined
-      if (horizontalGutter) {
-        rowStyle.marginLeft = `${horizontalGutter}px`
-        rowStyle.marginRight = `${horizontalGutter}px`
-      }
       // "gutters" is a new array in each rendering phase, it'll make 'React.useMemo' effectless.
       // So we deconstruct "gutters" variable here.
-      const [_, gutterV] = gutters.value
+      const [gutterH, gutterV] = gutters.value
+      if (gutterH) {
+        const horizontalGutter = isNumber(gutterH)
+          ? `${gutterH / -2}px`
+          : `calc(${gutterH} / -2)`
+        rowStyle.marginLeft = horizontalGutter
+        rowStyle.marginRight = horizontalGutter
+      }
       if (gutterV) {
-        rowStyle.rowGap = `${gutterV}px`
+        rowStyle.rowGap = isNumber(gutterV) ? `${gutterV}px` : gutterV
       }
 
       return (

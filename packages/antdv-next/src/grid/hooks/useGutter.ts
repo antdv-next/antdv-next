@@ -4,7 +4,7 @@ import type { RowProps } from '../row.tsx'
 import { computed } from 'vue'
 import { responsiveArray } from '../../_util/responsiveObserver.ts'
 
-type Gap = number | undefined
+export type Gap = number | string | undefined
 
 export default function useGutter(
   gutter: Ref<RowProps['gutter']>,
@@ -33,7 +33,7 @@ export default function useGutter(
         for (let i = 0; i < responsiveArray.length; i++) {
           const breakpoint: Breakpoint = responsiveArray[i]!
           if (mergedScreens.value[breakpoint] && g[breakpoint] !== undefined) {
-            nextResults[index] = g[breakpoint] as number
+            nextResults[index] = g[breakpoint] as number | string
             break
           }
         }
