@@ -89,6 +89,10 @@ The rest of the props of Input are exactly the same as the original [input](http
 | --- | --- | --- | --- |
 | blur | Remove focus | - | - |
 | focus | Get focus | (option?: &#123; preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' &#125;) | - |
+| setSelectionRange | Set the start and end position of the text selection | (start: number, end: number, direction?: 'forward' \| 'backward' \| 'none') | - |
+| select | Select the contents of the input | - | - |
+| input | The native `input` element | - | - |
+| nativeElement | The native DOM element | - | - |
 
 #### Slots {#input-slots}
 
