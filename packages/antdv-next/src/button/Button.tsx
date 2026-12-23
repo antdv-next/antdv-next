@@ -1,4 +1,4 @@
-import type { App, CSSProperties, SlotsType } from 'vue'
+import type { AnchorHTMLAttributes, App, ButtonHTMLAttributes, CSSProperties, SlotsType } from 'vue'
 import type { SemanticClassNamesType, SemanticStylesType } from '../_util/hooks'
 import type { EmitsMap, RenderNodeFn, VueNode } from '../_util/type.ts'
 import type { ComponentBaseProps } from '../config-provider/context.ts'
@@ -97,6 +97,8 @@ export interface ButtonEmitsProps {
 }
 
 export interface ButtonProps extends BaseButtonProps,
+  /* @vue-ignore */
+  Omit<AnchorHTMLAttributes & ButtonHTMLAttributes, 'color' | 'disabled' | 'href' | 'target' | 'type' | keyof ButtonEmitsProps>,
   /* @vue-ignore */
   ButtonEmitsProps {
   href?: string

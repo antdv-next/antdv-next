@@ -59,6 +59,8 @@ group:
 
 通过设置 Button 的属性来产生不同的按钮样式，推荐顺序为：`type` -> `shape` -> `size` -> `loading` -> `disabled`。
 
+除下表属性外，Button 还接受原生 `button` / `a` 标签属性（例如 `aria-*`、`tabindex`），并透传到实际渲染的根元素。
+
 | 属性 | 说明 | 类型 | 默认值 | 版本 | [全局配置](/components/config-provider#component-config) |
 | --- | --- | --- | --- | --- | --- |
 | autoInsertSpace | 我们默认提供两个汉字之间的空格，可以设置 `autoInsertSpace` 为 `false` 关闭 | boolean | `true` | - | ✓ |
@@ -82,6 +84,8 @@ group:
 | variant | 设置按钮的变体 | `outlined` \| `dashed` \| `solid` \| `filled` \| `text` \| `link` | `outlined` | - | ✓ |
 
 ### 事件 {#events}
+
+除 `click` 外，Button 还接受原生 `button` / `a` 事件（例如 `onMouseenter`、`onFocus`），监听器通过 attrs 透传到实际渲染的根元素。
 
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
