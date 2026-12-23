@@ -16,8 +16,8 @@
     "prop": 2
   },
   "checkbox-group": {
-    "parent": 4,
-    "prop": 6
+    "parent": 1,
+    "prop": 7
   },
   "date-picker": {
     "parent": 0,
