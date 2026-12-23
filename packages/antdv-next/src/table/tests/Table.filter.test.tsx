@@ -446,6 +446,91 @@ describe('table filter', () => {
     wrapper.unmount()
   })
 
+  it('should not build the filter panel until it is opened', async () => {
+    const readText = vi.fn()
+    const filters = ['John', 'Jim', 'Joe'].map(value => ({
+      get text() {
+        readText()
+        return value
+      },
+      value,
+    }))
+    const selectedRowKeys = ref<string[]>([])
+    const wrapper = mount(() => h(Table, {
+      columns: [{ title: 'Name', dataIndex: 'name', key: 'name', filters }],
+      dataSource: data,
+      pagination: false,
+      rowSelection: { selectedRowKeys: selectedRowKeys.value },
+    }), { attachTo: document.body })
+    selectedRowKeys.value = ['1']
+    await nextTick()
+    expect(readText).not.toHaveBeenCalled()
+
+    await wrapper.find('.ant-table-filter-trigger').trigger('click')
+    await waitFakeTimer()
+    expect(Array.from(document.querySelectorAll('.ant-dropdown-menu-item'), node => node.textContent)).toEqual(['John', 'Jim', 'Joe'])
+    wrapper.unmount()
+  })
+
+  it('should call filterDropdown before it is opened', () => {
+    // Users may keep the callbacks, e.g. to clear the filters with a button outside of the table
+    let context: FilterDropdownProps | undefined
+    const wrapper = mount(Table, {
+      props: {
+        columns: [{
+          title: 'Name',
+          dataIndex: 'name',
+          key: 'name',
+          filterDropdown: (ctx: FilterDropdownProps) => {
+            context = ctx
+            return h('div')
+          },
+        }],
+        dataSource: data,
+      },
+    })
+    expect(context?.clearFilters).toBeTypeOf('function')
+    wrapper.unmount()
+  })
+
+  it('should confirm the built-in panel but not the filterDropdown slot on close', async () => {
+    const createColumn = (key: string) => ({
+      title: key,
+      dataIndex: key,
+      key,
+      filters: [{ text: `${key} filter`, value: 'John' }],
+      onFilter: (value: any, record: any) => record[key] === value,
+    })
+    const onChange = vi.fn()
+    const wrapper = mount(Table, {
+      props: { columns: [createColumn('name'), createColumn('age')], dataSource: data, onChange },
+      slots: {
+        // Only the `age` column has custom content
+        filterDropdown: ({ column, setSelectedKeys }: any) => column.key === 'age'
+          ? h('button', { class: 'custom', onClick: () => setSelectedKeys(['John']) })
+          : undefined,
+      },
+      attachTo: document.body,
+    })
+    const [nameTrigger, ageTrigger] = wrapper.findAll('.ant-table-filter-trigger')
+    const toggle = async (trigger: any) => {
+      await trigger.trigger('click')
+      await waitFakeTimer()
+    }
+
+    await toggle(ageTrigger)
+    document.querySelector<HTMLElement>('.custom')!.click()
+    await toggle(ageTrigger)
+    expect(onChange).not.toHaveBeenCalled()
+
+    await toggle(nameTrigger)
+    document.querySelector<HTMLElement>('.ant-dropdown-menu-item')!.click()
+    await toggle(nameTrigger)
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(onChange.mock.calls[0]![1]).toEqual({ name: ['John'], age: null })
+    wrapper.unmount()
+  })
+
   it('should support custom filterIcon slot', () => {
     const columns = [
       {

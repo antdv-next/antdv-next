@@ -391,6 +391,46 @@ describe('button', () => {
     expect(wrapper.find('[data-test="btn-test"]').exists()).toBe(true)
   })
 
+  it('should forward native attributes and events to the button root', async () => {
+    const onMouseenter = vi.fn()
+    const onMousedown = vi.fn()
+    const onFocus = vi.fn()
+    const wrapper = mount(() => (
+      <Button
+        aria-label="Native actions"
+        tabindex={-1}
+        onMouseenter={onMouseenter}
+        onMousedown={onMousedown}
+        onFocus={onFocus}
+      >
+        Native actions
+      </Button>
+    ))
+
+    const root = wrapper.find('button')
+    expect(root.attributes('aria-label')).toBe('Native actions')
+    expect(root.attributes('tabindex')).toBe('-1')
+
+    await root.trigger('mouseenter')
+    await root.trigger('mousedown')
+    await root.trigger('focus')
+    expect(onMouseenter).toHaveBeenCalledTimes(1)
+    expect(onMousedown).toHaveBeenCalledTimes(1)
+    expect(onFocus).toHaveBeenCalledTimes(1)
+  })
+
+  it('should forward native event listeners to the anchor root', async () => {
+    const onMouseenter = vi.fn()
+    const wrapper = mount(() => (
+      <Button href="/docs" onMouseenter={onMouseenter}>
+        Docs
+      </Button>
+    ))
+
+    await wrapper.find('a').trigger('mouseenter')
+    expect(onMouseenter).toHaveBeenCalledTimes(1)
+  })
+
   it('should match primary snapshot', () => {
     const wrapper = mount(() => (
       <Button type="primary" size="large">Primary</Button>

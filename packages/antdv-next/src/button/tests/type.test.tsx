@@ -1,5 +1,6 @@
 import type {
   ButtonEmits,
+  ButtonProps,
   ButtonSemanticName,
   ButtonSlots,
   LegacyButtonType,
@@ -31,8 +32,21 @@ const buttonExportAssertions: [
   true,
 ]
 
+const buttonNativeEventAssertions: [
+  ExpectTrue<Equal<NonNullable<ButtonProps['onMouseenter']>, (event: MouseEvent) => void>>,
+  ExpectTrue<Equal<NonNullable<ButtonProps['onMousedown']>, (event: MouseEvent) => void>>,
+  ExpectTrue<Equal<NonNullable<ButtonProps['onFocus']>, (event: FocusEvent) => void>>,
+  ExpectTrue<Equal<NonNullable<ButtonProps['onClick']>, (event: MouseEvent) => void>>,
+] = [
+  true,
+  true,
+  true,
+  true,
+]
+
 describe('button.typescript', () => {
   it('exports button helper types through barrel files', () => {
     expect(buttonExportAssertions).toHaveLength(4)
+    expect(buttonNativeEventAssertions).toHaveLength(4)
   })
 })

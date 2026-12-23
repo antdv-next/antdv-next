@@ -6,6 +6,7 @@ import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, inject, provide, ref, shallowRef, toRaw, toRefs } from 'vue'
 import { useOrientation } from '../_util/hooks/useOrientation.ts'
 import { useConfig } from '../config-provider/context.ts'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import { useSize } from '../config-provider/hooks/useSize.ts'
 import useStyle from './style/compact'
 
@@ -86,7 +87,9 @@ const Compact = defineComponent<SpaceCompactProps>(
   (props, { slots, attrs, expose }) => {
     const mergedSize = useSize<SizeType>(ctx => (props?.size ?? ctx) as SizeType)
     const configContext = useConfig()
-    const prefixCls = computed(() => configContext.value?.getPrefixCls?.('space-compact', props.prefixCls))
+    const getPrefixCls = useConfigField(configContext, 'getPrefixCls')
+    const contextDirection = useConfigField(configContext, 'direction')
+    const prefixCls = computed(() => getPrefixCls.value?.('space-compact', props.prefixCls))
     const [hashId, cssVarCls] = useStyle(prefixCls)
     const compactItemContext = useSpaceCompactItemContext()
 
@@ -103,13 +106,12 @@ const Compact = defineComponent<SpaceCompactProps>(
       const rawProps = toRaw(props)
       const { rootClass, block } = rawProps
 
-      const directionConfig = configContext.value?.direction
       const clx = classNames(
         prefixCls.value,
         hashId.value,
         cssVarCls.value,
         {
-          [`${prefixCls.value}-rtl`]: directionConfig === 'rtl',
+          [`${prefixCls.value}-rtl`]: contextDirection.value === 'rtl',
           [`${prefixCls.value}-block`]: block,
           [`${prefixCls.value}-vertical`]: mergedVertical.value,
         },

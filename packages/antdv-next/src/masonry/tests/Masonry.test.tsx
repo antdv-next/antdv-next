@@ -1,6 +1,6 @@
 import type { MasonryProps } from '..'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { defineComponent, h, nextTick, reactive, ref } from 'vue'
 import Masonry from '..'
 import ConfigProvider from '../../config-provider'
 import mountTest from '/@tests/shared/mountTest'
@@ -282,6 +282,59 @@ describe('masonry', () => {
     expect(item.attributes('style')).toContain('8px')
   })
 
+  it('should keep explicit zero vertical gutter in array gutter', async () => {
+    // columns=2, heights [100, 100, 50, 50]:
+    // tops = [0, 0, 100, 100] with verticalGutter=0 (108/158 if 0 wrongly falls back to 8)
+    // totalHeight = 150 + verticalGutter = 150 (158 if wrongly falls back)
+    const items = createItems([100, 100, 50, 50])
+    const wrapper = mount(() => (
+      <div style={{ width: '600px' }}>
+        <Masonry
+          columns={2}
+          gutter={[8, 0]}
+          items={items}
+          itemRender={({ data }) => (
+            <div style={{ height: `${data}px` }} class="bamboo" data-height={data}>
+              content
+            </div>
+          )}
+        />
+      </div>
+    ))
+    await resizeMasonry()
+    const itemStyles = wrapper.findAll('.ant-masonry-item').map(item => item.attributes('style'))
+    // horizontal gutter still applied in width calc
+    expect(itemStyles[0]).toContain('calc((100% + 8px) / 2)')
+    // vertical gutter stays 0
+    expect(itemStyles[2]).toContain('top: 100px')
+    expect(itemStyles[3]).toContain('top: 100px')
+    expect(wrapper.find('.ant-masonry').attributes('style')).toContain('height: 150px')
+  })
+
+  it('should fall back vertical gutter to horizontal when array gutter omits vertical', async () => {
+    // gutter=[8, undefined] → verticalGutter defaults to horizontalGutter=8:
+    // tops = [0, 0, 108, 108], totalHeight = 150 + 8 = 158
+    const items = createItems([100, 100, 50, 50])
+    const wrapper = mount(() => (
+      <div style={{ width: '600px' }}>
+        <Masonry
+          columns={2}
+          gutter={[8, undefined]}
+          items={items}
+          itemRender={({ data }) => (
+            <div style={{ height: `${data}px` }} class="bamboo" data-height={data}>
+              content
+            </div>
+          )}
+        />
+      </div>
+    ))
+    await resizeMasonry()
+    const itemStyles = wrapper.findAll('.ant-masonry-item').map(item => item.attributes('style'))
+    expect(itemStyles[2]).toContain('top: 108px')
+    expect(wrapper.find('.ant-masonry').attributes('style')).toContain('height: 158px')
+  })
+
   it('should support fresh prop for item resize observer', async () => {
     const wrapper = renderMasonry({ fresh: true })
     await resizeMasonry()
@@ -400,6 +453,142 @@ describe('masonry', () => {
     ))
     await resizeMasonry()
     expect(onLayoutChange).not.toHaveBeenCalled()
+  })
+
+  // ==================== Rendering ====================
+
+  describe('item rendering', () => {
+    const heights = new Map<string, number>()
+
+    beforeEach(() => {
+      heights.clear()
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
+        function (this: HTMLElement) {
+          const key = this.querySelector('[data-key]')?.getAttribute('data-key')
+          return { height: (key && heights.get(key)) || 0 } as DOMRect
+        },
+      )
+    })
+
+    const loadImage = async (wrapper: ReturnType<typeof mount>, index: number) => {
+      wrapper.findAll('img')[index]!.element.dispatchEvent(new Event('load'))
+      await waitFakeTimer()
+    }
+
+    const tops = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.findAll<HTMLElement>('.ant-masonry-item').map(item => item.element.style.top)
+
+    it.each(['prop', 'slot'])('does not call itemRender (%s) for a new layout', async (type) => {
+      const items = createItems([0, 0, 0, 0])
+      items.forEach(item => heights.set(item.key, 10))
+      const childRender = vi.fn()
+      const Child = defineComponent((_, { slots }) => () => {
+        childRender()
+        return <i>{slots.default?.()}</i>
+      })
+      const itemRender = vi.fn(({ key, column }: any) => (
+        <div data-key={key}>
+          <img src="masonry.png" alt="" />
+          <Child>{{ default: () => column }}</Child>
+        </div>
+      ))
+      const wrapper = mount(() => (
+        type === 'prop'
+          ? <Masonry columns={2} items={items} itemRender={itemRender} />
+          : <Masonry columns={2} items={items} v-slots={{ itemRender }} />
+      ))
+      await resizeMasonry()
+      expect(tops(wrapper)).toEqual(['0px', '0px', '10px', '10px'])
+      expect(wrapper.text()).toBe('0101')
+      itemRender.mockClear()
+      childRender.mockClear()
+
+      for (let i = 0; i < 3; i += 1) {
+        items.forEach(item => heights.set(item.key, 11 + i))
+        await loadImage(wrapper, i)
+      }
+      expect(tops(wrapper)).toEqual(['0px', '0px', '13px', '13px'])
+      expect(itemRender).not.toHaveBeenCalled()
+      expect(childRender).not.toHaveBeenCalled()
+
+      // The first column is now higher, so the third item moves to the second one
+      heights.set('item-0', 50)
+      heights.set('item-1', 5)
+      await loadImage(wrapper, 3)
+      expect(wrapper.text()).toBe('0111')
+      expect(itemRender.mock.calls.map(([info]) => [info.key, info.column])).toEqual([['item-2', 1]])
+    })
+
+    it('compares the columns of a new layout without reading the item data', async () => {
+      const read = vi.fn()
+      // Items often share a nested object
+      const author = { name: 'author' }
+      const items = Array.from({ length: 4 }, (_, i) => ({
+        key: `item-${i}`,
+        data: {
+          author,
+          get text() {
+            read()
+            return `text-${i}`
+          },
+        },
+      }))
+      items.forEach(item => heights.set(item.key, 10))
+      const onLayoutChange = vi.fn()
+      const wrapper = mount(() => (
+        <Masonry
+          columns={2}
+          items={items}
+          itemRender={({ key }) => <img data-key={key} src="masonry.png" alt="" />}
+          onLayoutChange={onLayoutChange}
+        />
+      ))
+      await resizeMasonry()
+      expect(onLayoutChange.mock.lastCall![0].map((item: any) => item.column)).toEqual([0, 1, 0, 1])
+      read.mockClear()
+      onLayoutChange.mockClear()
+
+      items.forEach(item => heights.set(item.key, 11))
+      await loadImage(wrapper, 0)
+      expect(tops(wrapper)).toEqual(['0px', '0px', '11px', '11px'])
+      expect(read).not.toHaveBeenCalled()
+      expect(onLayoutChange).not.toHaveBeenCalled()
+
+      heights.set('item-0', 50)
+      await loadImage(wrapper, 1)
+      expect(onLayoutChange).toHaveBeenCalledTimes(1)
+      expect(onLayoutChange.mock.lastCall![0].map((item: any) => item.column)).toEqual([0, 1, 1, 1])
+    })
+
+    it('follows reactive items that are mutated in place', async () => {
+      const items = reactive([{ key: 'a', data: { text: 'x' } }])
+      const wrapper = mount(() => (
+        <Masonry items={items} itemRender={({ data, key }: any) => <div data-key={key}>{data.text}</div>} />
+      ))
+      await resizeMasonry()
+      items[0]!.data.text = 'y'
+      await nextTick()
+      expect(wrapper.text()).toBe('y')
+      items[0]!.data = { text: 'z' }
+      await nextTick()
+      expect(wrapper.text()).toBe('z')
+      items.push({ key: 'b', data: { text: 'b' } })
+      await nextTick()
+      expect(wrapper.text()).toBe('zb')
+    })
+
+    it('refreshes non-reactive state read by a stable itemRender when the parent renders', async () => {
+      let plain = 'a'
+      const items = createItems([0])
+      const columns = ref(1)
+      const itemRender = () => plain
+      const wrapper = mount(() => <Masonry columns={columns.value} items={items} itemRender={itemRender} />)
+      await resizeMasonry()
+      plain = 'b'
+      columns.value = 2
+      await nextTick()
+      expect(wrapper.text()).toBe('b')
+    })
   })
 
   // ==================== Attrs Passthrough ====================

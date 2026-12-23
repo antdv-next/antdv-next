@@ -5,6 +5,7 @@ import { omit } from 'es-toolkit'
 import { computed, defineComponent, toRaw } from 'vue'
 import { pureAttrs } from '../_util/hooks'
 import { useConfig } from '../config-provider/context'
+import { useConfigField } from '../config-provider/hooks/useConfigField'
 import BackTop from './BackTop'
 import FloatButton, { floatButtonPrefixCls } from './FloatButton'
 import FloatButtonGroup from './FloatButtonGroup'
@@ -56,8 +57,8 @@ const PureFloatButton = defineComponent<PureFloatButtonProps>(
 
 const PurePanel = defineComponent<PurePanelProps>(
   (props, { attrs, slots }) => {
-    const config = useConfig()
-    const prefixCls = computed(() => config.value?.getPrefixCls?.(floatButtonPrefixCls, props.prefixCls))
+    const getPrefixCls = useConfigField(useConfig(), 'getPrefixCls')
+    const prefixCls = computed(() => getPrefixCls.value?.(floatButtonPrefixCls, props.prefixCls))
     const pureCls = computed(() => `${prefixCls.value}-pure`)
 
     const renderItems = () => (

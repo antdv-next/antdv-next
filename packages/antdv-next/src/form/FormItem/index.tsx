@@ -19,7 +19,7 @@ import { useFormInstance } from '../hooks/useForm.ts'
 import useStyle from '../style'
 import { getFieldId, initialValueFormat, toArray, toNamePathStr } from '../util.ts'
 import { validateRules } from '../utils/validateUtil.ts'
-import { getNamePath, getValue, setValue } from '../utils/valueUtil.ts'
+import { getNamePath, getValue } from '../utils/valueUtil.ts'
 import ItemHolder from './ItemHolder.tsx'
 
 import StatusProvider from './StatusProvider.tsx'
@@ -408,12 +408,7 @@ const InternalFormItem = defineComponent<
         if (!Object.is(fieldValue.value, nextValue)) {
           validateDisabled.value = true
         }
-        const newStore = setValue(
-          formContext.value.model,
-          namePath.value,
-          nextValue,
-        )
-        Object.assign(formContext.value.model, newStore)
+        formContext.value.updateModelValue?.(namePath.value, nextValue)
       }
     }
 

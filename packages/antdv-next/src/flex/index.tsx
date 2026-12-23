@@ -5,7 +5,8 @@ import { classNames } from '@v-c/util'
 import { omit } from 'es-toolkit'
 import { computed, createVNode, defineComponent, toRaw } from 'vue'
 import { isPresetSize } from '../_util/gapSize'
-import { useConfig } from '../config-provider'
+import { useConfig } from '../config-provider/context'
+import { useConfigField } from '../config-provider/hooks/useConfigField'
 import useStyle from './style'
 import createFlexClassNames from './utils'
 
@@ -19,7 +20,10 @@ export interface FlexSlots {
 const Flex = defineComponent<FlexProps, EmptyEmit, string, SlotsType<FlexSlots>>(
   (props = defaultFlexProps, { slots, attrs }) => {
     const configCtx = useConfig()
-    const prefixCls = computed(() => configCtx.value.getPrefixCls('flex', props.prefixCls))
+    const getPrefixCls = useConfigField(configCtx, 'getPrefixCls')
+    const direction = useConfigField(configCtx, 'direction')
+    const contextFlex = useConfigField(configCtx, 'flex')
+    const prefixCls = computed(() => getPrefixCls.value('flex', props.prefixCls))
     const [hashId, cssVarCls] = useStyle(prefixCls)
 
     return () => {
@@ -31,9 +35,8 @@ const Flex = defineComponent<FlexProps, EmptyEmit, string, SlotsType<FlexSlots>>
         vertical,
         component = 'div',
       } = rawProps
-      const ctxFlex = configCtx.value?.flex
+      const ctxFlex = contextFlex.value
       const mergedVertical = vertical ?? ctxFlex?.vertical
-      const ctxDirection = configCtx.value?.direction
 
       const mergedCls = classNames(
         rootClass,
@@ -43,7 +46,7 @@ const Flex = defineComponent<FlexProps, EmptyEmit, string, SlotsType<FlexSlots>>
         cssVarCls.value,
         createFlexClassNames(prefixCls.value, { ...rawProps, vertical: mergedVertical }),
         {
-          [`${prefixCls.value}-rtl`]: ctxDirection === 'rtl',
+          [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
           [`${prefixCls.value}-gap-${gap}`]: isPresetSize(gap),
           [`${prefixCls.value}-vertical`]: mergedVertical,
         },

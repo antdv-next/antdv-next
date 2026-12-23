@@ -28,6 +28,7 @@ import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig, useConfig } from '../config-provider/context'
 import { DefaultRenderEmpty } from '../config-provider/defaultRenderEmpty'
 import { useDisabledContext } from '../config-provider/DisabledContext'
+import { useConfigField } from '../config-provider/hooks/useConfigField'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import { useSize } from '../config-provider/hooks/useSize'
 import { useFormItemInputContext } from '../form/context'
@@ -308,7 +309,7 @@ const Select = defineComponent<
       suffixIcon: contextSuffixIcon,
     } = useComponentBaseConfig('select', props, ['showSearch', 'allowClear', 'autoComplete', 'clearIcon', 'suffix', 'suffixIcon'])
     const getGlobalLocale = useLocaleGetter('global')
-    const configCtx = useConfig()
+    const autoCompleteConfig = useConfigField(useConfig(), 'autoComplete')
     const {
       listItemHeight: customListItemHeight,
       direction: propDirection,
@@ -516,7 +517,7 @@ const Select = defineComponent<
         allowClear,
         clearIcon: (rest as any).clearIcon,
         // AutoComplete uses its own allowClear configuration instead of Select's.
-        contextAllowClear: mode.value === 'combobox' ? configCtx.value.autoComplete?.allowClear : contextAllowClear.value,
+        contextAllowClear: mode.value === 'combobox' ? autoCompleteConfig.value?.allowClear : contextAllowClear.value,
         contextClearIcon: contextClearIcon.value,
         defaultLabel: getGlobalLocale().clear,
       })

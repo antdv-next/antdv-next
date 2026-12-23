@@ -2,6 +2,64 @@
 title: Component Changelog
 ---
 
+## V1.8.7
+
+Release Date: 2026-12-22
+
+This is a patch release that mostly improves performance and fixes bugs. Interactions such as selecting, filtering and editing in a large Table, or hovering a Menu, only update what changes and take much less time, and Image loads the preview original only when the preview opens. Affix no longer flips around the threshold, Slider no longer freezes with `pushable`, and popups are no longer misplaced or shaking in a narrow container. Check these before upgrading: non-reactive data read in content is no longer refreshed as a side effect of hovering, scrolling or changing other items, `classes.source` and `classes.target` of Transfer take effect, the `change` event of TreeSelect keeps half-checked values with `treeCheckStrictly`, and the `itemRender` slot of Listy takes precedence over the prop. It also includes fixes synced from Ant Design.
+
+**✨ Features**
+
+* feat(mentions): Mentions supports the `pressEnter`, `keydown`, `keyup`, `input`, `clear` and `resize` events ([#1360](https://github.com/antdv-next/antdv-next/pull/1360))
+
+**🐞 Fixes**
+
+* fix(affix): Affix no longer flips between fixed and not fixed around the threshold, and content that is plain text or a component with several root nodes no longer throws and gets fixed ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)). Note: when the content has margins, what follows no longer jumps once it is fixed, so check pages that compensate for it
+* fix(slider): with `pushable` and marks outside `min` / `max`, clicking, dragging or pressing arrow keys no longer freezes the page; with `step` set to `null`, only marks can be selected ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)); the payload types of `change`, `update:value` and `changeComplete` are a number or an array depending on `range` ([#1362](https://github.com/antdv-next/antdv-next/pull/1362))
+* fix(select, dropdown, tooltip): popups are no longer misplaced or shaking in a narrow container or near its right edge ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* fix(table): lowercase `onMouseenter` and `onMouseleave` in `onCell` are called once per event ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* fix(tree-select): with `treeCheckStrictly`, the `change` event no longer loses half-checked values, and `extra.preValue` is the value before the change; a selected node that is removed from `treeData` keeps its label instead of showing the raw value ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* fix(transfer): `classes.source` and `classes.target` take effect ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)). Note: class names that were set but ignored before are now applied, which may change the appearance
+* fix(upload): thumbnails in the picture list show as soon as they are generated ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)); UploadDragger has types for its event listeners ([#1361](https://github.com/antdv-next/antdv-next/pull/1361))
+* fix(message): PurePanel gets back its card styles such as background, radius and shadow ([#1372](https://github.com/antdv-next/antdv-next/pull/1372))
+* fix(menu): the events of MenuItem and SubMenu are declared as emits, and the `MenuItemEmits` and `SubMenuEmits` types are exported ([#1369](https://github.com/antdv-next/antdv-next/pull/1369)); items no longer react to hover after becoming disabled ([#1353](https://github.com/antdv-next/antdv-next/pull/1353))
+* fix(listy): Listy renders the item itself instead of throwing when neither the `itemRender` prop nor the slot is given, and the slot takes precedence when both are ([#1358](https://github.com/antdv-next/antdv-next/pull/1358))
+* fix(segmented, mentions): `classes` and `styles` functions receive the size inherited from ConfigProvider (#60207, #60240, [#1366](https://github.com/antdv-next/antdv-next/pull/1366), [#1367](https://github.com/antdv-next/antdv-next/pull/1367)); the own `prefixCls` of Segmented takes effect ([#1359](https://github.com/antdv-next/antdv-next/pull/1359))
+* fix(cssinjs): an object passed as `getDefaultToken` of `genStyleHooks` is no longer overwritten, which broke its styles ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* fix(types): the types of Tag, Skeleton and their subcomponents can be imported from the package entry ([#1371](https://github.com/antdv-next/antdv-next/pull/1371))
+* fix(locale): add the OTP cell labels to tr_TR, fi_FI, hi_IN and az_AZ, and the clear button label to az_AZ (#60223, #60238, [#1363](https://github.com/antdv-next/antdv-next/pull/1363), [#1375](https://github.com/antdv-next/antdv-next/pull/1375)); clarify the tr_TR copy of Table and Transfer that read like deleting data (#60237, [#1374](https://github.com/antdv-next/antdv-next/pull/1374))
+
+**⚡ Performance**
+
+* perf(table): selecting, filtering, expanding and horizontal scrolling only update the rows and cells that change, which matters most with large data: with 1000 rows, selecting a row takes about 85% less time and editing a row while a filter is active about 95% less ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)); cells whose hover state does not change no longer render again when sorting and filtering ([#1353](https://github.com/antdv-next/antdv-next/pull/1353))
+* perf(menu): hovering, selecting and expanding only update the items whose state changes, and hovering a menu with 200 items takes about 90% less time ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* perf(image): the preview original is loaded only when the preview opens ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)). Note: loading may be visible when a large image is opened for the first time
+* perf(date-picker, time-picker): hovering, mounting and updating are cheaper, and the panel is created when it is first opened ([#1352](https://github.com/antdv-next/antdv-next/pull/1352), [#1353](https://github.com/antdv-next/antdv-next/pull/1353), [#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* perf(select, tree-select, cascader, tree): options are processed when the dropdown opens, and selected values are looked up by index ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)); tree nodes whose state does not change no longer render again ([#1352](https://github.com/antdv-next/antdv-next/pull/1352), [#1353](https://github.com/antdv-next/antdv-next/pull/1353))
+* perf(config-provider): components update only when the config they use changes, and an inline `theme` with the same content no longer triggers updates; switching themes takes about 20% less time ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* perf(cssinjs): generated styles are reused when a component mounts again after all its instances were unmounted, e.g. when returning to a route ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* perf(splitter, collapse, masonry, slider, carousel): content that does not change is no longer rendered again when dragging, expanding, laying out or switching ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* perf(form): resetting fields only writes the values that change ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)), and the data of all fields is no longer built when nothing listens to `fieldsChange` ([#1352](https://github.com/antdv-next/antdv-next/pull/1352))
+* perf(transfer, checkbox): selecting only updates the options that change ([#1380](https://github.com/antdv-next/antdv-next/pull/1380)), and button states and value order are computed faster with many options (#60202, #60229, [#1376](https://github.com/antdv-next/antdv-next/pull/1376), [#1377](https://github.com/antdv-next/antdv-next/pull/1377))
+* perf(grid): Row no longer listens to breakpoints without a responsive `align`, `justify` or `gutter` (#60200, [#1378](https://github.com/antdv-next/antdv-next/pull/1378)), and components mounted together share their breakpoint listeners ([#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+* perf(button, radio, switch, tag, modal, tabs, upload, anchor, statistic, notification): fewer unnecessary renders ([#1352](https://github.com/antdv-next/antdv-next/pull/1352), [#1353](https://github.com/antdv-next/antdv-next/pull/1353), [#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+
+**📖 Documentation**
+
+* docs: correct the types of ColorPicker, Message, Image and TimePicker, and add missing API rows of Anchor, Input, Skeleton, Steps and Drawer ([#1350](https://github.com/antdv-next/antdv-next/pull/1350), [#1356](https://github.com/antdv-next/antdv-next/pull/1356), [#1364](https://github.com/antdv-next/antdv-next/pull/1364), [#1365](https://github.com/antdv-next/antdv-next/pull/1365), [#1373](https://github.com/antdv-next/antdv-next/pull/1373))
+* docs(divider): demos use `vertical` and `start` / `end` ([#1355](https://github.com/antdv-next/antdv-next/pull/1355))
+* docs: the sticky header demo of Table sticks to the top of the documentation site again
+* docs(blog): add a post that introduces Vane ([#1354](https://github.com/antdv-next/antdv-next/pull/1354))
+
+**🛠 Refactor & Maintenance**
+
+* chore(sync): move the ant-design upstream cursor to `bc322562c`
+
+**🧰 Infrastructure & Dependencies**
+
+* chore(deps): upgrade `@antdv-next/cssinjs` to 1.2.2
+* chore(deps): upgrade `@v-c/*`, including `@v-c/table` to 1.3.17, `@v-c/menu` to 1.4.13, `@v-c/picker` to 1.7.11, `@v-c/select` to 1.3.10 and `@v-c/trigger` to 1.1.15 ([#1353](https://github.com/antdv-next/antdv-next/pull/1353), [#1380](https://github.com/antdv-next/antdv-next/pull/1380))
+
 ## V1.8.6
 
 Release Date: 2026-12-19

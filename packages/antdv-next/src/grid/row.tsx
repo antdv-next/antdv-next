@@ -3,8 +3,10 @@ import type { Breakpoint, ScreenMap } from '../_util/responsiveObserver.ts'
 import { classNames } from '@v-c/util'
 import { computed, defineComponent, toRaw } from 'vue'
 import { getAttrStyleAndClass } from '../_util/hooks'
+import { isPlainObject } from '../_util/is'
 import { responsiveArray } from '../_util/responsiveObserver.ts'
 import { useConfig } from '../config-provider/context.ts'
+import { useConfigField } from '../config-provider/hooks/useConfigField.ts'
 import { useBreakpoint } from './hooks/useBreakpoint.tsx'
 import useGutter from './hooks/useGutter.ts'
 import { useRowContextProvider } from './RowContext.ts'
@@ -69,11 +71,19 @@ const defaults = {
 const Row = defineComponent<RowProps>(
   (props = defaults, { attrs, slots }) => {
     const configCtx = useConfig()
-    const screens = useBreakpoint(true, null)
+    const getPrefixCls = useConfigField(configCtx, 'getPrefixCls')
+    const direction = useConfigField(configCtx, 'direction')
+    const needsBreakpoints = computed(() => {
+      const { align, justify, gutter } = props
+      return isPlainObject(align)
+        || isPlainObject(justify)
+        || (Array.isArray(gutter) ? gutter.some(isPlainObject) : isPlainObject(gutter))
+    })
+    const screens = useBreakpoint(true, null, needsBreakpoints)
 
     const mergedAlign = useMergedPropByScreen(computed(() => props.align), screens)
     const mergedJustify = useMergedPropByScreen(computed(() => props.justify), screens)
-    const prefixCls = computed(() => configCtx.value?.getPrefixCls('row', props.prefixCls))
+    const prefixCls = computed(() => getPrefixCls.value?.('row', props.prefixCls))
     const [hashId, cssVarCls] = useRowStyle(prefixCls)
 
     const gutters = useGutter(computed(() => props.gutter), screens)
@@ -93,7 +103,7 @@ const Row = defineComponent<RowProps>(
           [`${prefixCls.value}-no-wrap`]: wrap === false,
           [`${prefixCls.value}-${mergedJustify.value}`]: mergedJustify.value,
           [`${prefixCls.value}-${mergedAlign.value}`]: mergedAlign.value,
-          [`${prefixCls.value}-rtl`]: configCtx.value.direction === 'rtl',
+          [`${prefixCls.value}-rtl`]: direction.value === 'rtl',
         },
         hashId.value,
         cssVarCls.value,

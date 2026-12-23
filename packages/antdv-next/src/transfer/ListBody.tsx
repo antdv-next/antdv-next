@@ -1,6 +1,6 @@
 import type { KeyWiseTransferItem, RenderedItem, TransferKey, TransferListBodyProps } from './interface'
 import { clsx } from '@v-c/util'
-import { computed, defineComponent, ref, toRaw, watch } from 'vue'
+import { computed, defineComponent, isVNode, ref, toRaw, watch } from 'vue'
 import Pagination from '../pagination'
 import ListItem from './ListItem'
 
@@ -8,6 +8,7 @@ export type ExistPagination = Exclude<TransferListBodyProps<KeyWiseTransferItem>
 
 interface DefaultListBodyProps<RecordType> extends TransferListBodyProps<RecordType> {
   selectedKeysSet?: ReadonlySet<TransferKey>
+  parentUpdates?: number
 }
 
 export interface ListBodyRef<RecordType extends KeyWiseTransferItem> {
@@ -22,6 +23,15 @@ function parsePagination(pagination?: ExistPagination) {
   }
 
   return { ...defaultPagination, ...pagination }
+}
+
+/** Whether a label has components, whose slots may read values that are not reactive. */
+function hasComponent(node: any): boolean {
+  if (Array.isArray(node)) {
+    return node.some(hasComponent)
+  }
+  return isVNode(node)
+    && (typeof node.type === 'object' || typeof node.type === 'function' || hasComponent(node.children))
 }
 
 const TransferListBody = defineComponent<
@@ -105,6 +115,7 @@ const TransferListBody = defineComponent<
         disabled,
         onScroll,
         remove,
+        parentUpdates,
       } = rawProps
       const paginationNode = mergedPagination.value
         ? (
@@ -142,12 +153,13 @@ const TransferListBody = defineComponent<
                 item={item}
                 renderedText={renderedText}
                 renderedEl={renderedEl}
+                parentUpdates={hasComponent(renderedEl) ? parentUpdates : undefined}
                 showRemove={showRemove}
                 onClick={onInternalClick}
                 onRemove={onRemove}
                 removeLabel={remove}
                 checked={selectedKeysSet.value.has(item.key)}
-                // Of the item as well: a plain item can be changed in place
+                // Read here as well: `item` may be mutated in place without being reactive
                 disabled={disabled || item.disabled}
               />
             ))}

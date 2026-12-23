@@ -2,6 +2,64 @@
 title: 组件更新日志
 ---
 
+## V1.8.7
+
+发布日期：2026-12-22
+
+本次是补丁版本，以性能优化和问题修复为主。大数据量下 Table 的勾选、筛选和编辑，Menu 的悬停等交互只更新变化的部分，耗时明显减少；Image 在打开预览时才加载预览原图。Affix 在临界位置不再反复切换，Slider 不再因 `pushable` 卡死，弹层在较窄的容器中不再错位和抖动。升级前请留意：内容里读取的非响应式数据，不再因为悬停、滚动或操作其他项而顺带刷新；Transfer 的 `classes.source` 和 `classes.target` 现在会生效；TreeSelect 在 `treeCheckStrictly` 下，`change` 事件会保留半选的值；Listy 同时传入 `itemRender` 属性和插槽时以插槽为准。同时包含一批从 Ant Design 同步的修复。
+
+**✨ 新功能 Features**
+
+* feat(mentions)：Mentions 新增 `pressEnter`、`keydown`、`keyup`、`input`、`clear` 和 `resize` 事件（[#1360](https://github.com/antdv-next/antdv-next/pull/1360)）
+
+**🐞 问题修复 Fixes**
+
+* fix(affix)：滚动到临界位置时不再在固定和取消固定之间反复切换；内容是纯文本或有多个根节点的组件时不再报错，并能正常固定（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）。注意：内容带外边距时，固定后下方内容不再跳动，为此做过补偿的页面需要检查
+* fix(slider)：设置 `pushable` 且有刻度超出 `min` / `max` 时，点击、拖动或按方向键不再卡死页面；`step` 为 `null` 时只停在刻度上（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）；`change`、`update:value` 和 `changeComplete` 的参数类型按 `range` 区分单值和数组（[#1362](https://github.com/antdv-next/antdv-next/pull/1362)）
+* fix(select, dropdown, tooltip)：弹层在较窄的容器中，或靠近容器右边缘时，不再错位和抖动（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* fix(table)：`onCell` 中小写的 `onMouseenter` 和 `onMouseleave` 每次只触发一遍（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* fix(tree-select)：`treeCheckStrictly` 下，`change` 事件不再丢失半选的值，`extra.preValue` 为变化前的值；已选节点从 `treeData` 移除后，保留原来的标签而不是显示原始值（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* fix(transfer)：`classes.source` 和 `classes.target` 生效（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）。注意：以前设置了但没有生效的类名现在会应用，外观可能变化
+* fix(upload)：图片列表的缩略图生成后立即显示（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）；UploadDragger 补充事件监听器的类型（[#1361](https://github.com/antdv-next/antdv-next/pull/1361)）
+* fix(message)：PurePanel 恢复背景、圆角和阴影等卡片样式（[#1372](https://github.com/antdv-next/antdv-next/pull/1372)）
+* fix(menu)：MenuItem 和 SubMenu 的事件声明为 emits，并导出 `MenuItemEmits` 和 `SubMenuEmits` 类型（[#1369](https://github.com/antdv-next/antdv-next/pull/1369)）；菜单项变为禁用后不再响应悬停（[#1353](https://github.com/antdv-next/antdv-next/pull/1353)）
+* fix(listy)：`itemRender` 属性和插槽都没有传入时不再报错，直接渲染数据项；同时传入时以插槽为准（[#1358](https://github.com/antdv-next/antdv-next/pull/1358)）
+* fix(segmented, mentions)：函数形式的 `classes` 和 `styles` 可以拿到从 ConfigProvider 继承的尺寸（#60207，#60240，[#1366](https://github.com/antdv-next/antdv-next/pull/1366)，[#1367](https://github.com/antdv-next/antdv-next/pull/1367)）；Segmented 自身的 `prefixCls` 生效（[#1359](https://github.com/antdv-next/antdv-next/pull/1359)）
+* fix(cssinjs)：`genStyleHooks` 的 `getDefaultToken` 传入对象时，对象不再被改写，样式不再失效（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* fix(types)：可以从包主入口导入 Tag 和 Skeleton 及其子组件的类型（[#1371](https://github.com/antdv-next/antdv-next/pull/1371)）
+* fix(locale)：补充 tr_TR、fi_FI、hi_IN 和 az_AZ 的 OTP 输入格文案，以及 az_AZ 的清除按钮文案（#60223，#60238，[#1363](https://github.com/antdv-next/antdv-next/pull/1363)，[#1375](https://github.com/antdv-next/antdv-next/pull/1375)）；修正 tr_TR 中 Table 和 Transfer 容易误解为删除数据的文案（#60237，[#1374](https://github.com/antdv-next/antdv-next/pull/1374)）
+
+**⚡ 性能 Performance**
+
+* perf(table)：勾选、筛选、展开和横向滚动时只更新变化的行和单元格，数据量大时效果明显：1000 行时，勾选一行约快 85%，筛选状态下编辑一行约快 95%（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）；排序和筛选时，悬停状态没有变化的单元格不再重新渲染（[#1353](https://github.com/antdv-next/antdv-next/pull/1353)）
+* perf(menu)：悬停、选中和展开时只更新状态变化的菜单项，200 项时悬停约快 90%（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* perf(image)：打开预览时才加载预览原图（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）。注意：第一次打开大图时可能看到加载过程
+* perf(date-picker, time-picker)：减少悬停、挂载和更新的开销，面板在首次打开时才生成（[#1352](https://github.com/antdv-next/antdv-next/pull/1352)，[#1353](https://github.com/antdv-next/antdv-next/pull/1353)，[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* perf(select, tree-select, cascader, tree)：下拉打开时才处理选项，已选项改用索引查找（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）；树更新时，状态没有变化的节点不再重新渲染（[#1352](https://github.com/antdv-next/antdv-next/pull/1352)，[#1353](https://github.com/antdv-next/antdv-next/pull/1353)）
+* perf(config-provider)：组件只在自己用到的配置变化时更新，内联 `theme` 的内容没有变化时不再触发更新，切换主题约快 20%（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* perf(cssinjs)：组件全部卸载后再次挂载时复用已生成的样式，例如切换路由后返回（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* perf(splitter, collapse, masonry, slider, carousel)：拖动、展开、重新布局和切换时，不再重新渲染没有变化的内容（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* perf(form)：重置字段时只写入变化的值（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）；没有监听 `fieldsChange` 时不再生成全部字段的数据（[#1352](https://github.com/antdv-next/antdv-next/pull/1352)）
+* perf(transfer, checkbox)：勾选时只更新变化的选项（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)），选项较多时计算按钮状态和排序更快（#60202，#60229，[#1376](https://github.com/antdv-next/antdv-next/pull/1376)，[#1377](https://github.com/antdv-next/antdv-next/pull/1377)）
+* perf(grid)：Row 没有使用响应式的 `align`、`justify` 或 `gutter` 时不再监听断点（#60200，[#1378](https://github.com/antdv-next/antdv-next/pull/1378)），同时挂载的组件共用断点监听（[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+* perf(button, radio, switch, tag, modal, tabs, upload, anchor, statistic, notification)：减少多余的渲染（[#1352](https://github.com/antdv-next/antdv-next/pull/1352)，[#1353](https://github.com/antdv-next/antdv-next/pull/1353)，[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+
+**📖 文档 Documentation**
+
+* docs：修正 ColorPicker、Message、Image 和 TimePicker 的类型说明，补充 Anchor、Input、Skeleton、Steps 和 Drawer 缺失的 API 说明（[#1350](https://github.com/antdv-next/antdv-next/pull/1350)，[#1356](https://github.com/antdv-next/antdv-next/pull/1356)，[#1364](https://github.com/antdv-next/antdv-next/pull/1364)，[#1365](https://github.com/antdv-next/antdv-next/pull/1365)，[#1373](https://github.com/antdv-next/antdv-next/pull/1373)）
+* docs(divider)：示例改用 `vertical` 和 `start` / `end` 写法（[#1355](https://github.com/antdv-next/antdv-next/pull/1355)）
+* docs：修复文档站中 Table 粘性表头示例不吸顶的问题
+* docs(blog)：新增介绍 Vane 的博客（[#1354](https://github.com/antdv-next/antdv-next/pull/1354)）
+
+**🛠 重构与维护 Refactor & Maintenance**
+
+* chore(sync)：ant-design 上游跟踪推进到 `bc322562c`
+
+**🧰 基础设施与依赖 Infrastructure & Dependencies**
+
+* chore(deps)：升级 `@antdv-next/cssinjs` 至 1.2.2
+* chore(deps)：升级 `@v-c/*`，其中 `@v-c/table` 升至 1.3.17、`@v-c/menu` 升至 1.4.13、`@v-c/picker` 升至 1.7.11、`@v-c/select` 升至 1.3.10、`@v-c/trigger` 升至 1.1.15（[#1353](https://github.com/antdv-next/antdv-next/pull/1353)，[#1380](https://github.com/antdv-next/antdv-next/pull/1380)）
+
 ## V1.8.6
 
 发布日期：2026-12-19

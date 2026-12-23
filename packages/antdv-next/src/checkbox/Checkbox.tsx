@@ -160,7 +160,7 @@ const InternalCheckbox = defineComponent<
     const isChecked = computed(() => isValueEqual(currentValue.value, mergedCheckedValue.value))
     const mergedChecked = computed(() => {
       if (checkboxGroup?.value && !props.skipGroup) {
-        return checkboxGroup.value.value.includes?.(toRaw(props.value))
+        return checkboxGroup.value.isValueChecked(props.value)
       }
       return isChecked.value
     })

@@ -3,6 +3,7 @@ import type { Variant } from '../../config-provider/context'
 import type { ConfigProviderProps } from '../../config-provider/define.ts'
 import { isRef, toRef } from 'vue'
 import { useConfig, Variants } from '../../config-provider/context'
+import { useConfigField } from '../../config-provider/hooks/useConfigField'
 import { useVariantContext } from '../context.tsx'
 
 type VariantComponents = keyof Pick<
@@ -66,6 +67,11 @@ function useVariant(
   fallbackComponent?: VariantComponents,
 ): VariantResult<string> {
   const config = useConfig()
+  const componentConfig = useConfigField(config, component) as Ref<{ variant?: string } | undefined>
+  const fallbackConfig = fallbackComponent
+    ? useConfigField(config, fallbackComponent) as Ref<{ variant?: string } | undefined>
+    : undefined
+  const configVariant = useConfigField(config, 'variant')
   const formVariant = useVariantContext()
   const options = isVariantOptions(legacyBordered) ? legacyBordered : undefined
 
@@ -75,14 +81,8 @@ function useVariant(
     return isRef(legacyBordered) ? legacyBordered.value : legacyBordered as boolean | undefined
   }
 
-  const getConfigComponentVariant = (): string | undefined => {
-    const componentConfigVariant = (config.value as any)?.[component]?.variant
-    const fallbackConfigVariant = fallbackComponent
-      ? (config.value as any)?.[fallbackComponent]?.variant
-      : undefined
-
-    return componentConfigVariant ?? fallbackConfigVariant
-  }
+  const getConfigComponentVariant = (): string | undefined =>
+    componentConfig.value?.variant ?? fallbackConfig?.value?.variant
 
   const supportedVariants: readonly string[] = options?.variants ?? Variants
 
@@ -98,7 +98,7 @@ function useVariant(
       // form variant > component global variant > fallback component global variant > global variant
       merged = formVariant.value
         ?? getConfigComponentVariant()
-        ?? config.value?.variant
+        ?? configVariant.value
         ?? options?.defaultVariant
         ?? 'outlined'
     }
@@ -120,7 +120,7 @@ function useVariant(
       || getBordered() === false
       || typeof formVariant.value !== 'undefined'
       || typeof getConfigComponentVariant() !== 'undefined'
-      || typeof config.value?.variant !== 'undefined'
+      || typeof configVariant.value !== 'undefined'
   })
 
   return [mergedVariant, enableVariantCls, isVariantConfigured] as const

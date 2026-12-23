@@ -1,6 +1,7 @@
 import type { ComputedRef, Ref } from 'vue'
+import type { GeneratedCSSVar } from '../../hooks/useCSSVarRegister'
 import type { GlobalCacheEntry } from '../../hooks/useGlobalCache'
-import type { StyleRegisterInfo } from '../../hooks/useStyleRegister'
+import type { GeneratedStyle, StyleRegisterInfo } from '../../hooks/useStyleRegister'
 import type { AbstractCalculator, CSSInterpolation, CSSObject, TokenType } from '../../index'
 import type { UseCSP } from '../hooks/useCSP'
 import type { UsePrefix } from '../hooks/usePrefix'
@@ -22,6 +23,7 @@ import {
   useSharedCacheEntries,
   useStyleContext,
 } from '../../index'
+import { createGenerateMemo, getContentHash } from '../../util/generateMemo'
 import useUniqueMemo from '../_util/hooks/useUniqueMemo'
 import useDefaultCSP from '../hooks/useCSP'
 
@@ -188,6 +190,17 @@ function genStyleUtils<
 
   type TokenResult = UseTokenReturn<CompTokenMap, AliasToken, DesignToken>
 
+  // The reset style is the same for every component.
+  const resetStyleMemo = createGenerateMemo<GeneratedStyle>()
+
+  /** `undefined` when the token has no key to tell its content. */
+  function getTokenDeps({ token, realToken, cssVar }: TokenResult) {
+    const tokenKey = realToken?.value?._tokenKey
+    return tokenKey
+      ? [tokenKey, getContentHash(realToken.value!), getContentHash(token.value), cssVar?.value?.prefix]
+      : undefined
+  }
+
   function genStyleHooks<C extends TokenMapKey<CompTokenMap>>(
     component: C | [C, string],
     styleFn: GenStyleFn<CompTokenMap, AliasToken, C>,
@@ -243,24 +256,34 @@ function genStyleUtils<
     }
 
     // Fill unitless
-    const originUnitless = options?.unitless || {}
+    let compUnitless: any
+    const getMergedUnitless = () => {
+      if (!compUnitless) {
+        const originUnitless = options?.unitless || {}
 
-    const originCompUnitless
-      = typeof getCompUnitless === 'function' ? getCompUnitless(component) : {}
+        const originCompUnitless
+          = typeof getCompUnitless === 'function' ? getCompUnitless(component) : {}
 
-    const compUnitless: any = {
-      ...originCompUnitless,
-      [prefixToken('zIndexPopup')]: true,
+        compUnitless = {
+          ...originCompUnitless,
+          [prefixToken('zIndexPopup')]: true,
+        }
+        Object.keys(originUnitless).forEach((key) => {
+          compUnitless[prefixToken(key)]
+            = originUnitless[key as keyof ComponentTokenKey<CompTokenMap, AliasToken, C>]
+        })
+      }
+      return compUnitless
     }
-    Object.keys(originUnitless).forEach((key) => {
-      compUnitless[prefixToken(key)]
-        = originUnitless[key as keyof ComponentTokenKey<CompTokenMap, AliasToken, C>]
-    })
 
     // Options
     const mergedOptions = {
       ...options,
-      unitless: compUnitless,
+      // Only read while generating styles. Keep it lazy since some components
+      // create their hooks once per instance.
+      get unitless() {
+        return getMergedUnitless()
+      },
       prefixToken,
     }
 
@@ -314,8 +337,10 @@ function genStyleUtils<
       prefixToken: (key: string) => string
     },
   ) {
-    const { unitless: compUnitless, prefixToken, ignore } = options
+    const { prefixToken, ignore } = options
+    const cssVarMemo = createGenerateMemo<GeneratedCSSVar<any, any>>()
     const getSharedEntries = createEntriesStore()
+
     return (rootCls: Ref<string | string[] | undefined>, tokenResult: TokenResult) => {
       const { cssVar, realToken } = tokenResult
       const csp = useCSP()
@@ -329,7 +354,9 @@ function genStyleUtils<
             path: [component],
             prefix: _cssVar?.prefix,
             key: _cssVar.key,
-            unitless: compUnitless,
+            get unitless() {
+              return options.unitless
+            },
             ignore,
             token: realToken?.value,
             scope,
@@ -357,6 +384,10 @@ function genStyleUtils<
             })
           }
           return componentToken
+        },
+        {
+          memo: cssVarMemo,
+          getDeps: () => getTokenDeps(tokenResult),
         },
       )]
 
@@ -407,6 +438,7 @@ function genStyleUtils<
       name: 'antd',
     }
 
+    const styleMemo = createGenerateMemo<GeneratedStyle>()
     const getSharedEntries = createEntriesStore()
 
     return (
@@ -474,6 +506,14 @@ function genStyleUtils<
                 csp,
               },
             ),
+            {
+              memo: resetStyleMemo,
+              getDeps: () => {
+                const deps = getTokenDeps(tokenResult)
+                const { rootPrefixCls, iconPrefixCls } = prefix.value
+                return deps && [...deps, rootPrefixCls, iconPrefixCls, csp.value.nonce]
+              },
+            },
           ))
         }
         entries.push(createStyleRegister(
@@ -505,9 +545,12 @@ function genStyleUtils<
               { deprecatedTokens: options.deprecatedTokens },
             )
 
+            // A new object: `defaultComponentToken` may be the object given by the
+            // caller, which also provides the values of the CSS variables.
+            const componentVarToken: Record<string, string> = {}
             if (defaultComponentToken && typeof defaultComponentToken === 'object') {
               Object.keys(defaultComponentToken).forEach((key) => {
-                (defaultComponentToken as any)[key] = `var(${token2CSSVar(
+                componentVarToken[key] = `var(${token2CSSVar(
                   key,
                   getCompVarPrefix(component, cssVar?.value?.prefix),
                 )})`
@@ -524,7 +567,7 @@ function genStyleUtils<
                 max,
                 min,
               },
-              defaultComponentToken,
+              componentVarToken,
             )
 
             const styleInterpolation = styleFn(mergedToken, {
@@ -539,6 +582,14 @@ function genStyleUtils<
                 ? getCommonStyle(mergedToken, prefixCls, rootCls, options.resetFont)
                 : null
             return [options.resetStyle === false ? null : commonStyle, styleInterpolation]
+          },
+          {
+            memo: styleMemo,
+            getDeps: () => {
+              const deps = getTokenDeps(tokenResult)
+              const { rootPrefixCls, iconPrefixCls } = prefix.value
+              return deps && [...deps, rootPrefixCls, iconPrefixCls, prefixCls, rootCls]
+            },
           },
         ))
         return entries

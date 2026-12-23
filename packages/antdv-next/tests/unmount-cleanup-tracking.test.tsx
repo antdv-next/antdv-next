@@ -83,7 +83,7 @@ describe('unmount cleanup does not subscribe or re-render the parent', () => {
   it('useBreakpoint does not subscribe when unmounted before the deferred subscription', async () => {
     const matchMedia = vi.spyOn(window, 'matchMedia')
     // 挂载后同步卸载：延迟到 nextTick 的订阅不应再执行，否则订阅永远不会被注销
-    mount(() => <Row />).unmount()
+    mount(() => <Row gutter={{ xs: 8 }} />).unmount()
     matchMedia.mockClear()
     await nextTick()
     await nextTick()

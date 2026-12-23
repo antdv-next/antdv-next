@@ -1,6 +1,7 @@
 import type { EventArgs, InternalNamePath, NamePath, Store } from '../types'
 import getValue from '@v-c/util/dist/utils/get'
 import setValue from '@v-c/util/dist/utils/set'
+import { isReactive, toRaw } from 'vue'
 import { toArray } from './typeUtil'
 
 export { getValue, setValue }
@@ -19,6 +20,82 @@ export function getNamePath(path: NamePath | null): InternalNamePath {
     return path.split('.')
   }
   return toArray(path)
+}
+
+/** Writes of one `resetFields` or `setFields` call, see `setModelValue` */
+export interface ModelWriteBatch {
+  /** Containers copied by this batch. */
+  copied: WeakSet<object>
+  /** Model keys whose copied containers were written again. */
+  rewritten: Set<PropertyKey>
+}
+
+export function createModelWriteBatch(): ModelWriteBatch {
+  return { copied: new WeakSet(), rewritten: new Set() }
+}
+
+/**
+ * Write `value` at `namePath` of the model. As with `setValue`, the containers
+ * on the path are replaced by shallow copies, since the user may hold the
+ * current ones elsewhere, but only the changed key is assigned.
+ *
+ * Containers copied earlier in the same `batch` are written directly. Call
+ * `commitModelWrites` at the end of the batch.
+ */
+export function setModelValue(
+  model: Record<PropertyKey, any>,
+  namePath: InternalNamePath,
+  value: any,
+  { copied, rewritten }: ModelWriteBatch = createModelWriteBatch(),
+) {
+  if (!namePath.length) {
+    Object.assign(model, value)
+    return
+  }
+
+  const lastIndex = namePath.length - 1
+  let container = model
+  let index = 0
+  for (; index < lastIndex; index += 1) {
+    const child = container[namePath[index]!]
+    // A write into a non-reactive copy would not notify its readers
+    if (!isReactive(child) || !copied.has(toRaw(child)))
+      break
+    container = child
+  }
+  if (index)
+    rewritten.add(namePath[0]!)
+
+  const key = namePath[index]!
+  let copy = setValue(container[key], namePath.slice(index + 1), value)
+  container[key] = copy
+  for (index += 1; index <= lastIndex; index += 1) {
+    copied.add(copy)
+    copy = copy[namePath[index]!]
+  }
+}
+
+/**
+ * Assign the containers that were written more than once again. A setter or a
+ * sync watcher of the container has only seen the first of these writes.
+ */
+export function commitModelWrites(model: Record<PropertyKey, any>, { copied, rewritten }: ModelWriteBatch) {
+  const copyContainer = (value: any): any => {
+    const raw = toRaw(value)
+    if (!copied.has(raw))
+      return value
+    const copy: any = Array.isArray(raw) ? [...raw] : { ...raw }
+    // Keys of the source: a field name can also be set on an array, e.g. on an
+    // empty object that the backend sent as `[]`
+    Object.keys(raw).forEach((key) => {
+      copy[key] = copyContainer(raw[key])
+    })
+    return copy
+  }
+  rewritten.forEach((key) => {
+    if (copied.has(toRaw(model[key])))
+      model[key] = copyContainer(model[key])
+  })
 }
 
 /**

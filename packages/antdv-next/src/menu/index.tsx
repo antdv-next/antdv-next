@@ -2,9 +2,9 @@ import type { MenuInfo, SelectInfo, MenuRef as VcMenuRef } from '@v-c/menu'
 import type { App, SlotsType } from 'vue'
 import type { ItemType } from './interface.ts'
 import type { MenuProps as BaseMenuProps, MenuEmits, MenuEmitsProps, MenuSlots } from './menu'
-import type { MenuItemProps } from './MenuItem'
+import type { MenuItemEmits, MenuItemProps } from './MenuItem'
 import type { MenuItemGroupProps } from './MenuItemGroup'
-import type { SubMenuProps } from './SubMenu'
+import type { SubMenuEmits, SubMenuProps } from './SubMenu'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
 import { useSiderCtx } from '../layout/Sider.tsx'
 import InternalMenu from './menu'
@@ -15,7 +15,7 @@ import MenuItemGroup from './MenuItemGroup'
 import SubMenu from './SubMenu'
 
 export type MenuItemType = ItemType
-export type { MenuEmits, MenuItemGroupProps, MenuItemProps, MenuSlots, SubMenuProps }
+export type { MenuEmits, MenuItemEmits, MenuItemGroupProps, MenuItemProps, MenuSlots, SubMenuEmits, SubMenuProps }
 export type { MenuTheme } from './MenuContext'
 export type { MenuInfo, SelectInfo } from '@v-c/menu'
 
