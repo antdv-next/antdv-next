@@ -160,6 +160,17 @@ function createEntriesStore() {
   }
 }
 
+/**
+ * Reads the refs of a component instance when the getter runs.
+ *
+ * Keep this outside of the functions that create the shared entries. Closures from one scope
+ * share everything any of them captures, so an entry would keep the refs, and with them the
+ * whole component, of the instance that created it.
+ */
+function bindGetter<A, B, R>(lookup: (a: A, b: B) => R, a: Ref<A>, b?: Ref<B>): () => R {
+  return () => lookup(a.value, b?.value as B)
+}
+
 function genStyleUtils<
   CompTokenMap extends TokenMap,
   AliasToken extends TokenType,
@@ -391,14 +402,11 @@ function genStyleUtils<
         },
       )]
 
-      return () => {
-        const scope = rootCls.value
-        return getSharedEntries(
-          [styleContext, csp, cssVar, realToken],
-          Array.isArray(scope) ? scope.join('@@') : String(scope),
-          () => createEntries(scope),
-        )
-      }
+      return bindGetter((scope: string | string[] | undefined) => getSharedEntries(
+        [styleContext, csp, cssVar, realToken],
+        Array.isArray(scope) ? scope.join('@@') : String(scope),
+        () => createEntries(scope),
+      ), rootCls)
     }
   }
 
@@ -595,15 +603,11 @@ function genStyleUtils<
         return entries
       }
 
-      return () => {
-        const prefixCls = prefixClsRef.value
-        const rootCls = rootClsRef?.value
-        return getSharedEntries(
-          [styleContext, prefix, csp, theme, token, realToken, hashId, cssVar],
-          `${prefixCls}|${rootCls}`,
-          () => createEntries(prefixCls, rootCls),
-        )
-      }
+      return bindGetter((prefixCls: string, rootCls: string | undefined) => getSharedEntries(
+        [styleContext, prefix, csp, theme, token, realToken, hashId, cssVar],
+        `${prefixCls}|${rootCls}`,
+        () => createEntries(prefixCls, rootCls),
+      ), prefixClsRef, rootClsRef)
     }
   }
 

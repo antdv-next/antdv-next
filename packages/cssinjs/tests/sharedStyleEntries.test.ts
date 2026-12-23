@@ -1,6 +1,8 @@
+import v8 from 'node:v8'
+import vm from 'node:vm'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, nextTick, ref, toRef } from 'vue'
+import { computed, defineComponent, h, nextTick, ref, shallowRef, toRef } from 'vue'
 import { createCache, StyleProvider } from '../src'
 import { genStyleUtils } from '../src/cssinjs-utils'
 
@@ -39,7 +41,7 @@ function setup() {
       return () => h('i', { class: [hashId.value, cssVarCls.value] })
     },
   })
-  return { Item, styleFn, token }
+  return { Item, styleFn, token, useStyle }
 }
 
 function styleText() {
@@ -115,6 +117,46 @@ describe('shared style entries', () => {
     const wrapper = mount(() => caches.map(cache => h(StyleProvider, { cache }, () => h(Item, { prefixCls: 'a' }))))
     expect(styleFn).toHaveBeenCalledTimes(2)
     caches.forEach(cache => expect(refCounts(cache, 'TestComponent')).toEqual([1, 1]))
+    wrapper.unmount()
+  })
+  // The entries outlive the instance that happens to create them, so they must not refer to it
+  it('does not keep the instance that created the entries', async () => {
+    v8.setFlagsFromString('--expose-gc')
+    const gc = vm.runInNewContext('gc') as () => void
+    const { useStyle } = setup()
+    const cache = createCache()
+
+    const visible = shallowRef<any>()
+
+    // Stands for everything the setup of a component refers to
+    const mountOnce = () => {
+      const scope = { prefixCls: 'a' }
+      const rootScope = { rootCls: 'a-root' }
+      const Item = defineComponent(() => {
+        useStyle(computed(() => scope.prefixCls), computed(() => rootScope.rootCls))
+        return () => h('i')
+      })
+      visible.value = Item
+      return { scope: new WeakRef(scope), rootScope: new WeakRef(rootScope) }
+    }
+    // The provider stays mounted
+    const wrapper = mount(() => h(StyleProvider, { cache }, () => visible.value ? h(visible.value) : null))
+
+    const refs = mountOnce()
+    await nextTick()
+    expect(refCounts(cache, 'TestComponent')).toEqual([1, 1])
+    visible.value = undefined
+    await nextTick()
+    vi.advanceTimersByTime(REMOVE_STYLE_DELAY)
+    expect(refCounts(cache, 'TestComponent')).toEqual([])
+
+    vi.useRealTimers()
+    for (let i = 0; i < 5; i += 1) {
+      // `WeakRef` targets stay alive until the end of the job that touched them
+      await new Promise(resolve => setTimeout(resolve))
+      gc()
+    }
+    expect({ prefixCls: refs.scope.deref(), rootCls: refs.rootScope.deref() }).toEqual({ prefixCls: undefined, rootCls: undefined })
     wrapper.unmount()
   })
 })
