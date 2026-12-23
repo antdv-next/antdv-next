@@ -265,8 +265,8 @@ catalogs:
       specifier: ^5.0.3
       version: 5.0.3
     es-toolkit:
-      specifier: 1.52.0
-      version: 1.52.0
+      specifier: 1.53.1
+      version: 1.53.1
     htmlparser2:
       specifier: ^10.1.0
       version: 10.1.0
@@ -667,7 +667,7 @@ importers:
         version: 1.11.23
       es-toolkit:
         specifier: catalog:prod
-        version: 1.52.0
+        version: 1.53.1
       flexsearch:
         specifier: 'catalog:'
         version: 0.8.212
@@ -956,7 +956,7 @@ importers:
         version: 1.11.23
       es-toolkit:
         specifier: catalog:prod
-        version: 1.52.0
+        version: 1.53.1
       scroll-into-view-if-needed:
         specifier: catalog:prod
         version: 3.1.0
@@ -4432,8 +4432,8 @@ packages:
   es-toolkit@1.45.1:
     resolution: {integrity: sha512-/jhoOj/Fx+A+IIyDNOvO3TItGmlMKhtX8ISAHKE90c4b/k1tqaqEZ+uUqfpU8DMnW5cgNJv606zS55jGvza0Xw==}
 
-  es-toolkit@1.52.0:
-    resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
+  es-toolkit@1.53.1:
+    resolution: {integrity: sha512-VhMc6IXmexu8iYFfL2aaAww6IvJTdHlqBLruLoEUs33YD4IcP5DdZcLOybMsMmmLsiy1c8PsiLsrM0DdIuuRUA==}
 
   esbuild@0.28.1:
     resolution: {integrity: sha512-HrJrvZv5ayxBzPfwphOoNzkzOIIlifzk0KJrGK2c8R4+LKpMtpYLQeUdjnwjWv/LZlkH2laZk+4w78pi99D4Vw==}
@@ -9416,7 +9416,7 @@ snapshots:
   '@v-c/slick@1.0.8(vue@3.5.42(typescript@5.9.3))':
     dependencies:
       '@v-c/util': 1.4.10(vue@3.5.42(typescript@5.9.3))
-      es-toolkit: 1.52.0
+      es-toolkit: 1.53.1
       vue: 3.5.42(typescript@5.9.3)
 
   '@v-c/slider@1.1.14(vue@3.5.42(typescript@5.9.3))':
@@ -10563,7 +10563,7 @@ snapshots:
 
   es-toolkit@1.45.1: {}
 
-  es-toolkit@1.52.0: {}
+  es-toolkit@1.53.1: {}
 
   esbuild@0.28.1:
     optionalDependencies:

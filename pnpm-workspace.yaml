@@ -107,7 +107,7 @@ catalogs:
     dayjs: ^1.11.23
     dom-serializer: ^2.0.0
     domhandler: ^5.0.3
-    es-toolkit: 1.52.0
+    es-toolkit: 1.53.1
     htmlparser2: ^10.1.0
     lru-cache: ^11.5.2
     mlly: ^1.8.2
