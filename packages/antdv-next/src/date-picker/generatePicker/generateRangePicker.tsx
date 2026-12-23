@@ -18,6 +18,7 @@ import { isNonNullable } from '../../_util/is'
 import { omitUndefined } from '../../_util/omitUndefined'
 import { getMergedStatus, getStatusClassNames } from '../../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../../_util/tools'
+import { reusableNode } from '../../_util/vueNode'
 import { devUseWarning, isDev } from '../../_util/warning'
 import { useComponentBaseConfig } from '../../config-provider/context'
 import { useDisabledContext } from '../../config-provider/DisabledContext'
@@ -223,7 +224,7 @@ function generateRangePicker<DateType extends AnyObject = AnyObject>(generateCon
       const { navIcons, getIcons, getSuffix } = usePickerNodes(prefixCls)
       const defaultSeparator = computed(() => (
         <span aria-hidden={true} class={`${prefixCls.value}-separator`}>
-          <SwapRightOutlined />
+          {reusableNode(<SwapRightOutlined />)}
         </span>
       ))
       const getStableStyle = useStableObject<Record<string, any>>()

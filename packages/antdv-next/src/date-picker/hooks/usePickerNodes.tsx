@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import type { UseSuffixProps } from '../generatePicker/useSuffix'
 import { computed } from 'vue'
+import { reusableNode } from '../../_util/vueNode'
 import useSuffix from '../generatePicker/useSuffix'
 import { useIcons } from '../util'
 
@@ -27,6 +28,8 @@ function isPrimitive(value: unknown) {
  * The nodes and objects a picker creates by itself. They stay the same between renders, because
  * the inner picker renders again (with everything in it) when one of its props is a new object.
  *
+ * A kept node can be removed and shown again, so icons have to go through `reusableNode`.
+ *
  * Custom content (slots, vnodes, config objects) is not kept: it can depend on anything.
  */
 export default function usePickerNodes(prefixCls: Ref<string>) {
@@ -49,7 +52,7 @@ export default function usePickerNodes(prefixCls: Ref<string>) {
   const getSuffix = (info: UseSuffixProps, multiple?: boolean) => {
     const { picker, hasFeedback, feedbackIcon, suffix } = info
     return isPrimitive(suffix)
-      ? lastSuffix([picker, hasFeedback, feedbackIcon, suffix, !!multiple], () => useSuffix(info))
+      ? lastSuffix([picker, hasFeedback, feedbackIcon, suffix, !!multiple], () => reusableNode(useSuffix(info)))
       : useSuffix(info)
   }
 
