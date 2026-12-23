@@ -3,6 +3,8 @@ import { Modal } from 'antdv-next'
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCopyCode } from '@/components/code-demo/copy-code'
+import { FestivalSky, NewYearFireworks } from '@/components/festival'
+import { season } from '@/composables/season'
 import { useLocale } from '@/composables/use-locale'
 import { getChinaMainlandRedirectDecision, redirectToCnSite, setGeoRedirectPreference } from '@/utils/geo-redirect'
 import BaseConfig from './layouts/base/index.vue'
@@ -53,6 +55,9 @@ onMounted(() => {
 <template>
   <BaseConfig>
     <ContextModal />
+    <!-- 岁末节日的雪、彩纸和烟花 -->
+    <FestivalSky v-if="season" />
+    <NewYearFireworks v-if="season === 'newYear'" />
     <router-view />
   </BaseConfig>
 </template>

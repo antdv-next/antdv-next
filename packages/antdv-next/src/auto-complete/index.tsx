@@ -20,11 +20,17 @@ import { toArray } from 'es-toolkit/compat'
 import { computed, defineComponent, getCurrentInstance, isVNode, shallowRef, Text, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useToArr, useToProps } from '../_util/hooks'
 import genPurePanel from '../_util/PurePanel.tsx'
+import { getMergedStatus } from '../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
+import { useDisabledContext } from '../config-provider/DisabledContext'
+import { useSize } from '../config-provider/hooks/useSize'
+import { useFormItemInputContext } from '../form/context'
+import { useVariants } from '../form/hooks/useVariant'
 import Select from '../select'
 import { getCustomSuffix } from '../select/useIcons'
+import { useCompactItemContext } from '../space/Compact'
 
 export interface AutoCompleteSemanticClassNames {
   root?: string
@@ -205,8 +211,8 @@ const InternalAutoComplete = defineComponent<
   SlotsType<AutoCompleteSlots>
 >(
   (props, { slots, emit, attrs, expose }) => {
-    const { prefixCls } = useComponentBaseConfig('select', props)
-    const { classes, styles } = toPropsRefs(props, 'classes', 'styles')
+    const { prefixCls, direction } = useComponentBaseConfig('select', props)
+    const { classes, styles, variant: customizeVariant, bordered } = toPropsRefs(props, 'classes', 'styles', 'variant', 'bordered')
     const instance = getCurrentInstance()
 
     const selectRef = shallowRef<BaseSelectRef>()
@@ -226,11 +232,24 @@ const InternalAutoComplete = defineComponent<
       }
     }
 
+    // Resolve the inherited values the same way as Select, so semantic functions receive the real ones
+    const { compactSize } = useCompactItemContext(prefixCls, direction)
+    const mergedSize = useSize(ctx => props.size ?? compactSize.value ?? ctx)
+    const disabled = useDisabledContext()
+    const mergedDisabled = computed(() => props.disabled ?? disabled.value)
+    const formItemInputContext = useFormItemInputContext()
+    const mergedStatus = computed(() => getMergedStatus(formItemInputContext.value?.status, props.status))
+    const [mergedVariant] = useVariants('select', customizeVariant, bordered)
+
     const mergedProps = computed(() => {
       return {
         ...props,
         popupMatchSelectWidth: props.popupMatchSelectWidth ?? props.dropdownMatchSelectWidth,
         popupRender: props.popupRender ?? props.dropdownRender,
+        size: mergedSize.value,
+        disabled: mergedDisabled.value,
+        status: mergedStatus.value,
+        variant: mergedVariant.value,
       } as AutoCompleteProps
     })
 

@@ -7,9 +7,11 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import CoderDayEntry from '@/components/1024/entry.vue'
 import DocSearch from '@/components/doc-search/index.vue'
+import { ChristmasEntry, ChristmasLights, NewYearEntry } from '@/components/festival'
 import DirectionIcon from '@/components/icons/directionIcon.vue'
 import SponsorsNav from '@/components/sponsor/SponsorsNav.vue'
 import { useMobile } from '@/composables/mobile'
+import { season } from '@/composables/season'
 import { useCommercialSponsors } from '@/composables/sponsors'
 import { useLocale } from '@/composables/use-locale'
 import { headerExternalLinks, headerItems, headerLocales } from '@/config/menu/header'
@@ -173,6 +175,8 @@ function getSiderMenuUrl(key: string) {
               </span>
             </router-link>
             <CoderDayEntry />
+            <ChristmasEntry v-if="season === 'christmas'" />
+            <NewYearEntry v-if="season === 'newYear'" />
           </h1>
           <div v-if="isMobile" class="ant-doc-header-search-mobile flex items-center">
             <DocSearch />
@@ -265,6 +269,8 @@ function getSiderMenuUrl(key: string) {
         </div>
       </a-col>
     </a-row>
+
+    <ChristmasLights v-if="season === 'christmas'" />
 
     <!-- Mobile Drawer -->
     <a-drawer

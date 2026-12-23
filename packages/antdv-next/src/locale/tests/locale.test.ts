@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import arEG from '../ar_EG'
 import bnBD from '../bn_BD'
 import csCZ from '../cs_CZ'
 import esUS from '../es_US'
@@ -149,5 +150,30 @@ describe('locale tr_TR', () => {
   it('describes Table and Transfer actions without implying data removal', () => {
     expect(trTR.Table?.selectNone).toBe('Seçimi kaldır')
     expect(trTR.Transfer?.removeCurrent).toBe('Bu sayfadaki öğeleri kaldır')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60258
+describe('locale ar_EG', () => {
+  it('uses the right wording for sorting and Typography actions', () => {
+    expect(arEG.Table?.sortTitle).toBe('الفرز')
+    expect(arEG.Table?.triggerDesc).toBe('انقر للفرز تنازليًا')
+    expect(arEG.Table?.triggerAsc).toBe('انقر للفرز تصاعديًا')
+    expect(arEG.Table?.cancelSort).toBe('انقر لإلغاء الفرز')
+    expect((arEG as any).Text?.copied).toBe('تم النسخ')
+    expect((arEG as any).Text?.expand).toBe('توسيع')
+  })
+
+  it('uses the right word order in form validation messages', () => {
+    const messages = arEG.Form?.defaultValidateMessages as any
+    expect(messages.date.format).toBe('تنسيق التاريخ في ${label} غير صحيح')
+    expect(messages.string.len).toBe('يجب أن يكون ${label} ${len} أحرف')
+    expect(messages.string.min).toBe('يجب أن يكون ${label} ${min} أحرف على الأقل')
+    expect(messages.string.max).toBe('يجب ألا يزيد ${label} عن ${max} أحرف')
+    expect(messages.string.range).toBe('يجب أن يكون ${label} بين ${min} و${max} أحرف')
+    expect(messages.number.len).toBe('${label} يجب أن يساوي ${len}')
+    expect(messages.number.min).toBe('الحد الأدنى لـ${label} هو ${min}')
+    expect(messages.number.max).toBe('الحد الأقصى لـ${label} هو ${max}')
+    expect(messages.number.range).toBe('يجب أن يكون ${label} بين ${min} و${max}')
   })
 })
