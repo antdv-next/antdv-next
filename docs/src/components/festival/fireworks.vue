@@ -73,11 +73,12 @@ function scheduleAuto() {
 }
 
 function close() {
+  // 还没弹出来的开场也一起取消：访客已经开始滚动，或者已经离开首页
+  timers.forEach(clearTimeout)
+  timers.clear()
   if (!opening.value)
     return
   opening.value = false
-  timers.forEach(clearTimeout)
-  timers.clear()
   fw?.clear()
 }
 
@@ -104,10 +105,16 @@ function openOnce() {
   try {
     if (localStorage.getItem(SEEN_KEY) === stamp)
       return
-    localStorage.setItem(SEEN_KEY, stamp)
   }
   catch {}
-  later(open, 900)
+  later(() => {
+    // 真正放出来才算看过
+    try {
+      localStorage.setItem(SEEN_KEY, stamp)
+    }
+    catch {}
+    open()
+  }, 900)
 }
 
 watch(canvas, (el) => {
