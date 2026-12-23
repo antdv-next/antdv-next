@@ -494,10 +494,12 @@ type SliderInstance<Props, Value extends SliderValue> = {
 } & SliderRef
 
 interface SliderConstructor {
-  new (props: SliderSingleProps): SliderInstance<SliderSingleProps, number>
-  new (props: SliderRangeProps): SliderInstance<SliderRangeProps, number[]>
-  new (props: SliderDynamicProps): SliderInstance<SliderDynamicProps, SliderValue>
-  new (props: SliderInternalProps): SliderInstance<SliderInternalProps, SliderValue>
+  // Templates pass `aria-*`, `data-*` and other attributes here. Without the index signature
+  // they are excess properties, and no overload matches.
+  new (props: SliderSingleProps & Record<string, any>): SliderInstance<SliderSingleProps, number>
+  new (props: SliderRangeProps & Record<string, any>): SliderInstance<SliderRangeProps, number[]>
+  new (props: SliderDynamicProps & Record<string, any>): SliderInstance<SliderDynamicProps, SliderValue>
+  new (props: SliderInternalProps & Record<string, any>): SliderInstance<SliderInternalProps, SliderValue>
   name: string
   install: (app: App) => void
 }
