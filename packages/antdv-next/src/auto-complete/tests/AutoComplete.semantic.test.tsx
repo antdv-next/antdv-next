@@ -1,6 +1,10 @@
+import type { AutoCompleteProps } from '..'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import AutoComplete from '..'
+import ConfigProvider from '../../config-provider'
+import Form, { FormItem } from '../../form'
+import { SpaceCompact } from '../../space'
 import { mount } from '/@tests/utils'
 
 describe('autoComplete.Semantic', () => {
@@ -182,6 +186,84 @@ describe('autoComplete.Semantic', () => {
 
     await wrapper.setProps({ open: false })
     await nextTick()
+    wrapper.unmount()
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60256
+describe('autoComplete semantic merged props', () => {
+  const semanticProps: Pick<AutoCompleteProps, 'classes' | 'styles'> = {
+    classes: ({ props: { size, disabled, status, variant } }) => ({
+      root: `semantic-${size}-${disabled}-${status}-${variant}`,
+    }),
+    styles: ({ props }) => ({ root: { fontSize: props.size === 'large' ? '18px' : '12px' } }),
+  }
+
+  it('passes size, disabled and variant inherited from ConfigProvider to semantic functions', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider componentSize="large" componentDisabled variant="filled">
+        <AutoComplete {...semanticProps} />
+      </ConfigProvider>
+    ))
+    const root = wrapper.find<HTMLElement>('.ant-select')
+    expect(root.classes()).toEqual(expect.arrayContaining([
+      'semantic-large-true-undefined-filled',
+      'ant-select-lg',
+      'ant-select-disabled',
+      'ant-select-filled',
+    ]))
+    expect(root.element.style.fontSize).toBe('18px')
+    wrapper.unmount()
+  })
+
+  it('passes the status inherited from FormItem to semantic functions', async () => {
+    const wrapper = mount(() => (
+      <Form>
+        <FormItem validateStatus="error">
+          <AutoComplete {...semanticProps} />
+        </FormItem>
+      </Form>
+    ))
+    await nextTick()
+    const root = wrapper.find('.ant-select')
+    expect(root.attributes('class')).toMatch(/semantic-\S+-error-outlined/)
+    expect(root.classes()).toContain('ant-select-status-error')
+    wrapper.unmount()
+  })
+
+  it('passes the size inherited from SpaceCompact to semantic functions', () => {
+    const wrapper = mount(() => (
+      <SpaceCompact size="small">
+        <AutoComplete {...semanticProps} />
+      </SpaceCompact>
+    ))
+    const root = wrapper.find('.ant-select')
+    expect(root.attributes('class')).toMatch(/semantic-small-/)
+    expect(root.classes()).toContain('ant-select-sm')
+    wrapper.unmount()
+  })
+
+  it('prefers its own props over the inherited ones', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider componentSize="large" componentDisabled variant="filled">
+        <Form>
+          <FormItem validateStatus="error">
+            <SpaceCompact size="middle">
+              <AutoComplete
+                {...semanticProps}
+                size="small"
+                disabled={false}
+                status="warning"
+                variant="borderless"
+              />
+            </SpaceCompact>
+          </FormItem>
+        </Form>
+      </ConfigProvider>
+    ))
+    const root = wrapper.find<HTMLElement>('.ant-select')
+    expect(root.classes()).toContain('semantic-small-false-warning-borderless')
+    expect(root.element.style.fontSize).toBe('12px')
     wrapper.unmount()
   })
 })
