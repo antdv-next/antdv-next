@@ -83,7 +83,7 @@ export const TEXT = {
     loadFail: '暂时连不上 GitHub，大家的愿望没加载出来',
     entryEve: '把 {old} 的破事放成烟花',
     entryDay: '{year} 新年快乐，进来放烟花',
-    openEve: '谢谢你这一年把 antdv-next 写进 package.json',
+    openEve: '{year} 快到了，谢谢你这一年把 antdv-next 写进 package.json',
     openDay: '愿你的需求只改一次，关电脑的时候天还没黑',
   },
   en: {
@@ -118,7 +118,7 @@ export const TEXT = {
     loadFail: 'Cannot reach GitHub, so wishes did not load',
     entryEve: 'Turn {old} into fireworks',
     entryDay: 'Happy {year}. Come set off fireworks',
-    openEve: 'Thank you for keeping antdv-next in your package.json',
+    openEve: '{year} is almost here. Thank you for keeping antdv-next in your package.json this year',
     openDay: 'May the spec change only once this year',
   },
 }
