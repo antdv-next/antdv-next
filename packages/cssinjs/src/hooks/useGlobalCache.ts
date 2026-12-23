@@ -251,7 +251,9 @@ export function createGlobalCache<CacheType>(
       return
     }
 
-    const cachedValue = cacheContent.value
+    // Not `cacheContent` first: a shared entry outlives its instances, so it can still hold a value
+    // that was removed from the cache since then. `activate` has just stored the current one.
+    const cachedValue = (globalCache().opGet(path)?.[1] ?? cacheContent.value) as CacheType
     effectMap.set(path, true)
     onCacheEffect(cachedValue)
     Promise.resolve().then(() => {

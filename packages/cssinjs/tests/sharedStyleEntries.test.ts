@@ -2,7 +2,7 @@ import v8 from 'node:v8'
 import vm from 'node:vm'
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, defineComponent, h, nextTick, ref, shallowRef, toRef } from 'vue'
+import { computed, defineComponent, h, inject, nextTick, provide, ref, shallowRef, toRef } from 'vue'
 import { createCache, StyleProvider } from '../src'
 import { genStyleUtils } from '../src/cssinjs-utils'
 
@@ -28,7 +28,7 @@ function setup() {
   }
   const { genStyleHooks } = genStyleUtils<TestTokenMap, any, any>({
     usePrefix: () => prefix,
-    useToken: () => tokenResult,
+    useToken: () => inject('token', tokenResult),
     useCSP: () => csp,
   } as any)
   const styleFn = vi.fn((info: any) => ({ [info.componentCls]: { color: info.color } }))
@@ -41,7 +41,16 @@ function setup() {
       return () => h('i', { class: [hashId.value, cssVarCls.value] })
     },
   })
-  return { Item, styleFn, token, useStyle }
+  /** A provider with its own theme but the same class names */
+  const ThemeProvider = defineComponent({
+    props: { color: { type: String, required: true } },
+    setup(props, { slots }) {
+      const ownToken = computed(() => ({ ...token.value, _tokenKey: `token-${props.color}`, color: props.color }))
+      provide('token', { ...tokenResult, token: ownToken, realToken: ownToken })
+      return () => slots.default?.()
+    },
+  })
+  return { Item, styleFn, token, useStyle, ThemeProvider }
 }
 
 function styleText() {
@@ -119,6 +128,49 @@ describe('shared style entries', () => {
     caches.forEach(cache => expect(refCounts(cache, 'TestComponent')).toEqual([1, 1]))
     wrapper.unmount()
   })
+  // The path of a style does not contain the token values. A shared entry remembers the value
+  // it had before all instances were gone, which can be the one of another theme.
+  describe('mounting again after the last instance is gone', () => {
+    it('uses the theme of its own provider', async () => {
+      const { Item, ThemeProvider } = setup()
+      const cache = createCache()
+      const visible = ref(['red', 'blue'])
+      const wrapper = mount(() => h(StyleProvider, { cache }, () => ['red', 'blue'].map(color =>
+        h(ThemeProvider, { key: color, color }, () => visible.value.includes(color) ? h(Item, { prefixCls: 'a' }) : null))))
+      expect(styleText()).toContain('.a{color:red;}')
+
+      visible.value = []
+      await nextTick()
+      vi.advanceTimersByTime(REMOVE_STYLE_DELAY)
+
+      visible.value = ['blue']
+      await nextTick()
+      expect(styleText()).toContain('.a{color:blue;}')
+      wrapper.unmount()
+    })
+
+    it('uses the current theme of a provider that changed', async () => {
+      const { Item, token } = setup()
+      const cache = createCache()
+      const page = ref(1)
+      const wrapper = mount(() => h(StyleProvider, { cache }, () => page.value ? h(Item, { key: page.value, prefixCls: 'a' }) : null))
+      expect(styleText()).toContain('.a{color:red;}')
+
+      token.value = { ...token.value, _tokenKey: 'token-b', color: 'blue' }
+      await nextTick()
+      page.value = 2
+      await nextTick()
+      page.value = 0
+      await nextTick()
+      vi.advanceTimersByTime(REMOVE_STYLE_DELAY)
+
+      page.value = 1
+      await nextTick()
+      expect(styleText()).toContain('.a{color:blue;}')
+      wrapper.unmount()
+    })
+  })
+
   // The entries outlive the instance that happens to create them, so they must not refer to it
   it('does not keep the instance that created the entries', async () => {
     v8.setFlagsFromString('--expose-gc')
