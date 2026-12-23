@@ -282,6 +282,59 @@ describe('masonry', () => {
     expect(item.attributes('style')).toContain('8px')
   })
 
+  it('should keep explicit zero vertical gutter in array gutter', async () => {
+    // columns=2, heights [100, 100, 50, 50]:
+    // tops = [0, 0, 100, 100] with verticalGutter=0 (108/158 if 0 wrongly falls back to 8)
+    // totalHeight = 150 + verticalGutter = 150 (158 if wrongly falls back)
+    const items = createItems([100, 100, 50, 50])
+    const wrapper = mount(() => (
+      <div style={{ width: '600px' }}>
+        <Masonry
+          columns={2}
+          gutter={[8, 0]}
+          items={items}
+          itemRender={({ data }) => (
+            <div style={{ height: `${data}px` }} class="bamboo" data-height={data}>
+              content
+            </div>
+          )}
+        />
+      </div>
+    ))
+    await resizeMasonry()
+    const itemStyles = wrapper.findAll('.ant-masonry-item').map(item => item.attributes('style'))
+    // horizontal gutter still applied in width calc
+    expect(itemStyles[0]).toContain('calc((100% + 8px) / 2)')
+    // vertical gutter stays 0
+    expect(itemStyles[2]).toContain('top: 100px')
+    expect(itemStyles[3]).toContain('top: 100px')
+    expect(wrapper.find('.ant-masonry').attributes('style')).toContain('height: 150px')
+  })
+
+  it('should fall back vertical gutter to horizontal when array gutter omits vertical', async () => {
+    // gutter=[8, undefined] → verticalGutter defaults to horizontalGutter=8:
+    // tops = [0, 0, 108, 108], totalHeight = 150 + 8 = 158
+    const items = createItems([100, 100, 50, 50])
+    const wrapper = mount(() => (
+      <div style={{ width: '600px' }}>
+        <Masonry
+          columns={2}
+          gutter={[8, undefined]}
+          items={items}
+          itemRender={({ data }) => (
+            <div style={{ height: `${data}px` }} class="bamboo" data-height={data}>
+              content
+            </div>
+          )}
+        />
+      </div>
+    ))
+    await resizeMasonry()
+    const itemStyles = wrapper.findAll('.ant-masonry-item').map(item => item.attributes('style'))
+    expect(itemStyles[2]).toContain('top: 108px')
+    expect(wrapper.find('.ant-masonry').attributes('style')).toContain('height: 158px')
+  })
+
   it('should support fresh prop for item resize observer', async () => {
     const wrapper = renderMasonry({ fresh: true })
     await resizeMasonry()
