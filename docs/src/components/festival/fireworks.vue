@@ -33,7 +33,7 @@ const year = computed(() => getNewYear(now.value))
 const text = computed(() => {
   const t = TEXT[localeStore.value.startsWith('zh') ? 'cn' : 'en']
   const vars = { year: year.value, old: year.value - 1 }
-  return { line: eve.value ? t.openEve : t.openDay, link: fill(eve.value ? t.entryEve : t.entryDay, vars) }
+  return { line: fill(eve.value ? t.openEve : t.openDay, vars), link: fill(eve.value ? t.entryEve : t.entryDay, vars) }
 })
 
 let fw: Fireworks | undefined
@@ -91,8 +91,7 @@ function open() {
   const W = el.clientWidth
   const H = el.clientHeight
   fw.resize()
-  // 零点前拼的是正在过去的这一年
-  fw.spell(`${eve.value ? year.value - 1 : year.value}`, { y: H * 0.36, size: Math.min(280, W / 2.7), hold: 3.4, fontFamily: getComputedStyle(document.querySelector('.ant-app') ?? document.body).fontFamily })
+  fw.spell(`${year.value}`, { y: H * 0.36, size: Math.min(280, W / 2.7), hold: 3.4, fontFamily: getComputedStyle(document.querySelector('.ant-app') ?? document.body).fontFamily })
   for (let i = 0; i < 9; i++)
     later(() => sideRocket(0.9), 300 + i * 330)
   later(() => opening.value = false, OPENING_MS)
@@ -127,12 +126,13 @@ watch(canvas, (el) => {
 }, { flush: 'post' })
 watch(home, () => {
   autoCount = 0
-  openOnce()
   scheduleAuto()
 }, { flush: 'post' })
 watch(() => route.path, () => {
   close()
   fw?.clear()
+  // 直接打开 /index-cn 时，路由会先从 / 变过来，取消后要重新安排
+  openOnce()
 })
 watch(() => now.value.getFullYear(), (current, before) => {
   if (current === before + 1 && now.value.getHours() === 0 && enabled.value)
