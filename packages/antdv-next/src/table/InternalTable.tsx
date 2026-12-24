@@ -1058,6 +1058,7 @@ const InternalTable = defineComponent<
     )
     const onInternalUpdateExpandedRowKeys = (keys: readonly Key[]) => emit('update:expandedRowKeys', keys)
     const onInternalResizeColumn = (width: number, column: ColumnType, columnKey: Key) => emit('resizeColumn', width, column, columnKey)
+    const onInternalScroll = (event: Event) => emit('scroll', event)
 
     return () => {
       const rawProps = toRaw(props)
@@ -1216,6 +1217,7 @@ const InternalTable = defineComponent<
               summary={summary as any}
               onUpdate:expandedRowKeys={onInternalUpdateExpandedRowKeys}
               onResizeColumn={onInternalResizeColumn}
+              onScroll={onInternalScroll}
             />
             {paginationNodes.bottom}
           </Spin>

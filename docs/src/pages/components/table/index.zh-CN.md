@@ -152,7 +152,7 @@ const columns = [
 | --- | --- | --- | --- |
 | change | 分页、排序、筛选变化时触发 | (     pagination: TablePaginationConfig,     filters: Record&lt;string, FilterValue \| null&gt;,     sorter: SorterResult&lt;RecordType&gt; \| SorterResult&lt;RecordType&gt;[],     extra: TableCurrentDataSource&lt;RecordType&gt;,   ) =&gt; void | - |
 | update:expandedRowKeys | - | (keys: readonly Key[]) =&gt; void | - |
-| scroll | 表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll) | NonNullable&lt;VcTableProps['onScroll']&gt; | - |
+| scroll | 表格内容滚动时触发（虚拟滚动下只有垂直滚动会触发事件） | (event: Event) =&gt; void | - |
 | resizeColumn | 拖动 `resizable` 列调整宽度后触发，每次拖动触发一次；`columnKey` 为记录列宽所用的 key（列的 `key`，未设置时为位置生成的 key） | (width: number, column: ColumnType, columnKey: Key) =&gt; void | 1.5.5 |
 | headerRow | 设置头部行属性 | function(columns, index) | - | - |
 | row | 设置行属性 | function(record, index) | - | - |
