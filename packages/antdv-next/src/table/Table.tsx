@@ -90,6 +90,9 @@ const Table = defineComponent<
           onResizeColumn={(width: number, column: any, columnKey: any) => {
             emit('resizeColumn', width, column, columnKey)
           }}
+          onScroll={(event: Event) => {
+            emit('scroll', event)
+          }}
           _renderTimes={renderTimesRef.value}
           ref={tableRef}
           v-slots={slots}
