@@ -79,7 +79,8 @@ export interface ArgsProps {
   closeIcon?: VueNode
   closable?:
     | boolean
-    | (Exclude<ClosableType, boolean> & {
+    | null
+    | (Exclude<NonNullable<ClosableType>, boolean> & {
       onClose?: () => void
     })
   props?: DivProps

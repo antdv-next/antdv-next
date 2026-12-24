@@ -543,6 +543,44 @@ describe('notification', () => {
       wrapper.unmount()
     })
 
+    it('treats closable null as unset and follows ConfigProvider closable', async () => {
+      const { default: ConfigProvider } = await import('../../config-provider')
+      const contextConfig: any = { closable: false }
+      let api!: NotificationInstance
+      const App = defineComponent({
+        setup() {
+          const [notificationApi, contextHolder] = useNotification()
+          api = notificationApi
+          return () => (
+            <ConfigProvider notification={contextConfig}>
+              {contextHolder()}
+            </ConfigProvider>
+          )
+        },
+      })
+      const wrapper = mount(App, { attachTo: document.body })
+      await waitForNotification()
+      const getClose = () => document.querySelector('.ant-notification-notice-close')
+
+      api.open({
+        title: 'Null Closable',
+        closable: null,
+        duration: 0,
+      })
+      await waitForNotification()
+      expect(getClose()).toBeFalsy()
+
+      api.open({
+        title: 'True Closable',
+        closable: true,
+        duration: 0,
+      })
+      await waitForNotification()
+      expect(getClose()).toBeTruthy()
+
+      wrapper.unmount()
+    })
+
     it('renders custom closeIcon', async () => {
       const { wrapper, getApi } = mountNotification()
       await waitForNotification()
