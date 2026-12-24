@@ -72,6 +72,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | prev | - | () =&gt; void | - |
 | autoPlay | - | (playType?: 'update' \| 'leave' \| 'blur') =&gt; void | - |
 | innerSlider | - | any | - |
+| nativeElement | Returns the DOM node of the Carousel | HTMLDivElement | - |
 
 ## Design Token
 

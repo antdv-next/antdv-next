@@ -96,6 +96,14 @@ Fields that support global configuration use component values first, then global
 | popupRender | Customize the dropdown menu rendering | (menu: VueNode) =&gt; VueNode | - |
 | labelRender | Customize the rendering of option content | (ctx: &#123; option: MentionsOptionProps, index: number &#125;) =&gt; any | - |
 
+### Methods {#methods}
+
+| Name | Description | Version |
+| --- | --- | --- |
+| blur() | Remove focus | - |
+| focus() | Get focus | - |
+| nativeElement | Returns the DOM node of the Mentions | - |
+
 ## Semantic DOM {#semantic-dom}
 
 <demo src="./demo/_semantic.vue" simplify></demo>

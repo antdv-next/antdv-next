@@ -73,6 +73,7 @@ demo:
 | prev | - | () =&gt; void | - |
 | autoPlay | - | (playType?: 'update' \| 'leave' \| 'blur') =&gt; void | - |
 | innerSlider | - | any | - |
+| nativeElement | 返回 Carousel 的 DOM 节点 | HTMLDivElement | - |
 
 ## 主题变量（Design Token） {#design-token}
 

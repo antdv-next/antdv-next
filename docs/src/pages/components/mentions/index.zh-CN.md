@@ -97,6 +97,14 @@ demo:
 | popupRender | 自定义下拉菜单渲染 | (menu: VueNode) =&gt; VueNode | - |
 | labelRender | 自定义选项内容渲染 | (ctx: &#123; option: MentionsOptionProps, index: number &#125;) =&gt; any | - |
 
+### 方法 {#methods}
+
+| 名称 | 描述 | 版本 |
+| --- | --- | --- |
+| blur() | 移除焦点 | - |
+| focus() | 获取焦点 | - |
+| nativeElement | 返回 Mentions 的 DOM 节点 | - |
+
 ## 语义化 DOM {#semantic-dom}
 
 <demo src="./demo/_semantic.vue" simplify></demo>
