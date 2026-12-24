@@ -147,6 +147,25 @@ describe('grid', () => {
         expect(style).not.toContain('rempx')
       })
 
+      it('should treat a bare numeric string gutter as pixels', () => {
+        const wrapper = mount(() => (
+          <Row gutter="16">
+            <Col span={12}>col</Col>
+          </Row>
+        ))
+        expect(wrapper.find('.ant-row').attributes('style')).toContain('margin-left: -8px')
+        expect(wrapper.find('.ant-col').attributes('style')).toContain('padding-left: 8px')
+
+        const arrayWrapper = mount(() => (
+          <Row gutter={['16', '16']}>
+            <Col span={12}>col</Col>
+          </Row>
+        ))
+        const style = arrayWrapper.find('.ant-row').attributes('style') ?? ''
+        expect(style).toContain('margin-left: -8px')
+        expect(style).toContain('row-gap: 16px')
+      })
+
       it('should apply a negative gutter instead of dropping it', () => {
         const wrapper = mount(() => (
           <Row gutter={-16}>
