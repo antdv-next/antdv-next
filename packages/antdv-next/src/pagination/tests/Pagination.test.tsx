@@ -1,4 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import type { PaginationProps } from '..'
+import { flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, onUpdated, ref } from 'vue'
 import Pagination from '..'
 import ConfigProvider from '../../config-provider'
@@ -270,5 +272,60 @@ describe('pagination', () => {
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
     wrapper.unmount()
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60246
+  describe('responsive on narrow screens', () => {
+    beforeEach(() => {
+      vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
+        matches: query.includes('max-width'),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList)
+    })
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('should automatically be small when size is not specified', async () => {
+      const classesFn = vi.fn((_info: { props: PaginationProps }) => ({}))
+      const wrapper = mount(() => <Pagination responsive total={100} classes={classesFn} />)
+      await flushPromises()
+
+      expect(wrapper.find('.ant-pagination').classes()).toEqual(expect.arrayContaining(['ant-pagination-small', 'ant-pagination-mini']))
+      expect(wrapper.find('.ant-select').classes()).toContain('ant-select-sm')
+      expect(classesFn.mock.lastCall![0].props.size).toBe('small')
+      wrapper.unmount()
+    })
+
+    it('should respect the specified size', async () => {
+      const wrapper = mount(() => (
+        <>
+          <Pagination responsive size="large" total={100} />
+          <ConfigProvider componentSize="large">
+            <Pagination responsive total={100} />
+          </ConfigProvider>
+        </>
+      ))
+      await flushPromises()
+
+      const paginations = wrapper.findAll('.ant-pagination')
+      expect(paginations).toHaveLength(2)
+      paginations.forEach((pagination) => {
+        expect(pagination.classes()).toContain('ant-pagination-large')
+        expect(pagination.classes()).not.toContain('ant-pagination-small')
+      })
+      wrapper.unmount()
+    })
+
+    it('should not be small without responsive', async () => {
+      const wrapper = mount(() => <Pagination total={100} />)
+      await flushPromises()
+
+      expect(wrapper.find('.ant-pagination').classes()).not.toContain('ant-pagination-small')
+      wrapper.unmount()
+    })
   })
 })
