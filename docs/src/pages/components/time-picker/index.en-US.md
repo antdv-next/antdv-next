@@ -107,10 +107,11 @@ type DisabledTime = (now: Dayjs) => {
 
 #### Methods
 
-| Name    | Description  | Version |
-| ------- | ------------ | ------- |
-| blur()  | Remove focus |         |
-| focus() | Get focus    |         |
+| Name          | Description                            | Version |
+| ------------- | -------------------------------------- | ------- |
+| blur()        | Remove focus                           |         |
+| focus()       | Get focus                              |         |
+| nativeElement | Returns the DOM node of the TimePicker |         |
 
 #### Slots
 

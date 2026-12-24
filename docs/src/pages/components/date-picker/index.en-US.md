@@ -157,6 +157,7 @@ Fields that support global configuration use component values first, then global
 | --- | --- | --- |
 | blur() | Remove focus | - |
 | focus() | Get focus | - |
+| nativeElement | Returns the DOM node of the DatePicker | - |
 
 ### DatePicker
 

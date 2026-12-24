@@ -159,6 +159,7 @@ dayjs.locale('zh-cn')
 | --- | --- | --- |
 | blur() | 移除焦点 | - |
 | focus() | 获取焦点 | - |
+| nativeElement | 返回 DatePicker 的 DOM 节点 | - |
 
 ### DatePicker
 
