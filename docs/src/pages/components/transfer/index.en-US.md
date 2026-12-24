@@ -96,7 +96,7 @@ Transfer accept `children` to customize render list, using follow props:
 | filteredItems | Filtered items | TransferItem[] | - |
 | selectedKeys | Selected items | string[] | - |
 | onItemSelect | Select item | (key: string, selected: boolean) =&gt; void | - |
-| onItemSelectAll | Select a group of items | (keys: string[], selected: boolean) =&gt; void | - |
+| onItemSelectAll | Select or deselect the given items, or use `'replace'` to replace the current selection with the given keys | (keys: string[], selected: boolean \| 'replace') =&gt; void | - |
 
 ## Warning
 
