@@ -71,6 +71,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | method | The http method of upload request | string | `post` | - | × |
 | multiple | Whether to support selected multiple files. `IE10+` supported. You can select multiple files with CTRL holding down while multiple is set to be true | boolean | false | - | × |
 | name | The name of uploading file | string | `file` | - | × |
+| onRemove | A callback function, will be executed when removing file button is clicked, remove event will be prevented when the return value is false or a Promise which resolve(false) or reject | function(file): boolean \| Promise | - | - | × |
 | openFileDialogOnClick | Click open file dialog | boolean | true | - | × |
 | pastable | Support paste file | boolean | false | - | × |
 | previewFile | Customize preview file logic | (file: File \| Blob) => Promise&lt;dataURL: string> | - | - | × |
@@ -88,7 +89,6 @@ Common props ref：[Common props](/docs/vue/common-props)
 | focus | Called when focus enters the Upload component | (event: FocusEvent) => void | 1.7.0 |
 | download | Click the method to download the file, pass the method to perform the method logic, and do not pass the default jump to the new TAB | function(file): void | - |
 | preview | A callback function, will be executed when the file link or preview icon is clicked | function(file) | - |
-| remove | A callback function, will be executed when removing file button is clicked, remove event will be prevented when the return value is false or a Promise which resolve(false) or reject | function(file): boolean \| Promise | - |
 
 ### Slots
 

@@ -145,6 +145,8 @@ const columns = [
 | title | 表格标题，也可以使用 `#title` 插槽 | VueNode \| function(currentPageData) | - | - | × |
 | dropdownPrefixCls | - | string | - | - | × |
 | virtual | 支持虚拟列表 | boolean | - | - | × |
+| onHeaderRow | 设置头部行属性，返回的对象会合并到对应的 `<tr>` 元素上 | function(columns, index) | - | - | × |
+| onRow | 设置行属性，返回的对象会合并到对应的 `<tr>` 元素上 | function(record, index) | - | - | × |
 
 ### 事件 {#events}
 
@@ -154,20 +156,18 @@ const columns = [
 | update:expandedRowKeys | - | (keys: readonly Key[]) =&gt; void | - |
 | scroll | 表格是否可滚动，也可以指定滚动区域的宽、高，[配置项](#scroll) | NonNullable&lt;VcTableProps['onScroll']&gt; | - |
 | resizeColumn | 拖动 `resizable` 列调整宽度后触发，每次拖动触发一次；`columnKey` 为记录列宽所用的 key（列的 `key`，未设置时为位置生成的 key） | (width: number, column: ColumnType, columnKey: Key) =&gt; void | 1.5.5 |
-| headerRow | 设置头部行属性 | function(columns, index) | - | - |
-| row | 设置行属性 | function(record, index) | - | - |
 
 <h4>onRow 用法</h4>
 
-适用于 `onRow`、`onHeaderRow`、`column.onCell`、`column.onHeaderCell`。
+适用于 `onRow`、`onHeaderRow`、`column.onCell`、`column.onHeaderCell`。它们是回调属性而不是事件：组件调用后把返回的对象合并到对应的行或单元格元素上，所以按属性写法传入。
 
 ```vue
 <template>
   <a-table
     :columns="columns"
     :data-source="dataSource"
-    @row="onRow"
-    @header-row="onHeaderRow"
+    :on-row="onRow"
+    :on-header-row="onHeaderRow"
   />
 </template>
 

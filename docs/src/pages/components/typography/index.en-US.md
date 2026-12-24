@@ -147,7 +147,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | autoSize | `autoSize` attribute of textarea | boolean \| &#123; minRows: number, maxRows: number &#125; | true | - |
 | editing | Whether to be editable | boolean | false | - |
 | icon | Custom editable icon | VueNode | &lt;EditOutlined /&gt; | - |
-| maxlength | `maxLength` attribute of textarea | number | - | - |
+| maxLength | `maxLength` attribute of textarea | number | - | - |
 | tooltip | Custom tooltip text, hide when it is false | VueNode | `Edit` | - |
 | text | Edit text, specify the editing content instead of using the children implicitly | string | - | - |
 | triggerType | Edit mode trigger - icon, text or both (not specifying icon as trigger hides it) | Array&lt;`icon`\|`text`&gt; | \[`icon`] | - |
@@ -158,10 +158,10 @@ Common props ref：[Common props](/docs/vue/common-props)
 
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
-| change | Called when editing is completed | (value: string) =&gt; void | - |
-| cancel | Called when type ESC to exit editable state | () =&gt; void | - |
-| start | Called when enter editable state | () =&gt; void | - |
-| end | Called when type ENTER to exit editable state | () =&gt; void | - |
+| edit:change | Called when editing is completed | (value: string) =&gt; void | - |
+| edit:cancel | Called when type ESC to exit editable state | () =&gt; void | - |
+| edit:start | Called when enter editable state | () =&gt; void | - |
+| edit:end | Called when type ENTER to exit editable state | () =&gt; void | - |
 
 ### ellipsis {#ellipsis}
 
@@ -174,13 +174,14 @@ Common props ref：[Common props](/docs/vue/common-props)
 | tooltip | Show tooltip when ellipsis | VueNode \| [TooltipProps](/components/tooltip#api) | - | - |
 | defaultExpanded | Default expand or collapse | boolean | - | - |
 | expanded | Expand or Collapse | boolean | - | - |
+| onEllipsis | Called when enter or leave ellipsis state | (ellipsis: boolean) => void | - | - |
+| onExpand | Called when expand content | (event: MouseEvent, info: &#123; expanded: boolean &#125;) => void | - | - |
 
 #### Events
 
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
-| ellipsis | Called when enter or leave ellipsis state | (ellipsis: boolean) =&gt; void | - |
-| expand | Called when expand content | (event: MouseEvent, info: &#123; expanded: boolean &#125;) =&gt; void | - |
+| expand | Called when expand content | (expanded: boolean, event: MouseEvent) =&gt; void | - |
 
 ### shimmer {#shimmer}
 
