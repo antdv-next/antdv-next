@@ -82,6 +82,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | check | Callback function for when the onCheck event occurs | function(checkedKeys, e:&#123;checked: boolean, checkedNodes, node, event, halfCheckedKeys&#125;) | - |
+| doubleClick | Callback function for when the user double clicks a treeNode | function(event, node) | - |
 | dragend | Callback function for when the dragend event occurs | function(&#123;event, node&#125;) | - |
 | dragenter | Callback function for when the dragenter event occurs | function(&#123;event, node, expandedKeys&#125;) | - |
 | dragleave | Callback function for when the dragleave event occurs | function(&#123;event, node&#125;) | - |

@@ -83,6 +83,7 @@ demo:
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
 | check | 点击复选框触发 | function(checkedKeys, e:&#123;checked: boolean, checkedNodes, node, event, halfCheckedKeys&#125;) | - |
+| doubleClick | 双击树节点触发 | function(event, node) | - |
 | dragend | dragend 触发时调用 | function(&#123;event, node&#125;) | - |
 | dragenter | dragenter 触发时调用 | function(&#123;event, node, expandedKeys&#125;) | - |
 | dragleave | dragleave 触发时调用 | function(&#123;event, node&#125;) | - |
