@@ -173,7 +173,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 | onEllipsis | 进入或离开省略状态时的回调 | (ellipsis: boolean) => void | - |
 | onExpand | 点击展开或收起时的回调 | (event: MouseEvent, info: &#123; expanded: boolean &#125;) => void | - |
 
-#### 事件 {#events-2}
+#### 事件 {#events-1}
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
