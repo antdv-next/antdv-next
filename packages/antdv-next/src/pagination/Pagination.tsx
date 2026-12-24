@@ -84,9 +84,10 @@ const Pagination = defineComponent<
     const [, token] = useToken()
 
     // ============================== Size ==============================
-    const mergedSize = useSize(size)
+    const contextSize = useSize(size)
     const screens = useBreakpoint(responsive as any)
-    const isSmall = computed(() => mergedSize.value === 'small' || (!!screens.value?.xs && !mergedSize.value && responsive.value))
+    const mergedSize = computed(() => contextSize.value ?? (responsive.value && screens.value?.xs ? 'small' : undefined))
+    const isSmall = computed(() => mergedSize.value === 'small')
     const [inputVariant, enableInputVariantCls] = useVariant('input')
 
     // =========== Merged Props for Semantic ==========
