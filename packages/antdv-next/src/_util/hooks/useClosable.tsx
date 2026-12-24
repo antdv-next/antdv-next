@@ -14,7 +14,7 @@ import { getVNode, reusableNode } from '../vueNode'
 interface DataAttributes {
   [key: `data-${string}`]: string
 }
-export type ClosableType = boolean | ({
+export type ClosableType = boolean | null | ({
   closeIcon?: VueNode
   disabled?: boolean
 } & AriaAttributes)
@@ -67,7 +67,7 @@ function useClosableConfig(closableCollection?: Ref<ClosableCollection | null>) 
       // TODO
       return false
     }
-    if (closable === undefined && closeIcon === undefined) {
+    if (!isNonNullable(closable) && !isNonNullable(closeIcon)) {
       return null
     }
     let closableConfig: ClosableType = {
@@ -171,7 +171,7 @@ function computeClosableConfig(closable?: ClosableType, closeIcon?: VueNode): Cl
     return false
   }
 
-  if (closable === undefined && closeIcon === undefined) {
+  if (!isNonNullable(closable) && !isNonNullable(closeIcon)) {
     return null
   }
 
