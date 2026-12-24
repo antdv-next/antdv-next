@@ -1,8 +1,11 @@
 import type { UploadFile } from '../interface'
-import { flushPromises, mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { nextTick, ref, shallowRef } from 'vue'
 import Upload from '..'
+
+// Items show their progress bar after a delay, which must not run once the environment is gone
+enableAutoUnmount(afterEach)
 
 // The stubs render the items without their transition, which changes when Vue updates them
 const realTransitions = { global: { stubs: { 'transition': false, 'transition-group': false } } }
