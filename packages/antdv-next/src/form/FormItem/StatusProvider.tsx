@@ -1,10 +1,10 @@
 import type { FeedbackIcons, ValidateStatus } from '.'
-import type { FormItemStatusContextProps } from '../context'
+import type { FormItemStatusContextProps, ReportMetaChange } from '../context'
 import type { Meta, NamePath } from '../types'
 import { CheckCircleFilled, CloseCircleFilled, ExclamationCircleFilled, LoadingOutlined } from '@antdv-next/icons'
 import { clsx } from '@v-c/util'
 import { computed, defineComponent } from 'vue'
-import { useFormContext, useFormItemInputContext, useFormItemInputContextProvider } from '../context'
+import { useFormContext, useFormItemInputContext, useFormItemInputContextProvider, useNoStyleItemContextProvider } from '../context'
 import { getStatus } from '../util'
 
 const iconMap = {
@@ -24,11 +24,16 @@ export interface StatusProviderProps {
   hasFeedback?: boolean | { icons?: FeedbackIcons }
   noStyle?: boolean
   name?: NamePath
+  /** Collects the errors of `noStyle` items inside. Read once, it is always the same function. */
+  reportSubItemMeta?: ReportMetaChange
 }
 
 const StatusProvider = defineComponent<StatusProviderProps>(
   (props, { slots }) => {
     const formContext = useFormContext()
+    if (props.reportSubItemMeta) {
+      useNoStyleItemContextProvider(props.reportSubItemMeta)
+    }
     const formItemContext = useFormItemInputContext()
     const formItemInputNewContext = computed(() => {
       const {

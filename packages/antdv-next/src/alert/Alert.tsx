@@ -9,6 +9,7 @@ import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, shallowRef, toRaw, toRef, Transition } from 'vue'
 import { getAttrStyleAndClass, pureAttrs, useMergeSemanticNoRef } from '../_util/hooks'
+import { useStableObject } from '../_util/hooks/useStableObject'
 import { isPlainObject, isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -128,21 +129,23 @@ const IconNode = defineComponent<IconNodeProps>(
     return () => {
       const rawProps = toRaw(props)
       const { type } = rawProps
-      const successIcon = getSlotPropsFnRun({}, props, 'successIcon')
       const icon = getSlotPropsFnRun({}, props, 'icon')
-      const infoIcon = getSlotPropsFnRun({}, props, 'infoIcon')
-      const warningIcon = getSlotPropsFnRun({}, props, 'warningIcon')
-      const errorIcon = getSlotPropsFnRun({}, props, 'errorIcon')
       const { className, style } = getAttrStyleAndClass(attrs)
-      const iconMapFilled = {
-        success: successIcon ?? <CheckCircleFilled />,
-        info: infoIcon ?? <InfoCircleFilled />,
-        error: errorIcon ?? <CloseCircleFilled />,
-        warning: warningIcon ?? <ExclamationCircleFilled />,
+      const getTypeIcon = () => {
+        switch (type) {
+          case 'success':
+            return getSlotPropsFnRun({}, props, 'successIcon') ?? <CheckCircleFilled />
+          case 'info':
+            return getSlotPropsFnRun({}, props, 'infoIcon') ?? <InfoCircleFilled />
+          case 'error':
+            return getSlotPropsFnRun({}, props, 'errorIcon') ?? <CloseCircleFilled />
+          case 'warning':
+            return getSlotPropsFnRun({}, props, 'warningIcon') ?? <ExclamationCircleFilled />
+        }
       }
       return (
         <span class={className} style={style}>
-          {icon ?? iconMapFilled[type!]}
+          {icon ?? getTypeIcon()}
         </span>
       )
     }
@@ -240,6 +243,16 @@ const Alert = defineComponent<
         _el.style.maxHeight = `${_el.offsetHeight}px`
       }
     }
+    const handleAfterLeave = () => {
+      const closable = props.closable
+      if (typeof closable === 'object' && closable?.afterClose) {
+        closable.afterClose()
+      }
+      else {
+        props?.afterClose?.()
+      }
+    }
+    const getStableAriaProps = useStableObject<AriaAttributes>()
     return () => {
       const rawProps = toRaw(props)
       const { closable, banner, showIcon, rootClass } = rawProps
@@ -340,7 +353,7 @@ const Alert = defineComponent<
         }
         return ariaProps
       }
-      const mergedAriaProps = mergedAriaPropsFn()
+      const mergedAriaProps = getStableAriaProps(mergedAriaPropsFn())
 
       return (
         <Transition
@@ -350,14 +363,7 @@ const Alert = defineComponent<
           leaveActiveClass={`${prefixCls.value}-motion-leave ${prefixCls.value}-motion-leave-active`}
           leaveToClass={`${prefixCls.value}-motion-leave ${prefixCls.value}-motion-leave-active`}
           onBeforeLeave={handleBeforeLeave}
-          onAfterLeave={() => {
-            if (typeof closable === 'object' && closable?.afterClose) {
-              closable.afterClose()
-            }
-            else {
-              props?.afterClose?.()
-            }
-          }}
+          onAfterLeave={handleAfterLeave}
         >
           {!closed.value
             ? (

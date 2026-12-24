@@ -2,7 +2,7 @@ import type { CSSProperties, Ref } from 'vue'
 import type { AnyObject, EmptyObject, ValidChar } from '../type'
 import { classNames as clsx } from '@v-c/util'
 import { omit } from 'es-toolkit'
-import { computed, unref } from 'vue'
+import { computed, toRef, unref } from 'vue'
 import { normalizeStyle } from '../styleUtils'
 
 export type SemanticSchema = { _default?: string } & {
@@ -132,26 +132,25 @@ export function useMergeSemantic<
   // Only touch `info.value` for function-form entries: the merged props object
   // behind it is usually a full spread of the component props, and evaluating
   // it for every instance just to pass it to a plain object is pure waste.
-  const resolveLazy = <T extends AnyObject>(value: MaybeFn<T, Props>) =>
-    typeof value === 'function' ? value(info.value) : value
+  const resolveLazy = <T extends AnyObject>(value: MaybeFn<T, Props>) => {
+    if (!value) {
+      return undefined
+    }
+    return typeof value === 'function' ? value(info.value) : value
+  }
 
-  const resolvedClassNamesList = computed(() => {
-    return classNamesList.value.map(classNames => classNames ? resolveLazy(classNames) : undefined)
+  // Two computeds only: every component has these, so each one more is paid by every instance.
+  const mergedClassNames = computed(() => {
+    const mergedSchema = schema?.value
+    const merged = useSemanticClassNames(mergedSchema, ...classNamesList.value.map(resolveLazy)) as ObjectOnly<ClassNamesType>
+    return mergedSchema ? fillObjectBySchema(merged, mergedSchema) : merged
   })
-  const resolvedStylesList = computed(() => {
-    return stylesList.value.map(styles => styles ? resolveLazy(styles) : undefined)
+  const mergedStyles = computed(() => {
+    const mergedSchema = schema?.value
+    const merged = useSemanticStyles(...stylesList.value.map(resolveLazy)) as ObjectOnly<StylesType>
+    return mergedSchema ? fillObjectBySchema(merged, mergedSchema) : merged
   })
-
-  const mergedClassNames = computed(() => useSemanticClassNames(schema?.value, ...resolvedClassNamesList.value) as ObjectOnly<ClassNamesType>)
-  const mergedStyles = computed(() => useSemanticStyles(...resolvedStylesList.value) as ObjectOnly<StylesType>)
-  // Fill separately: new styles must not give the class names a new identity
-  const fillBySchema = <T extends AnyObject>(merged: T) =>
-    schema?.value ? fillObjectBySchema(merged, schema.value) : merged
-
-  return [
-    computed(() => fillBySchema(mergedClassNames.value)),
-    computed(() => fillBySchema(mergedStyles.value)),
-  ] as const
+  return [mergedClassNames, mergedStyles] as const
 }
 
 export function useMergeSemanticNoRef<
@@ -189,12 +188,14 @@ export function useMergeSemanticNoRef<
   }
   return fn()
 }
+// The three helpers below return plain getters: only the computeds of `useMergeSemantic` read
+// them, and those keep the result.
 export function useToArr<T = any>(...args: Ref<T | undefined>[]) {
-  return computed(() => args.map(unref))
+  return toRef(() => args.map(unref))
 }
 
 export function useToProps<T>(props: Ref<T>) {
-  return computed(() => ({ props: props.value }))
+  return toRef(() => ({ props: props.value }))
 }
 
 /**
@@ -213,7 +214,7 @@ export function useSemanticRootStyle<Style = CSSProperties, Key extends string =
   style: Ref<Style | undefined>,
   key: Key | Ref<Key> = 'root' as Key,
 ) {
-  return computed(() => (style.value ? ({ [unref(key)]: style.value } as Partial<Record<Key, Style>>) : undefined))
+  return toRef(() => (style.value ? ({ [unref(key)]: style.value } as Partial<Record<Key, Style>>) : undefined))
 }
 
 interface RemoveBaseAttributesOptions {

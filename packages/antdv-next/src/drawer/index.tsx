@@ -9,12 +9,12 @@ import VcDrawer from '@v-c/drawer'
 import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { computed, defineComponent, shallowRef, toRaw, useId } from 'vue'
-import { ContextIsolator } from '../_util/ContextIsolator.tsx'
+import { useContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergedMask, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import { isRenderable } from '../_util/is.ts'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning.ts'
-import { ZIndexProvider } from '../_util/zindexContext.ts'
+import { useZIndexProvider } from '../_util/zindexContext.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { usePanelRef } from '../watermark/context.ts'
 import DrawerPanel from './DrawerPanel'
@@ -187,6 +187,8 @@ const Drawer = defineComponent<
 
     // ============================ zIndex ============================
     const [zIndex, contextZIndex] = useZIndex('Drawer', customZIndex)
+    useZIndexProvider(contextZIndex)
+    useContextIsolator({ form: true, space: true })
 
     // ============================ Mask ============================
     const [mergedMask, maskBlurClassName, mergedMaskClosable] = useMergedMask(drawerMask, contextMask, prefixCls, maskClosable)
@@ -274,86 +276,82 @@ const Drawer = defineComponent<
       const ariaLabelledby = restAttrs['aria-labelledby']
       const ariaId = isRenderable(getSlotPropsFnRun(slots, rest, 'title')) ? id : undefined
       return (
-        <ContextIsolator form space>
-          <ZIndexProvider value={contextZIndex.value}>
-            <VcDrawer
-              {...restAttrs as any}
-              {...rest as any}
-              prefixCls={prefixCls.value}
-              onClose={(e) => {
-                emit('update:open', false)
-                emit('close', e)
-              }}
-              onClick={(e) => {
-                emit('click', e)
-              }}
-              onKeyUp={(e) => {
-                emit('keyup', e)
-              }}
-              onKeyDown={(e) => {
-                emit('keydown', e)
-              }}
-              onMouseEnter={(e) => {
-                emit('mouseenter', e)
-              }}
-              onMouseLeave={(e) => {
-                emit('mouseleave', e)
-              }}
-              onMouseOver={(e) => {
-                emit('mouseover', e)
-              }}
-              maskMotion={maskMotion}
-              motion={panelMotion}
-              classNames={{
-                mask: clsx(mergedClassNames.value.mask, maskBlurClassName.value.mask),
-                section: mergedClassNames.value.section,
-                wrapper: mergedClassNames.value.wrapper,
-                dragger: mergedClassNames.value.dragger,
-              }}
-              styles={{
-                mask: { ...mergedStyles.value.mask, ...maskStyle },
-                section: mergedStyles.value.section,
-                wrapper: { ...mergedStyles.value.wrapper, ...contentWrapperStyle },
-                dragger: mergedStyles.value.dragger,
-              }}
-              open={open}
-              mask={mergedMask.value}
-              maskClosable={mergedMaskClosable.value}
-              push={push}
-              size={drawerSize.value}
-              defaultSize={defaultSize}
-              ref={(el: any) => {
-                const panel = el?.panel
-                panelRef.value = panel
-                innerPanelRef(panel)
-              }}
-              rootStyle={{ ...mergedStyles.value.root, ...rootStyle }}
-              class={clsx(contextClassName.value, className)}
-              rootClassName={drawerClassName}
-              getContainer={getContainer}
-              zIndex={zIndex.value}
-              afterOpenChange={afterOpenChange}
-              {...(resizable ? { resizable } : {})}
-              aria-labelledby={ariaLabelledby ?? ariaId}
-              destroyOnHidden={destroyOnHidden ?? destroyOnClose}
-              // Focusable
-              focusTriggerAfterClose={mergedFocusable.value.focusTriggerAfterClose}
-              focusTrap={mergedFocusable.value.trap}
-            >
-              <DrawerPanel
-                {...rest}
-                prefixCls={prefixCls.value}
-                size={size}
-                ariaId={ariaId}
-                v-slots={slots}
-                onClose={(e) => {
-                  emit('update:open', false)
-                  emit('close', e)
-                }}
-              />
-            </VcDrawer>
-          </ZIndexProvider>
-        </ContextIsolator>
+        <VcDrawer
+          {...restAttrs as any}
+          {...rest as any}
+          prefixCls={prefixCls.value}
+          onClose={(e) => {
+            emit('update:open', false)
+            emit('close', e)
+          }}
+          onClick={(e) => {
+            emit('click', e)
+          }}
+          onKeyUp={(e) => {
+            emit('keyup', e)
+          }}
+          onKeyDown={(e) => {
+            emit('keydown', e)
+          }}
+          onMouseEnter={(e) => {
+            emit('mouseenter', e)
+          }}
+          onMouseLeave={(e) => {
+            emit('mouseleave', e)
+          }}
+          onMouseOver={(e) => {
+            emit('mouseover', e)
+          }}
+          maskMotion={maskMotion}
+          motion={panelMotion}
+          classNames={{
+            mask: clsx(mergedClassNames.value.mask, maskBlurClassName.value.mask),
+            section: mergedClassNames.value.section,
+            wrapper: mergedClassNames.value.wrapper,
+            dragger: mergedClassNames.value.dragger,
+          }}
+          styles={{
+            mask: { ...mergedStyles.value.mask, ...maskStyle },
+            section: mergedStyles.value.section,
+            wrapper: { ...mergedStyles.value.wrapper, ...contentWrapperStyle },
+            dragger: mergedStyles.value.dragger,
+          }}
+          open={open}
+          mask={mergedMask.value}
+          maskClosable={mergedMaskClosable.value}
+          push={push}
+          size={drawerSize.value}
+          defaultSize={defaultSize}
+          ref={(el: any) => {
+            const panel = el?.panel
+            panelRef.value = panel
+            innerPanelRef(panel)
+          }}
+          rootStyle={{ ...mergedStyles.value.root, ...rootStyle }}
+          class={clsx(contextClassName.value, className)}
+          rootClassName={drawerClassName}
+          getContainer={getContainer}
+          zIndex={zIndex.value}
+          afterOpenChange={afterOpenChange}
+          {...(resizable ? { resizable } : {})}
+          aria-labelledby={ariaLabelledby ?? ariaId}
+          destroyOnHidden={destroyOnHidden ?? destroyOnClose}
+          // Focusable
+          focusTriggerAfterClose={mergedFocusable.value.focusTriggerAfterClose}
+          focusTrap={mergedFocusable.value.trap}
+        >
+          <DrawerPanel
+            {...rest}
+            prefixCls={prefixCls.value}
+            size={size}
+            ariaId={ariaId}
+            v-slots={slots}
+            onClose={(e) => {
+              emit('update:open', false)
+              emit('close', e)
+            }}
+          />
+        </VcDrawer>
       )
     }
   },

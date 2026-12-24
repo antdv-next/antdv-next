@@ -25,9 +25,9 @@ import type {
 import type { ModelWriteBatch } from './utils/valueUtil.ts'
 import { clsx, get, set } from '@v-c/util'
 import { getDOM } from '@v-c/util/dist/Dom/findDOMNode'
-import { cloneDeep, pick } from 'es-toolkit'
+import { cloneDeep } from 'es-toolkit'
 import scrollIntoView from 'scroll-into-view-if-needed'
-import { computed, defineComponent, getCurrentInstance, inject, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, watch } from 'vue'
+import { computed, defineComponent, getCurrentInstance, inject, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import warning, { devUseWarning, isDev } from '../_util/warning'
@@ -612,39 +612,37 @@ const InternalForm = defineComponent<
       return returnPromise
     }
 
-    const formContextValue = computed(() => {
-      return {
-        ...pick(props, [
-          'name',
-          'labelCol',
-          'wrapperCol',
-          'layout',
-        ]),
-        labelAlign: mergedLabelAlign.value,
-        labelWrap: mergedLabelWrap.value,
-        colon: mergedColon.value,
-        requiredMark: mergedRequiredMark.value,
-        classes: mergedClassNames.value,
-        styles: mergedStyles.value,
-        rules: rules.value,
-        model: model.value,
-        validateTrigger: validateTrigger.value,
-        tooltip: mergedTooltip.value,
-        validateMessages: mergedValidateMessages.value,
-        feedbackIcons: feedbackIcons.value,
-        addField,
-        removeField,
-        removeFieldValue,
-        addItem,
-        removeItem,
-        onValidate,
-        updateModelValue,
-        triggerValuesChange,
-        triggerFieldsChange,
-        getFieldValue,
-        getFieldsValue,
-      } as FormContextProps
-    })
+    // One permanent object with getters: an item only depends on the fields it reads. With a new
+    // object for every change, one changed field rendered all items of the form again.
+    const formContextValue: FormContextProps = {
+      get name() { return props.name },
+      get labelCol() { return props.labelCol as FormContextProps['labelCol'] },
+      get wrapperCol() { return props.wrapperCol as FormContextProps['wrapperCol'] },
+      get layout() { return props.layout! },
+      get labelAlign() { return mergedLabelAlign.value },
+      get labelWrap() { return mergedLabelWrap.value },
+      get colon() { return mergedColon.value },
+      get requiredMark() { return mergedRequiredMark.value },
+      get classes() { return mergedClassNames.value },
+      get styles() { return mergedStyles.value },
+      get rules() { return rules.value },
+      get model() { return model.value },
+      get validateTrigger() { return validateTrigger.value },
+      get tooltip() { return mergedTooltip.value },
+      get validateMessages() { return mergedValidateMessages.value },
+      get feedbackIcons() { return feedbackIcons.value },
+      addField,
+      removeField,
+      removeFieldValue,
+      addItem,
+      removeItem,
+      onValidate,
+      updateModelValue,
+      triggerValuesChange,
+      triggerFieldsChange,
+      getFieldValue,
+      getFieldsValue,
+    }
 
     const nativeElementRef = shallowRef<HTMLFormElement>()
 
@@ -787,7 +785,7 @@ const InternalForm = defineComponent<
       handleSubmit(syntheticEvent as any)
     }
 
-    useFormContextProvider(formContextValue)
+    useFormContextProvider(toRef(() => formContextValue))
     useVariantContextProvider(mergedVariant)
     useDisabledContextProvider(disabled)
     useSizeProvider(mergedSize)

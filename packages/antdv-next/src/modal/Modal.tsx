@@ -8,7 +8,7 @@ import { clsx } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, toRaw } from 'vue'
-import { ContextIsolator } from '../_util/ContextIsolator.tsx'
+import { useContextIsolator } from '../_util/ContextIsolator.tsx'
 import { getAttrStyleAndClass, useMergedMask, useMergeSemantic, useToArr, useToProps, useZIndex } from '../_util/hooks'
 import useClosable, { pickClosable } from '../_util/hooks/useClosable.tsx'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
@@ -16,7 +16,7 @@ import { canUseDocElement } from '../_util/styleChecker'
 import { normalizeStyle } from '../_util/styleUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
-import { ZIndexProvider } from '../_util/zindexContext.ts'
+import { useZIndexProvider } from '../_util/zindexContext.ts'
 import { useBaseConfig, useComponentBaseConfig } from '../config-provider/context'
 import useCSSVarCls from '../config-provider/hooks/useCSSVarCls'
 import useFocusable from '../drawer/useFocusable.ts'
@@ -203,6 +203,8 @@ const Modal = defineComponent<
     )
 
     const [zIndex, contextZIndex] = useZIndex('Modal', customZIndex)
+    useZIndexProvider(contextZIndex)
+    useContextIsolator({ form: true, space: true })
 
     const mergedProps = computed(() => ({
       ...props,
@@ -388,55 +390,51 @@ const Modal = defineComponent<
           ? getContextPopupContainer
           : customizeGetContainer
       return (
-        <ContextIsolator form space>
-          <ZIndexProvider value={contextZIndex.value}>
-            <Dialog
-              {...omit(restAttrs, ['content']) as any}
-              {...restProps as any}
-              width={numWidth.value}
-              zIndex={zIndex.value}
-              getContainer={getContainer}
-              prefixCls={prefixCls.value}
-              rootClassName={mergedRootClassName}
-              rootStyle={{ ...rootStyleRef.value, ...dialogStyles.root }}
-              footer={dialogFooter}
-              title={titleNode}
-              visible={props.open}
-              mousePosition={props.mousePosition ?? mousePosition}
-              onClose={handleCancel as DialogProps['onClose']}
-              closable={mergedClosable as any}
-              closeIcon={mergedCloseIcon}
-              focusTriggerAfterClose={mergedFocusable.value?.focusTriggerAfterClose}
-              focusTrap={mergedFocusable.value?.trap}
-              transitionName={getTransitionName(rootPrefixCls.value, 'zoom', props.transitionName)}
-              maskTransitionName={getTransitionName(rootPrefixCls.value, 'fade', props.maskTransitionName)}
-              mask={mergedMask.value}
-              maskClosable={mergeMaskClosable.value}
-              scrollLock={props.scrollLock}
-              className={mergedClassName}
-              style={{ ...(normalizeStyle(contextStyle.value) || {}), ...responsiveWidthVars.value, ...(normalizeStyle(attrStyle) || {}) }}
-              classNames={{
-                ...dialogClassNames,
-                wrapper: clsx(dialogClassNames.wrapper, wrapClassNameExtended),
-              }}
-              styles={dialogStyles}
-              panelRef={mergedPanelRef}
-              destroyOnHidden={destroyOnHidden ?? destroyOnClose}
-              modalRender={mergedModalRender}
-            >
-              {loading
-                ? (
-                    <Skeleton
-                      active
-                      title={false}
-                      paragraph={{ rows: 4 }}
-                      class={`${prefixCls.value}-body-skeleton`}
-                    />
-                  )
-                : renderSemanticContent()}
-            </Dialog>
-          </ZIndexProvider>
-        </ContextIsolator>
+        <Dialog
+          {...omit(restAttrs, ['content']) as any}
+          {...restProps as any}
+          width={numWidth.value}
+          zIndex={zIndex.value}
+          getContainer={getContainer}
+          prefixCls={prefixCls.value}
+          rootClassName={mergedRootClassName}
+          rootStyle={{ ...rootStyleRef.value, ...dialogStyles.root }}
+          footer={dialogFooter}
+          title={titleNode}
+          visible={props.open}
+          mousePosition={props.mousePosition ?? mousePosition}
+          onClose={handleCancel as DialogProps['onClose']}
+          closable={mergedClosable as any}
+          closeIcon={mergedCloseIcon}
+          focusTriggerAfterClose={mergedFocusable.value?.focusTriggerAfterClose}
+          focusTrap={mergedFocusable.value?.trap}
+          transitionName={getTransitionName(rootPrefixCls.value, 'zoom', props.transitionName)}
+          maskTransitionName={getTransitionName(rootPrefixCls.value, 'fade', props.maskTransitionName)}
+          mask={mergedMask.value}
+          maskClosable={mergeMaskClosable.value}
+          scrollLock={props.scrollLock}
+          className={mergedClassName}
+          style={{ ...(normalizeStyle(contextStyle.value) || {}), ...responsiveWidthVars.value, ...(normalizeStyle(attrStyle) || {}) }}
+          classNames={{
+            ...dialogClassNames,
+            wrapper: clsx(dialogClassNames.wrapper, wrapClassNameExtended),
+          }}
+          styles={dialogStyles}
+          panelRef={mergedPanelRef}
+          destroyOnHidden={destroyOnHidden ?? destroyOnClose}
+          modalRender={mergedModalRender}
+        >
+          {loading
+            ? (
+                <Skeleton
+                  active
+                  title={false}
+                  paragraph={{ rows: 4 }}
+                  class={`${prefixCls.value}-body-skeleton`}
+                />
+              )
+            : renderSemanticContent()}
+        </Dialog>
       )
     }
   },
