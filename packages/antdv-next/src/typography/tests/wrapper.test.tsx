@@ -253,6 +253,55 @@ describe('typography wrappers', () => {
     })
   })
 
+  // ========================== Edit events ==========================
+
+  describe('edit events', () => {
+    const wrappers = [
+      ['Paragraph', Paragraph],
+      ['Text', Text],
+      ['Title', Title],
+      ['Link', Link],
+    ] as const
+
+    // `@edit:start` in a template compiles to the `onEdit:start` prop, so the
+    // wrappers have to bridge that exact key down to Base.
+    it.each(wrappers)('%s dispatches edit events once', async (_name, Component) => {
+      const onStart = vi.fn()
+      const onChange = vi.fn()
+      const onCancel = vi.fn()
+      const onEnd = vi.fn()
+      const wrapper = mount(Component, {
+        props: {
+          editable: { editing: true },
+          'onEdit:start': onStart,
+          'onEdit:change': onChange,
+          'onEdit:cancel': onCancel,
+          'onEdit:end': onEnd,
+        },
+        slots: { default: () => 'Bamboo' },
+      })
+
+      const textarea = wrapper.find('textarea')
+      await textarea.setValue('Bamboo2')
+      await textarea.trigger('keydown', { keyCode: 13 })
+      await textarea.trigger('keyup', { keyCode: 13 })
+
+      expect(onChange).toHaveBeenCalledTimes(1)
+      expect(onChange).toHaveBeenCalledWith('Bamboo2')
+      expect(onEnd).toHaveBeenCalledTimes(1)
+
+      await wrapper.find('.ant-typography-edit').trigger('click')
+      expect(onStart).toHaveBeenCalledTimes(1)
+
+      const nextTextarea = wrapper.find('textarea')
+      await nextTextarea.trigger('keydown', { keyCode: 27 })
+      await nextTextarea.trigger('keyup', { keyCode: 27 })
+      expect(onCancel).toHaveBeenCalledTimes(1)
+
+      wrapper.unmount()
+    })
+  })
+
   // ========================== ConfigProvider ==========================
 
   describe('configProvider', () => {
