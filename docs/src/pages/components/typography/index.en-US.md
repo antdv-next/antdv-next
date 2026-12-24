@@ -153,15 +153,10 @@ Common props ref：[Common props](/docs/vue/common-props)
 | triggerType | Edit mode trigger - icon, text or both (not specifying icon as trigger hides it) | Array&lt;`icon`\|`text`&gt; | \[`icon`] | - |
 | enterIcon | Custom "enter" icon in the edit field (passing `null` removes the icon) | VueNode | &lt;EnterOutlined /&gt; | - |
 | tabIndex | Set tabIndex of the edit button | number | 0 | - |
-
-#### Events
-
-| Event | Description | Type | Version |
-| --- | --- | --- | --- |
-| edit:change | Called when editing is completed | (value: string) =&gt; void | - |
-| edit:cancel | Called when type ESC to exit editable state | () =&gt; void | - |
-| edit:start | Called when enter editable state | () =&gt; void | - |
-| edit:end | Called when type ENTER to exit editable state | () =&gt; void | - |
+| onCancel | Called when type ESC to exit editable state | () => void | - | - |
+| onChange | Called when editing is completed | (value: string) => void | - | - |
+| onEnd | Called when type ENTER to exit editable state | () => void | - | - |
+| onStart | Called when enter editable state | () => void | - | - |
 
 ### ellipsis {#ellipsis}
 

@@ -154,15 +154,10 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 | triggerType | 编辑模式触发器类型，图标、文本或者两者都设置（不设置图标作为触发器时它会隐藏） | Array&lt;`icon`\|`text`&gt; | \[`icon`] |
 | enterIcon | 在编辑段中自定义"enter"图标（传递"null"将删除图标） | VueNode | &lt;EnterOutlined /&gt; |
 | tabIndex | 自定义编辑按钮的 tabIndex | number | 0 |
-
-#### 事件 {#events-1}
-
-| 事件 | 说明 | 类型 |
-| --- | --- | --- |
-| edit:change | 文本域编辑完成时触发 | (value: string) =&gt; void |
-| edit:cancel | 按 ESC 退出编辑状态时触发 | () =&gt; void |
-| edit:start | 进入编辑中状态时触发 | () =&gt; void |
-| edit:end | 按 ENTER 结束编辑状态时触发 | () =&gt; void |
+| onCancel | 按 ESC 退出编辑状态时触发 | () => void | - |
+| onChange | 文本域编辑完成时触发 | (value: string) => void | - |
+| onEnd | 按 ENTER 结束编辑状态时触发 | () => void | - |
+| onStart | 进入编辑中状态时触发 | () => void | - |
 
 ### ellipsis {#ellipsis}
 
