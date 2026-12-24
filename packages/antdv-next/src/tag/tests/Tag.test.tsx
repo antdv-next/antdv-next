@@ -342,6 +342,50 @@ describe('tag', () => {
     expect(wrapper.find('.custom-close').exists()).toBe(true)
   })
 
+  // ===================== ConfigProvider closable =====================
+
+  describe('ConfigProvider closable', () => {
+    const mountWithConfig = (tagConfig: any, tagProps: any = null, slots: any = {}) => mount({
+      render() {
+        return h(ConfigProvider, { tag: tagConfig }, {
+          default: () => h(Tag, tagProps, { default: () => 'Tag', ...slots }),
+        })
+      },
+    })
+
+    it.each([
+      ['unset', null],
+      ['undefined', { closable: undefined, closeIcon: undefined }],
+      ['null closable', { closable: null }],
+    ])('should follow the config when the tag is %s', (_, tagProps) => {
+      expect(mountWithConfig({ closable: true }, tagProps).find(`.${prefixCls}-close-icon`).exists()).toBe(true)
+      expect(mountWithConfig({ closable: false }, tagProps).find(`.${prefixCls}-close-icon`).exists()).toBe(false)
+    })
+
+    it.each([
+      ['closable false', { closable: false }],
+      ['closeIcon null', { closeIcon: null }],
+      ['closeIcon false', { closeIcon: false }],
+    ])('should let the tag opt out with %s', (_, tagProps) => {
+      expect(mountWithConfig({ closable: true }, tagProps).find(`.${prefixCls}-close-icon`).exists()).toBe(false)
+    })
+
+    it('should render the configured closeIcon', () => {
+      const wrapper = mountWithConfig({ closable: true, closeIcon: h('span', { class: 'config-close' }, 'x') })
+      expect(wrapper.find('.config-close').exists()).toBe(true)
+    })
+
+    it('should prefer the closeIcon slot over the configured closeIcon', () => {
+      const wrapper = mountWithConfig(
+        { closable: true, closeIcon: h('span', { class: 'config-close' }, 'x') },
+        null,
+        { closeIcon: () => h('span', { class: 'slot-close' }, 'x') },
+      )
+      expect(wrapper.find('.slot-close').exists()).toBe(true)
+      expect(wrapper.find('.config-close').exists()).toBe(false)
+    })
+  })
+
   // ===================== icon prop / slot =====================
 
   it('should render icon from prop', () => {
