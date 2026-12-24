@@ -1,8 +1,25 @@
 import { describe, expect, it, vi } from 'vitest'
-import { getFilterData } from '../hooks/useFilter'
+import { flattenKeys, getFilterData } from '../hooks/useFilter'
 
 // https://github.com/ant-design/ant-design/pull/59719
 describe('table.filterData', () => {
+  // https://github.com/ant-design/ant-design/pull/60268
+  it('keeps nested filter values in tree order, including duplicates', () => {
+    const filters = [
+      {
+        text: 'Parent',
+        value: 1,
+        children: [
+          { text: 'Child', value: '1', children: [{ text: 'Leaf', value: false }] },
+          { text: 'Sibling', value: 0 },
+        ],
+      },
+      { text: 'Last', value: 1 },
+    ]
+    expect(flattenKeys(filters)).toEqual([1, '1', false, 0, 1])
+    expect(flattenKeys()).toEqual([])
+  })
+
   it.each(['children', 'nodes'])(
     'should not repeatedly filter descendants with multiple filters and %s',
     (childrenColumnName) => {
