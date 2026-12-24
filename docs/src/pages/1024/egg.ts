@@ -2,7 +2,7 @@ import { TEXT_1024 } from './bitmaps'
 
 let printed = false
 
-/** 控制台彩蛋：打开 DevTools 的人，会先在这里看到 1024 */
+/** 控制台彩蛋（仅程序员节当天，由 main.ts 判断）：打开 DevTools 的人，会先在这里看到 1024 */
 export function printCoderDayConsoleEgg() {
   if (printed || typeof console === 'undefined')
     return

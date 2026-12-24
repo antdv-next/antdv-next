@@ -107,6 +107,22 @@ export function constructTypedSliders() {
   return singleValue && rangeValue && dynamicValue
 }
 
+// vue-tsc checks a template as `new Slider({ ...attrs })` and keeps `aria-*` and `data-*` hyphenated
+export function constructSlidersWithExtraAttrs(props: SliderSingleProps) {
+  const _single = new SliderCtor({ 'value': 10, 'data-x': '1', 'aria-label-for-handle': 'x' })
+  const _range = new SliderCtor({ 'range': true, 'value': [10, 20], 'data-x': '1', 'aria-label-for-handle': 'x' })
+  // A variable typed as an interface is not assignable to `Record<string, unknown>`
+  const _typed = new SliderCtor(props)
+  // @ts-expect-error extra attributes do not loosen the declared props
+  const _invalid = new SliderCtor({ 'value': 'nope', 'data-x': '1' })
+
+  const singleValue: IsExact<ChangeValue<(typeof _single)['$props']>, number> = true
+  const rangeValue: IsExact<ChangeValue<(typeof _range)['$props']>, number[]> = true
+  const typedValue: IsExact<ChangeValue<(typeof _typed)['$props']>, number> = true
+
+  return singleValue && rangeValue && typedValue
+}
+
 describe('slider types', () => {
   it('keeps the event payload aligned with range mode', () => {
     expect(typeof renderSingleSlider).toBe('function')
@@ -114,5 +130,6 @@ describe('slider types', () => {
     expect(typeof renderDynamicSlider).toBe('function')
     expect(typeof renderSliderWithImplicitRange).toBe('function')
     expect(typeof constructTypedSliders).toBe('function')
+    expect(typeof constructSlidersWithExtraAttrs).toBe('function')
   })
 })

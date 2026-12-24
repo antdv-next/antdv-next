@@ -145,7 +145,7 @@ const Avatar = defineComponent<
     const needResponsive = computed(() => {
       return Object.keys(typeof size.value === 'object' ? size.value || {} : {}).some(key => responsiveArray.includes(key as Breakpoint))
     })
-    const screens = useBreakpoint(needResponsive)
+    const screens = useBreakpoint(true, null, needResponsive)
 
     const rootCls = useCSSVarCls(prefixCls)
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
@@ -164,11 +164,11 @@ const Avatar = defineComponent<
       } = rawProps
 
       const responsiveSizeStyleFn = () => {
-        if (typeof size.value !== 'object') {
+        if (!screens.value || typeof size.value !== 'object') {
           return {}
         }
 
-        const currentSize = matchScreen(screens.value ?? {}, size.value as ScreenSizeMap)
+        const currentSize = matchScreen(screens.value, size.value as ScreenSizeMap)
         return currentSize
           ? {
               width: `${currentSize}px`,

@@ -11,13 +11,14 @@ import type {
 } from './interface'
 import VcCheckbox from '@v-c/checkbox'
 import { clsx } from '@v-c/util'
+import pickDefined from '@v-c/util/dist/pickDefined'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, shallowRef, toRaw, toRef } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools'
 import { checkRenderNode } from '../_util/vueNode.ts'
 import { devUseWarning, isDev } from '../_util/warning'
-import Wave from '../_util/wave'
+import { useWaveTrigger } from '../_util/wave'
 import { TARGET_CLS } from '../_util/wave/interface.ts'
 import useBubbleLock from '../checkbox/useBubbleLock.ts'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -44,6 +45,8 @@ export interface RadioEmitsProps {
   onBlur?: RadioEmits['blur']
   onClick?: RadioEmits['click']
 }
+
+const omitKeys = ['rootClass', 'title', 'prefixCls', 'classes', 'styles'] as const
 
 const InternalRadio = defineComponent<
   InternalRadioProps,
@@ -130,21 +133,36 @@ const InternalRadio = defineComponent<
       focus: () => innerRef.value?.focus?.(),
       input: computed(() => innerRef.value?.input),
     })
+    const waveRef = useWaveTrigger({ component: 'Radio', disabled: mergedDisabled })
+
+    // Created once: new functions on every render would make the inner radio render again with its parent.
+    const vcHandlers = {
+      onChange,
+      'onClick': onInputClick,
+      'onKeydown': (e: KeyboardEvent) => emit('keydown', e),
+      'onKeypress': (e: KeyboardEvent) => emit('keypress', e),
+      'onUpdate:checked': (checked: boolean) => emit('update:checked', checked),
+    }
+    const onMouseenter = (e: MouseEvent) => emit('mouseenter', e)
+    const onMouseleave = (e: MouseEvent) => emit('mouseleave', e)
     return () => {
       const rawProps = toRaw(props)
-      const {
-        rootClass,
-        title,
-        prefixCls: _prefixCls,
-        classes: _classes,
-        styles: _styles,
-        ...restProps
-      } = rawProps
+      const { rootClass, title } = rawProps
+      // One plain object instead of a spread plus attributes: merging those creates a new `style`
+      // on every render, and the inner radio would render again without any change.
       const radioProps: any = {
-        ...restProps,
+        ...pickDefined(rawProps, omitKeys),
+        ...vcHandlers,
         name: mergedName.value,
         disabled: mergedDisabled.value,
-        onChange,
+        class: clsx(mergedClassNames.value.icon, {
+          [TARGET_CLS]: !isButtonType.value,
+        }),
+        checked: mergedChecked.value,
+        style: mergedStyles.value.icon,
+        type: 'radio',
+        prefixCls: prefixCls.value,
+        ref: innerRef,
       }
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const wrapperClassString = clsx(
@@ -166,42 +184,18 @@ const InternalRadio = defineComponent<
       )
       const children = checkRenderNode(filterEmpty(slots?.default?.() ?? []))
       // ============================== Render ==============================
-      // Created here instead of in the slot of `Wave`, whose render would track the same state again
-      const node = (
+      return (
         <label
+          ref={waveRef as any}
           {...restAttrs}
           class={wrapperClassString}
           style={{ ...mergedStyles.value.root, ...style }}
-          onMouseenter={(e) => {
-            emit('mouseenter', e)
-          }}
-          onMouseleave={(e) => {
-            emit('mouseleave', e)
-          }}
+          onMouseenter={onMouseenter}
+          onMouseleave={onMouseleave}
           title={title}
           onClick={onLabelClick}
         >
-          <VcCheckbox
-            {...radioProps}
-            class={clsx(mergedClassNames.value.icon, {
-              [TARGET_CLS]: !isButtonType.value,
-            })}
-            checked={mergedChecked.value}
-            style={mergedStyles.value.icon}
-            type="radio"
-            prefixCls={prefixCls.value}
-            ref={innerRef}
-            onClick={onInputClick}
-            onKeydown={(e: KeyboardEvent) => emit('keydown', e)}
-            onKeypress={(e: KeyboardEvent) => emit('keypress', e)}
-            {
-              ...{
-                'onUpdate:checked': (checked: boolean) => {
-                  emit('update:checked', checked)
-                },
-              }
-            }
-          />
+          <VcCheckbox {...radioProps} />
           {children
             ? (
                 <span
@@ -214,7 +208,6 @@ const InternalRadio = defineComponent<
             : null}
         </label>
       )
-      return <Wave component="Radio" disabled={mergedDisabled.value}>{node}</Wave>
     }
   },
   {

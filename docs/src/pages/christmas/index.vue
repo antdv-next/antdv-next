@@ -7,7 +7,7 @@ import { storeToRefs } from 'pinia'
 import { computed, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BULB_COLORS, getChristmasState } from '@/components/festival/christmas'
-import { discussionUrl, fetchMarks } from '@/components/festival/discussion'
+import { discussionUrl, fetchMarks, RateLimitError } from '@/components/festival/discussion'
 import { displayWidth, MAX_WIDTH, ORNAMENTS, truncate } from '@/components/festival/mark'
 import { currentHour, toRealTime } from '@/composables/season'
 import { useComponentLocale } from '@/composables/use-locale'
@@ -53,7 +53,9 @@ const { t: tr } = useComponentLocale({
     danmaku: '弹幕',
     count: '{n} 条留言飘在天上',
     countNone: '还没有留言，来写第一条',
+    countFail: '留言没加载出来',
     loadFail: '暂时连不上 GitHub，留言没加载出来',
+    loadLimit: '读 GitHub 的次数用完了，一小时内会恢复，到时再来看留言',
     thanks: '谢谢一起写代码的 {n} 位开发者',
     postTitle: '最后一步，发到 GitHub',
     postDesc: '把这句话评论到圣诞讨论帖，几分钟后它就会从所有人的屏幕上飘过，树下也会多一个你的雪人。',
@@ -102,7 +104,9 @@ const { t: tr } = useComponentLocale({
     danmaku: 'Floating messages',
     count: '{n} messages in the sky',
     countNone: 'No messages yet. Write the first one',
+    countFail: 'Messages did not load',
     loadFail: 'Cannot reach GitHub, so messages did not load',
+    loadLimit: 'GitHub\'s hourly limit is used up. Messages will be back within an hour',
     thanks: 'Thank you to all {n} of you',
     postTitle: 'Last step: post it on GitHub',
     postDesc: 'Comment this on the Christmas discussion. Within minutes it floats across everyone\'s screen, and you get a snowman.',
@@ -161,8 +165,13 @@ const mine = ref<Mark | null>(null)
 const postOpen = ref(false)
 const remote = ref<Mark[]>([])
 const marks = computed<Mark[]>(() => [...(mine.value ? [mine.value] : []), ...remote.value])
+/** 读取失败的提示；空字符串表示没有失败 */
+const failed = ref<'' | 'loadLimit' | 'loadFail'>('')
 if (discussion) {
-  fetchMarks(discussion).then(list => remote.value = list).catch(() => message.warning(t('loadFail')))
+  fetchMarks(discussion).then(list => remote.value = list).catch((e) => {
+    failed.value = e instanceof RateLimitError ? 'loadLimit' : 'loadFail'
+    message.warning(t(failed.value))
+  })
 }
 const people = computed(() => getPeople(state.value.year, marks.value))
 const contributorCount = computed(() => getContributors(state.value.year).length)
@@ -538,7 +547,7 @@ onBeforeUnmount(() => {
                 <a-switch v-model:checked="ctl.danmaku" size="small" :aria-label="t('danmaku')" />
                 <span class="say-label">{{ t('danmaku') }}</span>
                 <Transition name="say" mode="out-in">
-                  <span v-if="ctl.danmaku" key="count" class="say">{{ t(marks.length ? 'count' : 'countNone', { n: marks.length }) }}</span>
+                  <span v-if="ctl.danmaku" key="count" class="say">{{ t(marks.length ? 'count' : failed ? 'countFail' : 'countNone', { n: marks.length }) }}</span>
                   <span v-else-if="current" :key="current.id" class="say"><b>{{ current.emoji }}</b>{{ current.text }}</span>
                 </Transition>
               </template>

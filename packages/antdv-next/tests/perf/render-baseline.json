@@ -1,0 +1,82 @@
+{
+  "alert": {
+    "parent": 0,
+    "prop": 3
+  },
+  "avatar": {
+    "parent": 3,
+    "prop": 3
+  },
+  "button": {
+    "parent": 1,
+    "prop": 1
+  },
+  "checkbox": {
+    "parent": 1,
+    "prop": 2
+  },
+  "checkbox-group": {
+    "parent": 1,
+    "prop": 7
+  },
+  "date-picker": {
+    "parent": 0,
+    "prop": 8
+  },
+  "date-range-picker": {
+    "parent": 11,
+    "prop": 11
+  },
+  "descriptions": {
+    "parent": 0,
+    "prop": 1
+  },
+  "drawer": {
+    "parent": 3,
+    "prop": 3
+  },
+  "input": {
+    "parent": 0,
+    "prop": 3
+  },
+  "modal": {
+    "parent": 3,
+    "prop": 3
+  },
+  "popover": {
+    "parent": 4,
+    "prop": 4
+  },
+  "radio": {
+    "parent": 1,
+    "prop": 2
+  },
+  "rate": {
+    "parent": 0,
+    "prop": 7
+  },
+  "select": {
+    "parent": 12,
+    "prop": 12
+  },
+  "space": {
+    "parent": 1,
+    "prop": 1
+  },
+  "switch": {
+    "parent": 0,
+    "prop": 2
+  },
+  "tag": {
+    "parent": 1,
+    "prop": 1
+  },
+  "tooltip": {
+    "parent": 3,
+    "prop": 3
+  },
+  "transfer": {
+    "parent": 11,
+    "prop": 23
+  }
+}

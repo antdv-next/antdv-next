@@ -3,7 +3,7 @@ import type { EmptyEmit } from '../_util/type.ts'
 import type { DescriptionsContextProps } from './DescriptionsContext.ts'
 import type { InternalDescriptionsItemType, RenderDescriptionsItem } from './index.tsx'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { defineComponent, toRaw } from 'vue'
+import { computed, defineComponent, toRaw } from 'vue'
 import { getSlotPropsFnRun } from '../_util/tools.ts'
 import Cell from './Cell.tsx'
 import { useDescriptionsCtx } from './DescriptionsContext.ts'
@@ -14,6 +14,21 @@ interface CellConfig {
   showLabel?: boolean
   showContent?: boolean
 }
+type CellStyles = NonNullable<DescriptionsContextProps['styles']>
+
+function mergeCellStyles(rootStyles?: CellStyles, styles?: CellStyles): CellStyles {
+  return {
+    label: {
+      ...rootStyles?.label,
+      ...styles?.label,
+    },
+    content: {
+      ...rootStyles?.content,
+      ...styles?.content,
+    },
+  }
+}
+
 function renderCells(
   items: InternalDescriptionsItemType[],
   { colon, prefixCls, bordered, labelRender, contentRender }: RowProps,
@@ -23,7 +38,8 @@ function renderCells(
     showLabel,
     showContent,
     styles: rootStyles,
-  }: CellConfig & DescriptionsContextProps,
+    cellStyles,
+  }: CellConfig & DescriptionsContextProps & { cellStyles: CellStyles },
 ) {
   return items.map((item, index) => {
     const {
@@ -34,6 +50,8 @@ function renderCells(
       styles,
       style,
     } = item
+    // The same object for all items without own classes and styles, so their cells do not render again
+    const mergedStyles = styles || classes ? mergeCellStyles(rootStyles, styles) : cellStyles
     let label = getSlotPropsFnRun({}, item, 'label')
     let children = getSlotPropsFnRun({}, item, 'content')
 
@@ -62,16 +80,7 @@ function renderCells(
           class={className}
           classes={classes}
           style={style}
-          styles={{
-            label: {
-              ...rootStyles?.label,
-              ...styles?.label,
-            },
-            content: {
-              ...rootStyles?.content,
-              ...styles?.content,
-            },
-          }}
+          styles={mergedStyles}
           span={span}
           colon={colon}
           component={component}
@@ -84,16 +93,6 @@ function renderCells(
       )
     }
 
-    const mergedStyles = {
-      label: {
-        ...rootStyles?.label,
-        ...styles?.label,
-      },
-      content: {
-        ...rootStyles?.content,
-        ...styles?.content,
-      },
-    }
     return [
       <Cell
         key={`label-${mergedKey}`}
@@ -148,6 +147,7 @@ const Row = defineComponent<
 >(
   (props) => {
     const descContext = useDescriptionsCtx()
+    const cellStyles = computed(() => mergeCellStyles(descContext.value.styles))
     return () => {
       const rawProps = toRaw(props)
       const { prefixCls, vertical, row, index, bordered } = rawProps
@@ -164,6 +164,7 @@ const Row = defineComponent<
                   type: 'label',
                   showLabel: true,
                   ...descContext.value,
+                  cellStyles: cellStyles.value,
                 },
               )}
             </tr>
@@ -176,6 +177,7 @@ const Row = defineComponent<
                   type: 'content',
                   showContent: true,
                   ...descContext.value,
+                  cellStyles: cellStyles.value,
                 },
               )}
             </tr>
@@ -194,6 +196,7 @@ const Row = defineComponent<
               showLabel: true,
               showContent: true,
               ...descContext.value,
+              cellStyles: cellStyles.value,
             },
           )}
         </tr>

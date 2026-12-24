@@ -65,6 +65,9 @@ function hasTargetMarker(vnode: VNode, markerKey: string) {
   return Boolean((vnode.type as any)?.[markerKey])
 }
 
+/** By the `props` option of the component, which does not change */
+const normalizedPropsCache = new WeakMap<object, NormalizedPropsOptions>()
+
 function normalizePropsOptions(vnode: VNode): NormalizedPropsOptions {
   if (!isComponentVNode(vnode)) {
     return []
@@ -73,6 +76,11 @@ function normalizePropsOptions(vnode: VNode): NormalizedPropsOptions {
   const raw = (vnode.type as any).props
   if (!raw) {
     return []
+  }
+
+  const cached = normalizedPropsCache.get(raw)
+  if (cached) {
+    return cached
   }
 
   const normalized: Record<string, NormalizedProp> = {}
@@ -125,7 +133,9 @@ function normalizePropsOptions(vnode: VNode): NormalizedPropsOptions {
     })
   }
 
-  return [normalized, needCastKeys]
+  const result: NormalizedPropsOptions = [normalized, needCastKeys]
+  normalizedPropsCache.set(raw, result)
+  return result
 }
 
 function resolvePropValue(

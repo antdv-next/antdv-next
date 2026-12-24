@@ -90,6 +90,10 @@ Input 的其他属性和 Vue 自带的 [input](https://cn.vuejs.org/guide/essent
 | --- | --- | --- | --- |
 | blur | 取消焦点 | - | - |
 | focus | 获取焦点 | (option?: &#123; preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' &#125;) | - |
+| setSelectionRange | 设置文本选区的起止位置 | (start: number, end: number, direction?: 'forward' \| 'backward' \| 'none') | - |
+| select | 选中输入框中的内容 | - | - |
+| input | 原生 `input` 元素 | - | - |
+| nativeElement | 获取原生 DOM 元素 | - | - |
 
 #### 插槽 {#input-slots}
 

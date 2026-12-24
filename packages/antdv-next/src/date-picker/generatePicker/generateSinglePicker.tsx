@@ -9,9 +9,10 @@ import Picker from '@v-c/picker'
 import { clsx, merge } from '@v-c/util'
 import { getTransitionName } from '@v-c/util/dist/utils/transition'
 import { computed, defineComponent, shallowRef, toRaw } from 'vue'
-import { ContextIsolator } from '../../_util/ContextIsolator'
+import { useContextIsolator } from '../../_util/ContextIsolator'
 import fallbackProp from '../../_util/fallbackProp'
 import { getAttrStyleAndClass, useScopeIdOnElement, useZIndex } from '../../_util/hooks'
+import { useStableObject } from '../../_util/hooks/useStableObject'
 import { omitUndefined } from '../../_util/omitUndefined'
 import { getMergedStatus, getStatusClassNames } from '../../_util/statusUtils'
 import { getSlotPropsFnRun, toPropsRefs } from '../../_util/tools'
@@ -25,9 +26,10 @@ import { useVariants } from '../../form/hooks/useVariant'
 import useLocale from '../../locale/useLocale'
 import { useCompactItemContext } from '../../space/Compact'
 import useMergedPickerSemantic from '../hooks/useMergedPickerSemantic'
+import usePickerNodes from '../hooks/usePickerNodes'
 import enUS from '../locale/en_US'
 import useStyle from '../style'
-import { getPlaceholder, useIcons } from '../util'
+import { getPlaceholder } from '../util'
 import {
   MONTH,
   MONTHPICKER,
@@ -41,7 +43,6 @@ import {
   YEARPICKER,
 } from './constant'
 import useComponents from './useComponents'
-import useSuffix from './useSuffix'
 
 export type DatePickerRef = PickerRef
 
@@ -224,7 +225,23 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
         const [contextLocale] = useLocale('DatePicker', enUS)
         const locale = computed(() => props.locale ? merge(contextLocale?.value, props.locale) : contextLocale?.value)
 
+        useContextIsolator({ space: true })
         const [zIndex] = useZIndex('DatePicker', computed(() => mergedStyles.value?.popup?.root?.zIndex as number))
+
+        const popupStyles = computed(() => ({
+          ...mergedStyles.value,
+          popup: {
+            ...mergedStyles.value.popup,
+            root: {
+              ...mergedStyles.value.popup?.root,
+              zIndex: zIndex.value,
+            },
+          },
+        }))
+
+        const { navIcons, getIcons, getSuffix } = usePickerNodes(prefixCls)
+        const getStableStyle = useStableObject<Record<string, any>>()
+        const getStableComponents = useStableObject<ReturnType<typeof useComponents>>()
 
         const triggerChange = (date: DateType | DateType[] | null, dateStr: string | string[]) => {
           emit('update:value', date)
@@ -267,6 +284,18 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
 
         const handleKeyDown = (e: KeyboardEvent, preventDefault: VoidFunction) => {
           emit('keydown', e, preventDefault)
+        }
+
+        const pickerHandlers = {
+          onCalendarChange: handleCalendarChange,
+          onChange: triggerChange,
+          onPanelChange: handlePanelChange,
+          onOpenChange: handleOpenChange,
+          onOk: handleOk,
+          onClear: handleClear,
+          onFocus: handleFocus,
+          onBlur: handleBlur,
+          onKeyDown: handleKeyDown,
         }
 
         const resolveRender = (
@@ -333,7 +362,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
           const customSuffixIcon = getSlotPropsFnRun(slots, { suffixIcon }, 'suffixIcon', false)
           const mergedPrefix = getSlotPropsFnRun(slots, { prefix }, 'prefix', false)
 
-          const [mergedAllowClear, removeIcon] = useIcons({
+          const [mergedAllowClear, removeIcon] = getIcons({
             allowClear,
             clearIcon,
             removeIcon: rawProps.removeIcon,
@@ -342,19 +371,19 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
             clearIcon: contextClearIcon?.value,
           }, locale.value?.lang?.clear)
 
-          const mergedComponents = useComponents(components as any)
+          const mergedComponents = getStableComponents(useComponents(components as any))
 
           const formItemContext = useFormItemInputContext()
           const { hasFeedback, status: contextStatus, feedbackIcon } = formItemContext.value
 
           const mergedStatus = getMergedStatus(contextStatus, customStatus.value)
 
-          const mergedSuffix = useSuffix({
+          const mergedSuffix = getSuffix({
             picker: mergedPicker.value,
             hasFeedback,
             feedbackIcon,
             suffix: fallbackProp(customSuffix, customSuffixIcon, contextSuffix?.value, contextSuffixIcon?.value),
-          })
+          }, rawProps.multiple)
 
           const mergedClassName = clsx(
             {
@@ -367,9 +396,7 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
             className,
           )
 
-          const mergedStyle = {
-            ...style,
-          }
+          const mergedStyle = getStableStyle({ ...style })
 
           const cellRender = slots.cellRender || (rawProps as any).cellRender
             ? (current: AnyObject, info: any) => resolveRender('cellRender', [current, info], { current, info })
@@ -397,67 +424,47 @@ function generatePicker<DateType extends AnyObject = AnyObject>(generateConfig: 
           const inputRender = slots.inputRender || (rawProps as any).inputRender
             ? (inputProps: Record<string, any>) => resolveRender('inputRender', [inputProps], inputProps)
             : undefined
-          return (
-            <ContextIsolator space>
-              <Picker
-                {...restAttrs}
-                {...additionalProps}
-                {...omitUndefined(rawProps as any, PICKER_OMIT_PROPS)}
-                ref={innerRef}
-                autoComplete={autoComplete ?? autocomplete}
-                placeholder={getPlaceholder(locale.value, mergedPicker.value, placeholder)}
-                suffix={mergedSuffix}
-                prefix={mergedPrefix}
-                placement={placement}
-                prevIcon={<span class={`${prefixCls.value}-prev-icon`} />}
-                nextIcon={<span class={`${prefixCls.value}-next-icon`} />}
-                superPrevIcon={<span class={`${prefixCls.value}-super-prev-icon`} />}
-                superNextIcon={<span class={`${prefixCls.value}-super-next-icon`} />}
-                transitionName={getTransitionName(rootPrefixCls.value, 'slide-up')}
-                picker={mergedPicker.value}
-                onCalendarChange={handleCalendarChange}
-                onChange={triggerChange}
-                onPanelChange={handlePanelChange as any}
-                onOpenChange={handleOpenChange}
-                onOk={handleOk}
-                onClear={handleClear}
-                onFocus={handleFocus}
-                onBlur={handleBlur}
-                onKeyDown={handleKeyDown}
-                locale={locale.value?.lang}
-                getPopupContainer={customGetPopupContainer.value || getPopupContainer}
-                generateConfig={generateConfig}
-                components={mergedComponents}
-                direction={direction.value}
-                disabled={mergedDisabled.value}
-                // Style
-                prefixCls={prefixCls.value}
-                rootClassName={mergedRootClassName.value}
-                className={mergedClassName}
-                style={mergedStyle}
-                // Semantic Style
-                classNames={mergedClassNames.value}
-                styles={{
-                  ...mergedStyles.value,
-                  popup: {
-                    ...mergedStyles.value.popup,
-                    root: {
-                      ...mergedStyles.value.popup?.root,
-                      zIndex: zIndex.value,
-                    },
-                  },
-                } as any}
-                allowClear={mergedAllowClear as any}
-                removeIcon={removeIcon}
-                cellRender={cellRender}
-                dateRender={dateRender}
-                monthCellRender={monthCellRender}
-                renderExtraFooter={renderExtraFooter}
-                panelRender={panelRender}
-                inputRender={inputRender}
-              />
-            </ContextIsolator>
-          )
+
+          // One plain object instead of a spread plus attributes: merging those creates a new `style`
+          // on every render, and the inner picker would render again without any change.
+          const pickerProps: any = {
+            ...restAttrs,
+            ...additionalProps,
+            ...omitUndefined(rawProps as any, PICKER_OMIT_PROPS),
+            ...navIcons.value,
+            ...pickerHandlers,
+            ref: innerRef,
+            autoComplete: autoComplete ?? autocomplete,
+            placeholder: getPlaceholder(locale.value, mergedPicker.value, placeholder),
+            suffix: mergedSuffix,
+            prefix: mergedPrefix,
+            placement,
+            transitionName: getTransitionName(rootPrefixCls.value, 'slide-up'),
+            picker: mergedPicker.value,
+            locale: locale.value?.lang,
+            getPopupContainer: customGetPopupContainer.value || getPopupContainer,
+            generateConfig,
+            components: mergedComponents,
+            direction: direction.value,
+            disabled: mergedDisabled.value,
+            // Style
+            prefixCls: prefixCls.value,
+            rootClassName: mergedRootClassName.value,
+            className: mergedClassName,
+            style: mergedStyle,
+            // Semantic Style
+            classNames: mergedClassNames.value,
+            styles: popupStyles.value,
+            allowClear: mergedAllowClear,
+            removeIcon,
+            cellRender,
+            dateRender,
+            monthCellRender,
+            renderExtraFooter,
+            panelRender,
+            inputRender,
+          }
+          return <Picker {...pickerProps} />
         }
       },
       {

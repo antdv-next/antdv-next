@@ -129,42 +129,36 @@ export function useNoStyleItemContextProvider(value: ReportMetaChange) {
   provide(NoStyleItemContextKey, value)
 }
 
-export const NoStyleItemContextProvider = defineComponent<{ value: ReportMetaChange }>(
-  (props, { slots }) => {
-    useNoStyleItemContextProvider(props.value)
-    return () => {
-      return slots?.default?.()
-    }
-  },
-  {
-    name: 'NoStyleItemContext',
-  },
-)
-
 export function useNoStyleItemContext() {
   return inject(NoStyleItemContextKey, null)
 }
 
-export const NoFormStyle = defineComponent<{
+export interface NoFormStyleProps {
   override?: boolean
   status?: boolean
-}>(
+}
+
+export function useNoFormStyle(props: NoFormStyleProps) {
+  const formItemInputContext = useFormItemInputContext()
+  const newFormItemInputContext = computed(() => {
+    const { override, status } = props
+    const newContext = { ...formItemInputContext.value }
+    if (override) {
+      delete newContext.isFormItemInput
+    }
+    if (status) {
+      delete newContext.status
+      delete newContext.hasFeedback
+      delete newContext.feedbackIcon
+    }
+    return newContext
+  })
+  useFormItemInputContextProvider(newFormItemInputContext)
+}
+
+export const NoFormStyle = defineComponent<NoFormStyleProps>(
   (props, { slots }) => {
-    const formItemInputContext = useFormItemInputContext()
-    const newFormItemInputContext = computed(() => {
-      const { override, status } = props
-      const newContext = { ...formItemInputContext.value }
-      if (override) {
-        delete newContext.isFormItemInput
-      }
-      if (status) {
-        delete newContext.status
-        delete newContext.hasFeedback
-        delete newContext.feedbackIcon
-      }
-      return newContext
-    })
-    useFormItemInputContextProvider(newFormItemInputContext)
+    useNoFormStyle(props)
     return () => {
       return slots?.default?.()
     }
