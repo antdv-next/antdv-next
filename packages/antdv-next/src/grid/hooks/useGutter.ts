@@ -4,7 +4,14 @@ import type { RowProps } from '../row.tsx'
 import { computed } from 'vue'
 import { responsiveArray } from '../../_util/responsiveObserver.ts'
 
-type Gap = number | undefined
+export type Gap = number | string | undefined
+
+// `gutter="16"` means pixels, while `calc(16 / 2)` is not a valid length.
+function normalizeGap(gap: Gap): Gap {
+  return typeof gap === 'string' && gap.trim() !== '' && Number.isFinite(Number(gap))
+    ? Number(gap)
+    : gap
+}
 
 export default function useGutter(
   gutter: Ref<RowProps['gutter']>,
@@ -33,13 +40,13 @@ export default function useGutter(
         for (let i = 0; i < responsiveArray.length; i++) {
           const breakpoint: Breakpoint = responsiveArray[i]!
           if (mergedScreens.value[breakpoint] && g[breakpoint] !== undefined) {
-            nextResults[index] = g[breakpoint] as number
+            nextResults[index] = normalizeGap(g[breakpoint] as number | string)
             break
           }
         }
       }
       else {
-        nextResults[index] = g
+        nextResults[index] = normalizeGap(g)
       }
     })
     return nextResults

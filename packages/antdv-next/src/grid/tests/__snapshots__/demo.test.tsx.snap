@@ -1028,6 +1028,77 @@ exports[`grid demo > renders gutter correctly 1`] = `
       </div>
     </div>
   </div>
+  <div
+    class="ant-divider css-var-root ant-divider-horizontal ant-divider-with-text ant-divider-with-text-start"
+    data-v-d6d2ad9a=""
+    role="separator"
+  >
+    <div
+      class="ant-divider-rail ant-divider-rail-start"
+    />
+    <span
+      class="ant-divider-inner-text"
+    >
+       Gutter(string) 
+    </span>
+    <div
+      class="ant-divider-rail ant-divider-rail-end"
+    />
+  </div>
+  <div
+    class="ant-row css-var-root"
+    data-v-d6d2ad9a=""
+    style="margin-left: calc(-1rem); margin-right: calc(-1rem);"
+  >
+    <div
+      class="ant-col ant-col-6 css-var-root gutter-row"
+      data-v-d6d2ad9a=""
+      style="padding-left: calc(1rem); padding-right: calc(1rem);"
+    >
+      <div
+        class="gutter-box"
+        data-v-d6d2ad9a=""
+      >
+         col-6 
+      </div>
+    </div>
+    <div
+      class="ant-col ant-col-6 css-var-root gutter-row"
+      data-v-d6d2ad9a=""
+      style="padding-left: calc(1rem); padding-right: calc(1rem);"
+    >
+      <div
+        class="gutter-box"
+        data-v-d6d2ad9a=""
+      >
+         col-6 
+      </div>
+    </div>
+    <div
+      class="ant-col ant-col-6 css-var-root gutter-row"
+      data-v-d6d2ad9a=""
+      style="padding-left: calc(1rem); padding-right: calc(1rem);"
+    >
+      <div
+        class="gutter-box"
+        data-v-d6d2ad9a=""
+      >
+         col-6 
+      </div>
+    </div>
+    <div
+      class="ant-col ant-col-6 css-var-root gutter-row"
+      data-v-d6d2ad9a=""
+      style="padding-left: calc(1rem); padding-right: calc(1rem);"
+    >
+      <div
+        class="gutter-box"
+        data-v-d6d2ad9a=""
+      >
+         col-6 
+      </div>
+    </div>
+  </div>
 </div>
 `;
 
