@@ -232,6 +232,21 @@ describe('progress', () => {
     expect(activeItems.length).toBe(3)
   })
 
+  // https://github.com/ant-design/ant-design/pull/60219
+  it.each([
+    // 50 * 29% is 14.5, which rounds to 15
+    { steps: 50, percent: 29, rounding: undefined, active: 15 },
+    { steps: 100, percent: 29, rounding: Math.floor, active: 29 },
+    { steps: 50, percent: 14, rounding: Math.ceil, active: 7 },
+    // Decimal percentages keep the original order: 375 * (9.2 / 100) = 34.5 rounds to 35
+    { steps: 375, percent: 9.2, rounding: undefined, active: 35 },
+  ])('should not lose a step to float error ($steps steps, $percent%)', ({ steps, percent, rounding, active }) => {
+    const wrapper = mount(Progress, {
+      props: { steps, percent, rounding },
+    })
+    expect(wrapper.findAll('.ant-progress-steps-item-active').length).toBe(active)
+  })
+
   it('supports steps as object with count and gap', () => {
     const wrapper = mount(Progress, {
       props: { percent: 50, steps: { count: 4, gap: 4 } },
