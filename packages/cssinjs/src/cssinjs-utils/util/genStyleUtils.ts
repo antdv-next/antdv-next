@@ -1,6 +1,7 @@
-import type { ComputedRef, Ref, UnwrapRef } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 import type { GeneratedCSSVar } from '../../hooks/useCSSVarRegister'
-import type { GeneratedStyle } from '../../hooks/useStyleRegister'
+import type { GlobalCacheEntry } from '../../hooks/useGlobalCache'
+import type { GeneratedStyle, StyleRegisterInfo } from '../../hooks/useStyleRegister'
 import type { AbstractCalculator, CSSInterpolation, CSSObject, TokenType } from '../../index'
 import type { UseCSP } from '../hooks/useCSP'
 import type { UsePrefix } from '../hooks/usePrefix'
@@ -14,7 +15,14 @@ import type {
 } from '../interface'
 import { computed, defineComponent, effectScope } from 'vue'
 
-import { genCalc, token2CSSVar, useCSSVarRegister, useStyleRegister } from '../../index'
+import {
+  createCSSVarRegister,
+  createStyleRegister,
+  genCalc,
+  token2CSSVar,
+  useSharedCacheEntries,
+  useStyleContext,
+} from '../../index'
 import { createGenerateMemo, getContentHash } from '../../util/generateMemo'
 import useUniqueMemo from '../_util/hooks/useUniqueMemo'
 import useDefaultCSP from '../hooks/useCSP'
@@ -25,7 +33,7 @@ import getDefaultComponentToken from './getDefaultComponentToken'
 import genMaxMin from './maxmin'
 import statisticToken, { merge as mergeToken } from './statistic'
 
-type LayerConfig = UnwrapRef<Parameters<typeof useStyleRegister>[0]>['layer']
+type LayerConfig = StyleRegisterInfo['layer']
 
 export interface StyleInfo {
   hashId: string
@@ -118,6 +126,49 @@ function getCssVarKeyRef(cssVar: Ref<{ key?: string } | undefined> | undefined) 
     cssVarKeyCache.set(cssVar, keyRef)
   }
   return keyRef
+}
+
+type CacheEntries = GlobalCacheEntry<any>[]
+
+const NO_REF = {}
+
+/**
+ * Share the cache entries of a style hook between all component instances that use the same
+ * providers and the same class names. `scope` holds the refs from the providers: the entries
+ * live exactly as long as those.
+ */
+function createEntriesStore() {
+  const root = new WeakMap<object, any>()
+  return (scope: (object | undefined)[], key: string, create: () => CacheEntries): CacheEntries => {
+    let level = root
+    scope.forEach((ref, index) => {
+      let next = level.get(ref ?? NO_REF)
+      if (!next) {
+        next = index === scope.length - 1 ? new Map() : new WeakMap()
+        level.set(ref ?? NO_REF, next)
+      }
+      level = next
+    })
+    const byKey = level as unknown as Map<string, CacheEntries>
+    let entries = byKey.get(key)
+    if (!entries) {
+      // Detached: the entries must outlive the component that happens to create them first
+      entries = effectScope(true).run(create)!
+      byKey.set(key, entries)
+    }
+    return entries
+  }
+}
+
+/**
+ * Reads the refs of a component instance when the getter runs.
+ *
+ * Keep this outside of the functions that create the shared entries. Closures from one scope
+ * share everything any of them captures, so an entry would keep the refs, and with them the
+ * whole component, of the instance that created it.
+ */
+function bindGetter<A, B, R>(lookup: (a: A, b: B) => R, a: Ref<A>, b?: Ref<B>): () => R {
+  return () => lookup(a.value, b?.value as B)
 }
 
 function genStyleUtils<
@@ -248,9 +299,9 @@ function genStyleUtils<
     }
 
     // Hooks
-    const useStyle = genComponentStyleHook(component, styleFn, getDefaultToken, mergedOptions)
+    const useStyleEntries = genStyleEntries(component, styleFn, getDefaultToken, mergedOptions)
 
-    const useCSSVar = genCSSVarRegister(componentName, getDefaultToken, mergedOptions)
+    const useCSSVarEntries = genCSSVarEntries(componentName, getDefaultToken, mergedOptions)
 
     return (
       prefixCls: Ref<string>,
@@ -258,10 +309,10 @@ function genStyleUtils<
       // Resolve the token once and share it between the style and the CSS var hook.
       tokenResult: TokenResult = useToken(),
     ) => {
-      const hashId = useStyle(prefixCls, rootCls, tokenResult)
+      const getStyleEntries = useStyleEntries(prefixCls, rootCls, tokenResult)
 
       const extraPrefixCls = options?.extraCssVarPrefixCls
-      const cssVarCls = useCSSVar(
+      const getCSSVarEntries = useCSSVarEntries(
         extraPrefixCls
           ? computed(() => {
               // Resolve function type to get dynamic extra prefix
@@ -277,11 +328,13 @@ function genStyleUtils<
         tokenResult,
       )
 
-      return [hashId, cssVarCls] as const
+      useSharedCacheEntries(() => [...getStyleEntries(), ...getCSSVarEntries()])
+
+      return [tokenResult.hashId!, getCssVarKeyRef(tokenResult.cssVar)] as const
     }
   }
 
-  function genCSSVarRegister<C extends TokenMapKey<CompTokenMap>>(
+  function genCSSVarEntries<C extends TokenMapKey<CompTokenMap>>(
     component: C,
     getDefaultToken: GetDefaultToken<CompTokenMap, AliasToken, C> | undefined,
     options: {
@@ -297,11 +350,15 @@ function genStyleUtils<
   ) {
     const { prefixToken, ignore } = options
     const cssVarMemo = createGenerateMemo<GeneratedCSSVar<any, any>>()
+    const getSharedEntries = createEntriesStore()
 
-    return (rootCls: Ref<string | string[] | undefined>, tokenResult: TokenResult = useToken()) => {
+    return (rootCls: Ref<string | string[] | undefined>, tokenResult: TokenResult) => {
       const { cssVar, realToken } = tokenResult
       const csp = useCSP()
-      useCSSVarRegister(
+      const styleContext = useStyleContext()
+
+      const createEntries = (scope: string | string[] | undefined) => [createCSSVarRegister(
+        styleContext,
         computed(() => {
           const _cssVar = cssVar!.value!
           return {
@@ -313,7 +370,7 @@ function genStyleUtils<
             },
             ignore,
             token: realToken?.value,
-            scope: rootCls.value,
+            scope,
             nonce: () => csp.value.nonce!,
           } as any
         }),
@@ -343,13 +400,18 @@ function genStyleUtils<
           memo: cssVarMemo,
           getDeps: () => getTokenDeps(tokenResult),
         },
-      )
+      )]
 
-      return getCssVarKeyRef(cssVar)
+      return bindGetter((scope: string | string[] | undefined) => getSharedEntries(
+        [styleContext, csp, cssVar, realToken],
+        Array.isArray(scope) ? scope.join('@@') : String(scope),
+        () => createEntries(scope),
+      ), rootCls)
     }
   }
 
-  function genComponentStyleHook<C extends TokenMapKey<CompTokenMap>>(
+  /** Returns a hook that resolves the style entries of a component, without holding a reference to them */
+  function genStyleEntries<C extends TokenMapKey<CompTokenMap>>(
     componentName: C | [C, string],
     styleFn: GenStyleFn<CompTokenMap, AliasToken, C>,
     getDefaultToken?: GetDefaultToken<CompTokenMap, AliasToken, C>,
@@ -385,22 +447,23 @@ function genStyleUtils<
     }
 
     const styleMemo = createGenerateMemo<GeneratedStyle>()
+    const getSharedEntries = createEntriesStore()
 
-    // Return new style hook
     return (
-      prefixCls: Ref<string>,
-      rootCls?: Ref<string | undefined>,
-      tokenResult: TokenResult = useToken(),
-    ) => {
+      prefixClsRef: Ref<string>,
+      rootClsRef: Ref<string | undefined> | undefined,
+      tokenResult: TokenResult,
+    ): (() => CacheEntries) => {
       const { theme, hashId, token, realToken, cssVar, zeroRuntime } = tokenResult
 
       // Update of `disabledRuntimeStyle` would cause React hook error, so read it once and never update.
       if (zeroRuntime?.value) {
-        return hashId!
+        return () => []
       }
 
       const prefix = usePrefix()
       const csp = useCSP()
+      const styleContext = useStyleContext()
 
       const type = 'css'
 
@@ -432,109 +495,156 @@ function genStyleUtils<
         order: options.order || -999,
       })
 
-      // This if statement is safe, as it will only be used if the generator has the function. It's not dynamic.
-      if (typeof getResetStyles === 'function') {
-        // Generate style for all need reset tags.
-        useStyleRegister(
-          computed(() => ({
-            ...getSharedConfig(),
-            clientOnly: false,
-            path: ['Shared', prefix.value?.rootPrefixCls],
-          } as any)),
-          () => getResetStyles(
-            token.value,
+      const createEntries = (prefixCls: string, rootCls: string | undefined) => {
+        const entries: CacheEntries = []
+        // This if statement is safe, as it will only be used if the generator has the function. It's not dynamic.
+        if (typeof getResetStyles === 'function') {
+          // Generate style for all need reset tags.
+          entries.push(createStyleRegister(
+            styleContext,
+            computed(() => ({
+              ...getSharedConfig(),
+              clientOnly: false,
+              path: ['Shared', prefix.value?.rootPrefixCls],
+            } as any)),
+            () => getResetStyles(
+              token.value,
+              {
+                prefix,
+                csp,
+              },
+            ),
             {
-              prefix,
-              csp,
+              memo: resetStyleMemo,
+              getDeps: () => {
+                const deps = getTokenDeps(tokenResult)
+                const { rootPrefixCls, iconPrefixCls } = prefix.value
+                return deps && [...deps, rootPrefixCls, iconPrefixCls, csp.value.nonce]
+              },
             },
-          ),
+          ))
+        }
+        entries.push(createStyleRegister(
+          styleContext,
+          computed(() => {
+            return {
+              ...getSharedConfig(),
+              path: [concatComponent, prefixCls, prefix.value.iconPrefixCls],
+            } as any
+          }),
+          () => {
+            if (options.injectStyle === false) {
+              return []
+            }
+
+            const { token: proxyToken, flush } = statisticToken(token.value)
+            const tokenForCalc = realToken?.value || proxyToken
+            const defaultComponentToken = getDefaultComponentToken<CompTokenMap, AliasToken, C>(
+              component,
+              tokenForCalc,
+              getDefaultToken as any,
+            )
+
+            const componentCls = `.${prefixCls}`
+            const componentToken = getComponentToken<CompTokenMap, AliasToken, C>(
+              component,
+              tokenForCalc,
+              defaultComponentToken as any,
+              { deprecatedTokens: options.deprecatedTokens },
+            )
+
+            // A new object: `defaultComponentToken` may be the object given by the
+            // caller, which also provides the values of the CSS variables.
+            const componentVarToken: Record<string, string> = {}
+            if (defaultComponentToken && typeof defaultComponentToken === 'object') {
+              Object.keys(defaultComponentToken).forEach((key) => {
+                componentVarToken[key] = `var(${token2CSSVar(
+                  key,
+                  getCompVarPrefix(component, cssVar?.value?.prefix),
+                )})`
+              })
+            }
+            const mergedToken = mergeToken<any>(
+              proxyToken,
+              {
+                componentCls,
+                prefixCls,
+                iconCls: `.${prefix.value.iconPrefixCls}`,
+                antCls: `.${prefix.value.rootPrefixCls}`,
+                calc: getCalc(),
+                max,
+                min,
+              },
+              componentVarToken,
+            )
+
+            const styleInterpolation = styleFn(mergedToken, {
+              hashId: hashId!.value!,
+              prefixCls,
+              rootPrefixCls: prefix.value.rootPrefixCls,
+              iconPrefixCls: prefix.value.iconPrefixCls,
+            })
+            flush(component, componentToken)
+            const commonStyle
+              = typeof getCommonStyle === 'function'
+                ? getCommonStyle(mergedToken, prefixCls, rootCls, options.resetFont)
+                : null
+            return [options.resetStyle === false ? null : commonStyle, styleInterpolation]
+          },
           {
-            memo: resetStyleMemo,
+            memo: styleMemo,
             getDeps: () => {
               const deps = getTokenDeps(tokenResult)
               const { rootPrefixCls, iconPrefixCls } = prefix.value
-              return deps && [...deps, rootPrefixCls, iconPrefixCls, csp.value.nonce]
+              return deps && [...deps, rootPrefixCls, iconPrefixCls, prefixCls, rootCls]
             },
           },
-        )
+        ))
+        return entries
       }
-      useStyleRegister(
-        computed(() => {
-          return {
-            ...getSharedConfig(),
-            path: [concatComponent, prefixCls.value, prefix.value.iconPrefixCls],
-          } as any
-        }),
-        () => {
-          if (options.injectStyle === false) {
-            return []
-          }
 
-          const { token: proxyToken, flush } = statisticToken(token.value)
-          const tokenForCalc = realToken?.value || proxyToken
-          const defaultComponentToken = getDefaultComponentToken<CompTokenMap, AliasToken, C>(
-            component,
-            tokenForCalc,
-            getDefaultToken as any,
-          )
+      return bindGetter((prefixCls: string, rootCls: string | undefined) => getSharedEntries(
+        [styleContext, prefix, csp, theme, token, realToken, hashId, cssVar],
+        `${prefixCls}|${rootCls}`,
+        () => createEntries(prefixCls, rootCls),
+      ), prefixClsRef, rootClsRef)
+    }
+  }
 
-          const componentCls = `.${prefixCls.value}`
-          const componentToken = getComponentToken<CompTokenMap, AliasToken, C>(
-            component,
-            tokenForCalc,
-            defaultComponentToken as any,
-            { deprecatedTokens: options.deprecatedTokens },
-          )
+  function genComponentStyleHook<C extends TokenMapKey<CompTokenMap>>(
+    componentName: C | [C, string],
+    styleFn: GenStyleFn<CompTokenMap, AliasToken, C>,
+    getDefaultToken?: GetDefaultToken<CompTokenMap, AliasToken, C>,
+    options: {
+      resetStyle?: boolean
+      resetFont?: boolean
+      // Deprecated token key map [["oldTokenKey", "newTokenKey"], ["oldTokenKey", "newTokenKey"]]
+      deprecatedTokens?: [
+        ComponentTokenKey<CompTokenMap, AliasToken, C>,
+        ComponentTokenKey<CompTokenMap, AliasToken, C>,
+      ][]
+      /**
+       * Only use component style in client side. Ignore in SSR.
+       */
+      clientOnly?: boolean
+      /**
+       * Set order of component style. Default is -999.
+       */
+      order?: number
+      injectStyle?: boolean
+      unitless?: Partial<Record<ComponentTokenKey<CompTokenMap, AliasToken, C>, boolean>>
+    } = {},
+  ) {
+    const useStyleEntries = genStyleEntries(componentName, styleFn, getDefaultToken, options)
 
-          // A new object: `defaultComponentToken` may be the object given by the
-          // caller, which also provides the values of the CSS variables.
-          const componentVarToken: Record<string, string> = {}
-          if (defaultComponentToken && typeof defaultComponentToken === 'object') {
-            Object.keys(defaultComponentToken).forEach((key) => {
-              componentVarToken[key] = `var(${token2CSSVar(
-                key,
-                getCompVarPrefix(component, cssVar?.value?.prefix),
-              )})`
-            })
-          }
-          const mergedToken = mergeToken<any>(
-            proxyToken,
-            {
-              componentCls,
-              prefixCls: prefixCls.value,
-              iconCls: `.${prefix.value.iconPrefixCls}`,
-              antCls: `.${prefix.value.rootPrefixCls}`,
-              calc: getCalc(),
-              max,
-              min,
-            },
-            componentVarToken,
-          )
-
-          const styleInterpolation = styleFn(mergedToken, {
-            hashId: hashId!.value!,
-            prefixCls: prefixCls.value,
-            rootPrefixCls: prefix.value.rootPrefixCls,
-            iconPrefixCls: prefix.value.iconPrefixCls,
-          })
-          flush(component, componentToken)
-          const commonStyle
-            = typeof getCommonStyle === 'function'
-              ? getCommonStyle(mergedToken, prefixCls.value, rootCls?.value, options.resetFont)
-              : null
-          return [options.resetStyle === false ? null : commonStyle, styleInterpolation]
-        },
-        {
-          memo: styleMemo,
-          getDeps: () => {
-            const deps = getTokenDeps(tokenResult)
-            const { rootPrefixCls, iconPrefixCls } = prefix.value
-            return deps && [...deps, rootPrefixCls, iconPrefixCls, prefixCls.value, rootCls?.value]
-          },
-        },
-      )
-
-      return hashId!
+    // Return new style hook
+    return (
+      prefixCls: Ref<string>,
+      rootCls?: Ref<string | undefined>,
+      tokenResult: TokenResult = useToken(),
+    ) => {
+      useSharedCacheEntries(useStyleEntries(prefixCls, rootCls, tokenResult))
+      return tokenResult.hashId!
     }
   }
 

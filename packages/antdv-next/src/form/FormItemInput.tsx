@@ -1,10 +1,10 @@
 import type { VueNode } from '../_util/type'
 import type { ColProps } from '../grid'
+import type { FormContextProps } from './context'
 import type { ValidateStatus } from './FormItem'
 import type { ColPropsWithClass } from './FormItemLabel.tsx'
 import { clsx, get, set } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { omit } from 'es-toolkit'
 import { computed, defineComponent, nextTick, shallowRef, toRaw, watch } from 'vue'
 import { isRenderable } from '../_util/is'
 import isNonNullable from '../_util/isNonNullable.ts'
@@ -62,7 +62,11 @@ const FormItemInput = defineComponent<
       },
     )
 
-    const subFormContext = computed(() => omit(formContext.value ?? {}, ['labelCol', 'wrapperCol']))
+    // Inherits every other field, so nothing is read here
+    const subFormContext = computed<FormContextProps>(() => Object.create(formContext.value ?? {}, {
+      labelCol: { value: undefined },
+      wrapperCol: { value: undefined },
+    }))
     useFormContextProvider(subFormContext)
 
     return () => {

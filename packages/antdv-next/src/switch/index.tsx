@@ -7,13 +7,14 @@ import type { SizeType } from '../config-provider/SizeContext.tsx'
 import { LoadingOutlined } from '@antdv-next/icons'
 import VcSwitch from '@v-c/switch'
 import { clsx } from '@v-c/util'
-import { omit } from 'es-toolkit/compat'
+import pickDefined from '@v-c/util/dist/pickDefined'
+import { unrefElement } from '@vueuse/core'
 import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
-import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useStableObject, useToArr, useToProps } from '../_util/hooks'
 import { isValueEqual } from '../_util/isEqual'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools.ts'
 import { devUseWarning, isDev } from '../_util/warning'
-import Wave from '../_util/wave'
+import { useWaveTrigger } from '../_util/wave'
 import { useComponentBaseConfig } from '../config-provider/context'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
 import { useSize } from '../config-provider/hooks/useSize.ts'
@@ -207,7 +208,29 @@ const Switch = defineComponent<
       emit('update:value', newValue)
     }
 
+    // Created once, as a new function, style or icon on every render makes the inner switch render again.
+    const vcHandlers = {
+      'onChange': changeHandler,
+      'onClick': clickHandler,
+      'onUpdate:checked': handleVMHandler,
+    }
+    const getStableStyle = useStableObject<CSSProperties>()
+    // Rendered by the inner switch, which then tracks what the icon reads
+    const renderLoadingIcon = () => (
+      <div
+        class={clsx(`${prefixCls.value}-handle`, mergedClassNames.value.indicator)}
+        style={mergedStyles.value.indicator}
+      >
+        {props.loading && <LoadingOutlined class={`${prefixCls.value}-loading-icon`} />}
+      </div>
+    )
+
     const switchRef = shallowRef<HTMLButtonElement>()
+    const waveRef = useWaveTrigger({ component: 'Switch', disabled: mergedDisabled })
+    const setSwitchRef = (instance: any) => {
+      switchRef.value = unrefElement(instance) as HTMLButtonElement
+      waveRef(instance)
+    }
     expose({
       nativeElement: switchRef,
       focus: () => switchRef.value?.focus?.(),
@@ -222,15 +245,6 @@ const Switch = defineComponent<
       const checkedChildren = getSlotPropsFnRun(slots, props, 'checkedChildren')
       const unCheckedChildren = getSlotPropsFnRun(slots, props, 'unCheckedChildren')
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
-      const loadingIcon = (
-        <div
-          class={clsx(`${prefixCls.value}-handle`, mergedClassNames.value.indicator)}
-          style={mergedStyles.value.indicator}
-        >
-          {loading && <LoadingOutlined class={`${prefixCls.value}-loading-icon`} />}
-        </div>
-      )
-
       const classes = clsx(
         contextClassName.value,
         {
@@ -245,38 +259,28 @@ const Switch = defineComponent<
         cssVarCls.value,
       )
 
-      const mergedStyle: any = {
-        ...mergedStyles.value.root,
-        ...style,
-      }
-
-      const restProps = omit(rawProps, keys)
-      // Created here instead of in the slot of `Wave`, whose render would track the same state again
-      const node = (
+      // One plain object: merging a spread with attributes creates a new `style` on every render,
+      // and the inner switch would render again without any change.
+      return (
         <VcSwitch
-          ref={switchRef}
-          {...restAttrs}
-          {...restProps as any}
-          classNames={mergedClassNames.value}
-          styles={mergedStyles.value}
-          checked={isChecked.value}
-          onChange={changeHandler}
-          onClick={clickHandler}
-          prefixCls={prefixCls.value}
-          className={classes}
-          style={mergedStyle}
-          disabled={mergedDisabled.value}
-          loadingIcon={loadingIcon}
-          unCheckedChildren={unCheckedChildren}
-          checkedChildren={checkedChildren}
-          {
-            ...{
-              'onUpdate:checked': handleVMHandler,
-            }
-          }
+          {...{
+            ...restAttrs,
+            ...pickDefined(rawProps, keys as any),
+            ...vcHandlers,
+            'ref': setSwitchRef,
+            'classNames': mergedClassNames.value,
+            'styles': mergedStyles.value,
+            'checked': isChecked.value,
+            'prefixCls': prefixCls.value,
+            'className': classes,
+            'style': getStableStyle({ ...mergedStyles.value.root, ...style }),
+            'disabled': mergedDisabled.value,
+            'loadingIcon': renderLoadingIcon,
+            'unCheckedChildren': unCheckedChildren,
+            'checkedChildren': checkedChildren,
+          } as any}
         />
       )
-      return <Wave component="Switch" disabled={mergedDisabled.value}>{node}</Wave>
     }
   },
   {

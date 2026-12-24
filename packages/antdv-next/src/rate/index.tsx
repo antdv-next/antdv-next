@@ -1,14 +1,14 @@
 import type { RateProps as VcRateProps } from '@v-c/rate'
-import type { App } from 'vue'
+import type { App, CSSProperties } from 'vue'
 import type { EmitsMap } from '../_util/type.ts'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import type { TooltipProps } from '../tooltip'
 import { StarFilled } from '@antdv-next/icons'
 import VcRate from '@v-c/rate'
 import { clsx } from '@v-c/util'
-import { omit } from 'es-toolkit'
+import pickDefined from '@v-c/util/dist/pickDefined'
 import { defineComponent, shallowRef, toRaw } from 'vue'
-import { getAttrStyleAndClass } from '../_util/hooks'
+import { getAttrStyleAndClass, useStableObject } from '../_util/hooks'
 import { useComponentBaseConfig } from '../config-provider/context.ts'
 import { useDisabledContext } from '../config-provider/DisabledContext.tsx'
 import { useSize } from '../config-provider/hooks/useSize.ts'
@@ -58,6 +58,8 @@ export interface RateEmitsProps {
   onMouseleave?: RateEmits['mouseleave']
 }
 
+const omitKeys = ['disabled', 'rootClass', 'characterRender', 'size'] as const
+
 const Rate = defineComponent<
   RateProps,
   RateEmits,
@@ -99,60 +101,48 @@ const Rate = defineComponent<
       },
     }
     expose(exposed)
+    // Created once: new functions and a new `style` on every render make the inner component render again.
+    const vcHandlers: Partial<VcRateProps> = {
+      onFocus: () => emit('focus'),
+      onBlur: () => emit('blur'),
+      onChange: (...args) => {
+        emit('change', ...args)
+        emit('update:value', ...args)
+      },
+      onKeyDown: e => emit('keydown', e),
+      onMouseLeave: e => emit('mouseleave', e),
+      onHoverChange: (...args) => emit('hoverChange', ...args),
+    }
+    const getStableStyle = useStableObject<CSSProperties>()
     return () => {
       const rawProps = toRaw(props)
-      const {
-        character,
-        disabled: customDisabled,
-        rootClass,
-        ...restProps
-      } = rawProps
+      const { disabled: customDisabled, rootClass } = rawProps
       const mergedDisabled = customDisabled ?? disabled.value
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       return (
         <VcRate
-          ref={rateRef}
-          character={character}
-          disabled={mergedDisabled}
-          characterRender={characterRender}
-          {...restAttrs}
-          {...omit(restProps, ['characterRender', 'size'])}
-          class={clsx(
-            {
-              [`${ratePrefixCls.value}-large`]: mergedSize.value === 'large',
-              [`${ratePrefixCls.value}-small`]: mergedSize.value === 'small',
-            },
-            className,
-            rootClass,
-            hashId.value,
-            cssVarCls.value,
-            contextClassName.value,
-          )}
-          style={{
-            ...contextStyle.value,
-            ...style,
-          }}
-          prefixCls={ratePrefixCls.value}
-          direction={direction.value}
-          onFocus={() => {
-            emit('focus')
-          }}
-          onBlur={() => {
-            emit('blur')
-          }}
-          onChange={(...args) => {
-            emit('change', ...args)
-            emit('update:value', ...args)
-          }}
-          onKeyDown={(e) => {
-            emit('keydown', e)
-          }}
-          onMouseLeave={(e) => {
-            emit('mouseleave', e)
-          }}
-          onHoverChange={(...args) => {
-            emit('hoverChange', ...args)
-          }}
+          {...{
+            ...restAttrs,
+            ...pickDefined(rawProps, omitKeys),
+            ...vcHandlers,
+            ref: rateRef,
+            disabled: mergedDisabled,
+            characterRender,
+            class: clsx(
+              {
+                [`${ratePrefixCls.value}-large`]: mergedSize.value === 'large',
+                [`${ratePrefixCls.value}-small`]: mergedSize.value === 'small',
+              },
+              className,
+              rootClass,
+              hashId.value,
+              cssVarCls.value,
+              contextClassName.value,
+            ),
+            style: getStableStyle({ ...contextStyle.value, ...style }),
+            prefixCls: ratePrefixCls.value,
+            direction: direction.value,
+          } as any}
         />
       )
     }

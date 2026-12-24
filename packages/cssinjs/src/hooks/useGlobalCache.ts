@@ -251,7 +251,9 @@ export function createGlobalCache<CacheType>(
       return
     }
 
-    const cachedValue = cacheContent.value
+    // Not `cacheContent` first: a shared entry outlives its instances, so it can still hold a value
+    // that was removed from the cache since then. `activate` has just stored the current one.
+    const cachedValue = (globalCache().opGet(path)?.[1] ?? cacheContent.value) as CacheType
     effectMap.set(path, true)
     onCacheEffect(cachedValue)
     Promise.resolve().then(() => {
@@ -326,6 +328,54 @@ export function useGlobalCacheEntry<CacheType>(entry: GlobalCacheEntry<CacheType
   })
 
   return entry.value
+}
+
+/**
+ * Hold one reference to each of several shared entries, with one watcher and one pair of
+ * lifecycle hooks for all of them.
+ *
+ * `getEntries` may read reactive state (such as the prefix of the component). It has to return
+ * the entries in the same order every time.
+ */
+export function useSharedCacheEntries(getEntries: () => GlobalCacheEntry<any>[]) {
+  // Kept as plain values: unmounting runs inside the render effect of the parent, which would
+  // subscribe to whatever is read there.
+  let entries: GlobalCacheEntry<any>[] = []
+  let paths: string[] = []
+  let mounted = false
+
+  watch(
+    () => {
+      const next = getEntries()
+      return { next, nextPaths: next.map(entry => entry.pathStr.value) }
+    },
+    ({ next, nextPaths }) => {
+      const prevPaths = paths
+      entries = next
+      paths = nextPaths
+      next.forEach((entry, index) => {
+        if (!mounted) {
+          // Create the cache during setup, see `useGlobalCacheEntry`
+          // eslint-disable-next-line ts/no-unused-expressions
+          entry.value.value
+        }
+        else if (nextPaths[index] !== prevPaths[index]) {
+          entry.activate(nextPaths[index]!, prevPaths[index])
+        }
+      })
+    },
+    { flush: 'sync', immediate: true },
+  )
+
+  onBeforeMount(() => {
+    mounted = true
+    entries.forEach((entry, index) => entry.activate(paths[index]!))
+  })
+
+  onBeforeUnmount(() => {
+    mounted = false
+    entries.forEach((entry, index) => entry.release(paths[index]!))
+  })
 }
 
 /**

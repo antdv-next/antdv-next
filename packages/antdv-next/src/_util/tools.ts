@@ -14,6 +14,11 @@ export function getSlotPropFn(slots: any, props: any, key: string) {
 }
 
 export function getSlotPropsFnRun(slots: any, props: any, key: string, isNull = true, params?: any) {
+  // Most slots and props are not set, and every render asks for several of them
+  const source = slots[key] || props[key]
+  if (source === undefined || source === null) {
+    return isNull || source === null ? null : undefined
+  }
   const fn = getSlotPropFn(slots, props, key)
   if (typeof fn === 'function') {
     let node = fn?.(params)
