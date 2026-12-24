@@ -15,7 +15,7 @@ import { App, theme } from 'antdv-next'
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import stats from '@/assets/festival-stats.json'
-import { discussionUrl, fetchMarks } from '@/components/festival/discussion'
+import { discussionUrl, fetchMarks, RateLimitError } from '@/components/festival/discussion'
 import { createFireworks } from '@/components/festival/fireworks-engine'
 import { displayWidth, MAX_WIDTH, truncate } from '@/components/festival/mark'
 import { localeStore } from '@/composables/local-store'
@@ -69,8 +69,13 @@ const golden = computed<Mark[]>(() => wishes.value.length >= 12
 let wishCursor = Math.floor(Math.random() * 12)
 const nextWish = () => golden.value[wishCursor++ % golden.value.length]!
 const author = (w: Mark) => w.pending ? t('mine') : w.login
+/** 读取失败的提示；空字符串表示没有失败 */
+const failed = ref<'' | 'loadLimit' | 'loadFail'>('')
 if (discussion) {
-  fetchMarks(discussion).then(list => remote.value = shuffle(list)).catch(() => message.warning(t('loadFail')))
+  fetchMarks(discussion).then(list => remote.value = shuffle(list)).catch((e) => {
+    failed.value = e instanceof RateLimitError ? 'loadLimit' : 'loadFail'
+    message.warning(t(failed.value))
+  })
 }
 
 const formOpen = ref(false)
@@ -449,7 +454,7 @@ const goBack = () => router.push('/')
       </a-modal>
       <a-drawer v-model:open="listOpen" :title="t('all')" :size="380">
         <p v-if="!wishes.length">
-          {{ t('none') }}
+          {{ t(failed || 'none') }}
         </p>
         <ul v-else class="wish-list">
           <li v-for="w in wishes" :key="w.id">
