@@ -83,11 +83,12 @@ demo:
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
 | check | 点击复选框触发 | function(checkedKeys, e:&#123;checked: boolean, checkedNodes, node, event, halfCheckedKeys&#125;) | - |
-| dragEnd | dragend 触发时调用 | function(&#123;event, node&#125;) | - |
-| dragEnter | dragenter 触发时调用 | function(&#123;event, node, expandedKeys&#125;) | - |
-| dragLeave | dragleave 触发时调用 | function(&#123;event, node&#125;) | - |
-| dragOver | dragover 触发时调用 | function(&#123;event, node&#125;) | - |
-| dragStart | 开始拖拽时调用 | function(&#123;event, node&#125;) | - |
+| doubleClick | 双击树节点触发 | function(event, node) | - |
+| dragend | dragend 触发时调用 | function(&#123;event, node&#125;) | - |
+| dragenter | dragenter 触发时调用 | function(&#123;event, node, expandedKeys&#125;) | - |
+| dragleave | dragleave 触发时调用 | function(&#123;event, node&#125;) | - |
+| dragover | dragover 触发时调用 | function(&#123;event, node&#125;) | - |
+| dragstart | 开始拖拽时调用 | function(&#123;event, node&#125;) | - |
 | drop | drop 触发时调用 | function(&#123;event, node, dragNode, dragNodesKeys&#125;) | - |
 | expand | 展开/收起节点时触发 | function(expandedKeys, &#123;expanded: boolean, node&#125;) | - |
 | load | 节点加载完毕时触发 | function(loadedKeys, &#123;event, node&#125;) | - |

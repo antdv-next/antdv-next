@@ -148,21 +148,16 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 | autoSize | `autoSize` 属性的 textarea | boolean \| &#123; minRows: number, maxRows: number &#125; | true |
 | editing | 控制是否是编辑中状态 | boolean | false |
 | icon | 自定义编辑图标 | VueNode | &lt;EditOutlined /&gt; |
-| maxlength | 编辑中文本域最大长度 | number | - |
+| maxLength | 编辑中文本域最大长度 | number | - |
 | tooltip | 自定义提示文本，为 false 时关闭 | VueNode | `编辑` |
 | text | 显式地指定编辑文案，为空时将隐式地使用 children | string | - |
 | triggerType | 编辑模式触发器类型，图标、文本或者两者都设置（不设置图标作为触发器时它会隐藏） | Array&lt;`icon`\|`text`&gt; | \[`icon`] |
 | enterIcon | 在编辑段中自定义"enter"图标（传递"null"将删除图标） | VueNode | &lt;EnterOutlined /&gt; |
 | tabIndex | 自定义编辑按钮的 tabIndex | number | 0 |
-
-#### 事件 {#events-1}
-
-| 事件 | 说明 | 类型 |
-| --- | --- | --- |
-| change | 文本域编辑完成时触发 | (value: string) =&gt; void |
-| cancel | 按 ESC 退出编辑状态时触发 | () =&gt; void |
-| start | 进入编辑中状态时触发 | () =&gt; void |
-| end | 按 ENTER 结束编辑状态时触发 | () =&gt; void |
+| onCancel | 按 ESC 退出编辑状态时触发 | () => void | - |
+| onChange | 文本域编辑完成时触发 | (value: string) => void | - |
+| onEnd | 按 ENTER 结束编辑状态时触发 | () => void | - |
+| onStart | 进入编辑中状态时触发 | () => void | - |
 
 ### ellipsis {#ellipsis}
 
@@ -175,13 +170,14 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 | tooltip | 省略时，展示提示信息 | VueNode \| [TooltipProps](/components/tooltip#api) | - |
 | defaultExpanded | 默认展开或收起 | boolean | - |
 | expanded | 展开或收起 | boolean | - |
+| onEllipsis | 进入或离开省略状态时的回调 | (ellipsis: boolean) => void | - |
+| onExpand | 点击展开或收起时的回调 | (event: MouseEvent, info: &#123; expanded: boolean &#125;) => void | - |
 
-#### 事件 {#events-2}
+#### 事件 {#events-1}
 
 | 事件 | 说明 | 类型 |
 | --- | --- | --- |
-| ellipsis | 触发省略时的回调 | (ellipsis: boolean) =&gt; void |
-| expand | 点击展开或收起时的回调 | (event: MouseEvent, info: &#123; expanded: boolean &#125;) =&gt; void |
+| expand | 点击展开或收起时的回调 | (expanded: boolean, event: MouseEvent) =&gt; void |
 
 ### shimmer {#shimmer}
 

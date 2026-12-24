@@ -144,6 +144,8 @@ Common props ref：[Common props](/docs/vue/common-props)
 | title | Table title renderer. You can also use the `#title` slot. | VueNode \| function(currentPageData) | - | - | × |
 | dropdownPrefixCls | - | string | - | - | × |
 | virtual | Support virtual list | boolean | - | - | × |
+| onHeaderRow | Set props on per header row, the returned object is merged onto the `<tr>` element | function(columns, index) | - | - | × |
+| onRow | Set props on per row, the returned object is merged onto the `<tr>` element | function(record, index) | - | - | × |
 
 ### Events
 
@@ -153,20 +155,18 @@ Common props ref：[Common props](/docs/vue/common-props)
 | update:expandedRowKeys | - | (keys: readonly Key[]) =&gt; void | - |
 | scroll | Triggered when the table body is scrolled. Note that only vertical scrolling will trigger the event when `virtual` | (event: Event) =&gt; void | - |
 | resizeColumn | Fired once per drag after a `resizable` column is resized; `columnKey` is the key the width is tracked by (the column `key`, or a positional key when unset) | (width: number, column: ColumnType, columnKey: Key) =&gt; void | 1.5.5 |
-| headerRow | Set props on per header row | function(columns, index) | - | - |
-| row | Set props on per row | function(record, index) | - | - |
 
 <h4>onRow Usage</h4>
 
-This applies to `onRow`, `onHeaderRow`, `column.onCell`, and `column.onHeaderCell`.
+This applies to `onRow`, `onHeaderRow`, `column.onCell`, and `column.onHeaderCell`. They are callback props rather than events: the table calls them and merges the returned object onto the corresponding row or cell element, so pass them as props.
 
 ```vue
 <template>
   <a-table
     :columns="columns"
     :data-source="dataSource"
-    @row="onRow"
-    @header-row="onHeaderRow"
+    :on-row="onRow"
+    :on-header-row="onHeaderRow"
   />
 </template>
 

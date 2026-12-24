@@ -82,11 +82,12 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | check | Callback function for when the onCheck event occurs | function(checkedKeys, e:&#123;checked: boolean, checkedNodes, node, event, halfCheckedKeys&#125;) | - |
-| dragEnd | Callback function for when the onDragEnd event occurs | function(&#123;event, node&#125;) | - |
-| dragEnter | Callback function for when the onDragEnter event occurs | function(&#123;event, node, expandedKeys&#125;) | - |
-| dragLeave | Callback function for when the onDragLeave event occurs | function(&#123;event, node&#125;) | - |
-| dragOver | Callback function for when the onDragOver event occurs | function(&#123;event, node&#125;) | - |
-| dragStart | Callback function for when the onDragStart event occurs | function(&#123;event, node&#125;) | - |
+| doubleClick | Callback function for when the user double clicks a treeNode | function(event, node) | - |
+| dragend | Callback function for when the dragend event occurs | function(&#123;event, node&#125;) | - |
+| dragenter | Callback function for when the dragenter event occurs | function(&#123;event, node, expandedKeys&#125;) | - |
+| dragleave | Callback function for when the dragleave event occurs | function(&#123;event, node&#125;) | - |
+| dragover | Callback function for when the dragover event occurs | function(&#123;event, node&#125;) | - |
+| dragstart | Callback function for when the dragstart event occurs | function(&#123;event, node&#125;) | - |
 | drop | Callback function for when the onDrop event occurs | function(&#123;event, node, dragNode, dragNodesKeys&#125;) | - |
 | expand | Callback function for when a treeNode is expanded or collapsed | function(expandedKeys, &#123;expanded: boolean, node&#125;) | - |
 | load | Callback function for when a treeNode is loaded | function(loadedKeys, &#123;event, node&#125;) | - |
