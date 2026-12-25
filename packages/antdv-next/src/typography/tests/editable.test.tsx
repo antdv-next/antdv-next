@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
+import ConfigProvider from '../../config-provider'
 import Base from '../Base'
 import Paragraph from '../Paragraph'
 import { mount } from '/@tests/utils'
@@ -115,6 +116,26 @@ describe('typography.Editable', () => {
 
     const buttons = wrapper.element.querySelectorAll('button, [role="button"]')
     expect(buttons).toHaveLength(1)
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60172
+  it('names the edit button from the locale when the tooltip is not a string', () => {
+    const wrapper = mount(Base, {
+      props: { component: 'p', editable: { tooltip: <span>Click to edit</span> } },
+      slots: { default: () => 'test' },
+    })
+
+    expect(wrapper.find('.ant-typography-edit').attributes('aria-label')).toBe('Edit')
+  })
+
+  it('does not name the edit button from a locale that is not a string', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider locale={{ locale: 'en', Text: { edit: <span>Edit</span> } } as any}>
+        <Base component="p" editable={{ tooltip: <span>Click to edit</span> }}>test</Base>
+      </ConfigProvider>
+    ))
+
+    expect(wrapper.find('.ant-typography-edit').attributes('aria-label')).toBe('')
   })
 
   it('tabIndex of edit button', async () => {
