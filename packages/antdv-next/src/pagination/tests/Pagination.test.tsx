@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, onUpdated, ref } from 'vue'
 import Pagination from '..'
 import ConfigProvider from '../../config-provider'
@@ -270,5 +270,62 @@ describe('pagination', () => {
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
     wrapper.unmount()
+  })
+
+  describe('responsive size', () => {
+    function mockScreens(matchesMaxWidth: boolean) {
+      vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
+        matches: matchesMaxWidth && query.includes('max-width'),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }) as unknown as MediaQueryList)
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it('shrinks to small on xs screens', async () => {
+      mockScreens(true)
+      const wrapper = mount(() => (
+        <Pagination total={50} responsive showSizeChanger />
+      ), { attachTo: document.body })
+      await nextTick()
+
+      const pagination = wrapper.find('.ant-pagination')
+      expect(pagination.classes()).toContain('ant-pagination-small')
+      expect(pagination.classes()).toContain('ant-pagination-mini')
+      expect(wrapper.find('.ant-pagination-options-size-changer-select.ant-select-sm').exists()).toBe(true)
+      wrapper.unmount()
+    })
+
+    it('keeps the default size on larger screens', async () => {
+      mockScreens(false)
+      const wrapper = mount(() => (
+        <Pagination total={50} responsive showSizeChanger />
+      ), { attachTo: document.body })
+      await nextTick()
+
+      const pagination = wrapper.find('.ant-pagination')
+      expect(pagination.classes()).not.toContain('ant-pagination-small')
+      expect(pagination.classes()).not.toContain('ant-pagination-mini')
+      expect(wrapper.find('.ant-pagination-options-size-changer-select.ant-select-sm').exists()).toBe(false)
+      wrapper.unmount()
+    })
+
+    it('keeps an explicit size over the responsive fallback', async () => {
+      mockScreens(true)
+      const wrapper = mount(() => (
+        <Pagination total={50} responsive size="middle" showSizeChanger />
+      ), { attachTo: document.body })
+      await nextTick()
+
+      const pagination = wrapper.find('.ant-pagination')
+      expect(pagination.classes()).toContain('ant-pagination-middle')
+      expect(pagination.classes()).not.toContain('ant-pagination-small')
+      expect(pagination.classes()).not.toContain('ant-pagination-mini')
+      wrapper.unmount()
+    })
   })
 })
