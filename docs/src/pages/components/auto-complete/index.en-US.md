@@ -92,6 +92,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | --- | --- | --- |
 | blur() | Remove focus | - |
 | focus() | Get focus | - |
+| scrollTo() | Scroll to the option at the given index (`scrollTo(2)`) or to the given target (`scrollTo({ index: 2, align: 'top' })`); without arguments it only makes the scrollbar visible | - |
 
 ### Slots
 

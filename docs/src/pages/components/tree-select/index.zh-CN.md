@@ -119,6 +119,7 @@ demo:
 | --- | --- | --- |
 | blur() | 移除焦点 | - |
 | focus() | 获取焦点 | - |
+| scrollTo() | 滚动到指定像素位置（`scrollTo(120)`）或指定 key 的树节点（`scrollTo({ key: 'xxx', align: 'top' })`）；不传参数时仅展示滚动条 | - |
 
 ## 类型 {#types}
 
