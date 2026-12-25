@@ -60,7 +60,7 @@ demo:
 | draggable | 设置节点可拖拽，可以通过 `icon: false` 关闭拖拽提示图标 | boolean \| ((node: DataNode) =&gt; boolean) \| &#123; icon?: VueNode \| false, nodeDraggable?: (node: DataNode) =&gt; boolean &#125; | false | - | × |
 | expandedKeys | （受控）展开指定的树节点，支持 `v-model:expanded-keys` | string[] | [] | - | × |
 | fieldNames | 自定义节点 title、key、children 的字段 | object | &#123; title: `title`, key: `key`, children: `children` &#125; | - | × |
-| filterAntTreeNode | 按需筛选树节点（高亮），返回 true | function(node) | - | - | × |
+| filterTreeNode | 按需筛选树节点（高亮），返回 true | function(node) | - | - | × |
 | height | `height` 为正数时，无论 `virtual` 如何设置，均限制树的纵向滚动区域的最大高度。省略 `height` 或将其设为 `0` 时，树的高度随内容增长。 | number | - | - | × |
 | icon | 在标题之前插入自定义图标。需要设置 `showIcon` 为 true | VueNode \| (props) =&gt; VueNode | - | - | × |
 | loadData | 异步加载数据 | function(node) | - | - | × |
