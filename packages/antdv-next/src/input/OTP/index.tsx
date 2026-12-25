@@ -13,6 +13,7 @@ import { getMergedStatus } from '../../_util/statusUtils'
 import { toPropsRefs } from '../../_util/tools'
 import { devUseWarning, isDev } from '../../_util/warning'
 import { useComponentBaseConfig } from '../../config-provider/context'
+import { useDisabledContext } from '../../config-provider/DisabledContext'
 import { useSize } from '../../config-provider/hooks/useSize'
 import { useFormItemInputContext, useFormItemInputContextProvider } from '../../form/context.tsx'
 import useVariant from '../../form/hooks/useVariant'
@@ -113,6 +114,9 @@ const OTP = defineComponent<
     const mergedLength = computed(() => props.length ?? 6)
     const mergedSize = useSize<SizeType>(ctx => (props.size ?? ctx) as SizeType)
 
+    const contextDisabled = useDisabledContext()
+    const mergedDisabled = computed(() => props.disabled ?? contextDisabled.value)
+
     const formItemInputContext = useFormItemInputContext()
     const mergedStatus = computed(() => getMergedStatus(formItemInputContext.value.status, props.status))
     const proxyFormContext = computed(() => ({
@@ -132,6 +136,8 @@ const OTP = defineComponent<
       ...props,
       length: mergedLength.value,
       variant: mergedVariant.value,
+      size: mergedSize.value,
+      disabled: mergedDisabled.value,
     }))
 
     const contextStyleRoot = useSemanticRootStyle(contextStyle)
