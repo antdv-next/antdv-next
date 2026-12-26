@@ -243,7 +243,10 @@ const Card = defineComponent<
         [hasActiveTabKey ? 'activeKey' : 'defaultActiveKey']: hasActiveTabKey
           ? activeTabKey
           : defaultActiveTabKey ?? tabProps?.defaultActiveKey,
-        tabBarExtraContent: getSlotPropsFnRun(slots, props, 'tabBarExtraContent'),
+        // Only a missing slot and an `undefined` prop fall back to `tabProps`
+        tabBarExtraContent: slots.tabBarExtraContent || rawProps.tabBarExtraContent !== undefined
+          ? getSlotPropsFnRun(slots, props, 'tabBarExtraContent')
+          : tabProps?.tabBarExtraContent,
       }
 
       let head: any
