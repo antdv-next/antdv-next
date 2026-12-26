@@ -2,8 +2,7 @@
 /**
  * 节日期间全站飘落的东西，不接收鼠标事件：圣诞是雪，元旦是彩纸（首页的主角是烟花，彩纸只在文档页飘）。
  *
- *   文档页  画在页面底色之上、所有内容之下，不挡文字
- *   首页    各区块有不透明背景，只能画在内容之上、标题栏之下
+ * 画在页面内容之上（示例和首页区块有不透明背景，画在下面会被盖住），标题栏和弹窗之下。
  *
  * 雪在两种主题下不同：
  *   深色  白色雪点，靠亮度
@@ -158,8 +157,6 @@ function frame(now: number) {
 function start() {
   cancelAnimationFrame(raf)
   raf = 0
-  // body 单独成层，画布才能夹在页面底色和内容之间；浮层仍按原来的顺序叠放
-  document.body.style.isolation = scene.value === 'docs' ? 'isolate' : ''
   if (scene.value) {
     resize()
     last = performance.now()
@@ -173,35 +170,28 @@ watch(darkMode, dark => flakes.forEach(f => f.crystal = Math.random() < THEMES[d
 // 手机上布局宽度会在首屏之后才稳定，所以监听画布本身，而不是 window 的 resize
 useResizeObserver(canvas, resize)
 onMounted(start)
-onBeforeUnmount(() => {
-  cancelAnimationFrame(raf)
-  document.body.style.isolation = ''
-})
+onBeforeUnmount(() => cancelAnimationFrame(raf))
 </script>
 
 <template>
-  <canvas v-if="scene" ref="canvas" class="festival-sky" :class="{ 'is-front': scene === 'home', 'is-dark': darkMode }" aria-hidden="true" />
+  <canvas v-if="scene" ref="canvas" class="festival-sky" :class="{ 'is-dark': darkMode }" aria-hidden="true" />
 </template>
 
 <style scoped>
 .festival-sky {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  /* 标题栏和组件弹层从 1000 起 */
+  z-index: 900;
   width: 100%;
   height: 100%;
   pointer-events: none;
+  /* 雪经过文字时像从字后面飘过：浅色不会盖亮黑字，深色不会盖暗白字 */
+  mix-blend-mode: multiply;
   animation: festival-sky-in 1.2s ease-out;
 }
 
-/* 首页各区块是 1，标题栏是 1000 */
-.festival-sky.is-front {
-  z-index: 2;
-  /* 雪经过文字时像从字后面飘过：浅色不会盖亮黑字，深色不会盖暗白字 */
-  mix-blend-mode: multiply;
-}
-
-.festival-sky.is-front.is-dark {
+.festival-sky.is-dark {
   mix-blend-mode: screen;
 }
 
