@@ -95,9 +95,15 @@ const Transfer = defineComponent<
     const contextDisabled = useDisabledContext()
     const mergedDisabled = computed(() => disabled.value ?? contextDisabled.value)
 
+    const formItemInputContext = useFormItemInputContext()
+    const hasFeedback = computed(() => formItemInputContext.value.hasFeedback)
+    const mergedStatus = computed(() => getMergedStatus(formItemInputContext.value.status, props.status))
+
+    // =========== Merged Props for Semantic ==========
     const mergedProps = computed(() => ({
       ...props,
       disabled: mergedDisabled.value,
+      status: mergedStatus.value,
     }) as TransferProps)
 
     const rootCls = useCSSVarCls(prefixCls)
@@ -377,10 +383,6 @@ const Transfer = defineComponent<
       }
       return props.listStyle || {}
     }
-
-    const formItemInputContext = useFormItemInputContext()
-    const hasFeedback = computed(() => formItemInputContext.value.hasFeedback)
-    const mergedStatus = computed(() => getMergedStatus(formItemInputContext.value.status, props.status))
 
     const contextStyleRoot = useSemanticRootStyle(contextStyle)
     const [mergedClassNames, mergedStyles] = useMergeSemantic<
