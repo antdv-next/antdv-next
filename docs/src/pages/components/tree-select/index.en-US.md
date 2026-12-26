@@ -118,6 +118,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | --- | --- | --- |
 | blur() | Remove focus | - |
 | focus() | Get focus | - |
+| scrollTo() | Scroll to the given pixel position (`scrollTo(120)`) or to the tree node with the given key (`scrollTo({ key: 'xxx', align: 'top' })`); without arguments it only makes the scrollbar visible | - |
 
 ## Types {#types}
 
