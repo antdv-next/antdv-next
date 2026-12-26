@@ -490,4 +490,58 @@ describe('card', () => {
     expect(gridRef.value?.nativeElement).toBeInstanceOf(HTMLElement)
     expect(gridRef.value.nativeElement).toBe(wrapper.find('.ant-card-grid').element)
   })
+
+  // https://github.com/ant-design/ant-design/issues/59687
+  it('should merge tabProps.class into the tabs class', () => {
+    const wrapper = mount(Card, {
+      props: {
+        tabList: [{ key: 'tab1', label: 'Tab 1' }],
+        tabProps: { class: 'custom-tabs' },
+      },
+    })
+    expect(wrapper.find('.ant-tabs').classes()).toEqual(expect.arrayContaining(['ant-card-head-tabs', 'custom-tabs']))
+  })
+
+  it('should render tabProps.tabBarExtraContent', () => {
+    const wrapper = mount(Card, {
+      props: {
+        tabList: [{ key: 'tab1', label: 'Tab 1' }],
+        tabProps: { tabBarExtraContent: 'Tab extra' },
+      },
+    })
+    expect(wrapper.find('.ant-tabs-nav').text()).toContain('Tab extra')
+  })
+
+  it('should prioritize tabBarExtraContent over tabProps.tabBarExtraContent', async () => {
+    const wrapper = mount(Card, {
+      props: {
+        tabList: [{ key: 'tab1', label: 'Tab 1' }],
+        tabBarExtraContent: 'Card extra',
+        tabProps: { tabBarExtraContent: 'Tab extra' },
+      },
+    })
+    expect(wrapper.text()).toContain('Card extra')
+    expect(wrapper.text()).not.toContain('Tab extra')
+
+    // Only `undefined` falls back to tabProps
+    for (const tabBarExtraContent of [null, false, 0]) {
+      await wrapper.setProps({ tabBarExtraContent })
+      expect(wrapper.text()).not.toContain('Tab extra')
+    }
+
+    await wrapper.setProps({ tabBarExtraContent: undefined })
+    expect(wrapper.text()).toContain('Tab extra')
+  })
+
+  it('should prioritize the tabBarExtraContent slot over tabProps.tabBarExtraContent', () => {
+    const wrapper = mount(Card, {
+      props: {
+        tabList: [{ key: 'tab1', label: 'Tab 1' }],
+        tabProps: { tabBarExtraContent: 'Tab extra' },
+      },
+      slots: { tabBarExtraContent: () => 'Slot extra' },
+    })
+    expect(wrapper.text()).toContain('Slot extra')
+    expect(wrapper.text()).not.toContain('Tab extra')
+  })
 })
