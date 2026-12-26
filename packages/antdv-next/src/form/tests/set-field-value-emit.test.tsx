@@ -83,16 +83,15 @@ describe('form setFieldValue emits valuesChange', () => {
       expect(calls.map(([changed]) => changed)).toEqual([{ name: 'b' }, { name: 'c' }, { age: 2 }])
     })
 
-    it('still marks the field as touched, validates it and emits fieldsChange', async () => {
+    it('still marks the field as touched and emits fieldsChange, without validating it', async () => {
       const validator = vi.fn(() => Promise.resolve())
       const { form, onFieldsChange } = await setup({ name: 'a' }, ['name'], [{ validator }])
 
       form.setFieldValue('name', 'b')
-      expect(validator).not.toHaveBeenCalled()
       expect(onFieldsChange).toHaveBeenCalledTimes(1)
 
       await nextTick()
-      expect(validator).toHaveBeenCalledTimes(1)
+      expect(validator).not.toHaveBeenCalled()
       expect(form.isFieldTouched('name')).toBe(true)
       // The second one reports the touched state
       expect(onFieldsChange).toHaveBeenCalledTimes(2)

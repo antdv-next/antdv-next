@@ -20,6 +20,8 @@ export interface FormFieldRegister {
   validateRules: (options?: Record<string, any>) => Promise<void>
   resetField: () => void
   clearValidate: () => void
+  /** The value was changed by a form method instead of the user. `prevValue` is the one before. */
+  onExternalUpdate: (prevValue: any) => void
   setFieldState?: (state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any }) => void
 }
 

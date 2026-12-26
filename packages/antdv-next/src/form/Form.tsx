@@ -27,7 +27,7 @@ import { clsx, get, set } from '@v-c/util'
 import { getDOM } from '@v-c/util/dist/Dom/findDOMNode'
 import { cloneDeep } from 'es-toolkit'
 import scrollIntoView from 'scroll-into-view-if-needed'
-import { computed, defineComponent, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, toRef, watch } from 'vue'
+import { computed, defineComponent, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, ReactiveEffect, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import warning, { devUseWarning, isDev } from '../_util/warning'
@@ -200,6 +200,17 @@ export interface FormSlots {
 const defaults = {
   layout: 'horizontal',
 } as any
+/** Reads inside of `fn` are not collected by the effect that is running. */
+function runUntracked<T>(fn: () => T): T {
+  const effect = new ReactiveEffect(fn)
+  try {
+    return effect.run()
+  }
+  finally {
+    effect.stop()
+  }
+}
+
 const InternalForm = defineComponent<
   FormProps,
   FormEmits,
@@ -693,12 +704,34 @@ const InternalForm = defineComponent<
       }
     }
 
+    /**
+     * Run a write that does not come from the user: the changed fields are not validated.
+     * With `namePath`, only the fields at, above or below that path are looked at.
+     */
+    const updateExternally = (update: () => void, namePath: InternalNamePath = []) => {
+      // An effect of the user that calls the form method must not depend on the fields read here.
+      const prevValues = runUntracked(() => Object.values(fields)
+        .filter((field) => {
+          const fieldPath = field.namePath()
+          return namePath.every((unit, i) => i >= fieldPath.length || String(unit) === String(fieldPath[i]))
+        })
+        .map(field => [field, field.getValue()] as const))
+      update()
+      runUntracked(() => {
+        prevValues.forEach(([field, prevValue]) => {
+          if (!Object.is(toRaw(prevValue), toRaw(field.getValue()))) {
+            field.onExternalUpdate(prevValue)
+          }
+        })
+      })
+    }
+
     const setFieldValue = (name: NamePath, value: any) => {
       const namePath = getNamePath(name)
       const key = getReportKey(namePath)
       const reported = { value: toRaw(value) }
       reportedValues.set(key, reported)
-      updateModelValue(namePath, value)
+      updateExternally(() => updateModelValue(namePath, value), namePath)
       triggerValuesChange(namePath, value)
       // Only after the write and the event have queued the flush does this run behind the watchers
       nextTick(() => {
@@ -720,7 +753,8 @@ const InternalForm = defineComponent<
         const fieldsWithin = fieldPaths.filter(fieldPath => path.every((unit, i) => fieldPath[i] === String(unit)))
         return fieldsWithin.length > 0 && fieldsWithin.every(fieldPath => fieldPath.length > path.length)
       }
-      mergeModelValue(model.value, store, isFieldContainer)
+      const modelValue = model.value
+      updateExternally(() => mergeModelValue(modelValue, store, isFieldContainer))
       triggerFieldsChange()
     }
 

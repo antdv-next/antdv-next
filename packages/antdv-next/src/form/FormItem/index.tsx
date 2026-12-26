@@ -8,7 +8,8 @@ import type { FormItemLabelProps } from '../FormItemLabel'
 import type { InternalNamePath, Meta, NamePath, Rule, RuleError, RuleObject, TriggerType, ValidateOptions } from '../types'
 import { clsx, omit } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { computed, createVNode, defineComponent, isVNode, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
+import { isEqual } from 'es-toolkit'
+import { computed, createVNode, defineComponent, isVNode, nextTick, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
 import { isNonNullable, isRenderable } from '../../_util/is.ts'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
 import { devUseWarning, isDev } from '../../_util/warning'
@@ -412,6 +413,27 @@ const InternalFormItem = defineComponent<
       }
     }
 
+    // The value set by `setFieldValue` / `setFieldsValue` that the watcher below has not seen yet
+    let externalUpdate: { value: any } | undefined
+
+    /** Like rc-field-form: a value set by code drops the old result, but is not validated. */
+    const onExternalUpdate = (prevValue: any) => {
+      const update = { value: toRaw(fieldValue.value) }
+      externalUpdate = update
+      const { errors: metaErrors, warnings: metaWarnings, validating } = meta.value
+      // The result still holds for a copy of the same value
+      if ((metaErrors.length || metaWarnings.length || validating) && !isEqual(toRaw(prevValue), update.value)) {
+        clearValidate()
+      }
+      // The write has queued the watcher, so this runs behind it. The watcher does not run
+      // when the value is changed back, the mark must not reach a later change then.
+      nextTick(() => {
+        if (externalUpdate === update) {
+          externalUpdate = undefined
+        }
+      })
+    }
+
     const onFieldBlur = () => {
       updateMeta({ touched: true })
       triggerValidate('blur')
@@ -440,7 +462,10 @@ const InternalFormItem = defineComponent<
           updateMeta({ touched: true })
         }
         formContext.value?.triggerValuesChange?.(namePath.value, val)
-        triggerValidate('change')
+        // Anything else that was assigned in the same tick is validated as usual
+        if (!externalUpdate || !Object.is(externalUpdate.value, toRaw(val))) {
+          triggerValidate('change')
+        }
       },
       { immediate: false },
     )
@@ -539,6 +564,7 @@ const InternalFormItem = defineComponent<
             validateRules: (options?: ValidateOptions) => validateRulesInner(options),
             resetField,
             clearValidate,
+            onExternalUpdate,
             setFieldState: (state: Partial<Meta> & { errors?: any[], warnings?: any[] }) => {
               if (state.errors)
                 errors.value = state.errors
