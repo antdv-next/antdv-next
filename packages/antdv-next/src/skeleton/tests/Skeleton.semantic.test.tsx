@@ -233,4 +233,20 @@ describe('skeleton.semantic', () => {
     expectSemanticRootStylePriority(wrapper.find('.ant-skeleton').element)
     wrapper.unmount()
   })
+
+  // https://github.com/ant-design/ant-design/pull/60302
+  it.each(['avatar', 'title', 'paragraph'] as const)('should merge class and style of %s with semantic ones', (name) => {
+    const wrapper = mount(Skeleton, {
+      props: {
+        avatar: true,
+        classes: { [name]: 'semantic-class' },
+        styles: { [name]: { color: 'rgb(255, 0, 0)', padding: '10px' } },
+        [name]: { class: 'own-class', style: { padding: '20px', margin: '30px' } },
+      },
+    })
+
+    const element = wrapper.find(`.ant-skeleton-${name}`).element
+    expect(element).toHaveClass('semantic-class', 'own-class')
+    expect(element).toHaveStyle({ color: 'rgb(255, 0, 0)', padding: '20px', margin: '30px' })
+  })
 })

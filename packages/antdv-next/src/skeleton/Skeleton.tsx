@@ -190,8 +190,8 @@ const Skeleton = defineComponent<SkeletonProps, EmptyEmit, string, SlotsType<Ske
             >
               <Element
                 class={mergedClassNames.value.avatar}
-                {...avatarProps}
                 style={mergedStyles.value.avatar}
+                {...avatarProps}
               />
             </div>
           )
@@ -211,8 +211,8 @@ const Skeleton = defineComponent<SkeletonProps, EmptyEmit, string, SlotsType<Ske
             $title = (
               <Title
                 class={mergedClassNames.value.title}
-                {...titleProps}
                 style={mergedStyles.value.title}
+                {...titleProps}
               />
             )
           }
@@ -229,8 +229,8 @@ const Skeleton = defineComponent<SkeletonProps, EmptyEmit, string, SlotsType<Ske
             paragraphNode = (
               <Paragraph
                 class={mergedClassNames.value.paragraph}
-                {...paragraphProps}
                 style={mergedStyles.value.paragraph}
+                {...paragraphProps}
               />
             )
           }
