@@ -157,7 +157,7 @@ const InternalSpace = defineComponent<
         }
         const separator = i < childNodes.length - 1 ? filterEmpty(renderSeparator()).filter(isRenderedNode) : []
         return (
-          <Fragment key={child?.key || `${itemClassName}-${i}`}>
+          <Fragment key={child?.key || `${prefixCls.value}-item-${i}`}>
             <div class={itemClassName} style={mergedStyles.value.item}>
               {children}
             </div>
