@@ -27,7 +27,7 @@ import { clsx, get, set } from '@v-c/util'
 import { getDOM } from '@v-c/util/dist/Dom/findDOMNode'
 import { cloneDeep } from 'es-toolkit'
 import scrollIntoView from 'scroll-into-view-if-needed'
-import { computed, defineComponent, getCurrentInstance, inject, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, toRef, watch } from 'vue'
+import { computed, defineComponent, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import warning, { devUseWarning, isDev } from '../_util/warning'
@@ -451,6 +451,21 @@ const InternalForm = defineComponent<
       triggerFieldsChange([namePath])
     }
 
+    // Values that `setFieldValue` reported in the current tick, by name path
+    const reportedValues = new Map<string, { value: any }>()
+    const getReportKey = (namePath: InternalNamePath) => JSON.stringify(namePath.map(String))
+
+    /** A `FormItem` saw its value change. Do not report again what `setFieldValue` already did. */
+    const onFieldValueChange = (namePath: InternalNamePath, value: any) => {
+      const reported = reportedValues.get(getReportKey(namePath))
+      if (reported && Object.is(reported.value, toRaw(value))) {
+        // The touched state of the field may have changed since
+        triggerFieldsChange([namePath])
+        return
+      }
+      triggerValuesChange(namePath, value)
+    }
+
     const isMergedPreserve = (field: FormFieldRegister): boolean => {
       return field.isPreserve?.() ?? props.preserve ?? true
     }
@@ -638,7 +653,7 @@ const InternalForm = defineComponent<
       removeItem,
       onValidate,
       updateModelValue,
-      triggerValuesChange,
+      triggerValuesChange: onFieldValueChange,
       triggerFieldsChange,
       getFieldValue,
       getFieldsValue,
@@ -680,8 +695,16 @@ const InternalForm = defineComponent<
 
     const setFieldValue = (name: NamePath, value: any) => {
       const namePath = getNamePath(name)
+      const key = getReportKey(namePath)
+      const reported = { value: toRaw(value) }
+      reportedValues.set(key, reported)
       updateModelValue(namePath, value)
       triggerValuesChange(namePath, value)
+      // Only after the write and the event have queued the flush does this run behind the watchers
+      nextTick(() => {
+        if (reportedValues.get(key) === reported)
+          reportedValues.delete(key)
+      })
     }
 
     const setFieldsValue = (values: Record<string, any>) => {
