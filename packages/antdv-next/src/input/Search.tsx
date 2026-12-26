@@ -176,6 +176,8 @@ const InternalSearch = defineComponent<
       ...props,
       enterButton: props.enterButton,
       variant: variant.value,
+      size: mergedSize.value,
+      disabled: mergedDisabled.value,
     }))
 
     const contextStyleRoot = useSemanticRootStyle(contextStyle)
