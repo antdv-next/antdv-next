@@ -38,6 +38,7 @@ type Setter = (form: FormInstance, name: string, value: any) => void
 const setters: [string, Setter][] = [
   ['setFieldValue', (form, name, value) => form.setFieldValue(name, value)],
   ['setFieldsValue', (form, name, value) => form.setFieldsValue({ [name]: value })],
+  ['setFields', (form, name, value) => form.setFields([{ name, value }])],
 ]
 
 describe('form setters do not validate', () => {
@@ -99,19 +100,6 @@ describe('form setters do not validate', () => {
       await flush()
       expect(validator).not.toHaveBeenCalled()
       expect(form.getFieldError('a')).toEqual([])
-    })
-
-    it('keeps the result for a copy of the same value', async () => {
-      const { form, model, validator } = setup({ a: ['x'] }, [['a']])
-      await form.validateFields().catch(() => {})
-      expect(form.getFieldError('a')).toEqual(['BAD'])
-
-      validator.mockClear()
-      setValue(form, 'a', ['x'])
-      await flush()
-      expect(model.a).toEqual(['x'])
-      expect(validator).not.toHaveBeenCalled()
-      expect(form.getFieldError('a')).toEqual(['BAD'])
     })
 
     it('leaves the result of other fields alone', async () => {
@@ -255,6 +243,74 @@ describe('form setters do not validate', () => {
     await flush()
     expect(form.value!.getFieldError('a')).toEqual([])
     expect(wrapper.find('.ant-form-item-has-error').exists()).toBe(false)
+  })
+
+  // `setFields` always replaces the result
+  it.each(setters.slice(0, 2))('keeps the result for a copy of the same value: %s', async (_, setValue) => {
+    const { form, model, validator } = setup({ a: ['x'] }, [['a']])
+    await form.validateFields().catch(() => {})
+    expect(form.getFieldError('a')).toEqual(['BAD'])
+
+    validator.mockClear()
+    setValue(form, 'a', ['x'])
+    await flush()
+    expect(model.a).toEqual(['x'])
+    expect(validator).not.toHaveBeenCalled()
+    expect(form.getFieldError('a')).toEqual(['BAD'])
+  })
+
+  describe('setFields', () => {
+    it('keeps the errors and warnings given with a value', async () => {
+      const { form, model, validator, wrapper } = setup({ a: '', b: '' })
+      // E.g. the server rejects the name
+      form.setFields([
+        { name: 'a', value: 'taken', errors: ['TAKEN'] },
+        { name: 'b', value: 'weak', warnings: ['WEAK'] },
+      ])
+      await flush()
+      expect(model).toEqual({ a: 'taken', b: 'weak' })
+      expect(validator).not.toHaveBeenCalled()
+      expect(form.getFieldError('a')).toEqual(['TAKEN'])
+      expect(form.getFieldWarning('b')).toEqual(['WEAK'])
+      expect(wrapper.text()).toContain('TAKEN')
+
+      // Until the user changes the value
+      await wrapper.find('input').setValue('valid')
+      await flush()
+      expect(form.getFieldError('a')).toEqual([])
+    })
+
+    it('replaces old errors and a validation that is still running', async () => {
+      const validator = async () => {
+        await new Promise(resolve => setTimeout(resolve, 20))
+        throw new Error('SLOW')
+      }
+      const { form, wrapper } = setup({ a: '' }, ['a'], { rules: [{ validator }] })
+      await wrapper.find('input').setValue('x')
+      form.setFields([{ name: 'a', value: 'y', errors: ['NEW'] }])
+      await flush()
+      expect(form.getFieldError('a')).toEqual(['NEW'])
+    })
+
+    it('keeps the errors of a field whose container is set in the same call', async () => {
+      const { form, model, validator } = setup({ user: { name: '' } }, [['user', 'name']])
+      form.setFields([
+        { name: ['user', 'name'], errors: ['TAKEN'] },
+        { name: 'user', value: { name: 'x' } },
+      ])
+      await flush()
+      expect(model.user.name).toBe('x')
+      expect(validator).not.toHaveBeenCalled()
+      expect(form.getFieldError(['user', 'name'])).toEqual(['TAKEN'])
+    })
+
+    it('sets only the errors when no value is given', async () => {
+      const { form, model } = setup({ a: 'x' })
+      form.setFields([{ name: 'a', errors: ['TAKEN'] }])
+      await flush()
+      expect(model.a).toBe('x')
+      expect(form.getFieldError('a')).toEqual(['TAKEN'])
+    })
   })
 
   it('still validates a value assigned to the model', async () => {

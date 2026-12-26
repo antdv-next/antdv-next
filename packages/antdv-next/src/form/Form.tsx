@@ -817,21 +817,26 @@ const InternalForm = defineComponent<
     }
 
     const setFields = (data: FieldData[]) => {
-      batchModelUpdate(() => {
-        data.forEach((item) => {
-          const namePath = getNamePath(item.name as NamePath)
-          const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
-          if (target?.setFieldState) {
-            target.setFieldState({
-              errors: item.errors || [],
-              warnings: item.warnings || [],
-              touched: item.touched ?? target.getMeta().touched,
-              validating: item.validating ?? target.getMeta().validating,
-            })
-          }
-          if (Object.prototype.hasOwnProperty.call(item, 'value')) {
-            updateModelValue(namePath, item.value)
-          }
+      const valueItems = data
+        .filter(item => Object.prototype.hasOwnProperty.call(item, 'value'))
+        .map(item => ({ namePath: getNamePath(item.name as NamePath), value: item.value }))
+      if (valueItems.length) {
+        updateExternally(
+          () => batchModelUpdate(() => {
+            valueItems.forEach(({ namePath, value }) => updateModelValue(namePath, value))
+          }),
+          valueItems.length === 1 ? valueItems[0]!.namePath : undefined,
+        )
+      }
+      // After the values: a changed value clears the old result, not the one given here
+      data.forEach((item) => {
+        const namePath = getNamePath(item.name as NamePath)
+        const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
+        target?.setFieldState?.({
+          errors: item.errors || [],
+          warnings: item.warnings || [],
+          touched: item.touched ?? target.getMeta().touched,
+          validating: item.validating ?? target.getMeta().validating,
         })
       })
       triggerFieldsChange()
