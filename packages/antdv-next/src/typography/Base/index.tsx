@@ -418,7 +418,8 @@ const Base = defineComponent<
       const tooltipNodes = toList(tooltip as any)
 
       const editTitle = tooltipNodes[0] || textLocale?.value?.edit
-      const ariaLabel = typeof editTitle === 'string' ? editTitle : ''
+      const localeEdit = typeof textLocale?.value?.edit === 'string' ? textLocale.value.edit : ''
+      const ariaLabel = typeof editTitle === 'string' ? editTitle : localeEdit
 
       return triggerType.value.includes('icon')
         ? (
