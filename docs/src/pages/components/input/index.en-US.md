@@ -116,6 +116,15 @@ Same as Input, and more:
 
 The rest of the props of `Input.TextArea` are the same as the original [textarea](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea).
 
+#### Methods {#input-textarea-methods}
+
+| Name | Description | Parameters | Version |
+| --- | --- | --- | --- |
+| blur | Remove focus | - | - |
+| focus | Get focus | (option?: &#123; preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' &#125;) | - |
+| resizableTextArea | The resizable textarea instance, whose `textArea` property is the native `textarea` element | - | - |
+| nativeElement | The wrapper element, or the native `textarea` element when no wrapper | - | - |
+
 ### InputSearch {#input-search}
 
 #### Props {#input-search-props}
@@ -191,6 +200,14 @@ Supports all slots of `Input`.
 | change | Trigger when all the fields are filled | (value: string) =&gt; void | - |
 | focus | Trigger when an input gets focus | (event: FocusEvent) =&gt; void | - |
 | input | Trigger when the input value changes | (value: string[]) =&gt; void | - |
+
+#### Methods {#input-otp-methods}
+
+| Name | Description | Parameters | Version |
+| --- | --- | --- | --- |
+| blur | Remove focus | - | - |
+| focus | Get focus | - | - |
+| nativeElement | The outermost `div` element | - | - |
 
 ### Types {#types}
 
