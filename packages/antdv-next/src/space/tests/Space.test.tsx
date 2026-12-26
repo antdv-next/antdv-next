@@ -410,4 +410,24 @@ describe('space', () => {
     expect(compactRef.value?.nativeElement).toBeInstanceOf(HTMLElement)
     expect(compactRef.value.nativeElement).toBe(wrapper.find('.ant-space-compact').element)
   })
+
+  // https://github.com/ant-design/ant-design/pull/60295
+  it('should keep children mounted when classes.item changes', async () => {
+    const item = ref('valid')
+    const wrapper = mount(() => (
+      <Space classes={{ item: item.value }}>
+        <input />
+      </Space>
+    ), { attachTo: document.body })
+    const input = wrapper.find('input').element
+    input.focus()
+
+    item.value = 'invalid'
+    await nextTick()
+
+    expect(wrapper.find('.ant-space-item').classes()).toContain('invalid')
+    expect(wrapper.find('input').element).toBe(input)
+    expect(document.activeElement).toBe(input)
+    wrapper.unmount()
+  })
 })
