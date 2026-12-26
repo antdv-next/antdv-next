@@ -348,27 +348,29 @@ const InternalUpload = defineComponent<
 
     const handleRemove = (file: UploadFile) => {
       let currentFile: UploadFile
-      Promise.resolve(typeof props.onRemove === 'function' ? props.onRemove(file) : props.onRemove).then((ret) => {
-        // Prevent removing file
-        if (ret === false) {
-          return
-        }
+      Promise.resolve(typeof props.onRemove === 'function' ? props.onRemove(file) : props.onRemove)
+        .catch(() => false)
+        .then((ret) => {
+          // Prevent removing file
+          if (ret === false) {
+            return
+          }
 
-        const removedFileList = removeFileItem(file, internalFileList.value)
+          const removedFileList = removeFileItem(file, internalFileList.value)
 
-        if (removedFileList) {
-          currentFile = { ...file, status: 'removed' }
-          internalFileList.value?.forEach((item) => {
-            const matchKey = currentFile.uid !== undefined ? 'uid' : 'name'
-            if (item[matchKey] === currentFile[matchKey] && !Object.isFrozen(item)) {
-              item.status = 'removed'
-            }
-          })
-          upload.value?.abort?.(currentFile as VcFile)
+          if (removedFileList) {
+            currentFile = { ...file, status: 'removed' }
+            internalFileList.value?.forEach((item) => {
+              const matchKey = currentFile.uid !== undefined ? 'uid' : 'name'
+              if (item[matchKey] === currentFile[matchKey] && !Object.isFrozen(item)) {
+                item.status = 'removed'
+              }
+            })
+            upload.value?.abort?.(currentFile as VcFile)
 
-          onInternalChange(currentFile, removedFileList)
-        }
-      })
+            onInternalChange(currentFile, removedFileList)
+          }
+        })
     }
 
     const onFileDrop = (e: DragEvent) => {

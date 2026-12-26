@@ -1,6 +1,8 @@
 import type { PropType } from 'vue'
 import type { UploadChangeParam, UploadFile } from '../interface'
 
+import process from 'node:process'
+import { setImmediate } from 'node:timers'
 import { mount } from '@vue/test-utils'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, nextTick, ref } from 'vue'
@@ -10,6 +12,9 @@ import ConfigProvider from '../../config-provider'
 import { setup, teardown } from './mock'
 import mountTest from '/@tests/shared/mountTest'
 import rtlTest from '/@tests/shared/rtlTest'
+
+// Captured before fake timers are installed
+const nextNodeTurn = setImmediate
 
 async function waitFakeTimer() {
   for (let i = 0; i < 10; i++) {
@@ -886,6 +891,69 @@ describe('upload', () => {
     expect(mockRemove).toHaveBeenCalled()
     expect(props.fileList).toHaveLength(1)
     expect(props.fileList?.[0]?.status).toBe('done')
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60213
+  describe('rejected removal promises', () => {
+    it.each(['immediate', 'deferred'] as const)(
+      'should cancel removal without an unhandled rejection (%s)',
+      async (timing) => {
+        const onUnhandledRejection = vi.fn()
+        process.on('unhandledRejection', onUnhandledRejection)
+
+        try {
+          const file: UploadFile = { uid: `cancel-${timing}`, name: 'file.txt', status: 'done' }
+          const cancellation = new Error(`Upload removal cancelled (${timing})`)
+          let rejectRemoval!: (reason: Error) => void
+          const onRemove = vi.fn(() =>
+            timing === 'deferred'
+              ? new Promise<boolean>((_resolve, reject) => {
+                  rejectRemoval = reject
+                })
+              : Promise.reject(cancellation),
+          )
+          const onChange = vi.fn()
+          const wrapper = mount(() => (
+            <Upload defaultFileList={[file]} onRemove={onRemove} onChange={onChange} />
+          ))
+
+          await wrapper.find('.ant-upload-list-item .anticon-delete').trigger('click')
+          if (timing === 'deferred') {
+            rejectRemoval(cancellation)
+          }
+          await waitFakeTimer()
+          // Node reports unhandled rejections once the microtask queue is drained
+          await new Promise<void>(resolve => nextNodeTurn(() => resolve()))
+
+          expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ uid: file.uid }))
+          expect(onUnhandledRejection).not.toHaveBeenCalled()
+          expect(onChange).not.toHaveBeenCalled()
+          expect(file.status).toBe('done')
+          expect(wrapper.findAll('.ant-upload-list-item')).toHaveLength(1)
+          wrapper.unmount()
+        }
+        finally {
+          process.off('unhandledRejection', onUnhandledRejection)
+        }
+      },
+    )
+
+    it('should keep the file when onRemove resolves to false', async () => {
+      const file: UploadFile = { uid: 'resolved-false', name: 'file.txt', status: 'done' }
+      const onRemove = vi.fn(() => Promise.resolve(false))
+      const onChange = vi.fn()
+      const wrapper = mount(() => (
+        <Upload defaultFileList={[file]} onRemove={onRemove} onChange={onChange} />
+      ))
+
+      await wrapper.find('.ant-upload-list-item .anticon-delete').trigger('click')
+      await waitFakeTimer()
+
+      expect(onRemove).toHaveBeenCalled()
+      expect(onChange).not.toHaveBeenCalled()
+      expect(file.status).toBe('done')
+      expect(wrapper.findAll('.ant-upload-list-item')).toHaveLength(1)
+    })
   })
 
   it('should not abort uploading until return value of onRemove is resolved as true', async () => {
