@@ -3,6 +3,7 @@ import type { FormEmits, FormInstance, FormProps, FormSlots } from './Form'
 import InternalForm from './Form'
 import FormItem from './FormItem'
 import { useForm, useFormInstance } from './hooks/useForm'
+import { useInjectFormItemContext } from './hooks/useInjectFormItemContext'
 
 export type { FormEmits, FormInstance, FormProps, FormSlots }
 
@@ -28,6 +29,7 @@ export interface FormConstructor {
   install: (app: App) => void
   useForm: typeof useForm
   useFormInstance: typeof useFormInstance
+  useInjectFormItemContext: typeof useInjectFormItemContext
 }
 
 const Form = InternalForm as unknown as FormConstructor
@@ -38,13 +40,16 @@ Form.install = (app: App) => {
 }
 Form.useForm = useForm
 Form.useFormInstance = useFormInstance
+Form.useInjectFormItemContext = useInjectFormItemContext
 export default Form
 
 export {
   FormItem,
   useForm,
   useFormInstance,
+  useInjectFormItemContext,
 }
 export type { FormItemEmits, FormItemProps, FormItemSlots } from './FormItem'
 export type { FormHookInstance } from './hooks/useForm'
+export type { FormItemContext } from './hooks/useInjectFormItemContext'
 export type { FormValues, Rule, RuleObject, RuleRender, RuleType } from './types'
