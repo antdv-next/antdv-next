@@ -76,8 +76,8 @@ export const Overlay = defineComponent<OverlayProps>(
         size: 'small',
         ...(okButtonProps ?? {}),
       }
-      const mergedCancelText = cancelText ?? contextLocale?.value?.cancelText
-      const mergedOkText = okText ?? contextLocale?.value?.okText
+      const mergedCancelText = cancelText || contextLocale?.value?.cancelText
+      const mergedOkText = okText || contextLocale?.value?.okText
       const mergedShowCancel = showCancel !== false
 
       const handlePopupClick = (e: MouseEvent) => {
