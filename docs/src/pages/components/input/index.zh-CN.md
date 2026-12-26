@@ -117,6 +117,15 @@ Input 的其他属性和 Vue 自带的 [input](https://cn.vuejs.org/guide/essent
 
 `Input.TextArea` 的其他属性和浏览器自带的 [textarea](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/textarea) 一致。
 
+#### 方法 {#input-textarea-methods}
+
+| 名称 | 说明 | 参数 | 版本 |
+| --- | --- | --- | --- |
+| blur | 取消焦点 | - | - |
+| focus | 获取焦点 | (option?: &#123; preventScroll?: boolean, cursor?: 'start' \| 'end' \| 'all' &#125;) | - |
+| resizableTextArea | 可调整大小的 textarea 实例，其 `textArea` 属性为原生 `textarea` 元素 | - | - |
+| nativeElement | 包裹元素，无包裹时为原生 `textarea` 元素 | - | - |
+
 ### InputSearch {#input-search}
 
 #### 属性 {#input-search-props}
@@ -192,6 +201,14 @@ Input 的其他属性和 Vue 自带的 [input](https://cn.vuejs.org/guide/essent
 | change | 当输入框内容全部填充时触发回调 | (value: string) =&gt; void | - |
 | focus | 输入框聚焦时触发的回调 | (event: FocusEvent) =&gt; void | - |
 | input | 输入值变化时触发的回调 | (value: string[]) =&gt; void | - |
+
+#### 方法 {#input-otp-methods}
+
+| 名称 | 说明 | 参数 | 版本 |
+| --- | --- | --- | --- |
+| blur | 取消焦点 | - | - |
+| focus | 获取焦点 | - | - |
+| nativeElement | 最外层 `div` 元素 | - | - |
 
 ### Types {#types}
 
