@@ -165,6 +165,23 @@ describe('popconfirm', () => {
     wrapper.unmount()
   })
 
+  // https://github.com/ant-design/ant-design/blob/master/components/popconfirm/__tests__/index.test.tsx
+  it('okText & cancelText could be empty', async () => {
+    const wrapper = mount(Popconfirm, {
+      props: { title: '', okText: '', cancelText: '', open: true },
+      slots: {
+        default: () => <span />,
+      },
+      attachTo: document.body,
+    })
+    await nextTick()
+    await nextTick()
+    const buttons = document.querySelectorAll('.ant-popconfirm-buttons .ant-btn')
+    expect(buttons[0]?.textContent).toBe('Cancel')
+    expect(buttons[1]?.textContent).toBe('OK')
+    wrapper.unmount()
+  })
+
   it('hides cancel button when showCancel is false', async () => {
     const wrapper = mount(Popconfirm, {
       props: { title: 'Sure?', showCancel: false },
