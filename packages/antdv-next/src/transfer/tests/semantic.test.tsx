@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { nextTick, ref } from 'vue'
 import Transfer from '..'
 import ConfigProvider from '../../config-provider'
+import { FormItem } from '../../form'
 import { expectSemanticRootStylePriority, semanticRootStylePriority } from '/@tests/shared/semanticStylePriority'
 import { mount } from '/@tests/utils'
 
@@ -203,5 +205,28 @@ describe('transfer.Semantic', () => {
     ), { attachTo: document.body })
     expectSemanticRootStylePriority(wrapper.find('.ant-transfer').element)
     wrapper.unmount()
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60301
+  it('passes the status inherited from FormItem to semantic functions', async () => {
+    const status = ref<'warning'>()
+    const wrapper = mount(() => (
+      <FormItem validateStatus="error">
+        <Transfer
+          status={status.value}
+          classes={({ props }: any) => ({ root: `semantic-status-${props.status}` })}
+          styles={({ props }: any) => ({ root: { opacity: props.status === 'error' ? 0.5 : 1 } })}
+        />
+      </FormItem>
+    ))
+    const root = wrapper.find('.ant-transfer').element as HTMLElement
+    expect(root).toHaveClass('semantic-status-error', 'ant-transfer-status-error')
+    expect(root.style.opacity).toBe('0.5')
+
+    // The own status comes first
+    status.value = 'warning'
+    await nextTick()
+    expect(root).toHaveClass('semantic-status-warning', 'ant-transfer-status-warning')
+    expect(root.style.opacity).toBe('1')
   })
 })
