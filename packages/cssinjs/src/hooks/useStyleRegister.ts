@@ -551,11 +551,13 @@ export function createStyleRegister(
       // ================= Inject Layer Style =================
       // Inject layer style
       effectLayerKeys.forEach((effectKey) => {
-        updateCSS(
+        const layerStyle = updateCSS(
           normalizeStyle(effectStyle[effectKey]!, autoPrefix || false),
           `_layer-${effectKey}`,
           { ...mergedCSSConfig, prepend: true },
         )
+
+        ;(layerStyle as any)[CSS_IN_JS_INSTANCE] = cache.instanceId
       })
       // ==================== Inject Style ====================
       // Inject style
@@ -570,11 +572,13 @@ export function createStyleRegister(
       // ================ Inject Effect Style =================
       // Inject client side effect style
       effectRestKeys.forEach((effectKey) => {
-        updateCSS(
+        const effectStyleEl = updateCSS(
           normalizeStyle(effectStyle[effectKey]!, autoPrefix || false),
           `_effect-${effectKey}`,
           mergedCSSConfig,
         )
+
+        ;(effectStyleEl as any)[CSS_IN_JS_INSTANCE] = cache.instanceId
       })
     },
   )
