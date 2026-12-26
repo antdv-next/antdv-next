@@ -197,7 +197,7 @@ function injectSorter<RecordType extends AnyObject = AnyObject>(prefixCls: strin
           return renderSortTitle
         },
         onHeaderCell: (col) => {
-          const cell: Record<string, any> = column.onHeaderCell?.(col) || {}
+          const cell: Record<string, any> = { ...column.onHeaderCell?.(col) }
           const originOnClick = cell.onClick
           const originOnKeydown = cell.onKeydown || cell.onKeyDown
           cell.onClick = (event: MouseEvent) => {

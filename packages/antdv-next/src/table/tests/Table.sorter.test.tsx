@@ -84,6 +84,36 @@ describe('table sorter', () => {
     expect(renderedAges()).toEqual(['18', '22', '32', '42'])
   })
 
+  // https://github.com/ant-design/ant-design/pull/60272
+  it('should not modify the object returned by onHeaderCell', async () => {
+    const headerCellProps = { style: { color: 'red' } }
+    const onHeaderCell = () => headerCellProps
+    const onChange = vi.fn()
+    const wrapper = mount(Table, {
+      props: {
+        columns: [
+          { title: 'Name', dataIndex: 'name', key: 'name', sorter: true, onHeaderCell },
+          { title: 'Age', dataIndex: 'age', key: 'age', sorter: true, onHeaderCell },
+        ],
+        dataSource: data,
+        pagination: false,
+        onChange,
+      },
+    })
+    const [nameHeader, ageHeader] = wrapper.findAll('th')
+
+    await nameHeader!.trigger('click')
+    await nameHeader!.trigger('click')
+
+    expect(onChange.mock.calls.map(([, , sorter]) => [sorter.columnKey, sorter.order])).toEqual([
+      ['name', 'ascend'],
+      ['name', 'descend'],
+    ])
+    expect(nameHeader!.attributes('aria-sort')).toBe('descending')
+    expect(ageHeader!.attributes('aria-sort')).toBeUndefined()
+    expect(headerCellProps).toEqual({ style: { color: 'red' } })
+  })
+
   it('should toggle sort order: ascend -> descend -> cancel', async () => {
     const columns = [
       { title: 'Age', dataIndex: 'age', key: 'age', sorter: (a: any, b: any) => a.age - b.age },
