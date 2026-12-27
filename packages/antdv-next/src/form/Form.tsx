@@ -43,7 +43,7 @@ import useStyle from './style'
 import { getFieldId, toArray, toNamePathStr } from './util.ts'
 import { allPromiseFinish } from './utils/asyncUtil'
 import { defaultValidateMessages } from './utils/messages'
-import { cloneByNamePathList, commitModelWrites, containsNamePath, createModelWriteBatch, getNamePath, getValue, matchNamePath, setModelValue, setValue } from './utils/valueUtil.ts'
+import { cloneByNamePathList, commitModelWrites, containsNamePath, createModelWriteBatch, getNamePath, getValue, isSameContent, matchNamePath, setModelValue, setValue, snapshotContent } from './utils/valueUtil.ts'
 
 import { useValidateMessagesContext, useValidateMessagesProvider } from './validateMessagesContext.tsx'
 
@@ -205,7 +205,8 @@ function runUntracked<T>(fn: () => T): T {
   // Detached: the scope of a component would keep the effect until it unmounts
   const scope = effectScope(true)
   try {
-    return scope.run(() => new ReactiveEffect(fn).run())!
+    // Run outside of the scope, which must not own what listeners create meanwhile, e.g. a watcher
+    return scope.run(() => new ReactiveEffect(fn))!.run()
   }
   finally {
     scope.stop()
@@ -452,7 +453,8 @@ const InternalForm = defineComponent<
       if (!isDev && !listeners?.onFieldsChange && !listeners?.onFieldsChangeOnce) {
         return
       }
-      emit('fieldsChange', getFields(namePathList), getFields())
+      // An effect of the user that calls a form method must not depend on all fields
+      runUntracked(() => emit('fieldsChange', getFields(namePathList), getFields()))
     }
 
     const triggerValuesChange = (namePath: InternalNamePath, value: any) => {
@@ -471,6 +473,12 @@ const InternalForm = defineComponent<
     const externalWrites = new Map<string, ExternalWrite>()
     let writeId = 0
 
+    const getExternalBase = (namePath: InternalNamePath) => {
+      // Every write records the containers on its path, so the one at the root holds the first state
+      const root = externalWrites.get(getReportKey(namePath.slice(0, 1)))
+      return root && toRaw(getValue(root.base, namePath.slice(1)))
+    }
+
     const isExternalValue = (namePath: InternalNamePath, value: any) => {
       const write = externalWrites.get(getReportKey(namePath))
       if (write) {
@@ -480,7 +488,8 @@ const InternalForm = defineComponent<
       for (let length = namePath.length - 1; length > 0; length -= 1) {
         const container = externalWrites.get(getReportKey(namePath.slice(0, length)))
         if (container?.isTarget) {
-          return Object.is(toRaw(getValue(container.value, namePath.slice(length))), toRaw(value))
+          // Not the container itself, which the user may have changed since
+          return isSameContent(getValue(container.content, namePath.slice(length)), value)
         }
       }
       return false
@@ -685,6 +694,7 @@ const InternalForm = defineComponent<
       onValidate,
       updateModelValue,
       getExternalWrite: namePath => externalWrites.get(getReportKey(namePath)),
+      getExternalBase,
       isExternalValue,
       triggerValuesChange: onFieldValueChange,
       triggerFieldsChange,
@@ -754,16 +764,20 @@ const InternalForm = defineComponent<
         return Array.from(namePaths, ([key, namePath]) => ({ key, namePath, prevValue: readValue(namePath) }))
       })
 
-      write()
+      runUntracked(write)
 
       const id = ++writeId
       runUntracked(() => {
         prevValues.forEach(({ key, namePath, prevValue }) => {
           const last = externalWrites.get(key)
+          const value = readValue(namePath)
+          const isTarget = written.has(key)
           externalWrites.set(key, Object.assign(last ?? { base: prevValue }, {
-            value: readValue(namePath),
+            value,
             breaks: last ? last.breaks + (Object.is(last.value, prevValue) ? 0 : 1) : 0,
-            isTarget: !!last?.isTarget || written.has(key),
+            isTarget: !!last?.isTarget || isTarget,
+            content: isTarget ? snapshotContent(value) : last?.content,
+            parent: readValue(namePath.slice(0, -1)),
             id,
           }))
         })

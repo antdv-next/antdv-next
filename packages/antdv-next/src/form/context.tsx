@@ -34,6 +34,10 @@ export interface ExternalWrite {
   breaks: number
   /** The path itself was set, and not only something inside of it */
   isTarget: boolean
+  /** A copy of the value after the last write to the path itself */
+  content?: any
+  /** What held the value after the last write, e.g. a row of a list */
+  parent: any
   /** Number of the last write */
   id: number
 }
@@ -63,6 +67,8 @@ export interface FormContextProps {
   updateModelValue?: (namePath: InternalNamePath, value: any) => void
   /** What `setFieldValue`, `setFieldsValue` and `setFields` wrote to the path in the current tick */
   getExternalWrite?: (namePath: InternalNamePath) => ExternalWrite | undefined
+  /** The value of the path before form methods wrote to the model in the current tick */
+  getExternalBase?: (namePath: InternalNamePath) => any
   /** Whether the value of the path is the one that a form method wrote in the current tick */
   isExternalValue?: (namePath: InternalNamePath, value: any) => boolean
   triggerValuesChange?: (namePath: InternalNamePath, value: any) => void
@@ -141,7 +147,7 @@ export function useFormItemInputContext() {
 }
 
 /** `noStyle` Form Item Context. Used for error collection */
-export type ReportMetaChange = (meta: Meta, uniqueKeys: Key[]) => void
+export type ReportMetaChange = (meta: Meta, uniqueKeys: Key[], owner: object) => void
 const NoStyleItemContextKey: InjectionKey<ReportMetaChange | null> = Symbol('NoStyleItemContextKey')
 
 export function useNoStyleItemContextProvider(value: ReportMetaChange) {

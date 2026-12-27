@@ -35,6 +35,21 @@ export function createModelWriteBatch(): ModelWriteBatch {
   return { copied: new WeakSet(), rewritten: new Set() }
 }
 
+function isObject(value: any) {
+  return typeof value === 'object' && value !== null
+}
+
+/** Whether the model holds the primitive value already */
+function hasValue(model: any, namePath: InternalNamePath, value: any) {
+  // A missing key is created for `undefined`
+  if (value === undefined || isObject(value)) {
+    return false
+  }
+  // A container that is not reactive must be replaced to notify its readers
+  const parent = getValue(model, namePath.slice(0, -1))
+  return isReactive(parent) && Object.is((toRaw(parent) as any)[namePath[namePath.length - 1]!], value)
+}
+
 /**
  * Write `value` at `namePath` of the model. As with `setValue`, the containers
  * on the path are replaced by shallow copies, since the user may hold the
@@ -51,6 +66,12 @@ export function setModelValue(
 ) {
   if (!namePath.length) {
     Object.assign(model, value)
+    return
+  }
+
+  // Nothing to write. Copies of the containers would only run their watchers again, without
+  // end when it is such a watcher that sets a derived value of every row.
+  if (namePath.length > 1 && hasValue(model, namePath, value)) {
     return
   }
 

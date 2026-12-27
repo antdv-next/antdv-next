@@ -1,7 +1,7 @@
 import type { SlotsType } from 'vue'
 import type { EmitsMap } from '../../_util/type.ts'
 import type { ComponentBaseProps } from '../../config-provider/context'
-import type { FormFieldRegister, ReportMetaChange } from '../context.tsx'
+import type { ExternalWrite, FormFieldRegister, ReportMetaChange } from '../context.tsx'
 import type { FormItemLayout } from '../Form'
 import type { FormItemInputProps } from '../FormItemInput'
 import type { FormItemLabelProps } from '../FormItemLabel'
@@ -18,6 +18,7 @@ import { useFormContext, useFormItemProvider, useNoStyleItemContext } from '../c
 import { useFormInstance } from '../hooks/useForm.ts'
 import useStyle from '../style'
 import { getFieldId, initialValueFormat, toArray, toNamePathStr } from '../util.ts'
+import { createUserEventWrapper } from '../utils/userEvents.ts'
 import { validateRules } from '../utils/validateUtil.ts'
 import { getNamePath, getValue, isSameContent, snapshotContent } from '../utils/valueUtil.ts'
 import ItemHolder from './ItemHolder.tsx'
@@ -119,7 +120,11 @@ const InternalFormItem = defineComponent<
         'labelAlign=start|end',
       )
     }
-    const notifyParentMetaChange = useNoStyleItemContext()
+    const reportMeta = useNoStyleItemContext()
+    const metaOwner = {}
+    const notifyParentMetaChange = reportMeta && ((subMeta: Meta, uniqueKeys: InternalNamePath) => {
+      reportMeta(subMeta, uniqueKeys, metaOwner)
+    })
     const hasName = computed(() => !(props.name === undefined || props.name === null))
     const namePath = computed<InternalNamePath>(() => (hasName.value ? getNamePath(props.name!) : []))
     const fieldId = computed(() => getFieldId(namePath.value, formContext.value?.name))
@@ -142,7 +147,7 @@ const InternalFormItem = defineComponent<
     // In the current tick: errors or warnings were set by `setFields`, the user changed the value
     let isResultGiven = false
     let isUserChange = false
-    const subFieldErrors = shallowRef<Record<string, FieldError>>({})
+    const subFieldErrors = shallowRef<Record<string, FieldError & { owner: object }>>({})
     // 获取初始值的类型，如果是单个的值，直接复制，如果是个对象，就需要进行深拷贝
     const initialValue = shallowRef<any>(initialValueFormat(formContext.value?.getFieldValue?.(namePath.value)))
 
@@ -193,11 +198,21 @@ const InternalFormItem = defineComponent<
     })
 
     const readSeen = () => {
-      const write = formContext.value?.getExternalWrite?.(namePath.value)
-      return { namePath: namePath.value, value: toRaw(fieldValue.value), write, breaks: write?.breaks }
+      const path = namePath.value
+      const write = formContext.value?.getExternalWrite?.(path)
+      // The row of a list, which stays the same object when it moves
+      const parent = path.length > 1 ? toRaw(formContext.value?.getFieldValue?.(path.slice(0, -1))) : undefined
+      const row = typeof parent === 'object' && !Array.isArray(parent) ? parent : undefined
+      return { namePath: path, value: toRaw(fieldValue.value), row, write, breaks: write?.breaks }
     }
+    const isSamePath = (path: InternalNamePath, other: InternalNamePath) =>
+      path.length === other.length && path.every((key, index) => key === other[index])
+
     // What the watchers of this item have handled last
     let seen = readSeen()
+
+    // Written by a form method before this item moved to another path in the same tick
+    let movedWrite: ExternalWrite | undefined
 
     let userChangeId = 0
     const markUserChange = () => {
@@ -214,17 +229,48 @@ const InternalFormItem = defineComponent<
 
     /**
      * Called when the value or the path changed. A value that differs from the seen one right before
-     * a form method wrote it was changed by the user in the same tick. This looks at the old path,
-     * as a list item may have got another index by the write.
+     * a form method wrote it was changed by the user in the same tick.
+     *
+     * When in doubt it counts as a change of the user: one validation too many is better than none.
      */
     const syncSeen = () => {
-      const write = formContext.value?.getExternalWrite?.(seen.namePath)
-      if (write && (write === seen.write
-        ? write.breaks !== seen.breaks
-        : write.breaks > 0 || !Object.is(write.base, seen.value))) {
+      const { getExternalWrite, getExternalBase } = formContext.value ?? {}
+      const last = seen
+      const write = getExternalWrite?.(last.namePath)
+      seen = readSeen()
+      const path = seen.namePath
+      if (isSamePath(path, last.namePath)) {
+        if (write && (write === last.write
+          ? write.breaks !== last.breaks
+          : write.breaks > 0 || !Object.is(write.base, last.value))) {
+          markUserChange()
+        }
+        return
+      }
+
+      // The item is a row of a list, or in one, that got another index
+      const moved = getExternalWrite?.(path)
+      if (last.row && getExternalBase?.(path.slice(0, -1)) === last.row) {
+        // It had moved before the first write, so the write at the old path is the one of another row
+        if (moved?.breaks || !Object.is(getExternalBase?.(path), last.value)) {
+          markUserChange()
+        }
+        return
+      }
+      const isWritten = !!write && write !== last.write && !write.breaks && Object.is(write.base, last.value)
+      if (moved?.breaks || (write && !isWritten && (write !== last.write || write.breaks !== last.breaks))) {
         markUserChange()
       }
-      seen = readSeen()
+      // It moved after the write, unless the write itself has put another row at the old path
+      const isOwnWrite = seen.row
+        ? write?.parent === seen.row
+        : !getExternalWrite?.(last.namePath.slice(0, -1))?.isTarget
+      if (isWritten && isOwnWrite) {
+        movedWrite = write
+        nextTick(() => {
+          movedWrite = undefined
+        })
+      }
     }
 
     watch(namePath, (val, prev) => {
@@ -260,7 +306,8 @@ const InternalFormItem = defineComponent<
         return
       }
       meta.value = { ...meta.value, ...state }
-      if (props.noStyle && notifyParentMetaChange) {
+      // With an old path, which another row may have now, the path watcher is still to report
+      if (props.noStyle && notifyParentMetaChange && isSamePath(meta.value.name, namePath.value)) {
         notifyParentMetaChange(meta.value, meta.value.name)
       }
     }
@@ -471,15 +518,21 @@ const InternalFormItem = defineComponent<
     }
 
     /** What a handler of the control writes comes from the user, also when it uses a form method. */
-    const runUserHandler = (handler: any, args: any[]) => {
+    const wrapUserEvents = createUserEventWrapper((handler, args, hasValue) => {
+      const getWriteId = () => hasName.value
+        ? formContext.value?.getExternalWrite?.(namePath.value)?.id
+        : undefined
+      const prevWriteId = getWriteId()
       try {
-        return callHandler(handler, args)
+        return handler(...args)
       }
       finally {
-        // The write has queued the flush, so the mark lasts until the value watcher has run
-        markUserChange()
+        if (hasValue || getWriteId() !== prevWriteId) {
+          // The write has queued the flush, so the mark lasts until the value watcher has run
+          markUserChange()
+        }
       }
-    }
+    }, node => node.type === InternalFormItem)
 
     const onFieldBlur = () => {
       updateMeta({ touched: true })
@@ -511,6 +564,7 @@ const InternalFormItem = defineComponent<
         }
         syncSeen()
         const isExternal = !!formContext.value?.isExternalValue?.(namePath.value, val)
+          || (!!movedWrite && Object.is(movedWrite.value, toRaw(val)))
         if (!isExternal) {
           markUserChange()
         }
@@ -535,15 +589,18 @@ const InternalFormItem = defineComponent<
       { immediate: false },
     )
 
-    const onSubItemMetaChange: ReportMetaChange = (subMeta, uniqueKeys) => {
-      const clone: Record<string, FieldError> = { ...subFieldErrors.value }
+    const onSubItemMetaChange: ReportMetaChange = (subMeta, uniqueKeys, owner) => {
+      const clone = { ...subFieldErrors.value }
       const mergedNamePath = [...subMeta.name.slice(0, -1), ...uniqueKeys]
       const mergedNameKey = mergedNamePath.join(NAME_SPLIT)
       if ((subMeta as any).destroy) {
-        delete clone[mergedNameKey]
+        // Another item may have moved to this path before, e.g. when a row above was removed
+        if (clone[mergedNameKey]?.owner === owner) {
+          delete clone[mergedNameKey]
+        }
       }
       else {
-        clone[mergedNameKey] = subMeta
+        clone[mergedNameKey] = { errors: subMeta.errors, warnings: subMeta.warnings, owner }
       }
       subFieldErrors.value = clone
     }
@@ -715,31 +772,13 @@ const InternalFormItem = defineComponent<
       // The id the control actually renders with: the child's own `id` when it
       // provides one, otherwise the generated field id.
       let controlId: string | undefined
+      wrapUserEvents(baseChildren)
       // 判断children是否为单一的元素，如果是则塞入onBlur用以触发校验
       if (Array.isArray(baseChildren) && baseChildren.length === 1 && isVNode(baseChildren[0])) {
         const child = baseChildren[0]
         const childProps = child.props || {}
-        const _onBlur = childProps.onBlur
-        const _onFocus = childProps.onFocus
-        if (_onBlur) {
-          delete childProps.onBlur
-        }
-        if (_onFocus) {
-          delete childProps.onFocus
-        }
         const newChildProps: Record<string, any> = {
           id: childProps.id || currentFieldId,
-          onBlur: (...args: any[]) => {
-            // The handler of the user may still change the value, so it comes first
-            if (_onBlur) {
-              runUserHandler(_onBlur, args)
-            }
-            onFieldBlur()
-          },
-          onFocus: (...args: any[]) => {
-            callHandler(_onFocus, args)
-            onFieldFocus()
-          },
           // Track the rendered control so `form.getFieldInstance(name)` can reach
           // it. `createVNode(vnode, props)` merges refs, so a user supplied `ref`
           // on the control still fires.
@@ -779,10 +818,17 @@ const InternalFormItem = defineComponent<
         controlId = newChildProps.id
         // Keep the array shape stable across renders (see issue #762).
         const control = createVNode(child, newChildProps)
-        Object.keys(childProps).forEach((key) => {
-          if (/^on(?:Change|Update:)/.test(key) && childProps[key]) {
-            control.props![key] = (...args: any[]) => runUserHandler(childProps[key], args)
-          }
+        // Only set on the copy: the same child comes again when just this item renders
+        Object.assign(control.props!, {
+          // The handler of the user may still change the value, so it comes first
+          onBlur: (...args: any[]) => {
+            callHandler(childProps.onBlur, args)
+            onFieldBlur()
+          },
+          onFocus: (...args: any[]) => {
+            callHandler(childProps.onFocus, args)
+            onFieldFocus()
+          },
         })
         baseChildren = [control]
       }
