@@ -1,9 +1,11 @@
 import type { FormInstance } from '..'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, getCurrentScope, nextTick, onMounted, reactive, ref, shallowRef, watch, watchEffect } from 'vue'
+import { defineComponent, getCurrentScope, markRaw, nextTick, onMounted, reactive, ref, shallowRef, watch, watchEffect } from 'vue'
 import Form, { FormItem } from '..'
+import { CheckboxGroup } from '../../checkbox'
 import Input from '../../input'
 import Select from '../../select'
+import Switch from '../../switch'
 import { isSameContent, snapshotContent } from '../utils/valueUtil'
 import { mount } from '/@tests/utils'
 
@@ -459,6 +461,123 @@ describe('form setters do not validate', () => {
     })
   })
 
+  // The form method is the only write, or comes before the one of `v-model`
+  describe('in a listener of the control', () => {
+    function setupControl(value: any, renderControl: (model: any, form: () => FormInstance) => any, trigger?: any) {
+      const model = reactive<any>({ a: value, b: '' })
+      const form = ref<FormInstance>()
+      const validator = vi.fn((_: any, _value: any) => Promise.reject(new Error('BAD')))
+      const wrapper = mount(() => (
+        <Form ref={form} model={model}>
+          <FormItem name="a" validateTrigger={trigger} rules={[{ validator }]}>{renderControl(model, () => form.value!)}</FormItem>
+        </Form>
+      ))
+      return { model, form: form.value!, validator, wrapper }
+    }
+
+    it.each(setters)('validates a control without v-model: %s', async (_, setValue) => {
+      const { model, form, validator, wrapper } = setupControl('', (model, form) => (
+        <Input value={model.a} onChange={(e: any) => setValue(form(), 'a', e.target.value)} />
+      ))
+      await wrapper.find('input').setValue('x')
+      await flush()
+      expect(model.a).toBe('x')
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+
+      setValue(form, 'a', 'y')
+      await flush()
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError('a')).toEqual([])
+    })
+
+    it.each(setters)('validates `update:value` without v-model: %s', async (_, setValue) => {
+      const { form, wrapper } = setupControl('', (model, form) => (
+        <Input value={model.a} {...{ 'onUpdate:value': (value: any) => setValue(form(), 'a', value) }} />
+      ))
+      await wrapper.find('input').setValue('x')
+      await flush()
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+
+    it.each(setters)('validates a Switch, which emits `change` first: %s', async (_, setValue) => {
+      const { model, form, validator, wrapper } = setupControl(false, (model, form) => (
+        <Switch v-model:checked={model.a} onChange={(value: any) => setValue(form(), 'a', value)} />
+      ))
+      await wrapper.find('button').trigger('click')
+      await flush()
+      expect(model.a).toBe(true)
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+
+    it.each(setters)('validates a CheckboxGroup, which emits `change` first: %s', async (_, setValue) => {
+      const { model, form, wrapper } = setupControl([], (model, form) => (
+        <CheckboxGroup v-model:value={model.a} options={['x', 'y']} onChange={(value: any) => setValue(form(), 'a', value)} />
+      ))
+      await wrapper.find('input').setValue(true)
+      await flush()
+      expect(model.a).toEqual(['x'])
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+
+    it.each(setters)('does not validate the other field that it sets: %s', async (_, setValue) => {
+      const { form, model, wrapper } = setup({ a: '', b: '' }, ['a', 'b'], {}, {}, {
+        onChange: (e: any) => setValue(form, 'b', e.target.value),
+      })
+      await wrapper.find('input').setValue('x')
+      await flush()
+      expect(model.b).toBe('x')
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+      expect(form.getFieldError('b')).toEqual([])
+    })
+
+    describe.each<[string, any]>([
+      ['default', undefined],
+      ['blur', 'blur'],
+      ['change and blur', ['change', 'blur']],
+    ])('trigger: %s', (_, trigger) => {
+      it.each(setters)('validates a value that is trimmed on blur: %s', async (_, setValue) => {
+        const { model, form, validator, wrapper } = setupControl('', (model, form) => (
+          <Input v-model:value={model.a} onBlur={() => setValue(form(), 'a', model.a.trim())} />
+        ), trigger)
+        await wrapper.find('input').setValue('x ')
+        await wrapper.find('input').trigger('blur')
+        await flush()
+        expect(model.a).toBe('x')
+        expect(validator.mock.lastCall![1]).toBe('x')
+        expect(form.getFieldError('a')).toEqual(['BAD'])
+      })
+    })
+
+    it('runs the rules for change when the ones for blur ran in the same tick', async () => {
+      const blurValidator = vi.fn(async () => {})
+      const rules = [{ validator: () => Promise.reject(new Error('BAD')) }, { validator: blurValidator, validateTrigger: 'blur' }]
+      const { form, wrapper } = setup({ a: '' }, ['a'], { rules }, {}, {
+        onChange: (e: any) => {
+          form.setFieldValue('a', e.target.value)
+          e.target.dispatchEvent(new Event('blur'))
+        },
+      })
+      await wrapper.find('input').setValue('x')
+      await flush()
+      expect(blurValidator).toHaveBeenCalled()
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+
+    it('calls all listeners once, also when the control has `onChange` as a prop', async () => {
+      const calls: string[] = []
+      const Control = defineComponent({
+        props: { onChange: { type: [Function] as any } },
+        setup: props => () => <button onClick={() => props.onChange?.('x')} />,
+      })
+      const { wrapper } = setupControl('', () => <Control onChange={(value: any) => calls.push(value)} />)
+      await wrapper.find('button').trigger('click')
+      await wrapper.find('button').trigger('click')
+      expect(calls).toEqual(['x', 'x'])
+    })
+  })
+
   describe('in a valuesChange listener', () => {
     it.each(setters)('does not validate a value that code set and the listener changes: %s', async (_, setValue) => {
       const { form, model, validator } = setup({ a: '' }, ['a'], {}, {
@@ -828,6 +947,17 @@ describe('form setters do not validate', () => {
       expect(form.getFieldError('a')).toEqual(['TAKEN'])
     })
 
+    it('lets a running validation go on when only the errors are cleared', async () => {
+      const validator = () => new Promise<void>((_resolve, reject) => setTimeout(() => reject(new Error('SLOW')), 20))
+      const { form, model } = setup({ a: '' }, ['a'], { rules: [{ validator }] })
+      model.a = 'x'
+      await nextTick()
+      form.setFields([{ name: 'a', errors: [] }])
+      expect(form.isFieldValidating('a')).toBe(true)
+      await flush()
+      expect(form.getFieldError('a')).toEqual(['SLOW'])
+    })
+
     it('still validates when a change listener only clears the errors', async () => {
       const { form, wrapper } = setup({ a: '' }, ['a'], {}, {}, {
         onChange: () => form.setFields([{ name: 'a', errors: [] }]),
@@ -866,6 +996,19 @@ describe('form setters do not validate', () => {
 })
 
 describe('isSameContent', () => {
+  it('does not look into VNodes and raw objects', () => {
+    const read = vi.fn()
+    const raw = markRaw(Object.defineProperty({}, 'x', { enumerable: true, get: read }))
+    const vnode = <i>{raw}</i>
+    const value = { label: [vnode], raw }
+    const snapshot = snapshotContent(value)
+    expect(snapshot.label[0]).toBe(vnode)
+    expect(snapshot.raw).toBe(raw)
+    expect(isSameContent(snapshot, value)).toBe(true)
+    expect(isSameContent(snapshot, { label: [<i />], raw })).toBe(false)
+    expect(read).not.toHaveBeenCalled()
+  })
+
   const shared = { p: 1 }
   const circular = (): any => {
     const value: any = { p: [] }

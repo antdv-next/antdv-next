@@ -884,7 +884,8 @@ const InternalForm = defineComponent<
       data.forEach((item) => {
         const namePath = getNamePath(item.name as NamePath)
         const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
-        if (item.errors || item.warnings) {
+        const hasResult = !!(item.errors?.length || item.warnings?.length)
+        if (hasResult) {
           // A validation that is still running must not replace the given result
           target?.clearValidate()
         }
@@ -893,7 +894,7 @@ const InternalForm = defineComponent<
           warnings: item.warnings || [],
           touched: item.touched ?? target.getMeta().touched,
           validating: item.validating ?? target.getMeta().validating,
-        }, !!(item.errors?.length || item.warnings?.length || item.validating !== undefined))
+        }, hasResult || item.validating !== undefined)
       })
       triggerFieldsChange()
     }

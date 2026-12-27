@@ -227,9 +227,12 @@ export function move<T>(array: T[], moveIndex: number, toIndex: number) {
   return array
 }
 
-/** Only these are looked into. Anything else, e.g. a file or a date object, counts as one value. */
+/**
+ * Only these are looked into. Anything else, e.g. a file or a date object, counts as one value.
+ * So do VNodes (`labelInValue`) and `markRaw` objects: a VNode leads to the whole component tree.
+ */
 function isContainer(value: any): value is Record<PropertyKey, any> {
-  return Array.isArray(value) || isPlainObject(value)
+  return !value?.__v_skip && (Array.isArray(value) || isPlainObject(value))
 }
 
 /** Copies arrays and plain objects, to compare with `isSameContent` after they were changed in place. */

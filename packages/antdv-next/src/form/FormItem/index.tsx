@@ -137,7 +137,7 @@ const InternalFormItem = defineComponent<
     // Ends the pending `validateDebounce` wait early (its run then sees a newer validateId and skips)
     let cancelDebounce: (() => void) | undefined
     // A copy of the value that the current result, or the running validation, belongs to.
-    // Not final: only `validating` was set by `setFields`.
+    // Final: the rules for change need not run again for this value.
     let result: { value: any, isFinal: boolean } | undefined
     // In the current tick: errors or warnings were set by `setFields`, the user changed the value
     let isResultGiven = false
@@ -285,7 +285,9 @@ const InternalFormItem = defineComponent<
         return Promise.resolve()
       }
       if (!options.validateOnly) {
-        result = { value: snapshotContent(fieldValue.value), isFinal: true }
+        // The rules for blur or focus say nothing about the ones for change
+        const isFinal = !options.triggerName || options.triggerName === 'change'
+        result = { value: snapshotContent(fieldValue.value), isFinal }
       }
       let filteredRules = getMergedRules()
       const { triggerName, validateOnly = false } = options
@@ -452,6 +454,26 @@ const InternalFormItem = defineComponent<
           validateDisabled.value = true
         }
         formContext.value.updateModelValue?.(namePath.value, nextValue)
+      }
+    }
+
+    const callHandler = (handler: any, args: any[]) => {
+      if (Array.isArray(handler)) {
+        handler.forEach(fn => callHandler(fn, args))
+      }
+      else if (typeof handler === 'function') {
+        return handler(...args)
+      }
+    }
+
+    /** What a handler of the control writes comes from the user, also when it uses a form method. */
+    const runUserHandler = (handler: any, args: any[]) => {
+      try {
+        return callHandler(handler, args)
+      }
+      finally {
+        // The write has queued the flush, so the mark lasts until the value watcher has run
+        markUserChange()
       }
     }
 
@@ -703,37 +725,16 @@ const InternalFormItem = defineComponent<
         }
         const newChildProps: Record<string, any> = {
           id: childProps.id || currentFieldId,
+          // The handler of the user may still change the value, so it comes first
           onBlur: (...args: any[]) => {
-            onFieldBlur()
             if (_onBlur) {
-              // 判断可能是不是数组的情况
-              if (Array.isArray(_onBlur)) {
-                _onBlur.forEach((fn) => {
-                  if (typeof fn === 'function') {
-                    fn(...args)
-                  }
-                })
-              }
-              else {
-                _onBlur?.(...args)
-              }
+              runUserHandler(_onBlur, args)
             }
+            onFieldBlur()
           },
           onFocus: (...args: any[]) => {
+            callHandler(_onFocus, args)
             onFieldFocus()
-            // 判断可能是不是数组的情况
-            if (_onFocus) {
-              if (Array.isArray(_onFocus)) {
-                _onFocus.forEach((fn) => {
-                  if (typeof fn === 'function') {
-                    fn(...args)
-                  }
-                })
-              }
-              else {
-                _onFocus?.(...args)
-              }
-            }
           },
           // Track the rendered control so `form.getFieldInstance(name)` can reach
           // it. `createVNode(vnode, props)` merges refs, so a user supplied `ref`
@@ -773,7 +774,13 @@ const InternalFormItem = defineComponent<
         }
         controlId = newChildProps.id
         // Keep the array shape stable across renders (see issue #762).
-        baseChildren = [createVNode(child, newChildProps)]
+        const control = createVNode(child, newChildProps)
+        Object.keys(childProps).forEach((key) => {
+          if (/^on(?:Change|Update:)/.test(key) && childProps[key]) {
+            control.props![key] = (...args: any[]) => runUserHandler(childProps[key], args)
+          }
+        })
+        baseChildren = [control]
       }
       if (props.noStyle && !props.hidden) {
         return (
