@@ -1,7 +1,7 @@
 import type { PopoverEmits, PopoverRef } from '..'
 import KeyCode from '@v-c/util/dist/KeyCode'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest'
-import { createTextVNode, nextTick, ref } from 'vue'
+import { createTextVNode, h, nextTick, ref } from 'vue'
 import Popover from '..'
 import ConfigProvider from '../../config-provider'
 import mountTest from '/@tests/shared/mountTest'
@@ -69,6 +69,20 @@ describe('popover', () => {
     await trigger.trigger('mouseenter')
     await flushPopoverTimer()
     expect(isPopoverOpen()).toBe(true)
+  })
+
+  it('should render all nodes when the default slot has multiple children', () => {
+    const wrapper = mount(Popover, {
+      props: {
+        title: 'Title',
+      },
+      slots: {
+        default: () => [h('button', { type: 'button' }, 'A'), 'B', h('button', { type: 'button' }, 'C')],
+      },
+    })
+
+    expect(wrapper.findAll('button').map(button => button.text())).toEqual(['A', 'C'])
+    expect(wrapper.text()).toBe('ABC')
   })
 
   it('renders title prop in overlay', async () => {
