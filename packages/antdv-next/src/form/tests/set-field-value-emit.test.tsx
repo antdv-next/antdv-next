@@ -210,4 +210,20 @@ describe('form setFieldValue emits valuesChange', () => {
       ])
     })
   })
+
+  it('emits when a listener changes another value back to the reported one in the same flush', async () => {
+    const { form, model, calls, onValuesChange } = await setup({ name: 'a' }, ['name'])
+    onValuesChange.mockImplementation((changed: any) => {
+      calls.push(JSON.parse(JSON.stringify([changed, model])))
+      if (changed.name === 'c')
+        model.name = 'b'
+    })
+
+    form.setFieldValue('name', 'b')
+    model.name = 'c'
+    await nextTick()
+
+    expect(model.name).toBe('b')
+    expect(calls.map(([changed]) => changed.name)).toEqual(['b', 'c', 'b'])
+  })
 })

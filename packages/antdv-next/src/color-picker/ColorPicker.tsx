@@ -223,8 +223,8 @@ const ColorPicker = defineComponent<
       setColor(color)
       cachedGradientColor.value = undefined
 
-      emit('change', color, color.toCssString())
       emit('update:value', formatColorValue(color, valueFormat.value))
+      emit('change', color, color.toCssString())
 
       if (!changeFromPickerDrag) {
         onInternalChangeComplete(color)

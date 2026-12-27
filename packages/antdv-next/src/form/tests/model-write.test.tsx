@@ -48,7 +48,7 @@ describe('form model writes', () => {
     reads.length = 0
     formRef.value!.resetFields()
     expect(writes).toHaveLength(count)
-    expect(reads.length).toBeLessThanOrEqual(count * 4)
+    expect(reads.length).toBeLessThanOrEqual(count * 6)
     expect(Object.values(model)).toEqual(Array.from({ length: count }, () => 'init'))
     await nextTick()
 

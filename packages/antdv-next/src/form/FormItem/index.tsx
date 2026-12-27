@@ -20,7 +20,7 @@ import useStyle from '../style'
 import { getFieldId, initialValueFormat, toArray, toNamePathStr } from '../util.ts'
 import { createUserEventWrapper } from '../utils/userEvents.ts'
 import { validateRules } from '../utils/validateUtil.ts'
-import { getNamePath, getValue, isSameContent, snapshotContent } from '../utils/valueUtil.ts'
+import { getNamePath, getValue, isBeyondList, isSameContent, snapshotContent } from '../utils/valueUtil.ts'
 import ItemHolder from './ItemHolder.tsx'
 
 import StatusProvider from './StatusProvider.tsx'
@@ -136,6 +136,13 @@ const InternalFormItem = defineComponent<
     const errors = shallowRef<any[]>([])
     const warnings = shallowRef<any[]>([])
     const validateDisabled = shallowRef(false)
+    let resetId = 0
+    let resetValue: any
+    // The initial value itself. `resetValue` is in the model, where a push may change it.
+    let getResetContent: () => any = () => undefined
+    // The value had already changed to the initial one before the reset, which nobody reported yet
+    let isChangeUnreported = false
+    let isJustReset = false
     // Bumped on every validate / clear / reset, mirroring rc-field-form's `validatePromise`:
     // a pending async validation that is no longer the latest one must not write its result.
     let validateId = 0
@@ -144,8 +151,10 @@ const InternalFormItem = defineComponent<
     // A copy of the value that the current result, or the running validation, belongs to.
     // Final: the rules for change need not run again for this value.
     let result: { value: any, isFinal: boolean } | undefined
-    // In the current tick: errors or warnings were set by `setFields`, the user changed the value
+    // In the current tick: errors or warnings, or `touched`, were set by `setFields`, the user
+    // changed the value
     let isResultGiven = false
+    let isTouchedGiven = false
     let isUserChange = false
     const subFieldErrors = shallowRef<Record<string, FieldError & { owner: object }>>({})
     // 获取初始值的类型，如果是单个的值，直接复制，如果是个对象，就需要进行深拷贝
@@ -197,22 +206,43 @@ const InternalFormItem = defineComponent<
       return getValue(formContext.value?.model ?? {}, namePath.value)
     })
 
-    const readSeen = () => {
+    const isSamePath = (path: InternalNamePath, other: InternalNamePath) =>
+      path.length === other.length && path.every((key, index) => key === other[index])
+
+    /** `row` holds what the last form method wrote at the path. A write next to it replaces the row. */
+    const isWrittenRow = (row: any, path: InternalNamePath, write = formContext.value?.getExternalWrite?.(path)) =>
+      !!write && (row === write.parent || row === formContext.value?.getExternalWrite?.(path.slice(0, -1))?.value)
+
+    const readSeen = (last?: { namePath: InternalNamePath, row: any, write?: ExternalWrite, isOtherWrite: boolean }) => {
       const path = namePath.value
       const write = formContext.value?.getExternalWrite?.(path)
       // The row of a list, which stays the same object when it moves
       const parent = path.length > 1 ? toRaw(formContext.value?.getFieldValue?.(path.slice(0, -1))) : undefined
       const row = typeof parent === 'object' && !Array.isArray(parent) ? parent : undefined
-      return { namePath: path, value: toRaw(fieldValue.value), row, write, breaks: write?.breaks }
+      const hasRow = !isBeyondList(formContext.value?.model, path)
+      // This item moved to a path that a form method wrote for another row
+      const isOtherWrite: boolean = !!last && !!write && !!row
+        && (isSamePath(path, last.namePath)
+          ? last.isOtherWrite && last.write === write
+          : row === last.row || isWrittenRow(row, last.namePath))
+        && !isWrittenRow(row, path, write)
+      const value = toRaw(fieldValue.value)
+      // The value does not come from the last form method
+      const isBroken = !!write && !Object.is(write.value, value)
+      return { namePath: path, value, row, hasRow, write, id: write?.id, breaks: write?.breaks, isBroken, isOtherWrite }
     }
-    const isSamePath = (path: InternalNamePath, other: InternalNamePath) =>
-      path.length === other.length && path.every((key, index) => key === other[index])
 
     // What the watchers of this item have handled last
     let seen = readSeen()
 
     // Written by a form method before this item moved to another path in the same tick
     let movedWrite: ExternalWrite | undefined
+    const setMovedWrite = (write: ExternalWrite) => {
+      movedWrite = write
+      nextTick(() => {
+        movedWrite = undefined
+      })
+    }
 
     let userChangeId = 0
     const markUserChange = () => {
@@ -237,11 +267,15 @@ const InternalFormItem = defineComponent<
       const { getExternalWrite, getExternalBase } = formContext.value ?? {}
       const last = seen
       const write = getExternalWrite?.(last.namePath)
-      seen = readSeen()
+      seen = readSeen(seen)
       const path = seen.namePath
       if (isSamePath(path, last.namePath)) {
         if (write && (write === last.write
-          ? write.breaks !== last.breaks
+          // One break with the value seen last is the change that was handled already. Without it the
+          // value went back to the one of the write before.
+          ? write.id !== last.id && (last.isBroken
+            ? write.breaks !== last.breaks! + 1 || !Object.is(write.brokenValue, last.value)
+            : write.breaks !== last.breaks)
           : write.breaks > 0 || !Object.is(write.base, last.value))) {
           markUserChange()
         }
@@ -263,13 +297,26 @@ const InternalFormItem = defineComponent<
       }
       // It moved after the write, unless the write itself has put another row at the old path
       const isOwnWrite = seen.row
-        ? write?.parent === seen.row
+        ? isWrittenRow(seen.row, last.namePath, write)
         : !getExternalWrite?.(last.namePath.slice(0, -1))?.isTarget
       if (isWritten && isOwnWrite) {
-        movedWrite = write
-        nextTick(() => {
-          movedWrite = undefined
-        })
+        setMovedWrite(write)
+      }
+    }
+
+    /** Called instead of `syncSeen` after a reset. What the user did before it does not count. */
+    const syncReset = () => {
+      const last = seen
+      const write = formContext.value?.getExternalWrite?.(last.namePath)
+      seen = readSeen(last)
+      if (
+        write?.reset
+        && write.breaks === write.reset.breaks
+        && !isSamePath(seen.namePath, last.namePath)
+        && seen.row
+        && isWrittenRow(seen.row, last.namePath, write)
+      ) {
+        setMovedWrite(write)
       }
     }
 
@@ -461,12 +508,11 @@ const InternalFormItem = defineComponent<
           return results
         })
     }
+    const hasRuleFor = (triggerName: TriggerType) => mergedValidateTrigger.value !== false
+      && getMergedRules().some(rule => getRuleTriggerList(rule).includes(triggerName))
+
     const triggerValidate = (triggerName: TriggerType) => {
-      if (mergedValidateTrigger.value === false) {
-        return
-      }
-      const hasMatchedRule = getMergedRules().some(rule => getRuleTriggerList(rule).includes(triggerName))
-      if (!hasMatchedRule) {
+      if (!hasRuleFor(triggerName)) {
         return
       }
 
@@ -485,8 +531,15 @@ const InternalFormItem = defineComponent<
       })
     }
 
-    const resetField = () => {
+    const getInitialValue = () => initialValue.value
+
+    const resetField: FormFieldRegister['resetField'] = (getInitial = getInitialValue) => {
       validateId++
+      isUserChange = false
+      isJustReset = true
+      nextTick(() => {
+        isJustReset = false
+      })
       result = undefined
       errors.value = []
       warnings.value = []
@@ -498,13 +551,31 @@ const InternalFormItem = defineComponent<
         validated: false,
       })
       if (hasName.value && formContext.value?.model) {
-        const nextValue = initialValueFormat(initialValue.value)
+        getResetContent = getInitial
+        const nextValue = initialValueFormat(getInitial())
         // Only skip the validation triggered by the reset when the value really changes;
         // otherwise the watcher never runs and the flag would swallow the user's next change.
-        if (!Object.is(fieldValue.value, nextValue)) {
+        // The model may already hold the initial value while the watcher has not seen it yet.
+        const isChanged = !Object.is(fieldValue.value, nextValue) || !Object.is(seen.value, toRaw(nextValue))
+        if (isChanged) {
+          if (!validateDisabled.value) {
+            isChangeUnreported = Object.is(fieldValue.value, nextValue)
+          }
           validateDisabled.value = true
+          resetValue = toRaw(nextValue)
         }
         formContext.value.updateModelValue?.(namePath.value, nextValue)
+        if (isChanged) {
+          // Nor does the watcher run when the value ends this tick as it began. The new errors above
+          // have queued the flush, also for a model that is not reactive, so this runs behind it.
+          const id = ++resetId
+          nextTick(() => {
+            if (id === resetId && validateDisabled.value) {
+              validateDisabled.value = false
+              seen = readSeen(seen)
+            }
+          })
+        }
       }
     }
 
@@ -534,8 +605,19 @@ const InternalFormItem = defineComponent<
       }
     }, node => node.type === InternalFormItem)
 
-    const onFieldBlur = () => {
-      updateMeta({ touched: true })
+    // A control may report a blur through the context and also emit it to the listener added below
+    const handledBlurs = new WeakSet<Event>()
+    const onFieldBlur = (event?: unknown) => {
+      if (event instanceof Event) {
+        if (handledBlurs.has(event)) {
+          return
+        }
+        handledBlurs.add(event)
+      }
+      // The blur listener of the user, which runs first, may have reset the field
+      if (!isJustReset || !isSameContent(getResetContent(), fieldValue.value)) {
+        updateMeta({ touched: true })
+      }
       triggerValidate('blur')
     }
 
@@ -554,25 +636,55 @@ const InternalFormItem = defineComponent<
       (val, prev) => {
         if (!hasName.value)
           return
-        if (validateDisabled.value) {
+        const isReset = validateDisabled.value
+        if (isReset) {
           validateDisabled.value = false
-          seen = readSeen()
-          return
+          syncReset()
         }
-        if (!meta.value.touched && val !== prev) {
-          updateMeta({ touched: true })
+        else {
+          syncSeen()
         }
-        syncSeen()
-        const isExternal = !!formContext.value?.isExternalValue?.(namePath.value, val)
+        const isExternal = (!seen.isOtherWrite && !!formContext.value?.isExternalValue?.(namePath.value, val))
           || (!!movedWrite && Object.is(movedWrite.value, toRaw(val)))
+        if (isReset) {
+          const { hasRow } = seen
+          const write = movedWrite ?? seen.write
+          // The value of the reset, of this item or of the row that had its path, or a copy of it that
+          // a form method set. A removed row has none yet when it is reset behind the flush.
+          const isResetValue = Object.is(resetValue, toRaw(val))
+            || (isExternal && (write?.reset?.id === write?.id || isSameContent(getResetContent(), val)))
+          if (!hasRow || isResetValue) {
+            // Validated in between with another value
+            if (hasRow && result && !isSameContent(result.value, val)) {
+              clearValidate()
+            }
+            if (isChangeUnreported) {
+              formContext.value?.triggerValuesChange?.(namePath.value, val)
+            }
+            return
+          }
+          // Changed again since. What the user did before the reset does not count.
+          if (write?.reset && write.breaks !== write.reset.breaks) {
+            markUserChange()
+          }
+        }
         if (!isExternal) {
           markUserChange()
         }
         // Listeners of the events below may write again
         const needValidate = isUserChange
+        if (!meta.value.touched && val !== prev && (needValidate || !isTouchedGiven)) {
+          updateMeta({ touched: true })
+        }
         // Like rc-field-form: a value set by a form method is not validated, but drops the result
-        // of another value. A copy of the same value keeps it.
-        if (!needValidate && result && !isSameContent(result.value, val)) {
+        // of another value. A copy of the same value keeps it. The same goes for a form method that
+        // changes the value in an event of the control when no rule runs on change.
+        const isDropped = !needValidate || (
+          isExternal
+          && !hasRuleFor('change')
+          && !isSameContent((movedWrite ?? formContext.value?.getExternalWrite?.(namePath.value))?.base, val)
+        )
+        if (isDropped && result && !isSameContent(result.value, val)) {
           result = undefined
           validateId++
           if (errors.value.length || warnings.value.length || meta.value.validating) {
@@ -684,9 +796,17 @@ const InternalFormItem = defineComponent<
             isPreserve: () => props.preserve,
             // @ts-expect-error this
             validateRules: (options?: ValidateOptions) => validateRulesInner(options),
+            getInitialValue,
             resetField,
+            hadRow: () => seen.hasRow,
             clearValidate,
-            setFieldState: (state: Partial<Meta> & { errors?: any[], warnings?: any[] }, hasResult?: boolean) => {
+            setFieldState: (state, hasResult, hasTouched) => {
+              if (hasTouched) {
+                isTouchedGiven = true
+                nextTick(() => {
+                  isTouchedGiven = false
+                })
+              }
               if (hasResult) {
                 const value = fieldValue.value
                 if (result && !isSameContent(result.value, value)) {
@@ -823,7 +943,7 @@ const InternalFormItem = defineComponent<
           // The handler of the user may still change the value, so it comes first
           onBlur: (...args: any[]) => {
             callHandler(childProps.onBlur, args)
-            onFieldBlur()
+            onFieldBlur(args[0])
           },
           onFocus: (...args: any[]) => {
             callHandler(childProps.onFocus, args)
