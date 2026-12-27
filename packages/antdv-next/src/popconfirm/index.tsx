@@ -229,7 +229,6 @@ const InternalPopconfirm = defineComponent<
           close={close}
           onConfirm={handleConfirm}
           onCancel={onCancel}
-          onPopupClick={handlePopupClick}
           classes={mergedClassNames.value}
           styles={mergedStyles.value}
         />
@@ -246,6 +245,8 @@ const InternalPopconfirm = defineComponent<
           open={open.value}
           arrow={mergedArrow.value}
           onOpenChange={onInternalOpenChange}
+          // Bind via attrs chain to the whole popup container (incl. arrow); no inner binding in Overlay (ant-design#59440)
+          {...{ onPopupClick: handlePopupClick }}
           content={content}
           classes={{
             root: rootClassNames.value,
