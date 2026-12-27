@@ -124,11 +124,13 @@ const PurePanel = defineComponent<PurePanelProps>(
 
     return () => {
       const rawProps = toRaw(props)
+      const title = getSlotPropsFnRun(slots, props, 'title')
       const content = getSlotPropsFnRun(slots, props, 'content')
       return (
         <RawPurePanel
           {...omit(attrs, ['class'])}
           {...rawProps}
+          title={title}
           content={content}
           prefixCls={prefixCls.value}
           hashId={hashId.value}
