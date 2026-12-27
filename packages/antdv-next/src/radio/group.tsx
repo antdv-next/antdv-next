@@ -11,6 +11,7 @@ import { clsx } from '@v-c/util'
 import pickAttrs from '@v-c/util/dist/pickAttrs'
 import { filterEmpty } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, shallowRef, toRaw, toRef, useId, watch } from 'vue'
+import { isFocusMoveInside } from '../_util/focus.ts'
 import { getAttrStyleAndClass, useMergeSemantic, useOrientation, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import { checkRenderNode } from '../_util/vueNode.ts'
@@ -205,7 +206,8 @@ const RadioGroup = defineComponent<
         })
       }
       return (
-        // `focus` and `blur` of the radios do not bubble, `focusin` and `focusout` do
+        // `focus` and `blur` of the radios do not bubble, `focusin` and `focusout` do.
+        // Picking another radio moves the focus before the value changes, which is not a blur of the group.
         <div
           ref={nativeElementRef}
           {...pickAttrs(restAttrs, { aria: true, data: true })}
@@ -220,11 +222,16 @@ const RadioGroup = defineComponent<
             emit('mouseleave', e)
           }}
           onFocusin={(e) => {
-            emit('focus', e)
+            if (!isFocusMoveInside(e)) {
+              emit('focus', e)
+            }
           }}
           onFocusout={(e) => {
-            formItemContext?.triggerBlur?.(e)
-            emit('blur', e)
+            if (!isFocusMoveInside(e)) {
+              // The listener may still change the value, so the rules run after it
+              emit('blur', e)
+              formItemContext?.triggerBlur?.(e)
+            }
           }}
           id={id}
         >

@@ -69,6 +69,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
 | checked | Checked status of Tag. This is a controlled component | boolean | false | - |
+| disabled | Whether the tag is disabled | boolean | false | - |
 | icon | Set the icon of tag | VueNode | - | - |
 
 #### Events {#checkable-tag-events}

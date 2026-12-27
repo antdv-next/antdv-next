@@ -5051,9 +5051,11 @@ exports[`form demo > renders dynamic-form-items-complex correctly 1`] = `
       {
   "items": [
     {
+      "id": 0,
       "name": "",
       "list": [
         {
+          "id": 1,
           "first": "",
           "second": ""
         }
