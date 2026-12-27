@@ -205,6 +205,7 @@ const RadioGroup = defineComponent<
         })
       }
       return (
+        // `focus` and `blur` of the radios do not bubble, `focusin` and `focusout` do
         <div
           ref={nativeElementRef}
           {...pickAttrs(restAttrs, { aria: true, data: true })}
@@ -218,12 +219,12 @@ const RadioGroup = defineComponent<
           onMouseleave={(e) => {
             emit('mouseleave', e)
           }}
-          onFocus={(e) => {
+          onFocusin={(e) => {
             emit('focus', e)
           }}
-          onBlur={(e) => {
+          onFocusout={(e) => {
+            formItemContext?.triggerBlur?.(e)
             emit('blur', e)
-            formItemContext?.triggerBlur?.()
           }}
           id={id}
         >

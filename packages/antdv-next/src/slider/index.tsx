@@ -468,8 +468,8 @@ const Slider = defineComponent<
           activeHandleRender={activeHandleRender}
           onChangeComplete={onInternalChangeComplete}
           onChange={(...args) => {
-            emit('change', ...args)
             emit('update:value', ...args)
+            emit('change', ...args)
           }}
           v-slots={{ mark: slots.mark }}
           ref={sliderRef}

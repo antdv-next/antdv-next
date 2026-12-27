@@ -551,7 +551,15 @@ const InternalFormItem = defineComponent<
       }
     }, node => node.type === InternalFormItem)
 
-    const onFieldBlur = () => {
+    // A control may report a blur through the context and also emit it to the listener added below
+    const handledBlurs = new WeakSet<Event>()
+    const onFieldBlur = (event?: unknown) => {
+      if (event instanceof Event) {
+        if (handledBlurs.has(event)) {
+          return
+        }
+        handledBlurs.add(event)
+      }
       updateMeta({ touched: true })
       triggerValidate('blur')
     }
@@ -848,7 +856,7 @@ const InternalFormItem = defineComponent<
           // The handler of the user may still change the value, so it comes first
           onBlur: (...args: any[]) => {
             callHandler(childProps.onBlur, args)
-            onFieldBlur()
+            onFieldBlur(args[0])
           },
           onFocus: (...args: any[]) => {
             callHandler(childProps.onFocus, args)

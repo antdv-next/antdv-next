@@ -205,7 +205,8 @@ export const NoFormStyle = defineComponent<NoFormStyleProps>(
 export interface FormItemProviderProps {
   fieldId: Ref<string | undefined>
   triggerChange: () => void
-  triggerBlur: () => void
+  /** Pass the event on when the control also emits it, so that the same blur does not run the rules twice */
+  triggerBlur: (event?: FocusEvent) => void
   triggerFocus: () => void
   clearValidate: () => void
 }
