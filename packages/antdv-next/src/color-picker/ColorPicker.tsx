@@ -195,7 +195,7 @@ const ColorPicker = defineComponent<
     }
 
     // ================== Value & Mode =================
-    const [mergedColor, setColor, modeState, setModeState, modeOptions] = useModeColor(
+    const [mergedColor, setColor, modeState, setModeState, modeOptions, pickedColor] = useModeColor(
       value as any,
       mode,
       props?.defaultValue,
@@ -233,6 +233,14 @@ const ColorPicker = defineComponent<
 
     const activeIndex = shallowRef(0)
     const gradientDragging = shallowRef(false)
+
+    // Dragging a gradient stop needs the dragged stops, also when the bound value does not follow them
+    const panelColor = computed(() => gradientDragging.value ? pickedColor.value : mergedColor.value)
+
+    // The active stop may be gone, e.g. it was removed or the bound value did not take the added stop
+    const mergedActiveIndex = computed(() => gradientDragging.value
+      ? activeIndex.value
+      : Math.min(activeIndex.value, mergedColor.value.getColors().length - 1))
 
     const onInternalModeChange = (newMode: ModeType) => {
       const _mergedColor = mergedColor.value
@@ -324,7 +332,7 @@ const ColorPicker = defineComponent<
             prefixCls={prefixCls.value}
             presets={presets.value}
             panelRender={panelRender}
-            value={mergedColor.value}
+            value={panelColor.value}
             allowClear={props.allowClear}
             disabled={mergedDisabled.value}
             disabledAlpha={disabledAlpha.value}
@@ -335,7 +343,7 @@ const ColorPicker = defineComponent<
             onChange={onInternalChange}
             onChangeComplete={onInternalChangeComplete}
             onClear={handleClear}
-            activeIndex={activeIndex.value}
+            activeIndex={mergedActiveIndex.value}
             onActive={val => (activeIndex.value = val)}
             gradientDragging={gradientDragging.value}
             onGradientDragging={val => (gradientDragging.value = val)}
@@ -351,7 +359,7 @@ const ColorPicker = defineComponent<
         ? children
         : (
             <ColorTrigger
-              activeIndex={popupOpen.value ? activeIndex.value : -1}
+              activeIndex={popupOpen.value ? mergedActiveIndex.value : -1}
               open={popupOpen.value}
               className={mergedCls}
               style={style}

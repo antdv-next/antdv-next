@@ -1,6 +1,6 @@
 import type { GradientColor } from '../../color'
 import type { PanelPickerContextProps } from '../../context'
-import { computed, defineComponent, shallowRef, toRaw } from 'vue'
+import { computed, defineComponent, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
 import { AggregationColor } from '../../color'
 import { getGradientPercentColor } from '../../util'
 import { GradientColorSlider } from '../ColorSlider'
@@ -30,14 +30,6 @@ export default defineComponent<GradientColorBarProps>(
     // Snapshot of the colors at drag start. Drag indexes refer to this order.
     const colorsRef = shallowRef(colorList.value)
 
-    // The last color of the current drag. The bound value may not follow it.
-    let draggingColor: AggregationColor | undefined
-
-    const onDragColorChange = (nextColors: { percent: number, color: string }[]) => {
-      draggingColor = new AggregationColor(nextColors)
-      props.onChange?.(draggingColor, true)
-    }
-
     const onDragStart = ({ rawValues, draggingIndex, draggingValue }: { rawValues: number[], draggingIndex: number, draggingValue: number }) => {
       if (rawValues.length > colorList.value.length) {
         // Add new node
@@ -55,7 +47,7 @@ export default defineComponent<GradientColorBarProps>(
       }
 
       props.onGradientDragging(true)
-      onDragColorChange(sortColors(colorsRef.value))
+      props.onChange?.(new AggregationColor(sortColors(colorsRef.value)), true)
     }
 
     const onDragChange = ({ deleteIndex, draggingIndex, draggingValue }: { deleteIndex: number, draggingIndex: number, draggingValue: number }) => {
@@ -73,7 +65,7 @@ export default defineComponent<GradientColorBarProps>(
         nextColors = sortColors(nextColors)
       }
 
-      onDragColorChange(nextColors)
+      props.onChange?.(new AggregationColor(nextColors), true)
     }
 
     const onKeyDelete = (index: number) => {
@@ -96,17 +88,19 @@ export default defineComponent<GradientColorBarProps>(
     }
 
     const onInternalChangeComplete = () => {
-      const nextColor = draggingColor ?? new AggregationColor(colorList.value)
-      draggingColor = undefined
-      props.onChangeComplete?.(nextColor)
-
-      const stopCount = nextColor.getColors().length
-      if (props.activeIndex >= stopCount) {
-        props.onActive(stopCount - 1)
-      }
-
+      // `colors` are the dragged stops until the dragging state is reset
+      props.onChangeComplete?.(new AggregationColor(colorList.value))
       props.onGradientDragging(false)
     }
+
+    // The slider does not complete the drag when it is unmounted
+    const cancelDrag = () => {
+      if (props.gradientDragging) {
+        props.onGradientDragging(false)
+      }
+    }
+    watch(isGradient, cancelDrag)
+    onBeforeUnmount(cancelDrag)
 
     return () => {
       const rawProps = toRaw(props)

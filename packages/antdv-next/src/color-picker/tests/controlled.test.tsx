@@ -166,6 +166,191 @@ describe('color-picker with a bound value', () => {
     expect(handles()).toEqual(expected.map(([percent]) => percent))
   })
 
+  describe('dragging a gradient stop that the bound value does not follow', () => {
+    const slider = '.ant-color-picker-gradient-slider'
+    const stops = [
+      { percent: 10, color: '#ff0000' },
+      { percent: 40, color: '#00ff00' },
+      { percent: 90, color: '#0000ff' },
+    ]
+    const getStops = (color: any) => color.getColors().map((stop: any) => [stop.percent, stop.color.toHexString()])
+    const handles = () => Array.from(document.querySelectorAll<HTMLElement>(`${slider} .ant-slider-handle[aria-valuenow]`))
+    const positions = () => handles().map(handle => Number.parseFloat(handle.style.insetInlineStart || handle.style.left))
+    const activeStops = () => handles().flatMap((handle, index) => handle.classList.contains('ant-color-picker-slider-handle-active') ? [index] : [])
+    const triggerColor = () => query('.ant-color-picker-trigger .ant-color-picker-color-block-inner').style.background
+
+    async function press(target: EventTarget, x: number) {
+      fireMouse(target, 'mousedown', x, 50)
+      await flush()
+    }
+    async function move(x: number, y = 50) {
+      fireMouse(document, 'mousemove', x, y)
+      await flush()
+    }
+    async function release(x: number, y = 50) {
+      fireMouse(document, 'mouseup', x, y)
+      await flush()
+    }
+
+    async function mountPicker(props: Record<string, any> = {}, follow = true) {
+      const color = shallowRef<any>(stops)
+      const state = shallowRef<Record<string, any>>({ open: true, mode: 'gradient', ...props })
+      const onChangeComplete = vi.fn((next: any) => {
+        if (follow)
+          color.value = next
+      })
+      const wrapper = mount(() => <ColorPicker value={color.value} onChangeComplete={onChangeComplete} {...state.value} />, { attachTo: document.body })
+      await flush()
+      return { color, state, onChangeComplete, wrapper }
+    }
+
+    it('moves the stop with the pointer and keeps it active, also past another stop', async () => {
+      const { color } = await mountPicker()
+      const trigger = triggerColor()
+
+      await press(handles()[0]!, 10)
+      await move(25)
+      expect(positions()).toEqual([25, 40, 90])
+      await move(60)
+      expect(positions().sort((a, b) => a - b)).toEqual([40, 60, 90])
+      expect(query<HTMLInputElement>(hexInput).value.toLowerCase()).toBe('ff0000')
+      // Only the panel follows the pointer
+      expect(triggerColor()).toBe(trigger)
+
+      await release(60)
+      expect(getStops(color.value)).toEqual([[40, '#00ff00'], [60, '#ff0000'], [90, '#0000ff']])
+      expect(positions()).toEqual([40, 60, 90])
+      expect(activeStops()).toEqual([1])
+      expect(query<HTMLInputElement>(hexInput).value.toLowerCase()).toBe('ff0000')
+      expect(triggerColor()).not.toBe(trigger)
+    })
+
+    it.each([
+      ['between two stops', 65, 2],
+      ['after the last stop', 95, 3],
+    ])('shows and activates an added stop: %s', async (_, x, index) => {
+      const { color } = await mountPicker()
+      const expected = [10, 40, 90, x].sort((a, b) => a - b)
+
+      await press(query(slider), x)
+      expect(positions()).toEqual(expected)
+      await release(x)
+
+      expect(positions()).toEqual(expected)
+      expect(activeStops()).toEqual([index])
+      expect(`#${query<HTMLInputElement>(hexInput).value.toLowerCase()}`).toBe(getStops(color.value)[index][1])
+    })
+
+    it.each<[string, number | undefined, number, [number, number][], number[], number]>([
+      ['moving a stop', 1, 40, [[50, 50], [60, 50]], [10, 60, 90], 1],
+      ['adding a stop', undefined, 95, [], [10, 40, 90, 95], 2],
+      // The slider keeps the handle that is dragged out until the drag ends
+      ['removing a stop', 2, 90, [[90, 250]], [10, 40, 90], 2],
+    ])('shows the bound value again after the drag when it never changes: %s', async (_, index, start, path, dragged, active) => {
+      const { onChangeComplete } = await mountPicker({}, false)
+      const trigger = triggerColor()
+
+      if (index !== undefined)
+        handles()[index]!.focus()
+      await press(index === undefined ? query(slider) : handles()[index]!, start)
+      for (const [x, y] of path)
+        await move(x, y)
+      expect(positions()).toEqual(dragged)
+      await release(...(path[path.length - 1] ?? [start, 50]) as [number, number])
+
+      expect(onChangeComplete).toHaveBeenCalledTimes(1)
+      expect(positions()).toEqual([10, 40, 90])
+      expect(activeStops()).toEqual([active])
+      expect(triggerColor()).toBe(trigger)
+
+      // The next drag starts from the bound value
+      await press(handles()[0]!, 10)
+      await move(20)
+      await release(20)
+      expect(getStops(onChangeComplete.mock.lastCall![0])).toEqual([[20, '#ff0000'], [40, '#00ff00'], [90, '#0000ff']])
+      expect(positions()).toEqual([10, 40, 90])
+    })
+
+    it('completes the drag when the picker is closed before the release', async () => {
+      const { state, onChangeComplete } = await mountPicker({}, false)
+      await press(handles()[1]!, 40)
+      await move(60)
+      state.value = { ...state.value, open: false }
+      await flush()
+      await release(60)
+      expect(getStops(onChangeComplete.mock.lastCall![0])).toEqual([[10, '#ff0000'], [60, '#00ff00'], [90, '#0000ff']])
+
+      state.value = { ...state.value, open: true }
+      await flush()
+      expect(positions()).toEqual([10, 40, 90])
+    })
+
+    it.each([
+      ['the popup is destroyed', { open: false }, { open: true }],
+      ['the gradient mode is left', { value: '#1677ff' }, {}],
+    ])('drops the dragged stops when %s', async (_, leave, back) => {
+      const { state, onChangeComplete } = await mountPicker({ mode: ['single', 'gradient'], destroyOnHidden: true })
+      const initial = state.value
+      await press(handles()[1]!, 40)
+      await move(60)
+      expect(positions()).toEqual([10, 60, 90])
+
+      state.value = { ...initial, ...leave }
+      await flush()
+      await flush()
+      expect(document.querySelector(slider)).toBeNull()
+      await release(60)
+      expect(onChangeComplete).not.toHaveBeenCalled()
+
+      state.value = { ...initial, ...back }
+      await flush()
+      expect(positions()).toEqual([10, 40, 90])
+    })
+
+    it('gives the bound gradient to changeComplete when no stop was dragged', async () => {
+      const { onChangeComplete } = await mountPicker({}, false)
+      // A rejected drag must not leave its stops behind
+      await press(handles()[1]!, 40)
+      await move(60)
+      await release(60)
+      onChangeComplete.mockClear()
+
+      const key = { key: 'ArrowLeft', keyCode: 37, which: 37, bubbles: true }
+      handles()[1]!.dispatchEvent(new KeyboardEvent('keydown', key))
+      handles()[1]!.dispatchEvent(new KeyboardEvent('keyup', key))
+      await flush()
+      expect(onChangeComplete).toHaveBeenCalledTimes(1)
+      expect(getStops(onChangeComplete.mock.lastCall![0])).toEqual([[10, '#ff0000'], [40, '#00ff00'], [90, '#0000ff']])
+    })
+
+    it('gives the value that the change listener sets to changeComplete', async () => {
+      const color = shallowRef<any>(stops)
+      const onChangeComplete = vi.fn()
+      const round = (next: any) => next.getColors().map((stop: any) => ({ percent: Math.round(stop.percent / 10) * 10, color: stop.color.toHexString() }))
+      mount(() => <ColorPicker open mode="gradient" value={color.value} onChange={(next: any) => color.value = round(next)} onChangeComplete={onChangeComplete} />, { attachTo: document.body })
+      await flush()
+
+      await press(handles()[1]!, 40)
+      await move(58)
+      await move(62)
+      expect(positions()).toEqual([10, 60, 90])
+      await release(62)
+      expect(positions()).toEqual([10, 60, 90])
+      expect(getStops(onChangeComplete.mock.lastCall![0])).toEqual([[10, '#ff0000'], [60, '#00ff00'], [90, '#0000ff']])
+    })
+
+    it('gives an opaque color to changeComplete with disabledAlpha', async () => {
+      const color = shallowRef<any>([{ percent: 0, color: '#ff000080' }, { percent: 100, color: '#0000ff80' }])
+      const onChangeComplete = vi.fn()
+      mount(() => <ColorPicker open mode="gradient" disabledAlpha value={color.value} onChange={(next: any) => color.value = next} onChangeComplete={onChangeComplete} />, { attachTo: document.body })
+      await flush()
+      await press(handles()[0]!, 0)
+      await release(0)
+      expect(onChangeComplete).toHaveBeenCalledTimes(1)
+      expect(getStops(onChangeComplete.mock.lastCall![0]).map((stop: any) => stop[1])).toEqual(['#ff0000'])
+    })
+  })
+
   it('shows null as no color instead of the default value', async () => {
     const value = shallowRef<any>(null)
     mount(() => <ColorPicker value={value.value} defaultValue="#ff0000" />, { attachTo: document.body })

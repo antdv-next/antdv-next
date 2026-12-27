@@ -67,12 +67,17 @@ export default function useModeColor(
     innerColor.value = nextColor
   }
 
-  const postColor = computed(() => {
-    const colorObj = generateColor(mergedColor.value || '')
+  const formatColor = (color?: ColorValueType) => {
+    const colorObj = generateColor(color || '')
 
     // Use `cacheColor` in case the color is `cleared`
     return colorObj.equals(cacheColor.value!) ? cacheColor.value! : colorObj
-  })
+  }
+
+  const postColor = computed(() => formatColor(mergedColor.value))
+
+  // The last picked color. A bound value may not follow it.
+  const pickedColor = computed(() => formatColor(innerColor.value))
 
   // >>>>> Mode
   const postMode = computed(() => {
@@ -98,5 +103,5 @@ export default function useModeColor(
   }
 
   // ======================= Return =======================
-  return [postColor, setColor, postMode, setModeState, modeOptionList] as const
+  return [postColor, setColor, postMode, setModeState, modeOptionList, pickedColor] as const
 }

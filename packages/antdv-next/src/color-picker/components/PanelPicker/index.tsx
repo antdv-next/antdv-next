@@ -35,11 +35,11 @@ export default defineComponent(
     const lockedColor = shallowRef<AggregationColor>(panelPickerContext.value?.value ?? new AggregationColor(''))
 
     watch(
-      () => [
-        isSingle(),
-        panelPickerContext.value?.gradientDragging,
-        panelPickerContext.value?.activeIndex,
-        panelPickerContext.value?.value?.toHexString?.(),
+      // Not the value: the colors of a drag change their order when a stop passes another one
+      [
+        isSingle,
+        () => panelPickerContext.value?.gradientDragging,
+        () => panelPickerContext.value?.activeIndex,
       ],
       () => {
         if (!isSingle()) {
