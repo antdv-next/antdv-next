@@ -20,7 +20,7 @@ import useStyle from '../style'
 import { getFieldId, initialValueFormat, toArray, toNamePathStr } from '../util.ts'
 import { createUserEventWrapper } from '../utils/userEvents.ts'
 import { validateRules } from '../utils/validateUtil.ts'
-import { getNamePath, getValue, isSameContent, snapshotContent } from '../utils/valueUtil.ts'
+import { getNamePath, getValue, isBeyondList, isSameContent, snapshotContent } from '../utils/valueUtil.ts'
 import ItemHolder from './ItemHolder.tsx'
 
 import StatusProvider from './StatusProvider.tsx'
@@ -145,8 +145,10 @@ const InternalFormItem = defineComponent<
     // A copy of the value that the current result, or the running validation, belongs to.
     // Final: the rules for change need not run again for this value.
     let result: { value: any, isFinal: boolean } | undefined
-    // In the current tick: errors or warnings were set by `setFields`, the user changed the value
+    // In the current tick: errors or warnings, or `touched`, were set by `setFields`, the user
+    // changed the value
     let isResultGiven = false
+    let isTouchedGiven = false
     let isUserChange = false
     const subFieldErrors = shallowRef<Record<string, FieldError & { owner: object }>>({})
     // 获取初始值的类型，如果是单个的值，直接复制，如果是个对象，就需要进行深拷贝
@@ -204,7 +206,8 @@ const InternalFormItem = defineComponent<
       // The row of a list, which stays the same object when it moves
       const parent = path.length > 1 ? toRaw(formContext.value?.getFieldValue?.(path.slice(0, -1))) : undefined
       const row = typeof parent === 'object' && !Array.isArray(parent) ? parent : undefined
-      return { namePath: path, value: toRaw(fieldValue.value), row, write, breaks: write?.breaks }
+      const hasRow = !isBeyondList(formContext.value?.model, path)
+      return { namePath: path, value: toRaw(fieldValue.value), row, hasRow, write, breaks: write?.breaks }
     }
     const isSamePath = (path: InternalNamePath, other: InternalNamePath) =>
       path.length === other.length && path.every((key, index) => key === other[index])
@@ -486,7 +489,9 @@ const InternalFormItem = defineComponent<
       })
     }
 
-    const resetField = () => {
+    const getInitialValue = () => initialValue.value
+
+    const resetField: FormFieldRegister['resetField'] = (getInitial = getInitialValue) => {
       validateId++
       result = undefined
       errors.value = []
@@ -499,7 +504,7 @@ const InternalFormItem = defineComponent<
         validated: false,
       })
       if (hasName.value && formContext.value?.model) {
-        const nextValue = initialValueFormat(initialValue.value)
+        const nextValue = initialValueFormat(getInitial())
         // Only skip the validation triggered by the reset when the value really changes;
         // otherwise the watcher never runs and the flag would swallow the user's next change.
         const isChanged = !Object.is(fieldValue.value, nextValue)
@@ -571,9 +576,6 @@ const InternalFormItem = defineComponent<
           seen = readSeen()
           return
         }
-        if (!meta.value.touched && val !== prev) {
-          updateMeta({ touched: true })
-        }
         syncSeen()
         const isExternal = !!formContext.value?.isExternalValue?.(namePath.value, val)
           || (!!movedWrite && Object.is(movedWrite.value, toRaw(val)))
@@ -582,6 +584,9 @@ const InternalFormItem = defineComponent<
         }
         // Listeners of the events below may write again
         const needValidate = isUserChange
+        if (!meta.value.touched && val !== prev && (needValidate || !isTouchedGiven)) {
+          updateMeta({ touched: true })
+        }
         // Like rc-field-form: a value set by a form method is not validated, but drops the result
         // of another value. A copy of the same value keeps it.
         if (!needValidate && result && !isSameContent(result.value, val)) {
@@ -696,9 +701,17 @@ const InternalFormItem = defineComponent<
             isPreserve: () => props.preserve,
             // @ts-expect-error this
             validateRules: (options?: ValidateOptions) => validateRulesInner(options),
+            getInitialValue,
             resetField,
+            hadRow: () => seen.hasRow,
             clearValidate,
-            setFieldState: (state: Partial<Meta> & { errors?: any[], warnings?: any[] }, hasResult?: boolean) => {
+            setFieldState: (state, hasResult, hasTouched) => {
+              if (hasTouched) {
+                isTouchedGiven = true
+                nextTick(() => {
+                  isTouchedGiven = false
+                })
+              }
               if (hasResult) {
                 const value = fieldValue.value
                 if (result && !isSameContent(result.value, value)) {
