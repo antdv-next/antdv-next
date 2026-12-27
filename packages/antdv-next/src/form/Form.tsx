@@ -43,7 +43,7 @@ import useStyle from './style'
 import { getFieldId, toArray, toNamePathStr } from './util.ts'
 import { allPromiseFinish } from './utils/asyncUtil'
 import { defaultValidateMessages } from './utils/messages'
-import { cloneByNamePathList, commitModelWrites, containsNamePath, createModelWriteBatch, getNamePath, getValue, isSameContent, matchNamePath, setModelValue, setValue, snapshotContent } from './utils/valueUtil.ts'
+import { cloneByNamePathList, commitModelWrites, containsNamePath, createModelWriteBatch, getNamePath, getValue, isBeyondList, isSameContent, matchNamePath, setModelValue, setValue, snapshotContent } from './utils/valueUtil.ts'
 
 import { useValidateMessagesContext, useValidateMessagesProvider } from './validateMessagesContext.tsx'
 
@@ -55,6 +55,14 @@ function isPlainRecord(val: any): val is Record<string, any> {
 }
 
 type IsFieldContainer = (path: PropertyKey[]) => boolean
+
+function isObjectValue(value: any): value is Record<PropertyKey, any> {
+  return typeof value === 'object' && value !== null
+}
+
+function getPathKey(namePath: PropertyKey[]) {
+  return JSON.stringify(namePath.map(String))
+}
 
 // Clones caller-owned objects and arrays before adopting them, matching antd's
 // merge. Non-plain leaves (dayjs, File, class instances) keep their references.
@@ -72,6 +80,35 @@ function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
   return cloned
 }
 
+/** Containers that only lead to the value of a dotted key such as `users.0.first`. */
+type PathContainers = Set<object>
+
+// Resolves dotted keys: `{ 'a.b': 1 }` becomes `{ a: { b: 1 } }`
+function createPayload(values: Record<string, any>, pathContainers: PathContainers) {
+  const store: Record<PropertyKey, any> = {}
+  Object.keys(values).forEach((key) => {
+    const namePath = getNamePath(key)
+    const lastIndex = namePath.length - 1
+    let container = store
+    for (let index = 0; index < lastIndex; index += 1) {
+      const unit = namePath[index]!
+      const child = container[unit]
+      if (isObjectValue(child) && !pathContainers.has(child)) {
+        // Part of a value given by another key, which belongs to the caller
+        container[unit] = set(child, namePath.slice(index + 1), values[key])
+        return
+      }
+      if (!isObjectValue(child)) {
+        container[unit] = {}
+        pathContainers.add(container[unit])
+      }
+      container = container[unit]
+    }
+    container[namePath[lastIndex]!] = values[key]
+  })
+  return store
+}
+
 // Merges the payload into the user-provided reactive model, following antd's
 // merge: plain objects are merged recursively, anything else (arrays included)
 // replaces the current value with a clone of the payload.
@@ -79,17 +116,21 @@ function clonePayloadValue(value: any, seen = new Map<object, any>()): any {
 // keeps its identity. Any other one may be a value the user also holds elsewhere
 // (e.g. a Radio or Select option), even while its field is not mounted, so it is
 // merged into a fresh copy and never written into.
+// A list is not replaced by a dotted key that leads into it, only by a value.
 function mergeModelValue(
   target: Record<string, any>,
   source: Record<string, any>,
   isFieldContainer: IsFieldContainer,
+  pathContainers: PathContainers,
   path: PropertyKey[] = [],
   ancestors = new Set<object>(),
 ) {
   Object.keys(source).forEach((key) => {
     const next = source[key]
     const prev = target[key]
-    if (!isPlainRecord(next) || !isPlainRecord(prev)) {
+    const isMerged = isPlainRecord(next)
+      && (isPlainRecord(prev) || (isObjectValue(prev) && pathContainers.has(next)))
+    if (!isMerged) {
       target[key] = clonePayloadValue(next)
       return
     }
@@ -97,13 +138,15 @@ function mergeModelValue(
       return
     const keyPath = [...path, key]
     ancestors.add(next)
-    if (isFieldContainer(keyPath)) {
-      mergeModelValue(prev, next, isFieldContainer, keyPath, ancestors)
+    const isPlain = Array.isArray(prev) || isPlainRecord(prev)
+    if (isPlain && isFieldContainer(keyPath)) {
+      mergeModelValue(prev, next, isFieldContainer, pathContainers, keyPath, ancestors)
     }
     else {
-      const copy = clonePayloadValue(toRaw(prev))
+      // Class instances are copied as by `setFieldValue`
+      const copy: any = isPlain ? clonePayloadValue(toRaw(prev)) : { ...toRaw(prev) as object }
       // Everything inside the copy is new, so write into it directly
-      mergeModelValue(copy, next, () => true, keyPath, ancestors)
+      mergeModelValue(copy, next, () => true, pathContainers, keyPath, ancestors)
       target[key] = copy
     }
     ancestors.delete(next)
@@ -334,18 +377,29 @@ const InternalForm = defineComponent<
 
     // Plain bookkeeping (never rendered): FormItem unregisters from a watcher
     // cleanup, which on unmount runs inside the parent's render effect.
-    const fields: Record<string, FormFieldRegister> = {}
+    // Several items may share a name, and so a key.
+    const fields = new Map<string, Set<FormFieldRegister>>()
     const lastValidatePromise = shallowRef<Promise<any>>()
 
     const addField = (eventKey: string, field: FormFieldRegister) => {
-      fields[eventKey] = field
+      const sameKeyFields = fields.get(eventKey)
+      if (sameKeyFields)
+        sameKeyFields.add(field)
+      else
+        fields.set(eventKey, new Set([field]))
     }
 
-    // 传入 field 时只在该 key 仍属于它时才移除，避免误删已接手该 key 的其他字段
-    const removeField = (eventKey: string, field?: FormFieldRegister) => {
-      if (field && fields[eventKey] !== field)
-        return
-      delete fields[eventKey]
+    // 只移除传入的 field，同一个 key 下可能还有其他字段
+    const removeField = (eventKey: string, field: FormFieldRegister) => {
+      const sameKeyFields = fields.get(eventKey)
+      if (sameKeyFields?.delete(field) && !sameKeyFields.size)
+        fields.delete(eventKey)
+    }
+
+    const getAllFields = () => {
+      const fieldList: FormFieldRegister[] = []
+      fields.forEach(sameKeyFields => sameKeyFields.forEach(field => fieldList.push(field)))
+      return fieldList
     }
 
     // `items` tracks the rendered control instance of each Form.Item, keyed by
@@ -372,9 +426,13 @@ const InternalForm = defineComponent<
 
     const getFieldsByNameList = (namePathList?: InternalNamePath[], partialMatch = false) => {
       const mergedNamePathList = namePathList?.length ? namePathList : undefined
-      const fieldList = Object.values(fields)
+      const fieldList = getAllFields()
       if (!mergedNamePathList) {
         return fieldList
+      }
+      if (mergedNamePathList.length === 1) {
+        const [namePath] = mergedNamePathList
+        return fieldList.filter(field => matchNamePath(field.namePath(), namePath!, partialMatch))
       }
       return fieldList.filter(field => containsNamePath(mergedNamePathList, field.namePath(), partialMatch))
     }
@@ -402,7 +460,7 @@ const InternalForm = defineComponent<
       if (mergedNameList === true && !filter)
         return cloneDeep(store)
 
-      const fieldList = Object.values(fields)
+      const fieldList = getAllFields()
       const filteredNameList: InternalNamePath[] = []
 
       if (Array.isArray(mergedNameList)) {
@@ -433,28 +491,45 @@ const InternalForm = defineComponent<
       return cloneByNamePathList(store, filteredNameList)
     }
 
-    const getFields = (namePathList?: InternalNamePath[]): FieldData[] => {
-      const fieldList = getFieldsByNameList(namePathList)
-      return fieldList.map((field) => {
-        const meta = field.getMeta()
-        return {
-          ...meta,
-          name: field.namePath(),
-          value: field.getValue(),
-        }
-      })
-    }
+    const getFieldData = (field: FormFieldRegister): FieldData => ({
+      ...field.getMeta(),
+      name: field.namePath(),
+      value: field.getValue(),
+    })
 
-    const triggerFieldsChange = (namePathList?: InternalNamePath[]) => {
+    const getFields = (namePathList?: InternalNamePath[]): FieldData[] =>
+      getFieldsByNameList(namePathList).map(getFieldData)
+
+    /** The last one counts when several items share the name, as in rc-field-form. */
+    const getFieldByName = (name: NamePath) => getFields([getNamePath(name)]).pop()
+
+    const hasFieldsChangeListener = () => {
       // The payload holds the data of all fields. Every changed field reports by itself,
       // so building it for nobody is quadratic when many fields change together.
       // In development, devtools and test utils record the event without a listener.
       const listeners = vm?.vnode.props
-      if (!isDev && !listeners?.onFieldsChange && !listeners?.onFieldsChangeOnce) {
+      return isDev || !!listeners?.onFieldsChange || !!listeners?.onFieldsChangeOnce
+    }
+
+    const triggerFieldsChange = (namePathList: InternalNamePath[]) => {
+      if (!hasFieldsChangeListener()) {
         return
       }
       // An effect of the user that calls a form method must not depend on all fields
       runUntracked(() => emit('fieldsChange', getFields(namePathList), getFields()))
+    }
+
+    /** Report the fields that a form method wrote. */
+    const triggerWrittenFieldsChange = (isWritten: (namePath: InternalNamePath) => boolean) => {
+      if (!hasFieldsChangeListener()) {
+        return
+      }
+      runUntracked(() => {
+        const changedFields = getAllFields().filter(field => isWritten(field.namePath()))
+        if (changedFields.length) {
+          emit('fieldsChange', changedFields.map(getFieldData), getFields())
+        }
+      })
     }
 
     const triggerValuesChange = (namePath: InternalNamePath, value: any) => {
@@ -467,7 +542,6 @@ const InternalForm = defineComponent<
 
     // Values that `setFieldValue` reported in the current tick, by name path
     const reportedValues = new Map<string, { value: any }>()
-    const getReportKey = (namePath: InternalNamePath) => JSON.stringify(namePath.map(String))
 
     // Values written by form methods in the current tick, by name path
     const externalWrites = new Map<string, ExternalWrite>()
@@ -475,18 +549,18 @@ const InternalForm = defineComponent<
 
     const getExternalBase = (namePath: InternalNamePath) => {
       // Every write records the containers on its path, so the one at the root holds the first state
-      const root = externalWrites.get(getReportKey(namePath.slice(0, 1)))
+      const root = externalWrites.get(getPathKey(namePath.slice(0, 1)))
       return root && toRaw(getValue(root.base, namePath.slice(1)))
     }
 
     const isExternalValue = (namePath: InternalNamePath, value: any) => {
-      const write = externalWrites.get(getReportKey(namePath))
+      const write = externalWrites.get(getPathKey(namePath))
       if (write) {
         return Object.is(write.value, toRaw(value))
       }
       // No field had this path at the time of the write, e.g. a list item got a new index
       for (let length = namePath.length - 1; length > 0; length -= 1) {
-        const container = externalWrites.get(getReportKey(namePath.slice(0, length)))
+        const container = externalWrites.get(getPathKey(namePath.slice(0, length)))
         if (container?.isTarget) {
           // Not the container itself, which the user may have changed since
           return isSameContent(getValue(container.content, namePath.slice(length)), value)
@@ -497,7 +571,7 @@ const InternalForm = defineComponent<
 
     /** A `FormItem` saw its value change. Do not report again what `setFieldValue` already did. */
     const onFieldValueChange = (namePath: InternalNamePath, value: any) => {
-      const reported = reportedValues.get(getReportKey(namePath))
+      const reported = reportedValues.get(getPathKey(namePath))
       if (reported && Object.is(reported.value, toRaw(value))) {
         // The touched state of the field may have changed since
         triggerFieldsChange([namePath])
@@ -561,11 +635,58 @@ const InternalForm = defineComponent<
       }
     }
 
-    const resetFields = (nameList?: NamePath[] | InternalNamePath[]) => {
-      const targetList = nameList ? nameList.map(getNamePath) : undefined
+    // Values to write by name path, while the fields are reset
+    let resetValues: Map<string, { namePath: InternalNamePath, value: any }> | undefined
+
+    const writeResetValue = (namePath: InternalNamePath, value: any) => {
+      if (resetValues)
+        resetValues.set(getPathKey(namePath), { namePath, value })
+      else
+        updateModelValue(namePath, value)
+    }
+
+    const resetFieldList = (fieldList: FormFieldRegister[], isRowChecked = true) => {
+      // The first of the fields that share a name knows the initial value best: another one may
+      // have been mounted after the value changed
+      const owners = new Map<string, FormFieldRegister>()
+      const removedRowFields: { field: FormFieldRegister, key: string }[] = []
+      const values: typeof resetValues = resetValues = new Map()
+      try {
+        // Written afterwards, so that every field compares with the value before the reset
+        fieldList.forEach((field) => {
+          const key = getPathKey(field.namePath())
+          if (!owners.has(key))
+            owners.set(key, field)
+          field.resetField(owners.get(key)!.getInitialValue)
+          // The row was removed in this tick. The value would add it again.
+          if (isRowChecked && field.hadRow() && isBeyondList(model.value, field.namePath())) {
+            removedRowFields.push({ field, key })
+            values.delete(key)
+          }
+        })
+      }
+      finally {
+        resetValues = undefined
+      }
       batchModelUpdate(() => {
-        getFieldsByNameList(targetList).forEach(field => field.resetField())
+        values.forEach(({ namePath, value }) => updateModelValue(namePath, value))
       })
+      if (removedRowFields.length) {
+        // A field that does not go away with the row still gets its value
+        nextTick(() => {
+          const mountedFields = new Set(getAllFields())
+          const restFields = removedRowFields.filter(({ field, key }) =>
+            mountedFields.has(field)
+            && getPathKey(field.namePath()) === key
+            && isBeyondList(model.value, field.namePath()))
+          if (restFields.length)
+            resetFieldList(restFields.map(({ field }) => field), false)
+        })
+      }
+    }
+
+    const resetFields = (nameList?: NamePath[] | InternalNamePath[]) => {
+      resetFieldList(getFieldsByNameList(nameList ? nameList.map(getNamePath) : undefined))
     }
 
     const clearValidate = (nameList?: NamePath[] | InternalNamePath[]) => {
@@ -692,8 +813,8 @@ const InternalForm = defineComponent<
       addItem,
       removeItem,
       onValidate,
-      updateModelValue,
-      getExternalWrite: namePath => externalWrites.get(getReportKey(namePath)),
+      updateModelValue: writeResetValue,
+      getExternalWrite: namePath => externalWrites.get(getPathKey(namePath)),
       getExternalBase,
       isExternalValue,
       triggerValuesChange: onFieldValueChange,
@@ -736,28 +857,26 @@ const InternalForm = defineComponent<
       }
     }
 
-    const isObjectValue = (value: any) => typeof value === 'object' && value !== null
-
     /** Run a write that does not come from the user, so that the fields it changes are not validated. */
     const writeExternally = (items: { namePath: InternalNamePath, value: any }[], write: () => void) => {
       // An effect of the user that calls the form method must not depend on what is read here
       const readValue = (namePath: InternalNamePath) => toRaw(getFieldValue(namePath))
-      const written = new Set(items.map(({ namePath }) => getReportKey(namePath)))
+      const written = new Set(items.map(({ namePath }) => getPathKey(namePath)))
       const prevValues = runUntracked(() => {
         const namePaths = new Map<string, InternalNamePath>()
         items.forEach(({ namePath }) => {
           // The containers are replaced as well
           namePath.forEach((_, index) => {
             const parentPath = namePath.slice(0, index + 1)
-            namePaths.set(getReportKey(parentPath), parentPath)
+            namePaths.set(getPathKey(parentPath), parentPath)
           })
         })
         // Only objects can hold other fields. Skipping the rest keeps one call per field cheap.
         if (items.some(({ namePath, value }) => isObjectValue(value) || isObjectValue(readValue(namePath)))) {
-          Object.values(fields).forEach((field) => {
+          getAllFields().forEach((field) => {
             const fieldPath = field.namePath()
-            if (fieldPath.some((_, index) => written.has(getReportKey(fieldPath.slice(0, index))))) {
-              namePaths.set(getReportKey(fieldPath), fieldPath)
+            if (fieldPath.some((_, index) => written.has(getPathKey(fieldPath.slice(0, index))))) {
+              namePaths.set(getPathKey(fieldPath), fieldPath)
             }
           })
         }
@@ -794,7 +913,7 @@ const InternalForm = defineComponent<
 
     const setFieldValue = (name: NamePath, value: any) => {
       const namePath = getNamePath(name)
-      const key = getReportKey(namePath)
+      const key = getPathKey(namePath)
       const reported = { value: toRaw(value) }
       reportedValues.set(key, reported)
       writeExternally([{ namePath, value }], () => updateModelValue(namePath, value))
@@ -809,34 +928,47 @@ const InternalForm = defineComponent<
     const setFieldsValue = (values: Record<string, any>) => {
       if (!model.value)
         return
-      let store: Record<string, any> = {}
-      Object.keys(values || {}).forEach((key) => {
-        store = set(store, getNamePath(key), values[key])
-      })
-      // Object keys are strings, while registered name paths may hold numbers.
-      const fieldPaths = Object.values(fields).map(field => field.namePath().map(String))
-      const isFieldContainer: IsFieldContainer = (path) => {
-        const fieldsWithin = fieldPaths.filter(fieldPath => path.every((unit, i) => fieldPath[i] === String(unit)))
-        return fieldsWithin.length > 0 && fieldsWithin.every(fieldPath => fieldPath.length > path.length)
+      const pathContainers: PathContainers = new Set()
+      const store = createPayload(values || {}, pathContainers)
+      let containerKeys: Set<string> | undefined
+      const getContainerKeys = () => {
+        const keys = new Set<string>()
+        const fieldPaths = getAllFields().map(field => field.namePath())
+        fieldPaths.forEach((fieldPath) => {
+          for (let length = 1; length < fieldPath.length; length += 1) {
+            keys.add(getPathKey(fieldPath.slice(0, length)))
+          }
+        })
+        fieldPaths.forEach(fieldPath => keys.delete(getPathKey(fieldPath)))
+        return keys
       }
+      // Only nested values ask for this, so a call for a single value stays cheap
+      const isFieldContainer: IsFieldContainer = path => (containerKeys ??= getContainerKeys()).has(getPathKey(path))
       const modelValue = model.value
       writeExternally(
         Object.keys(values || {}).map(key => ({ namePath: getNamePath(key), value: values[key] })),
-        () => mergeModelValue(modelValue, store, isFieldContainer),
+        () => mergeModelValue(modelValue, store, isFieldContainer, pathContainers),
       )
-      triggerFieldsChange()
+      triggerWrittenFieldsChange((fieldPath) => {
+        let payload: any = store
+        for (const unit of fieldPath) {
+          // Anything but a plain object replaces all that was there
+          if (!isPlainRecord(payload))
+            return true
+          if (!Object.prototype.hasOwnProperty.call(payload, unit))
+            return false
+          payload = payload[unit as string]
+        }
+        return true
+      })
     }
 
     const getFieldError = (name: NamePath) => {
-      const namePath = getNamePath(name)
-      const field = getFields([namePath])[0]
-      return field?.errors || []
+      return getFieldByName(name)?.errors || []
     }
 
     const getFieldWarning = (name: NamePath) => {
-      const namePath = getNamePath(name)
-      const field = getFields([namePath])[0]
-      return field?.warnings || []
+      return getFieldByName(name)?.warnings || []
     }
 
     const getFieldsError = (nameList?: NamePath[]) => {
@@ -849,9 +981,7 @@ const InternalForm = defineComponent<
     }
 
     const isFieldTouched = (name: NamePath) => {
-      const namePath = getNamePath(name)
-      const field = getFields([namePath])[0]
-      return !!field?.touched
+      return getFields([getNamePath(name)]).some(field => field.touched)
     }
 
     const isFieldsTouched = (
@@ -875,9 +1005,7 @@ const InternalForm = defineComponent<
     }
 
     const isFieldValidating = (name: NamePath) => {
-      const namePath = getNamePath(name)
-      const field = getFields([namePath])[0]
-      return !!field?.validating
+      return getFields([getNamePath(name)]).some(field => field.validating)
     }
 
     const isFieldsValidating = (nameList?: NamePath[]) => {
@@ -894,23 +1022,35 @@ const InternalForm = defineComponent<
           valueItems.forEach(({ namePath, value }) => updateModelValue(namePath, value))
         }))
       }
+      const targets = new Map<string, FormFieldRegister[]>()
+      data.forEach(item => targets.set(getPathKey(getNamePath(item.name as NamePath)), []))
+      if (data.length === 1) {
+        // Without a key for every field, since this may be called once per field
+        const namePath = getNamePath(data[0]!.name as NamePath)
+        targets.set(getPathKey(namePath), getFieldsByNameList([namePath]))
+      }
+      else {
+        getAllFields().forEach(field => targets.get(getPathKey(field.namePath()))?.push(field))
+      }
       // After the values, since the result given here belongs to them
       data.forEach((item) => {
-        const namePath = getNamePath(item.name as NamePath)
-        const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
         const hasResult = !!(item.errors?.length || item.warnings?.length)
-        if (hasResult) {
-          // A validation that is still running must not replace the given result
-          target?.clearValidate()
-        }
-        target?.setFieldState?.({
-          errors: item.errors || [],
-          warnings: item.warnings || [],
-          touched: item.touched ?? target.getMeta().touched,
-          validating: item.validating ?? target.getMeta().validating,
-        }, hasResult || item.validating !== undefined)
+        targets.get(getPathKey(getNamePath(item.name as NamePath)))!.forEach((target) => {
+          if (hasResult) {
+            // A validation that is still running must not replace the given result
+            target.clearValidate()
+          }
+          target.setFieldState?.({
+            errors: item.errors || [],
+            warnings: item.warnings || [],
+            touched: item.touched ?? target.getMeta().touched,
+            validating: item.validating ?? target.getMeta().validating,
+          }, hasResult || item.validating !== undefined, item.touched !== undefined)
+        })
       })
-      triggerFieldsChange()
+      const valueKeys = new Set(valueItems.map(({ namePath }) => getPathKey(namePath)))
+      triggerWrittenFieldsChange(fieldPath => targets.has(getPathKey(fieldPath))
+        || fieldPath.some((_, index) => valueKeys.has(getPathKey(fieldPath.slice(0, index)))))
     }
 
     const submit = () => {

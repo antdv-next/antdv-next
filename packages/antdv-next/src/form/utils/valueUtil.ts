@@ -163,11 +163,31 @@ export function matchNamePath(
     return false
   }
 
-  if (!partialMatch && namePath.length !== subNamePath.length) {
+  if (partialMatch ? namePath.length < subNamePath.length : namePath.length !== subNamePath.length) {
     return false
   }
 
-  return subNamePath.every((nameUnit, i) => namePath[i] === nameUnit)
+  // `'list.0'` and `['list', 0]` are the same path. From the end, where the paths of rows differ.
+  for (let i = subNamePath.length - 1; i >= 0; i -= 1) {
+    const unit = namePath[i]
+    const subUnit = subNamePath[i]
+    if (unit !== subUnit && (typeof unit === typeof subUnit || String(unit) !== String(subUnit)))
+      return false
+  }
+  return true
+}
+
+/** Whether the path leads through an index that its list does not have (any more). */
+export function isBeyondList(model: any, namePath: InternalNamePath) {
+  let container = toRaw(model)
+  for (const unit of namePath) {
+    if (!isObject(container))
+      return false
+    if (Array.isArray(container) && /^\d+$/.test(String(unit)) && Number(unit) >= container.length)
+      return true
+    container = toRaw(container[unit])
+  }
+  return false
 }
 
 // Like `shallowEqual`, but we not check the data which may cause re-render

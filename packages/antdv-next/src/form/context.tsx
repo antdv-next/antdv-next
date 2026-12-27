@@ -18,10 +18,21 @@ export interface FormFieldRegister {
   isFieldDirty?: () => boolean
   isPreserve?: () => boolean | undefined
   validateRules: (options?: Record<string, any>) => Promise<void>
-  resetField: () => void
+  getInitialValue: () => any
+  /** `getInitialValue`: of the first field, when several share the name */
+  resetField: (getInitialValue?: () => any) => void
+  /** Whether the list had the row of this field when the field was updated last */
+  hadRow: () => boolean
   clearValidate: () => void
-  /** `hasResult`: the state holds a result for the current value */
-  setFieldState?: (state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any }, hasResult?: boolean) => void
+  /**
+   * `hasResult`: the state holds a result for the current value.
+   * `isTouchedGiven`: a value written in the same tick does not change `touched`.
+   */
+  setFieldState?: (
+    state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any },
+    hasResult?: boolean,
+    isTouchedGiven?: boolean,
+  ) => void
 }
 
 /** What form methods wrote to a path in the current tick. */
@@ -59,11 +70,12 @@ export interface FormContextProps {
   validateTrigger?: string | string[] | false
   validateMessages?: ValidateMessages
   addField?: (eventKey: string, field: FormFieldRegister) => void
-  removeField?: (eventKey: string, field?: FormFieldRegister) => void
+  removeField?: (eventKey: string, field: FormFieldRegister) => void
   removeFieldValue?: (field: FormFieldRegister) => void
   addItem?: (namePathStr: string, instance: any) => void
   removeItem?: (namePathStr: string) => void
   onValidate?: (name: InternalNamePath, status: boolean, errors: any[] | null) => void
+  /** Used by `resetField`. During `resetFields` the values are written after all fields were reset. */
   updateModelValue?: (namePath: InternalNamePath, value: any) => void
   /** What `setFieldValue`, `setFieldsValue` and `setFields` wrote to the path in the current tick */
   getExternalWrite?: (namePath: InternalNamePath) => ExternalWrite | undefined
@@ -72,7 +84,7 @@ export interface FormContextProps {
   /** Whether the value of the path is the one that a form method wrote in the current tick */
   isExternalValue?: (namePath: InternalNamePath, value: any) => boolean
   triggerValuesChange?: (namePath: InternalNamePath, value: any) => void
-  triggerFieldsChange?: (namePathList?: InternalNamePath[]) => void
+  triggerFieldsChange?: (namePathList: InternalNamePath[]) => void
   getFieldValue?: (namePath: InternalNamePath) => any
   getFieldsValue?: (nameList?: NamePath[] | true | GetFieldsValueConfig, filterFunc?: FilterFunc) => any
   tooltip?: FormTooltipProps
