@@ -521,6 +521,18 @@ describe('form setters do not validate', () => {
       expect(form.getFieldError('a')).toEqual(['BAD'])
     })
 
+    it.each(setters)('validates when another listener ran before and wrote nothing: %s', async (_, setValue) => {
+      const { model, form, wrapper } = setupControl(false, (model, form) => (
+        <Switch checked={model.a} onChange={() => {}} {...{ 'onUpdate:checked': (value: any) => setValue(form(), 'a', value) }} />
+      ))
+      // A flush that is still queued would hide the problem
+      await flush()
+      await wrapper.find('button').trigger('click')
+      await flush()
+      expect(model.a).toBe(true)
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+
     it.each(setters)('does not validate the other field that it sets: %s', async (_, setValue) => {
       const { form, model, wrapper } = setup({ a: '', b: '' }, ['a', 'b'], {}, {}, {
         onChange: (e: any) => setValue(form, 'b', e.target.value),

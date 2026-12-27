@@ -199,13 +199,17 @@ const InternalFormItem = defineComponent<
     // What the watchers of this item have handled last
     let seen = readSeen()
 
+    let userChangeId = 0
     const markUserChange = () => {
-      if (!isUserChange) {
-        isUserChange = true
-        nextTick(() => {
+      isUserChange = true
+      // Every mark lasts until the flush that is queued by now. An earlier one, e.g. of a listener
+      // that wrote nothing, may end before it.
+      const id = ++userChangeId
+      nextTick(() => {
+        if (id === userChangeId) {
           isUserChange = false
-        })
-      }
+        }
+      })
     }
 
     /**
