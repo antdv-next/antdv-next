@@ -152,8 +152,12 @@ const InternalPopover = defineComponent<
 
     return () => {
       const rawProps = toRaw(props)
-      const firstChild = filterEmpty(slots?.default?.() ?? [])[0]
-      const child = firstChild && !(isVNode(firstChild) && typeof firstChild.type !== 'symbol') ? <span>{firstChild}</span> : firstChild
+      const children = filterEmpty(slots?.default?.() ?? [])
+      const child = children.length === 1 && isVNode(children[0]) && typeof children[0].type !== 'symbol'
+        ? children[0]
+        : children.length
+          ? <span>{children}</span>
+          : null
       const {
         placement,
         mouseLeaveDelay: _mouseLeaveDelay,

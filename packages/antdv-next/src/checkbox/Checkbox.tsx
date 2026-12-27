@@ -288,8 +288,9 @@ const InternalCheckbox = defineComponent<
       'onKeypress': (e: KeyboardEvent) => emit('keypress', e),
       'onFocus': (e: any) => emit('focus', e),
       'onBlur': (e: any) => {
-        formItemContext?.triggerBlur?.(e)
+        // The listener may still change the value, so the rules run after it
         emit('blur', e)
+        formItemContext?.triggerBlur?.(e)
       },
     }
     const onMouseenter = (e: MouseEvent) => emit('mouseenter', e)

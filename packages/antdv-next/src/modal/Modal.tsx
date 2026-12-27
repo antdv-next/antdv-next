@@ -206,8 +206,11 @@ const Modal = defineComponent<
     useZIndexProvider(contextZIndex)
     useContextIsolator({ form: true, space: true })
 
+    const mergedCentered = computed(() => props.centered ?? contextCentered.value)
+
     const mergedProps = computed(() => ({
       ...props,
+      centered: mergedCentered.value,
       mask: mergedMask.value,
       zIndex: zIndex.value,
       focusTriggerAfterClose: mergedFocusable.value?.focusTriggerAfterClose,
@@ -270,7 +273,6 @@ const Modal = defineComponent<
       const rawProps = toRaw(props)
       const {
         wrapClassName,
-        centered,
         loading,
         confirmLoading,
         destroyOnHidden,
@@ -279,7 +281,7 @@ const Modal = defineComponent<
       } = rawProps
       const { className, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
       const wrapClassNameExtended = clsx(wrapClassName, {
-        [`${prefixCls.value}-centered`]: centered ?? contextCentered.value,
+        [`${prefixCls.value}-centered`]: mergedCentered.value,
         [`${prefixCls.value}-wrap-rtl`]: direction.value === 'rtl',
       })
       const [rawClosable, mergedCloseIcon, closeBtnIsDisabled, ariaProps] = closableIconContext.value as any

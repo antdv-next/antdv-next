@@ -20,11 +20,12 @@ const model = reactive({
   residence: ['zhejiang', 'hangzhou', 'xihu'],
   phone: '',
   prefix: '86',
-  amount: '',
+  donation: undefined as number | undefined,
   currency: 'USD',
   website: '',
   intro: '',
   gender: 'male',
+  captcha: '',
   agreement: false,
 })
 
@@ -178,7 +179,7 @@ function handleFinish(values: any) {
 
     <a-form-item name="donation" label="Donation" :rules="[{ required: true, message: 'Please input donation amount!' }]">
       <a-space-compact block>
-        <a-input-number v-model:value="model.amount" style="width: 100%" />
+        <a-input-number v-model:value="model.donation" style="width: 100%" />
         <a-select v-model:value="model.currency" style="width: 70px" :options="donationOptions" />
       </a-space-compact>
     </a-form-item>
@@ -197,7 +198,7 @@ function handleFinish(values: any) {
       label="Intro"
       :rules="[{ required: true, message: 'Please input Intro' }]"
     >
-      <a-textarea show-count :max-length="100" />
+      <a-textarea v-model:value="model.intro" show-count :max-length="100" />
     </a-form-item>
 
     <a-form-item name="gender" :required="true" label="Gender" :rules="[{ required: true, message: 'Please select your gender' }]">
@@ -212,7 +213,7 @@ function handleFinish(values: any) {
             no-style
             :rules="[{ required: true, message: 'Please input the captcha you got!' }]"
           >
-            <a-input />
+            <a-input v-model:value="model.captcha" />
           </a-form-item>
         </a-col>
         <a-col :span="12">

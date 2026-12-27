@@ -70,6 +70,7 @@ demo:
 | 属性 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
 | checked | 设置标签的选中状态。该组件为完全受控组件 | boolean | false | - |
+| disabled | 是否禁用标签 | boolean | false | - |
 | icon | 设置图标 | VueNode | - | - |
 
 #### 事件 {#checkable-tag-events}
