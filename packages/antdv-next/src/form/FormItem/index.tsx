@@ -137,6 +137,10 @@ const InternalFormItem = defineComponent<
     const warnings = shallowRef<any[]>([])
     const validateDisabled = shallowRef(false)
     let resetId = 0
+    let resetValue: any
+    // The value had already changed to the initial one before the reset, which nobody reported yet
+    let isChangeUnreported = false
+    let isJustReset = false
     // Bumped on every validate / clear / reset, mirroring rc-field-form's `validatePromise`:
     // a pending async validation that is no longer the latest one must not write its result.
     let validateId = 0
@@ -245,7 +249,8 @@ const InternalFormItem = defineComponent<
       const path = seen.namePath
       if (isSamePath(path, last.namePath)) {
         if (write && (write === last.write
-          ? write.breaks !== last.breaks
+          // One break with the value seen last is the change that was handled already
+          ? write.breaks !== last.breaks && !(write.breaks === last.breaks! + 1 && Object.is(write.brokenValue, last.value))
           : write.breaks > 0 || !Object.is(write.base, last.value))) {
           markUserChange()
         }
@@ -492,6 +497,11 @@ const InternalFormItem = defineComponent<
 
     const resetField: FormFieldRegister['resetField'] = (getInitial = getInitialValue) => {
       validateId++
+      isUserChange = false
+      isJustReset = true
+      nextTick(() => {
+        isJustReset = false
+      })
       result = undefined
       errors.value = []
       warnings.value = []
@@ -509,7 +519,11 @@ const InternalFormItem = defineComponent<
         // The model may already hold the initial value while the watcher has not seen it yet.
         const isChanged = !Object.is(fieldValue.value, nextValue) || !Object.is(seen.value, toRaw(nextValue))
         if (isChanged) {
+          if (!validateDisabled.value) {
+            isChangeUnreported = Object.is(fieldValue.value, nextValue)
+          }
           validateDisabled.value = true
+          resetValue = toRaw(nextValue)
         }
         formContext.value.updateModelValue?.(namePath.value, nextValue)
         if (isChanged) {
@@ -517,8 +531,9 @@ const InternalFormItem = defineComponent<
           // have queued the flush, also for a model that is not reactive, so this runs behind it.
           const id = ++resetId
           nextTick(() => {
-            if (id === resetId) {
+            if (id === resetId && validateDisabled.value) {
               validateDisabled.value = false
+              seen = readSeen()
             }
           })
         }
@@ -560,7 +575,10 @@ const InternalFormItem = defineComponent<
         }
         handledBlurs.add(event)
       }
-      updateMeta({ touched: true })
+      // The blur listener of the user, which runs first, may have reset the field
+      if (!isJustReset) {
+        updateMeta({ touched: true })
+      }
       triggerValidate('blur')
     }
 
@@ -579,14 +597,31 @@ const InternalFormItem = defineComponent<
       (val, prev) => {
         if (!hasName.value)
           return
-        if (validateDisabled.value) {
+        const isReset = validateDisabled.value
+        if (isReset) {
           validateDisabled.value = false
           seen = readSeen()
-          return
         }
-        syncSeen()
+        else {
+          syncSeen()
+        }
         const isExternal = !!formContext.value?.isExternalValue?.(namePath.value, val)
           || (!!movedWrite && Object.is(movedWrite.value, toRaw(val)))
+        if (isReset) {
+          const { write, hasRow } = seen
+          // The value of the reset, of this item or of the row that had its path. A removed row has
+          // none yet when it is reset behind the flush.
+          if (!hasRow || Object.is(resetValue, toRaw(val)) || (isExternal && write?.reset?.id === write?.id)) {
+            if (isChangeUnreported) {
+              formContext.value?.triggerValuesChange?.(namePath.value, val)
+            }
+            return
+          }
+          // Changed again since. What the user did before the reset does not count.
+          if (write?.reset && write.breaks !== write.reset.breaks) {
+            markUserChange()
+          }
+        }
         if (!isExternal) {
           markUserChange()
         }
@@ -596,9 +631,13 @@ const InternalFormItem = defineComponent<
           updateMeta({ touched: true })
         }
         // Like rc-field-form: a value set by a form method is not validated, but drops the result
-        // of another value. A copy of the same value keeps it. The same goes for a form method in an
-        // event of the control when no rule runs on change.
-        const isDropped = !needValidate || (isExternal && !hasRuleFor('change'))
+        // of another value. A copy of the same value keeps it. The same goes for a form method that
+        // changes the value in an event of the control when no rule runs on change.
+        const isDropped = !needValidate || (
+          isExternal
+          && !hasRuleFor('change')
+          && !isSameContent((movedWrite ?? formContext.value?.getExternalWrite?.(namePath.value))?.base, val)
+        )
         if (isDropped && result && !isSameContent(result.value, val)) {
           result = undefined
           validateId++

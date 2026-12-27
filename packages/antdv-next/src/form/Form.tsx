@@ -645,8 +645,16 @@ const InternalForm = defineComponent<
         updateModelValue(namePath, value)
     }
 
+    // Fields that get their initial value behind the flush, unless a form method sets them before
+    const pendingResets = new Set<{ field: FormFieldRegister, key: string }>()
+
     /** Run a write that does not come from the user, so that the fields it changes are not validated. */
-    const writeExternally = (items: { namePath: InternalNamePath, value: any }[], write: () => void) => {
+    const writeExternally = (
+      items: { namePath: InternalNamePath, value: any }[],
+      write: () => void,
+      isWritten?: (namePath: InternalNamePath) => boolean,
+      isReset = false,
+    ) => {
       // An effect of the user that calls the form method must not depend on what is read here
       const readValue = (namePath: InternalNamePath) => toRaw(getFieldValue(namePath))
       const written = new Set(items.map(({ namePath }) => getPathKey(namePath)))
@@ -671,7 +679,15 @@ const InternalForm = defineComponent<
         return Array.from(namePaths, ([key, namePath]) => ({ key, namePath, prevValue: readValue(namePath) }))
       })
 
-      runUntracked(write)
+      runUntracked(() => {
+        // Before the write, as a sync watcher may reset the fields in it
+        pendingResets.forEach((item) => {
+          const fieldPath = item.field.namePath()
+          if (isWritten ? isWritten(fieldPath) : fieldPath.some((_, index) => written.has(getPathKey(fieldPath.slice(0, index + 1)))))
+            pendingResets.delete(item)
+        })
+        write()
+      })
 
       const id = ++writeId
       runUntracked(() => {
@@ -679,13 +695,16 @@ const InternalForm = defineComponent<
           const last = externalWrites.get(key)
           const value = readValue(namePath)
           const isTarget = written.has(key)
+          const breaks = last ? last.breaks + (Object.is(last.value, prevValue) ? 0 : 1) : 0
           externalWrites.set(key, Object.assign(last ?? { base: prevValue }, {
             value,
-            breaks: last ? last.breaks + (Object.is(last.value, prevValue) ? 0 : 1) : 0,
+            breaks,
+            brokenValue: last && !Object.is(last.value, prevValue) ? prevValue : last?.brokenValue,
             isTarget: !!last?.isTarget || isTarget,
             content: isTarget ? snapshotContent(value) : last?.content,
             parent: readValue(namePath.slice(0, -1)),
             id,
+            reset: isReset ? { id, breaks } : last?.reset,
           }))
         })
       })
@@ -729,20 +748,17 @@ const InternalForm = defineComponent<
       }
       writeExternally(Array.from(values.values()), () => batchModelUpdate(() => {
         values.forEach(({ namePath, value }) => updateModelValue(namePath, value))
-      }))
+      }), undefined, true)
       if (hasRemovedRow) {
-        const resetWriteId = writeId
-        const isWrittenAfterReset = (namePath: InternalNamePath) => namePath.some((_, index) =>
-          (externalWrites.get(getPathKey(namePath.slice(0, index + 1)))?.id ?? 0) > resetWriteId)
+        removedRowFields.forEach(item => pendingResets.add(item))
         // A field that does not go away with the row still gets its value. In the same flush, so
         // that a write behind `nextTick` is not taken for the reset.
         queuePostFlushCb(() => {
           const mountedFields = new Set(getAllFields())
-          const restFields = removedRowFields.filter(({ field, key }) =>
+          const restFields = removedRowFields.filter(item => pendingResets.delete(item)).filter(({ field, key }) =>
             mountedFields.has(field)
             && getPathKey(field.namePath()) === key
-            && isBeyondList(model.value, field.namePath())
-            && !isWrittenAfterReset(field.namePath()))
+            && isBeyondList(model.value, field.namePath()))
           if (restFields.length)
             resetFieldList(restFields.map(({ field }) => field), false)
         })
@@ -955,11 +971,7 @@ const InternalForm = defineComponent<
       // Only nested values ask for this, so a call for a single value stays cheap
       const isFieldContainer: IsFieldContainer = path => (containerKeys ??= getContainerKeys()).has(getPathKey(path))
       const modelValue = model.value
-      writeExternally(
-        Object.keys(values || {}).map(key => ({ namePath: getNamePath(key), value: values[key] })),
-        () => mergeModelValue(modelValue, store, isFieldContainer, pathContainers),
-      )
-      triggerWrittenFieldsChange((fieldPath) => {
+      const isWritten = (fieldPath: InternalNamePath) => {
         let payload: any = store
         for (const unit of fieldPath) {
           // Anything but a plain object replaces all that was there
@@ -970,7 +982,13 @@ const InternalForm = defineComponent<
           payload = payload[unit as string]
         }
         return true
-      })
+      }
+      writeExternally(
+        Object.keys(values || {}).map(key => ({ namePath: getNamePath(key), value: values[key] })),
+        () => mergeModelValue(modelValue, store, isFieldContainer, pathContainers),
+        isWritten,
+      )
+      triggerWrittenFieldsChange(isWritten)
     }
 
     const getFieldError = (name: NamePath) => {

@@ -1,6 +1,6 @@
 import type { FormInstance } from '..'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, reactive, ref, watch } from 'vue'
 import Form, { FormItem } from '..'
 import Checkbox, { CheckboxGroup } from '../../checkbox'
 import Input from '../../input'
@@ -94,6 +94,120 @@ describe('a form method in an event of the control, without a rule on change', (
     await flush()
     expect(model.a).toBe('x')
     expect(form.getFieldError('a')).toEqual([])
+  })
+})
+
+describe('a form method in an event of the control that does not change the value of the field', () => {
+  const calls: [string, (form: FormInstance, model: Record<string, any>) => void][] = [
+    ['the same value', (form, model) => form.setFieldsValue({ user: { name: model.user.name } })],
+    ['all values', form => form.setFieldsValue({ ...form.getFieldsValue(), other: 1 })],
+    ['a sibling', form => form.setFieldsValue({ user: { full: 'F' } })],
+    ['the container', (form, model) => form.setFieldValue('user', { ...model.user, full: 'F' })],
+  ]
+
+  it.each(calls.flatMap(call => (['blur', 'submit', false] as const).map(trigger => [call[0], trigger, call[1]] as const)))('keeps the result after %s with validateTrigger %s', async (_, validateTrigger, call) => {
+    const { form, wrapper } = await setup({ user: { name: '' }, other: 0 }, model => [
+      <FormItem name={['user', 'name']} validateTrigger={validateTrigger as any} rules={required}>
+        <Input v-model:value={model.user.name} onChange={() => call(form, model)} />
+      </FormItem>,
+      <FormItem name="other"><i /></FormItem>,
+    ])
+    await form.validateFields().catch(() => {})
+    await wrapper.find('input').setValue('x')
+    await flush()
+    expect(form.getFieldError(['user', 'name'])).toEqual(['REQ'])
+  })
+})
+
+describe('resetFields in an event of the control', () => {
+  it.each(['change', 'blur', 'submit', false] as const)('still reports that the user cleared the field (%s)', async (validateTrigger) => {
+    const onValuesChange = vi.fn()
+    const { model, form, wrapper } = await setup({ a: '' }, model => (
+      <FormItem name="a" validateTrigger={validateTrigger as any} rules={required}>
+        <Input v-model:value={model.a} onChange={() => model.a === '' && form.resetFields()} />
+      </FormItem>
+    ), { onValuesChange })
+    model.a = 'x'
+    await flush()
+    onValuesChange.mockClear()
+    await wrapper.find('input').setValue('')
+    await flush()
+    expect(onValuesChange.mock.calls.map(([changed]) => changed)).toEqual([{ a: '' }])
+    expect(form.getFieldError('a')).toEqual([])
+    expect(form.isFieldTouched('a')).toBe(false)
+  })
+
+  it.each([
+    ['Input', (onBlur: any) => <Input onBlur={onBlur} />],
+    ['Checkbox', (onBlur: any) => <Checkbox onBlur={onBlur} />],
+    ['Radio.Group', (onBlur: any) => <RadioGroup options={['a']} onBlur={onBlur} />],
+  ] as const)('leaves %s untouched after a reset on blur', async (_, render) => {
+    const { form } = await setup({ a: undefined }, () => (
+      <FormItem name="a" v-slots={{ default: () => render(() => form.resetFields()) }} />
+    ))
+    const input = document.querySelector('input')!
+    input.focus()
+    input.blur()
+    await flush()
+    expect(form.isFieldTouched('a')).toBe(false)
+  })
+})
+
+describe('changes around a reset', () => {
+  const setups: [string, (model: Record<string, any>, form: FormInstance, type: (value: string) => void) => void][] = [
+    ['a write and a reset', (model, form) => {
+      model.a = 'x'
+      form.resetFields()
+    }],
+    ['a reset and an input', (_model, form, type) => {
+      form.resetFields()
+      type('x')
+    }],
+  ]
+
+  async function setupField() {
+    const seen: any[] = []
+    const onValuesChange = vi.fn()
+    const rules = [{
+      validator: async (_: any, value: any) => {
+        seen.push(value)
+      },
+    }]
+    const context = await setup({ a: 'i' }, model => (
+      <FormItem name="a" rules={rules}><Input v-model:value={model.a} /></FormItem>
+    ), { onValuesChange })
+    const type = (value: string) => {
+      context.wrapper.find('input').setValue(value)
+    }
+    return { ...context, seen, onValuesChange, type }
+  }
+
+  it.each(setups)('does not validate a form method in the tick after %s', async (_, run) => {
+    const { model, form, seen, type } = await setupField()
+    run(model, form, type)
+    await nextTick()
+    seen.length = 0
+    form.setFieldsValue({ a: '' })
+    await flush()
+    expect(seen).toEqual([])
+  })
+
+  it.each(['none', 'write', 'setFieldValue'])('validates the input after the reset in the same tick (initial value set before by: %s)', async (how) => {
+    const { model, form, seen, onValuesChange, type } = await setupField()
+    type('x')
+    await flush()
+    seen.length = 0
+    onValuesChange.mockClear()
+    if (how === 'write')
+      model.a = 'i'
+    else if (how === 'setFieldValue')
+      form.setFieldValue('a', 'i')
+    form.resetFields()
+    type('y')
+    await flush()
+    expect(seen).toEqual(['y'])
+    expect(onValuesChange).toHaveBeenLastCalledWith({ a: 'y' }, expect.anything())
+    expect(form.isFieldTouched('a')).toBe(true)
   })
 })
 
@@ -223,6 +337,42 @@ describe('rows removed in the tick of resetFields, with fields that stay', () =>
     form.setFieldsValue({ list })
     await flush()
     expect(model.list).toEqual(list)
+  })
+
+  it.each([
+    ['setFieldValue', (form: FormInstance) => form.setFieldValue(['list', 0], 'q'), ['q', 'b']],
+    ['setFields', (form: FormInstance) => form.setFields([{ name: ['list', 0], value: 'q' }]), ['q', 'b']],
+    ['another reset', (form: FormInstance) => form.resetFields([['list', 0]]), ['a', 'b']],
+    ['a value next to the list', (form: FormInstance) => form.setFieldsValue({ other: 'q' }), ['a', 'b']],
+  ] as const)('restores the other fields when %s follows the reset', async (_, write, expected) => {
+    const { model, form } = await setup({ list: ['a', 'b'], other: '' }, renderSlots(2))
+    model.list = []
+    form.resetFields()
+    write(form)
+    await flush()
+    expect(model.list).toEqual(expected)
+  })
+
+  it('restores a list when a sibling in the same container is set after the reset', async () => {
+    const { model, form } = await setup({ user: { name: '', list: ['a', 'b'] } }, () => [
+      <FormItem name={['user', 'name']}><i /></FormItem>,
+      <FormItem name={['user', 'list', 0]}><i /></FormItem>,
+      <FormItem name={['user', 'list', 1]}><i /></FormItem>,
+    ])
+    model.user.list = []
+    form.resetFields()
+    form.setFieldsValue({ user: { name: 'q' } })
+    await flush()
+    expect(model.user).toEqual({ name: 'q', list: ['a', 'b'] })
+  })
+
+  it('restores the rows when a sync watcher resets in the write', async () => {
+    const { model, form } = await setup({ list: ['a', 'b'] }, renderSlots(2))
+    const stop = watch(() => model.list.length, () => form.resetFields(), { flush: 'sync' })
+    form.setFieldsValue({ list: [] })
+    await flush()
+    stop()
+    expect(model.list).toEqual(['a', 'b'])
   })
 
   it.each([['typing', 1], ['model', 1], ['setFieldValue', 0]] as const)('handles %s behind the next tick', async (how, runs) => {
