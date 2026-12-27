@@ -7,6 +7,7 @@ import type { SizeType } from '../../config-provider/SizeContext'
 import type { InputRef } from '../Input'
 import { clsx } from '@v-c/util'
 import { computed, defineComponent, shallowRef, toRaw, watch } from 'vue'
+import { isFocusMoveInside } from '../../_util/focus'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../../_util/hooks'
 import { isRenderable } from '../../_util/is'
 import { getMergedStatus } from '../../_util/statusUtils'
@@ -246,7 +247,7 @@ const OTP = defineComponent<
 
     // Typing moves the focus from cell to cell, which is not a blur of the whole control
     const handleFocusout = (event: FocusEvent) => {
-      if (!containerRef.value?.contains(event.relatedTarget as Node | null)) {
+      if (!isFocusMoveInside(event)) {
         emit('blur', event)
       }
     }

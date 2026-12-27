@@ -13,6 +13,7 @@ import VcSegmented from '@v-c/segmented'
 import { clsx } from '@v-c/util'
 import { filterEmpty, removeUndefined } from '@v-c/util/dist/props-util'
 import { computed, defineComponent, toRaw, useId } from 'vue'
+import { isFocusMoveInside } from '../_util/focus.ts'
 import { pureAttrs, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
 import { isRenderable } from '../_util/is.ts'
@@ -202,10 +203,19 @@ const InternalSegmented = defineComponent<
       })
     })
     // `focus` and `blur` of the inner inputs do not bubble, `focusin` and `focusout` do.
-    // `@v-c/segmented` passes these attrs to its root.
+    // `@v-c/segmented` passes these attrs to its root. The root is focusable as well: pressing an option
+    // focuses the root first and then the input, before the value changes. That is not a blur of the control.
     const focusListeners = {
-      onFocusin: (e: FocusEvent) => emit('focus', e),
-      onFocusout: (e: FocusEvent) => emit('blur', e),
+      onFocusin: (e: FocusEvent) => {
+        if (!isFocusMoveInside(e)) {
+          emit('focus', e)
+        }
+      },
+      onFocusout: (e: FocusEvent) => {
+        if (!isFocusMoveInside(e)) {
+          emit('blur', e)
+        }
+      },
     }
 
     return () => {
