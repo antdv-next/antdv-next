@@ -167,6 +167,49 @@ describe('events of a data entry control in a FormItem', () => {
       expect(validator).toHaveBeenCalledTimes(1)
     })
 
+    // A browser moves the focus before it changes the value: from the root of the Segmented to the pressed
+    // option, and from one radio to the next one with the arrow keys. jsdom does not, so it is done by hand.
+    const movingControls = [
+      { name: 'Segmented (mouse)', first: '.ant-segmented', render: (props: any) => <Segmented options={options} {...props} /> },
+      { name: 'Segmented (keyboard)', first: 'input', render: (props: any) => <Segmented options={options} {...props} /> },
+      { name: 'Radio.Group', first: 'input', render: (props: any) => <RadioGroup options={options} {...props} /> },
+      { name: 'Radio.Group with children', first: 'input', render: (props: any) => (
+        <RadioGroup {...props}>
+          <Radio value="a">a</Radio>
+          <Radio value="b">b</Radio>
+        </RadioGroup>
+      ) },
+    ]
+
+    describe.each([
+      { place: 'as the child', wrap: (node: any) => node },
+      { place: 'inside of an element', wrap: (node: any) => <div>{node}</div>, nested: true },
+    ])('moving the focus within the control $place', ({ wrap, nested }) => {
+      it.each(movingControls.filter(({ name }) => !nested || name.startsWith('Radio')))('do not validate the previous value: $name', async ({ first, render }) => {
+        const onFocus = vi.fn()
+        const onBlur = vi.fn()
+        const { validator, model } = await setup(bind => wrap(render({ ...bind(), onFocus, onBlur })), { itemProps: { validateTrigger: ['focus', 'blur'] } })
+        const focusCalls = nested ? 0 : 1
+
+        query(first).focus()
+        query('input', 1).focus()
+        click('input', 1)
+        await flush()
+        expect(model.field).toBe('b')
+        expect(onFocus).toHaveBeenCalledTimes(1)
+        expect(onFocus.mock.calls[0]![0].target).toBe(query(first))
+        expect(onBlur).not.toHaveBeenCalled()
+        expect(validator).toHaveBeenCalledTimes(focusCalls)
+
+        query('#outside').focus()
+        await flush()
+        expect(onFocus).toHaveBeenCalledTimes(1)
+        expect(onBlur).toHaveBeenCalledTimes(1)
+        expect(validator).toHaveBeenCalledTimes(focusCalls + 1)
+        expect(validator.mock.lastCall![1]).toBe('b')
+      })
+    })
+
     it('do not report a blur when Input.OTP moves the focus to another cell', async () => {
       const onBlur = vi.fn()
       const { validator, model } = await setup(bind => <InputOTP length={4} {...bind()} onBlur={onBlur} />, { itemProps: { validateTrigger: 'blur' } })
