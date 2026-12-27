@@ -321,6 +321,21 @@ describe('useInjectFormItemContext', () => {
       }
     })
 
+    it('runs the blur rules once when the event also reaches the FormItem', async () => {
+      const validator = vi.fn(async () => {})
+      const wrapper = mount(() => (
+        <Form model={{ field: '' }}>
+          <FormItem name="field" rules={[{ validator }]} validateTrigger="blur"><Root /></FormItem>
+        </Form>
+      ))
+      for (const times of [1, 2]) {
+        await wrapper.find('input').trigger('blur')
+        await flush()
+        expect(validator).toHaveBeenCalledTimes(times)
+      }
+      wrapper.unmount()
+    })
+
     it('ignores events the rules do not listen to', async () => {
       const wrapper = mount(() => (
         <Form model={{ field: '' }}>

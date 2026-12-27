@@ -7,8 +7,11 @@ export interface FormItemContext {
   id: ComputedRef<string | undefined>
   /** Mark the field as touched and run the rules triggered by `change`. */
   onFieldChange: () => void
-  /** Mark the field as touched and run the rules triggered by `blur`. */
-  onFieldBlur: () => void
+  /**
+   * Mark the field as touched and run the rules triggered by `blur`.
+   * With the event, a blur that also reaches the FormItem itself does not run them twice.
+   */
+  onFieldBlur: (event?: FocusEvent) => void
   /** Mark the field as touched and run the rules triggered by `focus`. */
   onFieldFocus: () => void
   /** Clear the validation result without changing the value. */
@@ -62,7 +65,7 @@ export function useInjectFormItemContext(): FormItemContext {
       return context?.fieldId.value
     }),
     onFieldChange: () => context?.triggerChange(),
-    onFieldBlur: () => context?.triggerBlur(),
+    onFieldBlur: event => context?.triggerBlur(event),
     onFieldFocus: () => context?.triggerFocus(),
     clearValidate: () => context?.clearValidate(),
   }

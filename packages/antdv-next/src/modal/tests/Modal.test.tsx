@@ -1,6 +1,6 @@
 import type { MaskType } from '../../_util/hooks'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, onMounted } from 'vue'
+import { defineComponent, h, onMounted, ref } from 'vue'
 import Modal from '..'
 import App from '../../app'
 import ConfigProvider from '../../config-provider'
@@ -605,6 +605,38 @@ describe('modal integration', () => {
     await waitFakeTimer(20, 10)
 
     expect(document.body.querySelector('.ant-modal-close')?.getAttribute('aria-label')).toBe('關閉')
+
+    wrapper.unmount()
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60330
+  it('should pass the centered inherited from ConfigProvider to semantic functions', async () => {
+    const centered = ref<boolean>()
+    const wrapper = mount(() => (
+      <ConfigProvider modal={{ centered: true }}>
+        <Modal
+          open
+          centered={centered.value}
+          classes={({ props }) => ({ wrapper: `semantic-centered-${props.centered}` })}
+          styles={({ props }) => ({ wrapper: { opacity: props.centered ? 0.5 : 1 } })}
+        >
+          test
+        </Modal>
+      </ConfigProvider>
+    ), { attachTo: document.body })
+    await waitFakeTimer(20, 10)
+
+    const getWrap = () => document.body.querySelector<HTMLElement>('.ant-modal-wrap')!
+    expect(getWrap().classList).toContain('ant-modal-centered')
+    expect(getWrap().classList).toContain('semantic-centered-true')
+    expect(getWrap().style.opacity).toBe('0.5')
+
+    // The own centered comes first
+    centered.value = false
+    await waitFakeTimer(20, 10)
+    expect(getWrap().classList).not.toContain('ant-modal-centered')
+    expect(getWrap().classList).toContain('semantic-centered-false')
+    expect(getWrap().style.opacity).toBe('1')
 
     wrapper.unmount()
   })

@@ -604,8 +604,8 @@ const InternalCascader = defineComponent<
           disabled={mergedDisabled.value}
           onPopupVisibleChange={onPopupVisibleChange}
           onChange={(value: any, selectOptions: any) => {
-            emit('change', value, selectOptions)
             emit('update:value', value)
+            emit('change', value, selectOptions)
           }}
           v-slots={{
             default: slots?.default,

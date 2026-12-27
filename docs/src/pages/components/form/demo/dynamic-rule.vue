@@ -17,9 +17,10 @@ const model = reactive({
   nickname: '',
 })
 
+// `post`: validate after the new rule has reached the form item
 watch(checkNick, () => {
   formRef.value?.validateFields?.(['nickname'])
-})
+}, { flush: 'post' })
 
 async function handleCheck() {
   try {

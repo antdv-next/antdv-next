@@ -141,6 +141,8 @@ const InternalRadio = defineComponent<
       'onClick': onInputClick,
       'onKeydown': (e: KeyboardEvent) => emit('keydown', e),
       'onKeypress': (e: KeyboardEvent) => emit('keypress', e),
+      'onFocus': (e: FocusEvent) => emit('focus', e),
+      'onBlur': (e: FocusEvent) => emit('blur', e),
       'onUpdate:checked': (checked: boolean) => emit('update:checked', checked),
     }
     const onMouseenter = (e: MouseEvent) => emit('mouseenter', e)

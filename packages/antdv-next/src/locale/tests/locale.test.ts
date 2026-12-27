@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import arEG from '../ar_EG'
+import azAZ from '../az_AZ'
 import bnBD from '../bn_BD'
 import csCZ from '../cs_CZ'
 import esUS from '../es_US'
@@ -19,6 +20,18 @@ describe('locale es_US', () => {
     expect(esUS.DatePicker?.lang.locale).toBe('en_US')
     expect(esUS.Calendar?.lang.locale).toBe('en_US')
     expect(esUS.Table?.filterTitle).toBe('Filtrar menú')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60318
+describe('locale az_AZ', () => {
+  it('describes the selection actions of Table and Transfer', () => {
+    expect(azAZ.Table?.selectInvert).toBe('Cari səhifədə seçimi tərsinə çevir')
+    expect(azAZ.Table?.selectNone).toBe('Bütün seçimləri ləğv et')
+    expect(azAZ.Transfer?.selectInvert).toBe('Cari səhifədə seçimi tərsinə çevir')
+    expect(azAZ.Transfer?.deselectAll).toBe('Bütün seçimləri ləğv et')
+    expect(azAZ.Transfer?.removeCurrent).toBe('Cari səhifədəki elementləri sil')
+    expect(azAZ.Transfer?.removeAll).toBe('Bütün elementləri sil')
   })
 })
 
@@ -175,5 +188,14 @@ describe('locale ar_EG', () => {
     expect(messages.number.min).toBe('الحد الأدنى لـ${label} هو ${min}')
     expect(messages.number.max).toBe('الحد الأقصى لـ${label} هو ${max}')
     expect(messages.number.range).toBe('يجب أن يكون ${label} بين ${min} و${max}')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60312
+describe('locale ar_EG table selection', () => {
+  it('describes the selection actions instead of clearing data', () => {
+    expect(arEG.Table?.selectInvert).toBe('عكس تحديد الصفحة الحالية')
+    expect(arEG.Table?.selectNone).toBe('إلغاء تحديد كافة البيانات')
+    expect(arEG.Upload?.uploadError).toBe('مشكلة في الرفع')
   })
 })
