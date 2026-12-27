@@ -22,13 +22,15 @@ export default function useModeColor(
   const [locale] = useLocale('ColorPicker')
   // ======================== Base ========================
   // Color
-  const mergedColor = shallowRef(value.value ?? defaultValue)
+  // A bound value always wins, the inner color is only shown without one
+  const innerColor = shallowRef(value.value === undefined ? defaultValue : value.value)
   watch(
     value,
     () => {
-      mergedColor.value = value.value
+      innerColor.value = value.value
     },
   )
+  const mergedColor = computed(() => value.value === undefined ? innerColor.value : value.value)
   // Mode
   const modeState = shallowRef<ModeType>('single')
 
@@ -62,7 +64,7 @@ export default function useModeColor(
   const cacheColor = shallowRef<AggregationColor>()
   const setColor = (nextColor: AggregationColor) => {
     cacheColor.value = nextColor
-    mergedColor.value = nextColor
+    innerColor.value = nextColor
   }
 
   const postColor = computed(() => {

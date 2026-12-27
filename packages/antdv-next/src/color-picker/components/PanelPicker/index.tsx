@@ -66,7 +66,9 @@ export default defineComponent(
     const mergedPickerColor = () => (pickerColor.value?.equals(activeColor()) ? activeColor() : pickerColor.value)
 
     watch(
-      () => [activeColor()?.toHexString?.(), forceSync.value],
+      // Compare each value: a getter with a new array, or the shallowRef itself as a source, triggers
+      // without a change and would drop the picked color while dragging
+      [() => activeColor()?.toHexString?.(), () => forceSync.value],
       () => {
         pickerColor.value = activeColor()
       },
