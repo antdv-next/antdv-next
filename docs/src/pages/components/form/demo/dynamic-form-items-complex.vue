@@ -10,18 +10,22 @@ Complex nested dynamic form items.
 import { CloseOutlined } from '@antdv-next/icons'
 import { reactive } from 'vue'
 
-interface SubItem { first: string, second: string }
+interface SubItem { id: number, first: string, second: string }
 
-interface Item { name: string, list: SubItem[] }
+interface Item { id: number, name: string, list: SubItem[] }
 
-const model = reactive<{ items: Item[] }>({
-  items: [
-    { name: '', list: [{ first: '', second: '' }] },
-  ],
+// The id is the stable key of a row. With the index as key, a removed row would pass its state on
+// to the next one.
+let nextId = 0
+const createSubItem = (): SubItem => ({ id: nextId++, first: '', second: '' })
+const createItem = (): Item => ({ id: nextId++, name: '', list: [createSubItem()] })
+
+const model = reactive({
+  items: [createItem()],
 })
 
 function addItem() {
-  model.items.push({ name: '', list: [{ first: '', second: '' }] })
+  model.items.push(createItem())
 }
 
 function removeItem(index: number) {
@@ -29,7 +33,7 @@ function removeItem(index: number) {
 }
 
 function addSubItem(index: number) {
-  model.items[index]!.list.push({ first: '', second: '' })
+  model.items[index]!.list.push(createSubItem())
 }
 
 function removeSubItem(itemIndex: number, subIndex: number) {
@@ -48,7 +52,7 @@ function removeSubItem(itemIndex: number, subIndex: number) {
     <div style="display: flex; row-gap: 16px; flex-direction: column">
       <a-card
         v-for="(item, index) in model.items"
-        :key="`item-${index}`"
+        :key="item.id"
         size="small"
         :title="`Item ${index + 1}`"
         :extra="null"
@@ -65,7 +69,7 @@ function removeSubItem(itemIndex: number, subIndex: number) {
           <div style="display: flex; flex-direction: column; row-gap: 16px">
             <a-space
               v-for="(subItem, subIndex) in item.list"
-              :key="`sub-${index}-${subIndex}`"
+              :key="subItem.id"
               align="baseline"
             >
               <a-form-item no-style :name="['items', index, 'list', subIndex, 'first']">

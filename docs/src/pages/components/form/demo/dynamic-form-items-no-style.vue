@@ -10,14 +10,17 @@ Combine fields with noStyle form items.
 import { MinusCircleOutlined, PlusOutlined } from '@antdv-next/icons'
 import { reactive } from 'vue'
 
+// The id is the stable key of a row. With the index as key, a removed row would pass its state on
+// to the next one.
+let nextId = 0
+const createItem = () => ({ id: nextId++, first: '', last: '' })
+
 const model = reactive({
-  items: [
-    { first: '', last: '' },
-  ],
+  items: [createItem()],
 })
 
 function addItem() {
-  model.items.push({ first: '', last: '' })
+  model.items.push(createItem())
 }
 
 function removeItem(index: number) {
@@ -31,7 +34,7 @@ function removeItem(index: number) {
       <a-space direction="vertical" style="width: 100%">
         <a-space
           v-for="(item, index) in model.items"
-          :key="`item-${index}`"
+          :key="item.id"
           align="baseline"
           style="display: flex"
         >
