@@ -95,10 +95,14 @@ export interface SegmentedProps<ValueType extends RcSegmentedValue = RcSegmented
 export type SegmentedEmits<ValueType extends RcSegmentedValue = RcSegmentedValue> = EmitsMap<{
   'change': (value: ValueType) => void
   'update:value': (value: ValueType) => void
+  'focus': (event: FocusEvent) => void
+  'blur': (event: FocusEvent) => void
 }>
 export interface SegmentedEmitsProps<ValueType extends RcSegmentedValue = RcSegmentedValue> {
   onChange?: SegmentedEmits<ValueType>['change']
   'onUpdate:value'?: SegmentedEmits<ValueType>['update:value']
+  onFocus?: SegmentedEmits<ValueType>['focus']
+  onBlur?: SegmentedEmits<ValueType>['blur']
 }
 
 export interface SegmentedSlots<ValueType extends RcSegmentedValue = RcSegmentedValue> {
@@ -197,6 +201,13 @@ const InternalSegmented = defineComponent<
         }
       })
     })
+    // `focus` and `blur` of the inner inputs do not bubble, `focusin` and `focusout` do.
+    // `@v-c/segmented` passes these attrs to its root.
+    const focusListeners = {
+      onFocusin: (e: FocusEvent) => emit('focus', e),
+      onFocusout: (e: FocusEvent) => emit('blur', e),
+    }
+
     return () => {
       const rawProps = toRaw(props)
       const {
@@ -240,6 +251,7 @@ const InternalSegmented = defineComponent<
         <VcSegmented
           {...pureAttrs(attrs)}
           {...removeUndefined(restProps)}
+          {...focusListeners}
           name={name.value}
           class={[cls]}
           style={[mergedStyle, (attrs as any).style]}
@@ -269,6 +281,8 @@ interface SegmentedInstance<ValueType extends RcSegmentedValue = RcSegmentedValu
   $emit: {
     (event: 'change', value: ValueType): void
     (event: 'update:value', value: ValueType): void
+    (event: 'focus', e: FocusEvent): void
+    (event: 'blur', e: FocusEvent): void
   }
   $slots: SegmentedSlots<ValueType>
 }

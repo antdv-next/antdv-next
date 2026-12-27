@@ -41,7 +41,7 @@ export type OTPStylesType = SemanticStylesType<OTPProps, OTPSemanticStyles>
 
 export interface OTPProps extends ComponentBaseProps,
   /* @vue-ignore */
-  Omit<HTMLAttributes, 'onChange' | 'onInput' | 'onFocus'>,
+  Omit<HTMLAttributes, 'onChange' | 'onInput' | 'onFocus' | 'onBlur'>,
   /* @vue-ignore */
   OTPEmitsProps {
   length?: number
@@ -67,10 +67,12 @@ export type OTPEmits = EmitsMap<{
   'input': (cells: string[]) => void
   'update:value': (value: string) => void
   'focus': (ev: FocusEvent) => void
+  'blur': (ev: FocusEvent) => void
 }>
 export interface OTPEmitsProps {
   onChange?: OTPEmits['change']
   onFocus?: OTPEmits['focus']
+  onBlur?: OTPEmits['blur']
   onInput?: OTPEmits['input']
   'onUpdate:value'?: OTPEmits['update:value']
 }
@@ -242,6 +244,13 @@ const OTP = defineComponent<
       emit('focus', event)
     }
 
+    // Typing moves the focus from cell to cell, which is not a blur of the whole control
+    const handleFocusout = (event: FocusEvent) => {
+      if (!containerRef.value?.contains(event.relatedTarget as Node | null)) {
+        emit('blur', event)
+      }
+    }
+
     const renderSeparator = (index: number) => {
       const separatorNode = slots.separator
         ? slots.separator({ index })
@@ -291,6 +300,7 @@ const OTP = defineComponent<
           )}
           style={{ ...mergedStyles.value.root, ...style }}
           role="group"
+          onFocusout={handleFocusout}
         >
           {Array.from({ length: mergedLength.value }).map((_, index) => (
             <>

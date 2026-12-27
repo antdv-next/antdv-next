@@ -106,8 +106,8 @@ const Rate = defineComponent<
       onFocus: () => emit('focus'),
       onBlur: () => emit('blur'),
       onChange: (...args) => {
-        emit('change', ...args)
         emit('update:value', ...args)
+        emit('change', ...args)
       },
       onKeyDown: e => emit('keydown', e),
       onMouseLeave: e => emit('mouseleave', e),

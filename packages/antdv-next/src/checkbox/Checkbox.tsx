@@ -288,7 +288,7 @@ const InternalCheckbox = defineComponent<
       'onKeypress': (e: KeyboardEvent) => emit('keypress', e),
       'onFocus': (e: any) => emit('focus', e),
       'onBlur': (e: any) => {
-        formItemContext?.triggerBlur?.()
+        formItemContext?.triggerBlur?.(e)
         emit('blur', e)
       },
     }

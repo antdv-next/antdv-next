@@ -577,8 +577,8 @@ const InternalTreeSelect = defineComponent<
           emit('clear')
         },
         onChange(value, labelList, extra) {
-          emit('change', value, labelList, extra)
           emit('update:value', value)
+          emit('change', value, labelList, extra)
         },
         onDeselect(value, option) {
           emit('deselect', value, option)

@@ -412,7 +412,15 @@ const InternalFormItem = defineComponent<
       }
     }
 
-    const onFieldBlur = () => {
+    // A control may report a blur through the context and also emit it to the listener added below
+    const handledBlurs = new WeakSet<Event>()
+    const onFieldBlur = (event?: unknown) => {
+      if (event instanceof Event) {
+        if (handledBlurs.has(event)) {
+          return
+        }
+        handledBlurs.add(event)
+      }
       updateMeta({ touched: true })
       triggerValidate('blur')
     }
@@ -625,7 +633,7 @@ const InternalFormItem = defineComponent<
         const newChildProps: Record<string, any> = {
           id: childProps.id || currentFieldId,
           onBlur: (...args: any[]) => {
-            onFieldBlur()
+            onFieldBlur(args[0])
             if (_onBlur) {
               // 判断可能是不是数组的情况
               if (Array.isArray(_onBlur)) {
