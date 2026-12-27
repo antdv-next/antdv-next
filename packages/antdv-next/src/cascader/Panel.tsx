@@ -88,8 +88,8 @@ const CascaderPanel = defineComponent<
     const mergedDisabled = computed(() => props.disabled ?? disabled.value)
 
     const onChange: VcCascaderProps['onChange'] = (value, selectedOptions) => {
-      emit('change', value, selectedOptions)
       emit('update:value', value)
+      emit('change', value, selectedOptions)
     }
 
     return () => {

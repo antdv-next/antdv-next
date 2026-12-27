@@ -20,11 +20,21 @@ const formRef = shallowRef<FormInstance>()
 const open = ref(false)
 const formValues = ref<Values>()
 
-const model = reactive({
-  title: '',
-  description: '',
-  modifier: 'public',
-})
+function createInitialValues() {
+  return {
+    title: '',
+    description: '',
+    modifier: 'public',
+  }
+}
+
+const model = reactive(createInitialValues())
+
+function showModal() {
+  // `clear-on-destroy` empties the model when the closed modal removes the form
+  Object.assign(model, createInitialValues())
+  open.value = true
+}
 
 function handleCreate(values: Values) {
   console.log('Received values of form: ', values)
@@ -35,7 +45,7 @@ function handleCreate(values: Values) {
 
 <template>
   <a-space direction="vertical" style="width: 100%">
-    <a-button type="primary" @click="open = true">
+    <a-button type="primary" @click="showModal">
       New Collection
     </a-button>
     <pre>{{ JSON.stringify(formValues, null, 2) }}</pre>
@@ -46,6 +56,7 @@ function handleCreate(values: Values) {
     title="Create a new collection"
     ok-text="Create"
     cancel-text="Cancel"
+    destroy-on-hidden
     :ok-button-props="{ autoFocus: true, htmlType: 'submit' }"
     @cancel="open = false"
     @ok="formRef?.submit?.()"

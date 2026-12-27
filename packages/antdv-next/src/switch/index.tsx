@@ -192,8 +192,11 @@ const Switch = defineComponent<
       SwitchProps
     >(useToArr(contextClassNames, classes), useToArr(contextStyles, contextStyleRoot as any, styles), useToProps(mergedProps))
 
+    // The inner switch reports a change right before the update. It waits for the update here,
+    // so that a value set in a `change` listener is not overwritten by `v-model`.
+    let pendingChange: Parameters<SwitchChangeEventHandler> | undefined
     const changeHandler: SwitchChangeEventHandler = (...args) => {
-      emit('change', ...args)
+      pendingChange = args
     }
     const clickHandler: SwitchClickEventHandler = (...args) => {
       emit('click', ...args)
@@ -206,6 +209,11 @@ const Switch = defineComponent<
       }
       emit('update:checked', newValue)
       emit('update:value', newValue)
+      if (pendingChange) {
+        const args = pendingChange
+        pendingChange = undefined
+        emit('change', ...args)
+      }
     }
 
     // Created once, as a new function, style or icon on every render makes the inner switch render again.

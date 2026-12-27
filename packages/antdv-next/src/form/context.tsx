@@ -43,6 +43,8 @@ export interface ExternalWrite {
   value: any
   /** How often something else, e.g. the user, changed the value between two writes */
   breaks: number
+  /** The value that the last of these changes left */
+  brokenValue?: any
   /** The path itself was set, and not only something inside of it */
   isTarget: boolean
   /** A copy of the value after the last write to the path itself */
@@ -51,6 +53,8 @@ export interface ExternalWrite {
   parent: any
   /** Number of the last write */
   id: number
+  /** Number of the last reset, and the `breaks` by then */
+  reset?: { id: number, breaks: number }
 }
 
 export interface FormContextProps {
@@ -205,7 +209,8 @@ export const NoFormStyle = defineComponent<NoFormStyleProps>(
 export interface FormItemProviderProps {
   fieldId: Ref<string | undefined>
   triggerChange: () => void
-  triggerBlur: () => void
+  /** Pass the event on when the control also emits it, so that the same blur does not run the rules twice */
+  triggerBlur: (event?: FocusEvent) => void
   triggerFocus: () => void
   clearValidate: () => void
 }
