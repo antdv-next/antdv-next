@@ -223,8 +223,9 @@ const RadioGroup = defineComponent<
             emit('focus', e)
           }}
           onFocusout={(e) => {
-            formItemContext?.triggerBlur?.(e)
+            // The listener may still change the value, so the rules run after it
             emit('blur', e)
+            formItemContext?.triggerBlur?.(e)
           }}
           id={id}
         >

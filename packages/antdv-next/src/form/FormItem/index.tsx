@@ -465,12 +465,11 @@ const InternalFormItem = defineComponent<
           return results
         })
     }
+    const hasRuleFor = (triggerName: TriggerType) => mergedValidateTrigger.value !== false
+      && getMergedRules().some(rule => getRuleTriggerList(rule).includes(triggerName))
+
     const triggerValidate = (triggerName: TriggerType) => {
-      if (mergedValidateTrigger.value === false) {
-        return
-      }
-      const hasMatchedRule = getMergedRules().some(rule => getRuleTriggerList(rule).includes(triggerName))
-      if (!hasMatchedRule) {
+      if (!hasRuleFor(triggerName)) {
         return
       }
 
@@ -507,7 +506,8 @@ const InternalFormItem = defineComponent<
         const nextValue = initialValueFormat(getInitial())
         // Only skip the validation triggered by the reset when the value really changes;
         // otherwise the watcher never runs and the flag would swallow the user's next change.
-        const isChanged = !Object.is(fieldValue.value, nextValue)
+        // The model may already hold the initial value while the watcher has not seen it yet.
+        const isChanged = !Object.is(fieldValue.value, nextValue) || !Object.is(seen.value, toRaw(nextValue))
         if (isChanged) {
           validateDisabled.value = true
         }
@@ -596,8 +596,10 @@ const InternalFormItem = defineComponent<
           updateMeta({ touched: true })
         }
         // Like rc-field-form: a value set by a form method is not validated, but drops the result
-        // of another value. A copy of the same value keeps it.
-        if (!needValidate && result && !isSameContent(result.value, val)) {
+        // of another value. A copy of the same value keeps it. The same goes for a form method in an
+        // event of the control when no rule runs on change.
+        const isDropped = !needValidate || (isExternal && !hasRuleFor('change'))
+        if (isDropped && result && !isSameContent(result.value, val)) {
           result = undefined
           validateId++
           if (errors.value.length || warnings.value.length || meta.value.validating) {
