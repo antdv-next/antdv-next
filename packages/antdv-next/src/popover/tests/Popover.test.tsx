@@ -701,6 +701,40 @@ describe('popover', () => {
     }).not.toThrow()
   })
 
+  it('purePanel renders title and content via slots', async () => {
+    const InternalPanel = (Popover as any)._InternalPanelDoNotUseOrYouWillBeFired
+
+    mount(InternalPanel, {
+      attachTo: document.body,
+      slots: {
+        title: () => <span class="pure-slot-title">Slot Title</span>,
+        content: () => <span class="pure-slot-content">Slot Content</span>,
+      },
+    })
+    await nextTick()
+    expect(document.querySelector('.ant-popover-title')?.textContent).toContain('Slot Title')
+    expect(document.querySelector('.ant-popover-content')?.textContent).toContain('Slot Content')
+  })
+
+  it('purePanel slot takes priority over prop for title and content', async () => {
+    const InternalPanel = (Popover as any)._InternalPanelDoNotUseOrYouWillBeFired
+
+    mount(InternalPanel, {
+      attachTo: document.body,
+      props: {
+        title: 'Prop Title',
+        content: 'Prop Content',
+      },
+      slots: {
+        title: () => 'Slot Title',
+        content: () => 'Slot Content',
+      },
+    })
+    await nextTick()
+    expect(document.querySelector('.ant-popover-title')?.textContent).toContain('Slot Title')
+    expect(document.querySelector('.ant-popover-content')?.textContent).toContain('Slot Content')
+  })
+
   it('matches snapshot with title and content', async () => {
     mount(Popover, {
       attachTo: document.body,
