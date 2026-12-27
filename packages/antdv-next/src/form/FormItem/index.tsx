@@ -725,8 +725,8 @@ const InternalFormItem = defineComponent<
         }
         const newChildProps: Record<string, any> = {
           id: childProps.id || currentFieldId,
-          // The handler of the user may still change the value, so it comes first
           onBlur: (...args: any[]) => {
+            // The handler of the user may still change the value, so it comes first
             if (_onBlur) {
               runUserHandler(_onBlur, args)
             }
