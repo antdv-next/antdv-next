@@ -271,6 +271,46 @@ describe('color-picker with a bound value', () => {
       expect(positions()).toEqual([10, 40, 90])
     })
 
+    it('keeps the last stop active after the active stop was removed', async () => {
+      const { color } = await mountPicker()
+      const saturation = () => query('.ant-color-picker-saturation').style.backgroundColor
+      const removeLast = async () => {
+        handles()[2]!.focus()
+        await press(handles()[2]!, 90)
+        await move(90, 250)
+        await release(90, 250)
+        expect(getStops(color.value)).toEqual([[10, '#ff0000'], [40, '#00ff00']])
+        expect(activeStops()).toEqual([1])
+      }
+
+      await removeLast()
+      color.value = stops
+      await flush()
+      expect(activeStops()).toEqual([1])
+
+      // A touch does not focus the handle that it drags
+      await removeLast()
+      await press(handles()[0]!, 10)
+      await move(20)
+      expect(activeStops()).toEqual([1])
+      expect(saturation()).toBe('rgb(0, 255, 0)')
+      await release(20)
+      expect(activeStops()).toEqual([0])
+      expect(saturation()).toBe('rgb(255, 0, 0)')
+    })
+
+    it('activates an added stop when the bound value takes it later', async () => {
+      const { color, onChangeComplete } = await mountPicker({}, false)
+      await press(query(slider), 95)
+      await release(95)
+      expect(activeStops()).toEqual([2])
+
+      color.value = onChangeComplete.mock.lastCall![0]
+      await flush()
+      expect(positions()).toEqual([10, 40, 90, 95])
+      expect(activeStops()).toEqual([3])
+    })
+
     it('completes the drag when the picker is closed before the release', async () => {
       const { state, onChangeComplete } = await mountPicker({}, false)
       await press(handles()[1]!, 40)
@@ -349,6 +389,18 @@ describe('color-picker with a bound value', () => {
       expect(onChangeComplete).toHaveBeenCalledTimes(1)
       expect(getStops(onChangeComplete.mock.lastCall![0]).map((stop: any) => stop[1])).toEqual(['#ff0000'])
     })
+  })
+
+  it('changes the second stop of a cleared gradient', async () => {
+    const onChange = vi.fn()
+    mount(() => <ColorPicker open mode="gradient" value={null} onChange={onChange} />, { attachTo: document.body })
+    await flush()
+    query('.ant-color-picker-gradient-slider .ant-slider-handle[aria-valuenow]', 1).focus()
+    await flush()
+    expect(query('.ant-color-picker-slider-handle-active').getAttribute('aria-valuenow')).toBe('100')
+
+    await type(hexInput, '00ff00')
+    expect(onChange.mock.lastCall![0].getColors()[1].color.toHexString()).toBe('#00ff00')
   })
 
   it('shows null as no color instead of the default value', async () => {

@@ -237,10 +237,23 @@ const ColorPicker = defineComponent<
     // Dragging a gradient stop needs the dragged stops, also when the bound value does not follow them
     const panelColor = computed(() => gradientDragging.value ? pickedColor.value : mergedColor.value)
 
+    // The panel shows two stops for a cleared gradient
+    const getLastIndex = (color: AggregationColor) => (color.cleared ? 2 : color.getColors().length) - 1
+
     // The active stop may be gone, e.g. it was removed or the bound value did not take the added stop
     const mergedActiveIndex = computed(() => gradientDragging.value
       ? activeIndex.value
-      : Math.min(activeIndex.value, mergedColor.value.getColors().length - 1))
+      : Math.min(activeIndex.value, getLastIndex(mergedColor.value)))
+
+    // Forget the index of a removed stop. An added stop keeps its index, the bound value may take it later
+    watch([gradientDragging, mergedColor], () => {
+      if (!gradientDragging.value) {
+        activeIndex.value = Math.min(
+          activeIndex.value,
+          Math.max(getLastIndex(mergedColor.value), getLastIndex(pickedColor.value)),
+        )
+      }
+    })
 
     const onInternalModeChange = (newMode: ModeType) => {
       const _mergedColor = mergedColor.value
