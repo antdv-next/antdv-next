@@ -577,6 +577,8 @@ const InternalForm = defineComponent<
         triggerFieldsChange([namePath])
         return
       }
+      // Another value was seen, so a later change back to the reported one is a real change
+      reportedValues.delete(getPathKey(namePath))
       triggerValuesChange(namePath, value)
     }
 
