@@ -136,6 +136,7 @@ const InternalFormItem = defineComponent<
     const errors = shallowRef<any[]>([])
     const warnings = shallowRef<any[]>([])
     const validateDisabled = shallowRef(false)
+    let resetId = 0
     // Bumped on every validate / clear / reset, mirroring rc-field-form's `validatePromise`:
     // a pending async validation that is no longer the latest one must not write its result.
     let validateId = 0
@@ -501,10 +502,21 @@ const InternalFormItem = defineComponent<
         const nextValue = initialValueFormat(initialValue.value)
         // Only skip the validation triggered by the reset when the value really changes;
         // otherwise the watcher never runs and the flag would swallow the user's next change.
-        if (!Object.is(fieldValue.value, nextValue)) {
+        const isChanged = !Object.is(fieldValue.value, nextValue)
+        if (isChanged) {
           validateDisabled.value = true
         }
         formContext.value.updateModelValue?.(namePath.value, nextValue)
+        if (isChanged) {
+          // Nor does the watcher run when the value ends this tick as it began. The new errors above
+          // have queued the flush, also for a model that is not reactive, so this runs behind it.
+          const id = ++resetId
+          nextTick(() => {
+            if (id === resetId) {
+              validateDisabled.value = false
+            }
+          })
+        }
       }
     }
 
