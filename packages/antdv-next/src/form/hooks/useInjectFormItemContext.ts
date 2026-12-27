@@ -1,5 +1,5 @@
 import type { ComputedRef } from 'vue'
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed, getCurrentInstance, onActivated, onDeactivated, shallowRef, watch } from 'vue'
 import { useFormItemContext } from '../context'
 
 export interface FormItemContext {
@@ -23,17 +23,44 @@ export interface FormItemContext {
  */
 export function useInjectFormItemContext(): FormItemContext {
   const context = useFormItemContext(true)
+  const instance = getCurrentInstance()
 
-  let release: (() => void) | undefined
-  onMounted(() => {
-    release = context?.registerControl?.()
+  // Only a control that reads `id` can render it. For any other one the FormItem keeps passing the
+  // id to its child, from where it may reach the control as a prop or an attribute.
+  const isIdRead = shallowRef(false)
+  const markIdRead = () => {
+    isIdRead.value = true
+  }
+
+  const isActive = shallowRef(true)
+  onActivated(() => {
+    isActive.value = true
   })
-  onBeforeUnmount(() => {
-    release?.()
+  onDeactivated(() => {
+    isActive.value = false
   })
+
+  // The id may also get to the control as a prop, no matter how that prop is declared, and the control
+  // may render that one. It has to keep it then, and a prop is not rendered on the root element anyway.
+  const takesIdProp = () => !!instance && 'id' in instance.props && (!context?.fieldId.value || !!instance.props.id)
+
+  // `id` may be read long after the mount, e.g. in a slot that is rendered later, hence a watcher.
+  watch(
+    () => isIdRead.value && isActive.value && !takesIdProp(),
+    (rendersId, _, onCleanup) => {
+      const release = rendersId && context?.registerControl?.()
+      if (release) {
+        onCleanup(release)
+      }
+    },
+    { flush: 'post' },
+  )
 
   return {
-    id: computed(() => context?.fieldId.value),
+    id: computed(() => {
+      markIdRead()
+      return context?.fieldId.value
+    }),
     onFieldChange: () => context?.triggerChange(),
     onFieldBlur: () => context?.triggerBlur(),
     onFieldFocus: () => context?.triggerFocus(),

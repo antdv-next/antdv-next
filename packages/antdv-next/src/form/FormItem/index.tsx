@@ -1,4 +1,4 @@
-import type { SlotsType, VNode } from 'vue'
+import type { SlotsType } from 'vue'
 import type { EmitsMap } from '../../_util/type.ts'
 import type { ComponentBaseProps } from '../../config-provider/context'
 import type { FormFieldRegister, ReportMetaChange } from '../context.tsx'
@@ -25,12 +25,6 @@ import ItemHolder from './ItemHolder.tsx'
 import StatusProvider from './StatusProvider.tsx'
 
 const NAME_SPLIT = '__SPLIT__'
-
-/** Whether the child takes `id` as a prop, instead of rendering it on its root element. */
-function declaresId(child: VNode) {
-  const childProps = (child.type as any)?.props
-  return Array.isArray(childProps) ? childProps.includes('id') : !!childProps && 'id' in childProps
-}
 
 interface FieldError {
   errors: string[]
@@ -642,9 +636,6 @@ const InternalFormItem = defineComponent<
         if (_onFocus) {
           delete childProps.onFocus
         }
-        // The field id goes to the custom control. On the root element of the child it would
-        // be a duplicate, and the label would point at that element instead of the control.
-        const isIdTaken = hasControl.value && !declaresId(child)
         const newChildProps: Record<string, any> = {
           onBlur: (...args: any[]) => {
             onFieldBlur()
@@ -683,9 +674,11 @@ const InternalFormItem = defineComponent<
           // on the control still fires.
           ref: setItemInstance,
         }
+        // The field id goes to the custom control. On the root element of the child it would
+        // be a duplicate, and the label would point at that element instead of the control.
         // Leave the key out instead of passing `undefined`, which would override the id
         // that the child sets on its own root element.
-        if (!isIdTaken) {
+        if (!hasControl.value) {
           newChildProps.id = childProps.id || currentFieldId
         }
         // Accessibility attributes, aligned with antd React FormItem.
@@ -719,7 +712,7 @@ const InternalFormItem = defineComponent<
         if (props.required ?? isRequiredMark) {
           newChildProps['aria-required'] = 'true'
         }
-        controlId = isIdTaken ? currentFieldId : newChildProps.id
+        controlId = hasControl.value ? currentFieldId : newChildProps.id
         // Keep the array shape stable across renders (see issue #762).
         baseChildren = [createVNode(child, newChildProps)]
       }
