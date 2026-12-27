@@ -18,7 +18,7 @@ function query<T extends HTMLElement = HTMLElement>(selector: string, index = 0)
 }
 
 function fireMouse(target: EventTarget, type: string, pageX: number, pageY: number) {
-  const event = new MouseEvent(type, { bubbles: true, cancelable: true })
+  const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: pageX, clientY: pageY })
   Object.defineProperties(event, { pageX: { value: pageX }, pageY: { value: pageY } })
   target.dispatchEvent(event)
 }
@@ -128,6 +128,42 @@ describe('color-picker with a bound value', () => {
     expect(color.value).not.toBe('#1677ff')
     expect(shown().hex).toBe(color.value.slice(1))
     expect(shown().handle).toBe(second.handle)
+  })
+
+  it.each([
+    ['moving a stop', 20, [60, 50], [[0, '#ff0000'], [60, '#00ff00'], [100, '#0000ff']]],
+    ['adding a stop', 80, undefined, [[0, '#ff0000'], [20, '#00ff00'], [80, '#0040bf'], [100, '#0000ff']]],
+    ['removing a stop', 20, [20, 250], [[0, '#ff0000'], [100, '#0000ff']]],
+  ])('gives the dragged gradient to changeComplete: %s', async (_, start, moveTo, expected) => {
+    const color = shallowRef<any>([
+      { percent: 0, color: '#ff0000' },
+      { percent: 20, color: '#00ff00' },
+      { percent: 100, color: '#0000ff' },
+    ])
+    const stops = (value: any) => value.getColors().map((stop: any) => [stop.percent, stop.color.toHexString()])
+    const onChange = vi.fn()
+    const onChangeComplete = vi.fn((next: any) => color.value = next)
+    mount(() => <ColorPicker open mode="gradient" value={color.value} onChange={onChange} onChangeComplete={onChangeComplete} />, { attachTo: document.body })
+    await flush()
+    const handles = () => Array.from(document.querySelectorAll<HTMLElement>('.ant-color-picker-gradient-slider .ant-slider-handle[aria-valuenow]'), handle => Number.parseFloat(handle.style.insetInlineStart || handle.style.left))
+
+    const target = start === 20
+      ? query('.ant-color-picker-gradient-slider .ant-slider-handle[aria-valuenow]', 1)
+      : query('.ant-color-picker-gradient-slider')
+    const [endX, endY] = moveTo ?? [start, 50]
+    fireMouse(target, 'mousedown', start, 50)
+    await flush()
+    if (moveTo) {
+      fireMouse(document, 'mousemove', endX!, endY!)
+      await flush()
+    }
+    fireMouse(document, 'mouseup', endX!, endY!)
+    await flush()
+
+    expect(stops(onChange.mock.lastCall![0])).toEqual(expected)
+    expect(onChangeComplete).toHaveBeenCalledTimes(1)
+    expect(stops(onChangeComplete.mock.lastCall![0])).toEqual(expected)
+    expect(handles()).toEqual(expected.map(([percent]) => percent))
   })
 
   it('shows null as no color instead of the default value', async () => {

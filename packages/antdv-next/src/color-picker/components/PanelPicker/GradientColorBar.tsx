@@ -30,6 +30,14 @@ export default defineComponent<GradientColorBarProps>(
     // Snapshot of the colors at drag start. Drag indexes refer to this order.
     const colorsRef = shallowRef(colorList.value)
 
+    // The last color of the current drag. The bound value may not follow it.
+    let draggingColor: AggregationColor | undefined
+
+    const onDragColorChange = (nextColors: { percent: number, color: string }[]) => {
+      draggingColor = new AggregationColor(nextColors)
+      props.onChange?.(draggingColor, true)
+    }
+
     const onDragStart = ({ rawValues, draggingIndex, draggingValue }: { rawValues: number[], draggingIndex: number, draggingValue: number }) => {
       if (rawValues.length > colorList.value.length) {
         // Add new node
@@ -47,7 +55,7 @@ export default defineComponent<GradientColorBarProps>(
       }
 
       props.onGradientDragging(true)
-      props.onChange?.(new AggregationColor(sortColors(colorsRef.value)), true)
+      onDragColorChange(sortColors(colorsRef.value))
     }
 
     const onDragChange = ({ deleteIndex, draggingIndex, draggingValue }: { deleteIndex: number, draggingIndex: number, draggingValue: number }) => {
@@ -65,7 +73,7 @@ export default defineComponent<GradientColorBarProps>(
         nextColors = sortColors(nextColors)
       }
 
-      props.onChange?.(new AggregationColor(nextColors), true)
+      onDragColorChange(nextColors)
     }
 
     const onKeyDelete = (index: number) => {
@@ -87,11 +95,14 @@ export default defineComponent<GradientColorBarProps>(
       props.onChangeComplete?.(nextColor)
     }
 
-    const onInternalChangeComplete = (nextValues: number[]) => {
-      props.onChangeComplete?.(new AggregationColor(colorList.value))
+    const onInternalChangeComplete = () => {
+      const nextColor = draggingColor ?? new AggregationColor(colorList.value)
+      draggingColor = undefined
+      props.onChangeComplete?.(nextColor)
 
-      if (props.activeIndex >= nextValues.length) {
-        props.onActive(nextValues.length - 1)
+      const stopCount = nextColor.getColors().length
+      if (props.activeIndex >= stopCount) {
+        props.onActive(stopCount - 1)
       }
 
       props.onGradientDragging(false)
