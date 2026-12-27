@@ -395,3 +395,205 @@ describe('rows removed in the tick of resetFields, with fields that stay', () =>
     expect(form.isFieldTouched(['list', 1])).toBe(true)
   })
 })
+
+describe('rows that move in the tick of resetFields', () => {
+  const validator = async (_: any, value: any) => {
+    if (!value)
+      throw new Error('REQ')
+  }
+
+  async function setupRows(names: string[]) {
+    const context = await setup({ list: names.map((n, id) => ({ id, n, m: 'm' })) }, model => model.list.flatMap((row: any, index: number) => [
+      <FormItem key={`${row.id}-n`} name={['list', index, 'n']} rules={[{ validator }]}><Input v-model:value={row.n} /></FormItem>,
+      <FormItem key={`${row.id}-m`} name={['list', index, 'm']} rules={[{ validator }]}><i /></FormItem>,
+    ]))
+    const getErrors = (key = 'n') => context.model.list.map((_: any, index: number) => context.form.getFieldError(['list', index, key])[0] ?? '')
+    return { ...context, getErrors }
+  }
+
+  type Rows = Awaited<ReturnType<typeof setupRows>>
+  const added = { id: 9, n: 'k', m: 'm' }
+
+  it.each<[string, (context: Rows) => void]>([
+    ['splice and setFieldValue', ({ form, model }) => {
+      model.list.splice(0, 1)
+      form.setFieldValue(['list', 0, 'n'], '')
+    }],
+    ['splice and setFieldsValue', ({ form, model }) => {
+      model.list.splice(0, 1)
+      form.setFieldsValue({ list: [{ id: 1, n: '', m: 'm' }, { id: 2, n: 'c', m: 'm' }] })
+    }],
+    ['filter and setFields', ({ form, model }) => {
+      model.list = model.list.filter((row: any) => row.id !== 0)
+      form.setFields([{ name: ['list', 0, 'n'], value: '' }])
+    }],
+    ['unshift and setFieldValue', ({ form, model }) => {
+      model.list.unshift({ ...added })
+      form.setFieldValue(['list', 1, 'n'], '')
+    }],
+  ])('does not validate the value of a form method after %s', async (_, run) => {
+    const context = await setupRows(['a', 'b', 'c'])
+    context.form.resetFields()
+    run(context)
+    await flush()
+    expect(context.model.list.some((row: any) => row.n === '')).toBe(true)
+    expect(context.getErrors().every((error: string) => !error)).toBe(true)
+  })
+
+  it('does not validate a form method that follows another one and a splice', async () => {
+    const { model, form, getErrors } = await setupRows(['a', 'b', 'c'])
+    form.setFieldValue(['list', 0, 'n'], 'z')
+    model.list.splice(0, 1)
+    form.setFieldValue(['list', 0, 'n'], '')
+    await flush()
+    expect(getErrors()).toEqual(['', ''])
+  })
+
+  it.each<[string, string[], number, (context: Rows) => void, string[]]>([
+    ['prepend', ['a', '', ''], 0, ({ model }) => { model.list = [{ ...added }, ...model.list] }, ['', 'REQ', '', '']],
+    ['reverse', ['a', 'b', ''], 0, ({ model }) => { model.list = [...model.list].reverse() }, ['', '', 'REQ']],
+    ['filter', ['', 'b'], 1, ({ model }) => { model.list = model.list.filter((row: any) => row.id !== 0) }, ['REQ']],
+  ])('validates a cleared row after %s puts it at the path of an equal value', async (_, names, index, move, expected) => {
+    const context = await setupRows(names)
+    context.form.resetFields()
+    context.model.list[index].n = ''
+    move(context)
+    await flush()
+    expect(context.getErrors()).toEqual(expected)
+  })
+
+  it.each<[string, (model: Record<string, any>) => void]>([
+    ['splice', (model) => { model.list.splice(0, 1) }],
+    ['filter', (model) => { model.list = model.list.filter((row: any) => row.id !== 0) }],
+    ['unshift', (model) => { model.list.unshift({ ...added }) }],
+    ['reverse', (model) => { model.list = [...model.list].reverse() }],
+  ])('handles a changed row that is reset, set and then moved by %s', async (_, move) => {
+    for (const by of ['setFieldValue', 'model']) {
+      const { model, form, getErrors } = await setupRows(['a', 'b', 'c'])
+      model.list[2].n = 'x'
+      await flush()
+      form.resetFields()
+      if (by === 'model')
+        model.list[2].n = ''
+      else
+        form.setFieldValue(['list', 2, 'n'], '')
+      move(model)
+      await flush()
+      expect(getErrors()).toEqual(model.list.map((row: any) => by === 'model' && row.id === 2 ? 'REQ' : ''))
+      expect(form.isFieldTouched(['list', model.list.findIndex((row: any) => row.id === 2), 'n'])).toBe(true)
+    }
+  })
+
+  it('does not validate the values of form methods in a row that moves afterwards', async () => {
+    const { model, form, getErrors } = await setupRows(['a', 'b'])
+    form.setFieldValue(['list', 0, 'n'], '')
+    form.setFieldValue(['list', 0, 'm'], '')
+    model.list = [...model.list].reverse()
+    await flush()
+    expect(model.list[1]).toMatchObject({ n: '', m: '' })
+    expect(getErrors()).toEqual(['', ''])
+    expect(getErrors('m')).toEqual(['', ''])
+  })
+
+  it('does not validate the value of a form method when all rows are copied', async () => {
+    const { model, form, getErrors } = await setupRows(['a', 'b'])
+    form.setFieldValue(['list', 0, 'n'], '')
+    model.list = model.list.map((row: any) => ({ ...row }))
+    await flush()
+    expect(getErrors()).toEqual(['', ''])
+  })
+})
+
+describe('a value that the user sets back one tick later', () => {
+  it.each<[string, (form: FormInstance) => void]>([
+    ['resetFields', form => form.resetFields()],
+    ['setFieldsValue', form => form.setFieldsValue({ a: '' })],
+  ])('is validated after %s, also when a form method sets it again', async (_, first) => {
+    const { model, form } = await setup({ a: '' }, model => (
+      <FormItem name="a" rules={required}><Input v-model:value={model.a} /></FormItem>
+    ))
+    first(form)
+    model.a = 'x'
+    await nextTick()
+    model.a = ''
+    form.setFieldsValue({ a: '' })
+    await flush()
+    expect(form.getFieldError('a')).toEqual(['REQ'])
+  })
+})
+
+describe('a form method that sets a copy of the initial value after resetFields', () => {
+  const calls: [string, (form: FormInstance, value: any) => void][] = [
+    ['setFieldsValue', (form, value) => form.setFieldsValue({ a: value })],
+    ['all values', form => form.setFieldsValue({ ...form.getFieldsValue(), b: 'q' })],
+    ['setFields', (form, value) => form.setFields([{ name: 'a', value }])],
+  ]
+
+  it.each(calls.flatMap(([name, call]) => [[], ['x']].map(initial => [name, initial, call] as const)))('%s leaves the field with %j as it is in @change', async (_, initial, call) => {
+    const onValuesChange = vi.fn()
+    let form!: FormInstance
+    const context = await setup({ a: [...initial], b: '' }, model => [
+      <FormItem name="a" rules={bad}>
+        <CheckboxGroup
+          v-model:value={model.a}
+          options={['x', 'y']}
+          onChange={() => {
+            form.resetFields()
+            call(form, [...initial])
+          }}
+        />
+      </FormItem>,
+      <FormItem name="b"><i /></FormItem>,
+    ], { onValuesChange })
+    form = context.form
+    await context.wrapper.findAll('input')[1]!.setValue(true)
+    await flush()
+    expect(context.model.a).toEqual(initial)
+    expect(form.getFieldError('a')).toEqual([])
+    expect(form.isFieldTouched('a')).toBe(false)
+    expect(onValuesChange.mock.calls.filter(([changed]) => 'a' in changed)).toEqual([])
+  })
+
+  it('drops the result of another value that was validated in between', async () => {
+    const { model, form } = await setup({ a: ['x'] }, () => <FormItem name="a" rules={bad}><i /></FormItem>)
+    model.a = ['z']
+    await flush()
+    form.resetFields()
+    form.setFieldsValue({ a: ['y'] })
+    form.validateFields().catch(() => {})
+    form.setFieldsValue({ a: ['x'] })
+    await flush()
+    expect(form.getFieldError('a')).toEqual([])
+  })
+})
+
+describe('resetFields in @blur, with the value of the field put back', () => {
+  const writes: [string, boolean, (form: FormInstance, model: Record<string, any>, value: any) => void][] = [
+    ['setFieldsValue', true, (form, _model, value) => form.setFieldsValue({ a: value })],
+    ['setFieldValue', true, (form, _model, value) => form.setFieldValue('a', value)],
+    ['v-model', true, (_form, model, value) => { model.a = value }],
+    ['nothing', false, () => {}],
+    ['the initial value', false, form => form.setFieldsValue({ a: '' })],
+  ]
+
+  it.each(writes.flatMap(write => (['change', 'blur', 'submit'] as const).map(trigger => [write[0], trigger, write] as const)))('%s, validateTrigger %s', async (_name, validateTrigger, [, touched, write]) => {
+    const { model, form, wrapper } = await setup({ a: '' }, model => (
+      <FormItem name="a" validateTrigger={validateTrigger as any}>
+        <Input
+          v-model:value={model.a}
+          onBlur={() => {
+            const value = model.a
+            form.resetFields()
+            write(form, model, value)
+          }}
+        />
+      </FormItem>
+    ))
+    await wrapper.find('input').setValue('hello')
+    await flush()
+    await wrapper.find('input').trigger('blur')
+    await flush()
+    expect(model.a).toBe(touched ? 'hello' : '')
+    expect(form.isFieldTouched('a')).toBe(touched)
+  })
+})

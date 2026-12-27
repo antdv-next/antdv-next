@@ -676,7 +676,18 @@ const InternalForm = defineComponent<
             }
           })
         }
-        return Array.from(namePaths, ([key, namePath]) => ({ key, namePath, prevValue: readValue(namePath) }))
+        return Array.from(namePaths, ([key, namePath]) => {
+          const prevValue = readValue(namePath)
+          const parentPath = namePath.slice(0, -1)
+          const parent = readValue(parentPath)
+          const last = externalWrites.get(key)
+          // The last write was for another row, which had this path before. A write next to the path
+          // replaces the row as well, but records the new one.
+          const isOtherRow = !!last && parentPath.length > 0 && !Array.isArray(parent)
+            && !Object.is(last.value, prevValue)
+            && parent !== last.parent && parent !== externalWrites.get(getPathKey(parentPath))?.value
+          return { key, namePath, prevValue, isOtherRow }
+        })
       })
 
       runUntracked(() => {
@@ -691,8 +702,8 @@ const InternalForm = defineComponent<
 
       const id = ++writeId
       runUntracked(() => {
-        prevValues.forEach(({ key, namePath, prevValue }) => {
-          const last = externalWrites.get(key)
+        prevValues.forEach(({ key, namePath, prevValue, isOtherRow }) => {
+          const last = isOtherRow ? undefined : externalWrites.get(key)
           const value = readValue(namePath)
           const isTarget = written.has(key)
           const breaks = last ? last.breaks + (Object.is(last.value, prevValue) ? 0 : 1) : 0
