@@ -162,7 +162,7 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
     vi.useRealTimers()
   })
 
-  describe('dynamic lists with index keys', () => {
+  describe('dynamic lists with stable keys', () => {
     describe('dynamic-form-item', () => {
       const REQUIRED = 'Please input passenger\'s name or delete this field.'
 
@@ -180,8 +180,8 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
       }
 
       it.each<[string, number, string[], Step]>([
-        ['first', 0, ['b', 'c'], input(['names.0=b', 'names.1=c'])],
-        ['middle', 1, ['', 'c'], input(['names.1=c'], { 'names.0': REQUIRED })],
+        ['first', 0, ['b', 'c'], {}],
+        ['middle', 1, ['', 'c'], { errors: { 'names.0': REQUIRED } }],
         ['last', 2, ['', 'b'], { errors: { 'names.0': REQUIRED } }],
       ])('removes the %s row after a failed submit and types again', async (_, index, names, step) => {
         await setup()
@@ -196,32 +196,31 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
         expect(getModel().names).toEqual(['z', ''])
       })
 
-      it('validates the shifted rows when a row is inserted at the head', async () => {
+      it('moves the error with its row when a row is inserted at the head', async () => {
         await openDemo('dynamic-form-item')
         await click('Submit')
         expectStep({ runs: ['names.0='], errors: { 'names.0': REQUIRED } })
 
-        // The row that failed moves to an index that no item had, so its error is gone
         await click('Add field at head')
         expect(getModel().names).toEqual(['The head item', ''])
-        expectStep(input(['names.0=The head item']))
+        expectStep({ errors: { 'names.1': REQUIRED } })
 
         await type(1, 'x')
         await type(1, '')
         expectStep(input(['names.1=x', 'names.1='], { 'names.1': REQUIRED }))
 
-        // The first row holds the same value as before
         await click('Add field at head')
-        expectStep(input(['names.1=The head item']))
+        expectStep({ errors: { 'names.2': REQUIRED } })
         await click('Submit')
         expectStep({
-          runs: ['names.0=The head item', 'names.1=The head item', 'names.2='],
+          // In the order in which the rows were added
+          runs: ['names.2=', 'names.1=The head item', 'names.0=The head item'],
           errors: { 'names.2': REQUIRED },
         })
         expect(log).not.toHaveBeenCalled()
       })
 
-      it('shows an error on an untouched row that is shifted', async () => {
+      it('shows no error on an untouched row that is shifted', async () => {
         await openDemo('dynamic-form-item')
         await click('Add field')
         await click('Add field')
@@ -229,12 +228,10 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
         expectStep(input(['names.1=b']))
         await click('.dynamic-delete-button', 0)
         expect(getModel().names).toEqual(['b', ''])
-        expectStep(input(['names.0=b', 'names.1='], { 'names.1': REQUIRED }))
+        expectStep({})
       })
 
-      // The known limit of index keys: the item cannot tell that it shows another row now. Nobody
-      // wants this error, but it is not a bug of the form. Stable keys avoid it.
-      it('keeps the error of a removed row when the next row holds the same value', async () => {
+      it('drops the error of a removed row when the next row holds the same value', async () => {
         await openDemo('dynamic-form-item')
         await type(0, 'a')
         await type(0, '')
@@ -242,7 +239,7 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
         expectStep(input(['names.0=a', 'names.0='], { 'names.0': REQUIRED }))
         await click('.dynamic-delete-button', 0)
         expect(getModel().names).toEqual([''])
-        expectStep({ errors: { 'names.0': REQUIRED } })
+        expectStep({})
       })
 
       it('submits what is left', async () => {
@@ -282,15 +279,15 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
         })
       }
 
-      it.each<[string, number, string[][], string[], Record<string, string>, Record<string, string>]>([
-        ['first', 0, [['F1', ''], ['F2', 'L2']], ['0.first=F1', '0.last=', '1.first=F2', '1.last=L2'], { '0.last': LAST }, { '0.last': LAST }],
-        ['middle', 1, [['', 'L0'], ['F2', 'L2']], ['1.first=F2', '1.last=L2'], { '0.first': FIRST }, {}],
-        ['last', 2, [['', 'L0'], ['F1', '']], [], { '0.first': FIRST, '1.last': LAST }, { '1.last': LAST }],
-      ])('removes the %s row after a failed submit and types again', async (_, index, rows, shifted, errors, errorsLeft) => {
+      it.each<[string, number, string[][], Record<string, string>, Record<string, string>]>([
+        ['first', 0, [['F1', ''], ['F2', 'L2']], { '0.last': LAST }, { '0.last': LAST }],
+        ['middle', 1, [['', 'L0'], ['F2', 'L2']], { '0.first': FIRST }, {}],
+        ['last', 2, [['', 'L0'], ['F1', '']], { '0.first': FIRST, '1.last': LAST }, { '1.last': LAST }],
+      ])('removes the %s row after a failed submit and types again', async (_, index, rows, errors, errorsLeft) => {
         await setup()
         await click('.anticon-minus-circle', index)
-        expect(getModel()[list]).toEqual(rows.map(([first, last]) => ({ first, last })))
-        expectStep(input(at(shifted), errorsAt(errors)))
+        expect(getModel()[list]).toMatchObject(rows.map(([first, last]) => ({ first, last })))
+        expectStep({ errors: errorsAt(errors) })
 
         await type(0, 'z')
         expectStep(input(at(['0.first=z']), errorsAt(errorsLeft)))
@@ -311,7 +308,7 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
       })
     })
 
-    it('dynamic-form-items-complex: reports the shifted fields, which have no rules', async () => {
+    it('dynamic-form-items-complex: reports only what is typed, not the shifted fields', async () => {
       await openDemo('dynamic-form-items-complex')
       await type(0, 'n0')
       await click('+ Add Sub Item')
@@ -321,17 +318,17 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
       expectStep({})
 
       await click('.ant-space .anticon-close', 0)
-      expectStep({ changes: ['items.0.list.0.first=f1'] })
-      expect(getModel().items).toEqual([
+      expectStep({})
+      expect(getModel().items).toMatchObject([
         { name: 'n0', list: [{ first: 'f1', second: '' }] },
         { name: '', list: [{ first: '', second: '' }] },
       ])
 
       await click('.ant-card-extra .anticon-close', 0)
-      expectStep({ changes: ['items.0.name=', 'items.0.list.0.first='] })
+      expectStep({})
       await type(1, 'x')
       expectStep({ changes: ['items.0.list.0.first=x'] })
-      expect(getModel().items).toEqual([{ name: '', list: [{ first: 'x', second: '' }] }])
+      expect(getModel().items).toMatchObject([{ name: '', list: [{ first: 'x', second: '' }] }])
     })
 
     // Data that a page loads into the demo through its form instance
@@ -378,11 +375,13 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
           errors: { [`${list}.0.first`]: 'Missing first name', [`${list}.0.last`]: 'Missing last name' },
         })
 
-        setList(getForm().vm, list, [{ first: 'F', last: '' }, { first: '', last: '' }])
+        // The first row keeps its id, so it stays the same row
+        const [{ id }] = getModel()[list]
+        setList(getForm().vm, list, [{ id, first: 'F', last: '' }, { id: 'new', first: '', last: '' }])
         await flush()
         expectStep({
           changes: [
-            ...(reportsList ? [`${list}.0.first=F`, `${list}.0.last=`, `${list}.1.first=`, `${list}.1.last=`] : []),
+            ...(reportsList ? [`${list}.0.id=${id}`, `${list}.0.first=F`, `${list}.0.last=`, `${list}.1.id=new`, `${list}.1.first=`, `${list}.1.last=`] : []),
             `${list}.0.first=F`,
           ],
           errors: { [`${list}.0.last`]: 'Missing last name' },
@@ -390,7 +389,7 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
 
         await type(3, 'L')
         expectStep(input([`${list}.1.last=L`], { [`${list}.0.last`]: 'Missing last name' }))
-        expect(getModel()[list]).toEqual([{ first: 'F', last: '' }, { first: '', last: 'L' }])
+        expect(getModel()[list]).toMatchObject([{ first: 'F', last: '' }, { first: '', last: 'L' }])
       })
     })
   })
@@ -479,6 +478,16 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
       await type('login_username', '')
       expectStep(input(['username=a', 'username='], USERNAME), 0)
       expectStep({}, 1)
+    })
+
+    it('use-form-name: shows the error and leaves the other form alone when the username is empty', async () => {
+      await openDemo('use-form-name')
+      await click('Sync username → nickname')
+      expectStep({ runs: ['username='], errors: { username: 'Please enter Username' } }, 0)
+      expectStep({}, 1)
+      // An unhandled rejection would fail the test run
+      expect(log).toHaveBeenCalledTimes(1)
+      expect(log.mock.lastCall[0]).toBe('Validate failed:')
     })
 
     it('warning-only: drops the old error and warning, submit validates the filled value', async () => {
@@ -582,6 +591,29 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
       expect(takeRuns()).toEqual(['title=T'])
       expect(visibleErrors()).toEqual([])
       expect(JSON.parse(document.querySelector('pre')!.textContent!)).toEqual({ title: 'T', description: 'D', modifier: 'private' })
+    })
+
+    it.each([
+      ['form-in-modal', 'form_in_modal'],
+      ['use-form-ref', 'use_form_ref'],
+    ])('%s: opens empty and without errors after a cancel', async (demo, name) => {
+      const TITLE = { title: 'Please input the title of collection!' }
+      await openDemo(demo)
+      await click('New Collection')
+      await click('Create')
+      expectStep({ runs: ['title='], errors: TITLE })
+      await type(`${name}_description`, 'D')
+      await click('Cancel')
+      expect(document.querySelector('form')).toBeNull()
+
+      await click('New Collection')
+      expect(takeRuns()).toEqual([])
+      expect(visibleErrors()).toEqual([])
+      expect(getModel()).toEqual({ title: '', description: '', modifier: 'public' })
+      expect(getInput(`${name}_description`).value).toBe('')
+      expect(Array.from(document.querySelectorAll<HTMLInputElement>('input[type=radio]'), node => node.checked)).toEqual([true, false])
+      await click('Create')
+      expectStep({ runs: ['title='], errors: TITLE })
     })
 
     it('form-context: resets the form when the modal closes and validates again', async () => {
@@ -691,20 +723,44 @@ describe('form demos: what triggers a validation', { timeout: 20000 }, () => {
       expectStep({ errors })
     })
 
+    it('register: can be submitted', async () => {
+      await openDemo('register')
+      const values = {
+        email: 'a@b.co',
+        password: 'p',
+        confirm: 'p',
+        nickname: 'n',
+        phone: '1',
+        donation: '5',
+        website: 'w',
+        intro: 'i',
+        captcha: 'c',
+      }
+      const inputs = Array.from(document.querySelectorAll('form input'))
+      // The id of these two is on the element around the input and the select
+      const nested: Record<string, string> = { phone: '#register_phone .ant-input', donation: '#register_donation .ant-input-number-input' }
+      for (const [name, value] of Object.entries(values))
+        await type(nested[name] ? inputs.indexOf(document.querySelector(nested[name])!) : `register_${name}`, value)
+      expect(takeStep().errors).toEqual({})
+      await click('Register')
+      expect(takeStep()).toMatchObject({ changes: [], errors: {} })
+      expect(log).toHaveBeenCalledTimes(1)
+      expect(log.mock.lastCall[1]).toMatchObject({ ...values, donation: 5, gender: 'male', agreement: false })
+    })
+
     it('dynamic-rule: validates the nickname when the checkbox changes', async () => {
       const USERNAME = { username: 'Please input your name' }
       const NICKNAME = { nickname: 'Please input your nickname' }
       await openDemo('dynamic-rule')
       await click('Check')
       expectStep({ runs: ['username=', 'nickname='], errors: USERNAME })
-      // The errors are not checked here: the demo validates before the new rule has reached the item
       await check('input[type=checkbox]')
-      expect(takeStep()).toMatchObject({ runs: ['nickname='], changes: [] })
+      expectStep({ runs: ['nickname='], errors: { ...USERNAME, ...NICKNAME } })
       await type('dynamic_rule_nickname', 'x')
       await type('dynamic_rule_nickname', '')
       expectStep(input(['nickname=x', 'nickname='], { ...USERNAME, ...NICKNAME }))
       await check('input[type=checkbox]', false)
-      expect(takeStep()).toMatchObject({ runs: ['nickname='], changes: [] })
+      expectStep({ runs: ['nickname='], errors: USERNAME })
       await click('Check')
       expectStep({ runs: ['username=', 'nickname='], errors: USERNAME })
     })
