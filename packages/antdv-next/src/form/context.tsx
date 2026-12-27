@@ -20,9 +20,19 @@ export interface FormFieldRegister {
   validateRules: (options?: Record<string, any>) => Promise<void>
   resetField: () => void
   clearValidate: () => void
-  /** The value was changed by a form method instead of the user. `prevValue` is the one before. */
-  onExternalUpdate: (prevValue: any) => void
-  setFieldState?: (state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any }) => void
+  /** `hasResult`: the state holds a result that must not be replaced by the current change of the value */
+  setFieldState?: (state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any }, hasResult?: boolean) => void
+}
+
+/** The values that form methods wrote to a path in the current tick. */
+export interface ExternalWrite {
+  /** Position of the last write among all writes of the form */
+  seq: number
+  /**
+   * The value before the first write, followed by the written ones. Starts over when something
+   * else, e.g. the user, changed the value in between.
+   */
+  values: any[]
 }
 
 export interface FormContextProps {
@@ -48,6 +58,10 @@ export interface FormContextProps {
   removeItem?: (namePathStr: string) => void
   onValidate?: (name: InternalNamePath, status: boolean, errors: any[] | null) => void
   updateModelValue?: (namePath: InternalNamePath, value: any) => void
+  /** What `setFieldValue`, `setFieldsValue` and `setFields` wrote to the path in the current tick */
+  getExternalWrite?: (namePath: InternalNamePath) => ExternalWrite | undefined
+  /** Number of writes so far, to tell whether something happened before or after a write */
+  getWriteSeq?: () => number
   triggerValuesChange?: (namePath: InternalNamePath, value: any) => void
   triggerFieldsChange?: (namePathList?: InternalNamePath[]) => void
   getFieldValue?: (namePath: InternalNamePath) => any

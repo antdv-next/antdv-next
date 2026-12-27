@@ -1,8 +1,9 @@
 import type { FormInstance } from '..'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick, reactive, ref, watchEffect } from 'vue'
+import { defineComponent, getCurrentScope, nextTick, onMounted, reactive, ref, watch, watchEffect } from 'vue'
 import Form, { FormItem } from '..'
 import Input from '../../input'
+import Select from '../../select'
 import { mount } from '/@tests/utils'
 
 // In development every change reads all fields for `fieldsChange`, which hides
@@ -14,7 +15,7 @@ async function flush() {
   await vi.advanceTimersByTimeAsync(50)
 }
 
-function setup(initial: Record<string, any>, names: any[] = Object.keys(initial), itemProps: any = {}, formProps: any = {}) {
+function setup(initial: Record<string, any>, names: any[] = Object.keys(initial), itemProps: any = {}, formProps: any = {}, inputProps: any = {}) {
   const model = reactive<Record<string, any>>(initial)
   const form = ref<FormInstance>()
   // Valid values have at least three characters / items
@@ -26,7 +27,7 @@ function setup(initial: Record<string, any>, names: any[] = Object.keys(initial)
     <Form ref={form} model={model} {...formProps}>
       {names.map(name => (
         <FormItem key={String(name)} name={name} rules={[{ validator }]} {...itemProps}>
-          {Array.isArray(name) ? <i /> : <Input v-model:value={model[name]} />}
+          {Array.isArray(name) ? <i /> : <Input v-model:value={model[name]} {...inputProps} />}
         </FormItem>
       ))}
     </Form>
@@ -72,7 +73,6 @@ describe('form setters do not validate', () => {
       expect(form.getFieldError('a')).toEqual(['BAD'])
 
       setValue(form, 'a', '')
-      expect(form.getFieldError('a')).toEqual([])
       await flush()
       expect(form.getFieldError('a')).toEqual([])
       expect(wrapper.text()).not.toContain('BAD')
@@ -88,6 +88,7 @@ describe('form setters do not validate', () => {
       expect(form.isFieldValidating('a')).toBe(true)
 
       setValue(form, 'a', 'y')
+      await nextTick()
       expect(form.isFieldValidating('a')).toBe(false)
       await flush()
       expect(form.getFieldError('a')).toEqual([])
@@ -219,6 +220,8 @@ describe('form setters do not validate', () => {
   it('does not validate list items that are set by index', async () => {
     const { form, model, validator } = setup({ list: [{ name: 'a' }, { name: 'b' }] }, [['list', 0, 'name'], ['list', 1, 'name']])
     form.setFieldValue(['list', '1', 'name'] as any, 'c')
+    await flush()
+    expect(validator).not.toHaveBeenCalled()
     form.setFieldsValue({ list: [{ name: 'd' }, { name: 'e' }] })
     await flush()
     expect(model.list).toEqual([{ name: 'd' }, { name: 'e' }])
@@ -257,6 +260,250 @@ describe('form setters do not validate', () => {
     expect(model.a).toEqual(['x'])
     expect(validator).not.toHaveBeenCalled()
     expect(form.getFieldError('a')).toEqual(['BAD'])
+  })
+
+  // The user and a form method change the form in the same tick, e.g. in a `change` listener
+  describe('together with a user change', () => {
+    it.each(setters)('validates a value that a listener normalizes: %s', async (_, setValue) => {
+      const { form, model, validator, wrapper } = setup({ a: '' }, ['a'], {}, {}, {
+        onChange: (e: any) => setValue(form, 'a', e.target.value.toUpperCase()),
+      })
+      await wrapper.find('input').setValue('x')
+      await flush()
+      expect(model.a).toBe('X')
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+
+      await wrapper.find('input').setValue('xyz')
+      await flush()
+      expect(form.getFieldError('a')).toEqual([])
+    })
+
+    it.each(setters)('validates a value that is written again as a copy: %s', async (_, setValue) => {
+      const { form, model } = setup({ a: [] }, [['a']])
+      await form.validateFields().catch(() => {})
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+
+      model.a = ['1', '2', '3']
+      setValue(form, 'a', ['1', '2', '3'])
+      await flush()
+      expect(form.getFieldError('a')).toEqual([])
+
+      model.a = ['1']
+      setValue(form, 'a', ['1'])
+      await flush()
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+
+    it('validates a multiple Select whose listener writes all values back', async () => {
+      const model = reactive<any>({ a: [], b: 0 })
+      const form = ref<FormInstance>()
+      const wrapper = mount(() => (
+        <Form ref={form} model={model}>
+          <FormItem name="a" rules={[{ required: true, message: 'BAD' }]}>
+            <Select
+              mode="multiple"
+              open
+              v-model:value={model.a}
+              options={[{ value: 'x' }, { value: 'y' }]}
+              onChange={(value: any) => form.value!.setFieldsValue({ ...form.value!.getFieldsValue(true), b: value.length })}
+            />
+          </FormItem>
+        </Form>
+      ), { attachTo: document.body })
+      await form.value!.validateFields().catch(() => {})
+      await flush()
+      expect(form.value!.getFieldError('a')).toEqual(['BAD'])
+
+      document.querySelector<HTMLElement>('.ant-select-item-option')!.click()
+      await flush()
+      expect(model).toEqual({ a: ['x'], b: 1 })
+      expect(form.value!.getFieldError('a')).toEqual([])
+      wrapper.unmount()
+    })
+
+    it.each<[string, (form: FormInstance) => void]>([
+      ['setFieldValue', form => form.setFieldValue('b', 'x')],
+      ['setFieldsValue', form => form.setFieldsValue({ b: 'x' })],
+      ['setFields', form => form.setFields([{ name: 'b', value: 'x' }, { name: 'c', value: 'x' }])],
+    ])('validates only the field that the user changed: %s', async (_, write) => {
+      const { form, model, validator } = setup({ a: '', b: '', c: '' })
+      model.a = 'z'
+      write(form)
+      await flush()
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+      expect(form.getFieldError('b')).toEqual([])
+    })
+
+    it.each(setters)('validates a field that a sync watcher of the user derives: %s', async (_, setValue) => {
+      const { form, model, validator } = setup({ a: '', b: '' })
+      const stop = watch(() => model.a, value => model.b = value, { flush: 'sync' })
+      setValue(form, 'a', 'x')
+      await flush()
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError('b')).toEqual(['BAD'])
+      stop()
+    })
+
+    it('validates a nested value that is assigned after its container was set', async () => {
+      const { form, model, validator } = setup({ user: { name: '', age: '' } }, [['user', 'name'], ['user', 'age']])
+      form.setFieldsValue({ user: { name: 'x', age: 'y' } })
+      model.user.name = 'z'
+      await flush()
+      expect(validator).toHaveBeenCalledTimes(1)
+      expect(form.getFieldError(['user', 'name'])).toEqual(['BAD'])
+    })
+  })
+
+  describe('in a valuesChange listener', () => {
+    it.each(setters)('does not validate a value that code set and the listener changes: %s', async (_, setValue) => {
+      const { form, model, validator } = setup({ a: '' }, ['a'], {}, {
+        onValuesChange: (changed: any) => {
+          if (changed.a !== changed.a.trim())
+            setValue(form, 'a', changed.a.trim())
+        },
+      })
+      setValue(form, 'a', ' x ')
+      await flush()
+      expect(model.a).toBe('x')
+      expect(validator).not.toHaveBeenCalled()
+    })
+
+    it.each(setters)('validates the final value of a user change: %s', async (_, setValue) => {
+      const { form, model, validator, wrapper } = setup({ a: '' }, ['a'], {}, {
+        onValuesChange: (changed: any) => {
+          if (changed.a !== changed.a.trim())
+            setValue(form, 'a', changed.a.trim())
+        },
+      })
+      await wrapper.find('input').setValue(' x ')
+      await flush()
+      expect(model.a).toBe('x')
+      expect(validator.mock.calls.map(([, value]) => value)).toEqual(['x'])
+      expect(form.getFieldError('a')).toEqual(['BAD'])
+    })
+  })
+
+  // Rows move to another index by the render that follows the write
+  describe('list items with a key', () => {
+    function setupList(list: { id: number, name: string }[]) {
+      const model = reactive({ list })
+      const form = ref<FormInstance>()
+      const validator = vi.fn(async (_: any, value: any) => {
+        if (value.length < 3)
+          throw new Error('BAD')
+      })
+      mount(() => (
+        <Form ref={form} model={model}>
+          {model.list.map((row, index) => (
+            <FormItem key={row.id} name={['list', index, 'name']} rules={[{ validator }]}><Input v-model:value={row.name} /></FormItem>
+          ))}
+        </Form>
+      ))
+      return { model, form: form.value!, validator }
+    }
+
+    it.each(setters)('keeps the errors of the other rows when a row is removed: %s', async (_, setValue) => {
+      const { form, model, validator } = setupList([{ id: 1, name: 'aaa' }, { id: 2, name: 'b' }, { id: 3, name: 'ccc' }])
+      await form.validateFields().catch(() => {})
+      validator.mockClear()
+      setValue(form, 'list', model.list.filter(row => row.id !== 1))
+      await flush()
+      expect(model.list.map(row => row.name)).toEqual(['b', 'ccc'])
+      expect(form.getFieldError(['list', 0, 'name'])).toEqual(['BAD'])
+      expect(form.getFieldError(['list', 1, 'name'])).toEqual([])
+      expect(validator).not.toHaveBeenCalled()
+    })
+
+    it.each(setters)('does not validate a row that gets another index and value: %s', async (_, setValue) => {
+      const { form, model, validator } = setupList([{ id: 1, name: 'aaa' }, { id: 2, name: 'bbb' }])
+      setValue(form, 'list', [{ id: 2, name: 'x' }])
+      await flush()
+      expect(validator).not.toHaveBeenCalled()
+
+      model.list[0]!.name = 'y'
+      await flush()
+      expect(validator).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it.each(setters)('does not validate a FormItem that is renamed in the same tick: %s', async (_, setValue) => {
+    const name = ref('mail')
+    const validator = vi.fn(async () => {})
+    const model = reactive({ mail: 'a', phone: '1' })
+    const form = ref<FormInstance>()
+    mount(() => <Form ref={form} model={model}><FormItem name={name.value} rules={[{ validator }]}><i /></FormItem></Form>)
+    name.value = 'phone'
+    setValue(form.value!, 'phone', '2')
+    await flush()
+    expect(validator).not.toHaveBeenCalled()
+
+    model.phone = '3'
+    await flush()
+    expect(validator).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(setters)('does not validate any of several FormItems with the same name: %s', async (_, setValue) => {
+    const { form, validator } = setup({ a: '' }, [['a'], ['a']])
+    setValue(form, 'a', 'x')
+    await flush()
+    expect(validator).not.toHaveBeenCalled()
+  })
+
+  it.each(setters)('ignores a running validation that no longer shows as validating: %s', async (_, setValue) => {
+    const validator = (_: any, value: any) => new Promise<void>((_resolve, reject) => setTimeout(() => reject(new Error(`SLOW ${value}`)), 20))
+    const { form, model } = setup({ a: '' }, ['a'], { rules: [{ validator }] })
+    model.a = 'x'
+    await nextTick()
+    form.setFields([{ name: 'a', validating: false }])
+    setValue(form, 'a', 'y')
+    await flush()
+    expect(form.getFieldError('a')).toEqual([])
+  })
+
+  it.each(setters)('clears old warnings: %s', async (_, setValue) => {
+    const rules = [{ min: 3, warningOnly: true, message: 'WEAK' }]
+    const { form } = setup({ a: 'x' }, ['a'], { rules })
+    await form.validateFields()
+    await flush()
+    expect(form.getFieldWarning('a')).toEqual(['WEAK'])
+    setValue(form, 'a', 'y')
+    await flush()
+    expect(form.getFieldWarning('a')).toEqual([])
+  })
+
+  it.each(setters)('copes with circular values: %s', async (_, setValue) => {
+    // Everyone knows everyone
+    const createPeople = () => {
+      const people = Array.from({ length: 12 }, (_, id) => ({ id, friends: [] as any[] }))
+      people.forEach(person => person.friends = people.filter(other => other !== person))
+      return people
+    }
+    const { form } = setup({ a: createPeople() }, [['a']], { rules: [{ validator: () => Promise.reject(new Error('BAD')) }] })
+    await form.validateFields().catch(() => {})
+    setValue(form, 'a', createPeople())
+    await flush()
+    expect(form.getFieldValue('a')).toHaveLength(12)
+  })
+
+  it.each(setters)('leaves nothing behind in the component that calls it: %s', async (_, setValue) => {
+    let scope: any
+    const form = ref<FormInstance>()
+    const model = reactive({ a: '' })
+    mount(defineComponent(() => {
+      scope = getCurrentScope()
+      onMounted(() => {
+        const before = scope.effects.length
+        for (let i = 0; i < 5; i += 1)
+          setValue(form.value!, 'a', `${i}`)
+        expect(scope.effects).toHaveLength(before)
+      })
+      return () => <Form ref={form} model={model}><FormItem name="a"><i /></FormItem></Form>
+    }))
+    await flush()
+    expect(model.a).toBe('4')
+    expect.assertions(2)
   })
 
   describe('setFields', () => {
@@ -302,6 +549,29 @@ describe('form setters do not validate', () => {
       expect(model.user.name).toBe('x')
       expect(validator).not.toHaveBeenCalled()
       expect(form.getFieldError(['user', 'name'])).toEqual(['TAKEN'])
+    })
+
+    it.each<[string, any]>([
+      ['no value', {}],
+      ['the same value', { value: 'x' }],
+      ['another value', { value: 'y' }],
+    ])('keeps the errors while a validation is running: %s', async (_, item) => {
+      const validator = () => new Promise<void>(resolve => setTimeout(resolve, 20))
+      const { form, wrapper } = setup({ a: '' }, ['a'], { rules: [{ validator }] })
+      await wrapper.find('input').setValue('x')
+      expect(form.isFieldValidating('a')).toBe(true)
+      form.setFields([{ name: 'a', errors: ['TAKEN'], ...item }])
+      await flush()
+      expect(form.getFieldError('a')).toEqual(['TAKEN'])
+      expect(form.isFieldValidating('a')).toBe(false)
+    })
+
+    it('keeps the errors when the user changed the value in the same tick', async () => {
+      const { form, model } = setup({ a: '' })
+      model.a = 'x'
+      form.setFields([{ name: 'a', value: 'x', errors: ['TAKEN'] }])
+      await flush()
+      expect(form.getFieldError('a')).toEqual(['TAKEN'])
     })
 
     it('sets only the errors when no value is given', async () => {

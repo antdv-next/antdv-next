@@ -1,6 +1,7 @@
 import type { EventArgs, InternalNamePath, NamePath, Store } from '../types'
 import getValue from '@v-c/util/dist/utils/get'
 import setValue from '@v-c/util/dist/utils/set'
+import { isPlainObject } from 'es-toolkit'
 import { isReactive, toRaw } from 'vue'
 import { toArray } from './typeUtil'
 
@@ -224,4 +225,30 @@ export function move<T>(array: T[], moveIndex: number, toIndex: number) {
     ]
   }
   return array
+}
+
+/**
+ * Whether two values hold the same content. Every object is visited once, so this stays linear
+ * and ends for circular values. Instances of a class are only equal when they have the same
+ * primitive value, like dates.
+ */
+export function isSameContent(a: any, b: any, visited = new Map<object, object>()): boolean {
+  const rawA: any = toRaw(a)
+  const rawB: any = toRaw(b)
+  if (Object.is(rawA, rawB))
+    return true
+  if (!rawA || !rawB || typeof rawA !== 'object' || typeof rawB !== 'object')
+    return false
+  if (Object.getPrototypeOf(rawA) !== Object.getPrototypeOf(rawB))
+    return false
+  if (!Array.isArray(rawA) && !isPlainObject(rawA)) {
+    const primitive = rawA.valueOf?.()
+    return typeof primitive !== 'object' && Object.is(primitive, rawB.valueOf())
+  }
+  if (visited.has(rawA))
+    return visited.get(rawA) === rawB
+  visited.set(rawA, rawB)
+  const keys = Object.keys(rawA)
+  return keys.length === Object.keys(rawB).length
+    && keys.every(key => Object.prototype.hasOwnProperty.call(rawB, key) && isSameContent((rawA as any)[key], rawB[key], visited))
 }

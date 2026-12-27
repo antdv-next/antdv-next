@@ -8,7 +8,6 @@ import type { FormItemLabelProps } from '../FormItemLabel'
 import type { InternalNamePath, Meta, NamePath, Rule, RuleError, RuleObject, TriggerType, ValidateOptions } from '../types'
 import { clsx, omit } from '@v-c/util'
 import { filterEmpty } from '@v-c/util/dist/props-util'
-import { isEqual } from 'es-toolkit'
 import { computed, createVNode, defineComponent, isVNode, nextTick, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
 import { isNonNullable, isRenderable } from '../../_util/is.ts'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
@@ -20,7 +19,7 @@ import { useFormInstance } from '../hooks/useForm.ts'
 import useStyle from '../style'
 import { getFieldId, initialValueFormat, toArray, toNamePathStr } from '../util.ts'
 import { validateRules } from '../utils/validateUtil.ts'
-import { getNamePath, getValue } from '../utils/valueUtil.ts'
+import { getNamePath, getValue, isSameContent, matchNamePath } from '../utils/valueUtil.ts'
 import ItemHolder from './ItemHolder.tsx'
 
 import StatusProvider from './StatusProvider.tsx'
@@ -129,7 +128,15 @@ const InternalFormItem = defineComponent<
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
 
     const meta = shallowRef<Meta>({ ...genEmptyMeta(), name: namePath.value })
+    // The path that belongs to the value the value watcher has seen last
+    let seenNamePath = namePath.value
     watch(namePath, (val, prev) => {
+      if (!matchNamePath(val, seenNamePath)) {
+        // The value watcher may still run in this flush
+        nextTick(() => {
+          seenNamePath = val
+        })
+      }
       // In array/list-style fields, index shifts can change the path without unmounting.
       // Notify parent noStyle aggregator to remove stale error buckets keyed by the old path.
       const pathChanged = !!(
@@ -161,6 +168,9 @@ const InternalFormItem = defineComponent<
     let validateId = 0
     // Ends the pending `validateDebounce` wait early (its run then sees a newer validateId and skips)
     let cancelDebounce: (() => void) | undefined
+    // The last write of a form method when the current result was requested, and when it was set by hand
+    let resultSeq = 0
+    let manualResultSeq = 0
     const subFieldErrors = shallowRef<Record<string, FieldError>>({})
     // 获取初始值的类型，如果是单个的值，直接复制，如果是个对象，就需要进行深拷贝
     const initialValue = shallowRef<any>(initialValueFormat(formContext.value?.getFieldValue?.(namePath.value)))
@@ -246,6 +256,9 @@ const InternalFormItem = defineComponent<
     const validateRulesInner = (options: ValidateOptions & { triggerName?: TriggerType } = {}) => {
       if (!namePath.value.length) {
         return Promise.resolve()
+      }
+      if (!options.validateOnly) {
+        resultSeq = formContext.value?.getWriteSeq?.() ?? 0
       }
       let filteredRules = getMergedRules()
       const { triggerName, validateOnly = false } = options
@@ -413,27 +426,6 @@ const InternalFormItem = defineComponent<
       }
     }
 
-    // The value set by `setFieldValue` / `setFieldsValue` that the watcher below has not seen yet
-    let externalUpdate: { value: any } | undefined
-
-    /** Like rc-field-form: a value set by code drops the old result, but is not validated. */
-    const onExternalUpdate = (prevValue: any) => {
-      const update = { value: toRaw(fieldValue.value) }
-      externalUpdate = update
-      const { errors: metaErrors, warnings: metaWarnings, validating } = meta.value
-      // The result still holds for a copy of the same value
-      if ((metaErrors.length || metaWarnings.length || validating) && !isEqual(toRaw(prevValue), update.value)) {
-        clearValidate()
-      }
-      // The write has queued the watcher, so this runs behind it. The watcher does not run
-      // when the value is changed back, the mark must not reach a later change then.
-      nextTick(() => {
-        if (externalUpdate === update) {
-          externalUpdate = undefined
-        }
-      })
-    }
-
     const onFieldBlur = () => {
       updateMeta({ touched: true })
       triggerValidate('blur')
@@ -449,6 +441,23 @@ const InternalFormItem = defineComponent<
       triggerValidate('focus')
     }
 
+    /**
+     * Whether a form method set the value, and not the user. Decided here and not when the method
+     * is called: a list item may get another index by the render that follows.
+     */
+    const getExternalWrite = (val: any, prev: any) => {
+      const write = formContext.value?.getExternalWrite?.(namePath.value)
+      if (!write || !Object.is(write.values[write.values.length - 1], toRaw(val))) {
+        return undefined
+      }
+      const isExternal = write.values.includes(toRaw(prev))
+        // `prev` belongs to another path
+        || !matchNamePath(namePath.value, seenNamePath)
+        // The user changed the value just before, but `setFields` also set the result
+        || manualResultSeq >= write.seq
+      return isExternal ? write : undefined
+    }
+
     watch(
       fieldValue,
       (val, prev) => {
@@ -461,9 +470,18 @@ const InternalFormItem = defineComponent<
         if (!meta.value.touched && val !== prev) {
           updateMeta({ touched: true })
         }
+        // Listeners of the events below may write again
+        const externalWrite = getExternalWrite(val, prev)
+        // Like rc-field-form: a value set by a form method drops the old result, but is not validated.
+        // The result stays when it was requested after the write, or when the value is only a copy.
+        if (externalWrite && resultSeq < externalWrite.seq && !isSameContent(prev, val)) {
+          validateId++
+          if (errors.value.length || warnings.value.length || meta.value.validating) {
+            clearValidate()
+          }
+        }
         formContext.value?.triggerValuesChange?.(namePath.value, val)
-        // Anything else that was assigned in the same tick is validated as usual
-        if (!externalUpdate || !Object.is(externalUpdate.value, toRaw(val))) {
+        if (!externalWrite) {
           triggerValidate('change')
         }
       },
@@ -564,8 +582,11 @@ const InternalFormItem = defineComponent<
             validateRules: (options?: ValidateOptions) => validateRulesInner(options),
             resetField,
             clearValidate,
-            onExternalUpdate,
-            setFieldState: (state: Partial<Meta> & { errors?: any[], warnings?: any[] }) => {
+            setFieldState: (state: Partial<Meta> & { errors?: any[], warnings?: any[] }, hasResult?: boolean) => {
+              if (hasResult) {
+                resultSeq = formCtx.getWriteSeq?.() ?? 0
+                manualResultSeq = resultSeq
+              }
               if (state.errors)
                 errors.value = state.errors
               if (state.warnings)

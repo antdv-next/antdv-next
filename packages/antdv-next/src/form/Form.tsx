@@ -4,7 +4,7 @@ import type { EmitsMap } from '../_util/type.ts'
 import type { ComponentBaseProps, Variant } from '../config-provider/context'
 import type { SizeType } from '../config-provider/SizeContext.tsx'
 import type { ColProps } from '../grid'
-import type { FormContextProps, FormFieldRegister } from './context.tsx'
+import type { ExternalWrite, FormContextProps, FormFieldRegister } from './context.tsx'
 import type { FeedbackIcons } from './FormItem'
 import type { FormTooltipProps } from './FormItemLabel.tsx'
 import type { FormHookEntry } from './hooks/useForm.ts'
@@ -27,7 +27,7 @@ import { clsx, get, set } from '@v-c/util'
 import { getDOM } from '@v-c/util/dist/Dom/findDOMNode'
 import { cloneDeep } from 'es-toolkit'
 import scrollIntoView from 'scroll-into-view-if-needed'
-import { computed, defineComponent, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, ReactiveEffect, shallowRef, toRaw, toRef, watch } from 'vue'
+import { computed, defineComponent, effectScope, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, ReactiveEffect, shallowRef, toRaw, toRef, watch } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { toPropsRefs } from '../_util/tools.ts'
 import warning, { devUseWarning, isDev } from '../_util/warning'
@@ -202,12 +202,13 @@ const defaults = {
 } as any
 /** Reads inside of `fn` are not collected by the effect that is running. */
 function runUntracked<T>(fn: () => T): T {
-  const effect = new ReactiveEffect(fn)
+  // Detached: the scope of a component would keep the effect until it unmounts
+  const scope = effectScope(true)
   try {
-    return effect.run()
+    return scope.run(() => new ReactiveEffect(fn).run())!
   }
   finally {
-    effect.stop()
+    scope.stop()
   }
 }
 
@@ -466,6 +467,10 @@ const InternalForm = defineComponent<
     const reportedValues = new Map<string, { value: any }>()
     const getReportKey = (namePath: InternalNamePath) => JSON.stringify(namePath.map(String))
 
+    // Values written by form methods in the current tick, by name path
+    const externalWrites = new Map<string, ExternalWrite>()
+    let writeSeq = 0
+
     /** A `FormItem` saw its value change. Do not report again what `setFieldValue` already did. */
     const onFieldValueChange = (namePath: InternalNamePath, value: any) => {
       const reported = reportedValues.get(getReportKey(namePath))
@@ -664,6 +669,8 @@ const InternalForm = defineComponent<
       removeItem,
       onValidate,
       updateModelValue,
+      getExternalWrite: namePath => externalWrites.get(getReportKey(namePath)),
+      getWriteSeq: () => writeSeq,
       triggerValuesChange: onFieldValueChange,
       triggerFieldsChange,
       getFieldValue,
@@ -704,23 +711,55 @@ const InternalForm = defineComponent<
       }
     }
 
-    /**
-     * Run a write that does not come from the user: the changed fields are not validated.
-     * With `namePath`, only the fields at, above or below that path are looked at.
-     */
-    const updateExternally = (update: () => void, namePath: InternalNamePath = []) => {
-      // An effect of the user that calls the form method must not depend on the fields read here.
-      const prevValues = runUntracked(() => Object.values(fields)
-        .filter((field) => {
-          const fieldPath = field.namePath()
-          return namePath.every((unit, i) => i >= fieldPath.length || String(unit) === String(fieldPath[i]))
+    const isObjectValue = (value: any) => typeof value === 'object' && value !== null
+
+    /** Run a write that does not come from the user, so that the fields it changes are not validated. */
+    const writeExternally = (items: { namePath: InternalNamePath, value: any }[], write: () => void) => {
+      // An effect of the user that calls the form method must not depend on what is read here
+      const readValue = (namePath: InternalNamePath) => toRaw(getFieldValue(namePath))
+      const prevValues = runUntracked(() => {
+        const namePaths = new Map<string, InternalNamePath>()
+        const written = new Set<string>()
+        items.forEach(({ namePath }) => {
+          written.add(getReportKey(namePath))
+          // The containers are replaced as well
+          namePath.forEach((_, index) => {
+            const parentPath = namePath.slice(0, index + 1)
+            namePaths.set(getReportKey(parentPath), parentPath)
+          })
         })
-        .map(field => [field, field.getValue()] as const))
-      update()
+        // Only objects can hold other fields. Skipping the rest keeps one call per field cheap.
+        if (items.some(({ namePath, value }) => isObjectValue(value) || isObjectValue(readValue(namePath)))) {
+          Object.values(fields).forEach((field) => {
+            const fieldPath = field.namePath()
+            if (fieldPath.some((_, index) => written.has(getReportKey(fieldPath.slice(0, index))))) {
+              namePaths.set(getReportKey(fieldPath), fieldPath)
+            }
+          })
+        }
+        return Array.from(namePaths, ([key, namePath]) => ({ key, namePath, prevValue: readValue(namePath) }))
+      })
+
+      write()
+
+      const seq = ++writeSeq
       runUntracked(() => {
-        prevValues.forEach(([field, prevValue]) => {
-          if (!Object.is(toRaw(prevValue), toRaw(field.getValue()))) {
-            field.onExternalUpdate(prevValue)
+        prevValues.forEach(({ key, namePath, prevValue }) => {
+          const last = externalWrites.get(key)
+          if (last && Object.is(last.values[last.values.length - 1], prevValue)) {
+            last.seq = seq
+            last.values.push(readValue(namePath))
+          }
+          else {
+            externalWrites.set(key, { seq, values: [prevValue, readValue(namePath)] })
+          }
+        })
+      })
+      // The write has queued the watchers, so this runs behind them
+      nextTick(() => {
+        prevValues.forEach(({ key }) => {
+          if (externalWrites.get(key)?.seq === seq) {
+            externalWrites.delete(key)
           }
         })
       })
@@ -731,7 +770,7 @@ const InternalForm = defineComponent<
       const key = getReportKey(namePath)
       const reported = { value: toRaw(value) }
       reportedValues.set(key, reported)
-      updateExternally(() => updateModelValue(namePath, value), namePath)
+      writeExternally([{ namePath, value }], () => updateModelValue(namePath, value))
       triggerValuesChange(namePath, value)
       // Only after the write and the event have queued the flush does this run behind the watchers
       nextTick(() => {
@@ -754,7 +793,10 @@ const InternalForm = defineComponent<
         return fieldsWithin.length > 0 && fieldsWithin.every(fieldPath => fieldPath.length > path.length)
       }
       const modelValue = model.value
-      updateExternally(() => mergeModelValue(modelValue, store, isFieldContainer))
+      writeExternally(
+        Object.keys(values || {}).map(key => ({ namePath: getNamePath(key), value: values[key] })),
+        () => mergeModelValue(modelValue, store, isFieldContainer),
+      )
       triggerFieldsChange()
     }
 
@@ -821,23 +863,25 @@ const InternalForm = defineComponent<
         .filter(item => Object.prototype.hasOwnProperty.call(item, 'value'))
         .map(item => ({ namePath: getNamePath(item.name as NamePath), value: item.value }))
       if (valueItems.length) {
-        updateExternally(
-          () => batchModelUpdate(() => {
-            valueItems.forEach(({ namePath, value }) => updateModelValue(namePath, value))
-          }),
-          valueItems.length === 1 ? valueItems[0]!.namePath : undefined,
-        )
+        writeExternally(valueItems, () => batchModelUpdate(() => {
+          valueItems.forEach(({ namePath, value }) => updateModelValue(namePath, value))
+        }))
       }
-      // After the values: a changed value clears the old result, not the one given here
+      // After the values, so that the result given here counts as newer than them
       data.forEach((item) => {
         const namePath = getNamePath(item.name as NamePath)
         const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
+        const hasResult = !!(item.errors || item.warnings)
+        if (hasResult) {
+          // A validation that is still running must not replace the given result
+          target?.clearValidate()
+        }
         target?.setFieldState?.({
           errors: item.errors || [],
           warnings: item.warnings || [],
           touched: item.touched ?? target.getMeta().touched,
           validating: item.validating ?? target.getMeta().validating,
-        })
+        }, hasResult || item.validating !== undefined)
       })
       triggerFieldsChange()
     }
