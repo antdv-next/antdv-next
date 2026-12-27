@@ -10,14 +10,17 @@ Dynamic nested form items.
 import { MinusCircleOutlined, PlusOutlined } from '@antdv-next/icons'
 import { reactive } from 'vue'
 
+// The id is the stable key of a row. With the index as key, a removed row would pass its state on
+// to the next one. It is no form field, so `finish` does not report it.
+let nextId = 0
+const createUser = () => ({ id: nextId++, first: '', last: '' })
+
 const model = reactive({
-  users: [
-    { first: '', last: '' },
-  ],
+  users: [createUser()],
 })
 
 function addUser() {
-  model.users.push({ first: '', last: '' })
+  model.users.push(createUser())
 }
 
 function removeUser(index: number) {
@@ -37,7 +40,7 @@ function handleFinish(values: any) {
     auto-complete="off"
     @finish="handleFinish"
   >
-    <a-space v-for="(user, index) in model.users" :key="`user-${index}`" align="baseline" style="display: flex; margin-bottom: 8px">
+    <a-space v-for="(user, index) in model.users" :key="user.id" align="baseline" style="display: flex; margin-bottom: 8px">
       <a-form-item
         :name="['users', index, 'first']"
         :rules="[{ required: true, message: 'Missing first name' }]"

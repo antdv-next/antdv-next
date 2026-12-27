@@ -198,8 +198,8 @@ const CheckboxGroup = defineComponent<
         checkedValues.sort((a, b) => optionOrder.get(a)! - optionOrder.get(b)!)
       }
       const sortVals = checkedValues.map(val => registeredValues.get(val)!.value)
-      emit('change', sortVals)
       emit('update:value', sortVals)
+      emit('change', sortVals)
       if (props.value === undefined) {
         value.value = newValue
       }

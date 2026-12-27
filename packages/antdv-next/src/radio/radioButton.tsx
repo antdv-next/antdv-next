@@ -51,6 +51,8 @@ const RadioButton = defineComponent<
           {...rawProps}
           onKeydown={e => emit('keydown', e)}
           onKeypress={e => emit('keypress', e)}
+          onFocus={e => emit('focus', e)}
+          onBlur={e => emit('blur', e)}
           v-slots={slots}
         />
       )

@@ -83,16 +83,15 @@ describe('form setFieldValue emits valuesChange', () => {
       expect(calls.map(([changed]) => changed)).toEqual([{ name: 'b' }, { name: 'c' }, { age: 2 }])
     })
 
-    it('still marks the field as touched, validates it and emits fieldsChange', async () => {
+    it('still marks the field as touched and emits fieldsChange, without validating it', async () => {
       const validator = vi.fn(() => Promise.resolve())
       const { form, onFieldsChange } = await setup({ name: 'a' }, ['name'], [{ validator }])
 
       form.setFieldValue('name', 'b')
-      expect(validator).not.toHaveBeenCalled()
       expect(onFieldsChange).toHaveBeenCalledTimes(1)
 
       await nextTick()
-      expect(validator).toHaveBeenCalledTimes(1)
+      expect(validator).not.toHaveBeenCalled()
       expect(form.isFieldTouched('name')).toBe(true)
       // The second one reports the touched state
       expect(onFieldsChange).toHaveBeenCalledTimes(2)
@@ -210,5 +209,21 @@ describe('form setFieldValue emits valuesChange', () => {
         { address: { city: 'b', zip: 1 } },
       ])
     })
+  })
+
+  it('emits when a listener changes another value back to the reported one in the same flush', async () => {
+    const { form, model, calls, onValuesChange } = await setup({ name: 'a' }, ['name'])
+    onValuesChange.mockImplementation((changed: any) => {
+      calls.push(JSON.parse(JSON.stringify([changed, model])))
+      if (changed.name === 'c')
+        model.name = 'b'
+    })
+
+    form.setFieldValue('name', 'b')
+    model.name = 'c'
+    await nextTick()
+
+    expect(model.name).toBe('b')
+    expect(calls.map(([changed]) => changed.name)).toEqual(['b', 'c', 'b'])
   })
 })

@@ -14,6 +14,11 @@ const model = reactive({
   names: [''],
 })
 
+// Strings cannot carry an id, so keep one stable id per row next to them, in the same order.
+// With the index as key, a removed row would pass its state on to the next one.
+let nextId = 0
+const ids = reactive([nextId++])
+
 const formItemLayout = {
   labelCol: { xs: { span: 24 }, sm: { span: 4 } },
   wrapperCol: { xs: { span: 24 }, sm: { span: 20 } },
@@ -24,14 +29,17 @@ const formItemLayoutWithoutLabel = {
 }
 
 function addField(value = '') {
+  ids.push(nextId++)
   model.names.push(value)
 }
 
 function addFieldAtHead() {
+  ids.unshift(nextId++)
   model.names.unshift('The head item')
 }
 
 function removeField(index: number) {
+  ids.splice(index, 1)
   model.names.splice(index, 1)
 }
 
@@ -47,7 +55,7 @@ function handleFinish(values: any) {
     style="max-width: 600px"
     @finish="handleFinish"
   >
-    <template v-for="(_, index) in model.names" :key="`passenger-${index}`">
+    <template v-for="(_, index) in model.names" :key="ids[index]">
       <a-form-item
         v-bind="index === 0 ? formItemLayout : formItemLayoutWithoutLabel"
         :label="index === 0 ? 'Passengers' : ''"
