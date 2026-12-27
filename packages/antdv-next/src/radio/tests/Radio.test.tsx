@@ -740,13 +740,18 @@ describe('radio group', () => {
     const onFocus = vi.fn()
     const onBlur = vi.fn()
     const wrapper = mount(RadioGroup, {
-      props: { onFocus, onBlur },
+      props: { options: ['A', 'B'], onFocus, onBlur },
+      attachTo: document.body,
     })
-    await wrapper.find('div').trigger('focus')
+    const input = wrapper.find('input').element
+    input.focus()
     expect(onFocus).toHaveBeenCalledTimes(1)
+    expect(onBlur).not.toHaveBeenCalled()
 
-    await wrapper.find('div').trigger('blur')
+    input.blur()
+    expect(onFocus).toHaveBeenCalledTimes(1)
     expect(onBlur).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
   })
 
   // ===================== value is null or undefined =====================

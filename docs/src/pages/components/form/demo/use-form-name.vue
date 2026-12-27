@@ -19,8 +19,13 @@ const profileModel = reactive({ nickname: '', bio: '' })
 
 async function syncNickname() {
   // 跨表单读取：把登录用户名同步到资料昵称
-  const { username } = await loginForm.validateFields()
-  profileForm.setFieldsValue({ nickname: username })
+  try {
+    const { username } = await loginForm.validateFields()
+    profileForm.setFieldsValue({ nickname: username })
+  }
+  catch (err) {
+    console.log('Validate failed:', err)
+  }
 }
 
 function resetAll() {

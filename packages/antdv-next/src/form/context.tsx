@@ -18,9 +18,43 @@ export interface FormFieldRegister {
   isFieldDirty?: () => boolean
   isPreserve?: () => boolean | undefined
   validateRules: (options?: Record<string, any>) => Promise<void>
-  resetField: () => void
+  getInitialValue: () => any
+  /** `getInitialValue`: of the first field, when several share the name */
+  resetField: (getInitialValue?: () => any) => void
+  /** Whether the list had the row of this field when the field was updated last */
+  hadRow: () => boolean
   clearValidate: () => void
-  setFieldState?: (state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any }) => void
+  /**
+   * `hasResult`: the state holds a result for the current value.
+   * `isTouchedGiven`: a value written in the same tick does not change `touched`.
+   */
+  setFieldState?: (
+    state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any },
+    hasResult?: boolean,
+    isTouchedGiven?: boolean,
+  ) => void
+}
+
+/** What form methods wrote to a path in the current tick. */
+export interface ExternalWrite {
+  /** The value before the first write */
+  base: any
+  /** The value after the last write */
+  value: any
+  /** How often something else, e.g. the user, changed the value between two writes */
+  breaks: number
+  /** The value that the last of these changes left */
+  brokenValue?: any
+  /** The path itself was set, and not only something inside of it */
+  isTarget: boolean
+  /** A copy of the value after the last write to the path itself */
+  content?: any
+  /** What held the value after the last write, e.g. a row of a list */
+  parent: any
+  /** Number of the last write */
+  id: number
+  /** Number of the last reset, and the `breaks` by then */
+  reset?: { id: number, breaks: number }
 }
 
 export interface FormContextProps {
@@ -40,14 +74,21 @@ export interface FormContextProps {
   validateTrigger?: string | string[] | false
   validateMessages?: ValidateMessages
   addField?: (eventKey: string, field: FormFieldRegister) => void
-  removeField?: (eventKey: string, field?: FormFieldRegister) => void
+  removeField?: (eventKey: string, field: FormFieldRegister) => void
   removeFieldValue?: (field: FormFieldRegister) => void
   addItem?: (namePathStr: string, instance: any) => void
   removeItem?: (namePathStr: string) => void
   onValidate?: (name: InternalNamePath, status: boolean, errors: any[] | null) => void
+  /** Used by `resetField`. During `resetFields` the values are written after all fields were reset. */
   updateModelValue?: (namePath: InternalNamePath, value: any) => void
+  /** What `setFieldValue`, `setFieldsValue` and `setFields` wrote to the path in the current tick */
+  getExternalWrite?: (namePath: InternalNamePath) => ExternalWrite | undefined
+  /** The value of the path before form methods wrote to the model in the current tick */
+  getExternalBase?: (namePath: InternalNamePath) => any
+  /** Whether the value of the path is the one that a form method wrote in the current tick */
+  isExternalValue?: (namePath: InternalNamePath, value: any) => boolean
   triggerValuesChange?: (namePath: InternalNamePath, value: any) => void
-  triggerFieldsChange?: (namePathList?: InternalNamePath[]) => void
+  triggerFieldsChange?: (namePathList: InternalNamePath[]) => void
   getFieldValue?: (namePath: InternalNamePath) => any
   getFieldsValue?: (nameList?: NamePath[] | true | GetFieldsValueConfig, filterFunc?: FilterFunc) => any
   tooltip?: FormTooltipProps
@@ -122,7 +163,7 @@ export function useFormItemInputContext() {
 }
 
 /** `noStyle` Form Item Context. Used for error collection */
-export type ReportMetaChange = (meta: Meta, uniqueKeys: Key[]) => void
+export type ReportMetaChange = (meta: Meta, uniqueKeys: Key[], owner: object) => void
 const NoStyleItemContextKey: InjectionKey<ReportMetaChange | null> = Symbol('NoStyleItemContextKey')
 
 export function useNoStyleItemContextProvider(value: ReportMetaChange) {
@@ -168,7 +209,8 @@ export const NoFormStyle = defineComponent<NoFormStyleProps>(
 export interface FormItemProviderProps {
   fieldId: Ref<string | undefined>
   triggerChange: () => void
-  triggerBlur: () => void
+  /** Pass the event on when the control also emits it, so that the same blur does not run the rules twice */
+  triggerBlur: (event?: FocusEvent) => void
   triggerFocus: () => void
   clearValidate: () => void
 }
