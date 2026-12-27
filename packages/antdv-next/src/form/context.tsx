@@ -20,19 +20,22 @@ export interface FormFieldRegister {
   validateRules: (options?: Record<string, any>) => Promise<void>
   resetField: () => void
   clearValidate: () => void
-  /** `hasResult`: the state holds a result that must not be replaced by the current change of the value */
+  /** `hasResult`: the state holds a result for the current value */
   setFieldState?: (state: Partial<Meta> & { errors?: any[], warnings?: any[], value?: any }, hasResult?: boolean) => void
 }
 
-/** The values that form methods wrote to a path in the current tick. */
+/** What form methods wrote to a path in the current tick. */
 export interface ExternalWrite {
-  /** Position of the last write among all writes of the form */
-  seq: number
-  /**
-   * The value before the first write, followed by the written ones. Starts over when something
-   * else, e.g. the user, changed the value in between.
-   */
-  values: any[]
+  /** The value before the first write */
+  base: any
+  /** The value after the last write */
+  value: any
+  /** How often something else, e.g. the user, changed the value between two writes */
+  breaks: number
+  /** The path itself was set, and not only something inside of it */
+  isTarget: boolean
+  /** Number of the last write */
+  id: number
 }
 
 export interface FormContextProps {
@@ -60,8 +63,8 @@ export interface FormContextProps {
   updateModelValue?: (namePath: InternalNamePath, value: any) => void
   /** What `setFieldValue`, `setFieldsValue` and `setFields` wrote to the path in the current tick */
   getExternalWrite?: (namePath: InternalNamePath) => ExternalWrite | undefined
-  /** Number of writes so far, to tell whether something happened before or after a write */
-  getWriteSeq?: () => number
+  /** Whether the value of the path is the one that a form method wrote in the current tick */
+  isExternalValue?: (namePath: InternalNamePath, value: any) => boolean
   triggerValuesChange?: (namePath: InternalNamePath, value: any) => void
   triggerFieldsChange?: (namePathList?: InternalNamePath[]) => void
   getFieldValue?: (namePath: InternalNamePath) => any

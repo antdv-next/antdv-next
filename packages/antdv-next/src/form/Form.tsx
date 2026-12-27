@@ -469,7 +469,22 @@ const InternalForm = defineComponent<
 
     // Values written by form methods in the current tick, by name path
     const externalWrites = new Map<string, ExternalWrite>()
-    let writeSeq = 0
+    let writeId = 0
+
+    const isExternalValue = (namePath: InternalNamePath, value: any) => {
+      const write = externalWrites.get(getReportKey(namePath))
+      if (write) {
+        return Object.is(write.value, toRaw(value))
+      }
+      // No field had this path at the time of the write, e.g. a list item got a new index
+      for (let length = namePath.length - 1; length > 0; length -= 1) {
+        const container = externalWrites.get(getReportKey(namePath.slice(0, length)))
+        if (container?.isTarget) {
+          return Object.is(toRaw(getValue(container.value, namePath.slice(length))), toRaw(value))
+        }
+      }
+      return false
+    }
 
     /** A `FormItem` saw its value change. Do not report again what `setFieldValue` already did. */
     const onFieldValueChange = (namePath: InternalNamePath, value: any) => {
@@ -670,7 +685,7 @@ const InternalForm = defineComponent<
       onValidate,
       updateModelValue,
       getExternalWrite: namePath => externalWrites.get(getReportKey(namePath)),
-      getWriteSeq: () => writeSeq,
+      isExternalValue,
       triggerValuesChange: onFieldValueChange,
       triggerFieldsChange,
       getFieldValue,
@@ -717,11 +732,10 @@ const InternalForm = defineComponent<
     const writeExternally = (items: { namePath: InternalNamePath, value: any }[], write: () => void) => {
       // An effect of the user that calls the form method must not depend on what is read here
       const readValue = (namePath: InternalNamePath) => toRaw(getFieldValue(namePath))
+      const written = new Set(items.map(({ namePath }) => getReportKey(namePath)))
       const prevValues = runUntracked(() => {
         const namePaths = new Map<string, InternalNamePath>()
-        const written = new Set<string>()
         items.forEach(({ namePath }) => {
-          written.add(getReportKey(namePath))
           // The containers are replaced as well
           namePath.forEach((_, index) => {
             const parentPath = namePath.slice(0, index + 1)
@@ -742,27 +756,26 @@ const InternalForm = defineComponent<
 
       write()
 
-      const seq = ++writeSeq
+      const id = ++writeId
       runUntracked(() => {
         prevValues.forEach(({ key, namePath, prevValue }) => {
           const last = externalWrites.get(key)
-          if (last && Object.is(last.values[last.values.length - 1], prevValue)) {
-            last.seq = seq
-            last.values.push(readValue(namePath))
-          }
-          else {
-            externalWrites.set(key, { seq, values: [prevValue, readValue(namePath)] })
-          }
+          externalWrites.set(key, Object.assign(last ?? { base: prevValue }, {
+            value: readValue(namePath),
+            breaks: last ? last.breaks + (Object.is(last.value, prevValue) ? 0 : 1) : 0,
+            isTarget: !!last?.isTarget || written.has(key),
+            id,
+          }))
         })
       })
-      // The write has queued the watchers, so this runs behind them
-      nextTick(() => {
+      // Behind the flush, which may only be queued after this call when the model is not deeply reactive
+      nextTick(() => nextTick(() => {
         prevValues.forEach(({ key }) => {
-          if (externalWrites.get(key)?.seq === seq) {
+          if (externalWrites.get(key)?.id === id) {
             externalWrites.delete(key)
           }
         })
-      })
+      }))
     }
 
     const setFieldValue = (name: NamePath, value: any) => {
@@ -867,12 +880,11 @@ const InternalForm = defineComponent<
           valueItems.forEach(({ namePath, value }) => updateModelValue(namePath, value))
         }))
       }
-      // After the values, so that the result given here counts as newer than them
+      // After the values, since the result given here belongs to them
       data.forEach((item) => {
         const namePath = getNamePath(item.name as NamePath)
         const target = Object.values(fields).find(field => containsNamePath([field.namePath()], namePath))
-        const hasResult = !!(item.errors || item.warnings)
-        if (hasResult) {
+        if (item.errors || item.warnings) {
           // A validation that is still running must not replace the given result
           target?.clearValidate()
         }
@@ -881,7 +893,7 @@ const InternalForm = defineComponent<
           warnings: item.warnings || [],
           touched: item.touched ?? target.getMeta().touched,
           validating: item.validating ?? target.getMeta().validating,
-        }, hasResult || item.validating !== undefined)
+        }, !!(item.errors?.length || item.warnings?.length || item.validating !== undefined))
       })
       triggerFieldsChange()
     }

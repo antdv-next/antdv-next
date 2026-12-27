@@ -227,28 +227,62 @@ export function move<T>(array: T[], moveIndex: number, toIndex: number) {
   return array
 }
 
+/** Only these are looked into. Anything else, e.g. a file or a date object, counts as one value. */
+function isContainer(value: any): value is Record<PropertyKey, any> {
+  return Array.isArray(value) || isPlainObject(value)
+}
+
+/** Copies arrays and plain objects, to compare with `isSameContent` after they were changed in place. */
+export function snapshotContent(value: any, copies = new Map<object, any>()): any {
+  const raw: any = toRaw(value)
+  if (!isContainer(raw))
+    return raw
+  if (copies.has(raw))
+    return copies.get(raw)
+  const copy: any = Array.isArray(raw) ? [] : {}
+  copies.set(raw, copy)
+  if (Array.isArray(raw))
+    copy.length = raw.length
+  Object.keys(raw).forEach((key) => {
+    copy[key] = snapshotContent((raw as any)[key], copies)
+  })
+  return copy
+}
+
+function getPrimitive(value: any) {
+  try {
+    return value.valueOf()
+  }
+  catch {
+    // Temporal objects throw
+    return value
+  }
+}
+
 /**
- * Whether two values hold the same content. Every object is visited once, so this stays linear
- * and ends for circular values. Instances of a class are only equal when they have the same
- * primitive value, like dates.
+ * Whether two values hold the same content. A pair of objects is compared once, so this ends for
+ * circular values. Other objects are the same when their primitive value is, like dates.
  */
-export function isSameContent(a: any, b: any, visited = new Map<object, object>()): boolean {
+export function isSameContent(a: any, b: any, compared = new Map<object, Set<object>>()): boolean {
   const rawA: any = toRaw(a)
   const rawB: any = toRaw(b)
   if (Object.is(rawA, rawB))
     return true
   if (!rawA || !rawB || typeof rawA !== 'object' || typeof rawB !== 'object')
     return false
-  if (Object.getPrototypeOf(rawA) !== Object.getPrototypeOf(rawB))
-    return false
-  if (!Array.isArray(rawA) && !isPlainObject(rawA)) {
-    const primitive = rawA.valueOf?.()
-    return typeof primitive !== 'object' && Object.is(primitive, rawB.valueOf())
+  if (!isContainer(rawA) || !isContainer(rawB)) {
+    const primitive = getPrimitive(rawA)
+    return Object.getPrototypeOf(rawA) === Object.getPrototypeOf(rawB)
+      && typeof primitive !== 'object'
+      && Object.is(primitive, getPrimitive(rawB))
   }
-  if (visited.has(rawA))
-    return visited.get(rawA) === rawB
-  visited.set(rawA, rawB)
+  if (Array.isArray(rawA) !== Array.isArray(rawB) || rawA.length !== rawB.length)
+    return false
+  const partners = compared.get(rawA) ?? new Set()
+  if (partners.has(rawB))
+    return true
+  compared.set(rawA, partners.add(rawB))
   const keys = Object.keys(rawA)
   return keys.length === Object.keys(rawB).length
-    && keys.every(key => Object.prototype.hasOwnProperty.call(rawB, key) && isSameContent((rawA as any)[key], rawB[key], visited))
+    && keys.every(key => Object.prototype.hasOwnProperty.call(rawB, key) && isSameContent(rawA[key], rawB[key], compared))
 }
