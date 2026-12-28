@@ -156,11 +156,32 @@ describe('color-picker', () => {
     expect(onOpenChange).not.toHaveBeenCalled()
     expect(onUpdateOpen).not.toHaveBeenCalled()
 
-    // Only opening is blocked: a disabled picker may still be closed by the trigger.
+    // Once enabled, the trigger reports again.
     await wrapper.setProps({ open: true, disabled: false })
     await wrapper.find('.ant-color-picker-trigger').trigger('click')
     await flushColorPickerTimer()
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('still reports closing when a controlled picker is disabled', async () => {
+    const onOpenChange = vi.fn()
+    const onUpdateOpen = vi.fn()
+    const wrapper = mount(ColorPicker, {
+      attachTo: document.body,
+      props: {
+        open: true,
+        disabled: true,
+        onOpenChange,
+        'onUpdate:open': onUpdateOpen,
+      },
+    })
+
+    // Only opening is blocked, so the parent can still drop a stale `open`.
+    await wrapper.find('.ant-color-picker-trigger').trigger('keydown', { keyCode: 27 })
+    await flushColorPickerTimer()
+
+    expect(onOpenChange.mock.calls).toEqual([[false]])
+    expect(onUpdateOpen.mock.calls).toEqual([[false]])
   })
 
   it('updates clear disabled state when disabled changes', async () => {
