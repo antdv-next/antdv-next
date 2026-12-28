@@ -111,6 +111,8 @@ Radio group can wrap a group of `Radio`.
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | change | The callback function that is triggered when the state changes  | (e: RadioChangeEvent) =&gt; void | - |
+| focus | Trigger when the control gets focus | (event: FocusEvent) =&gt; void | 1.9.0 |
+| blur | Trigger when the focus leaves the whole control | (event: FocusEvent) =&gt; void | 1.9.0 |
 
 #### Slots {#radiogroup-slots}
 

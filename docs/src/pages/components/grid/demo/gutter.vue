@@ -7,7 +7,7 @@
 
 `Row` 的 `gutter` 属性可以设置为[字符串CSS单位](https://developer.mozilla.org/zh-CN/docs/Web/CSS/CSS_Values_and_Units)，例如：`px`、`rem`、`vw`、`vh` 等。
 
-> `string` 类型在 `1.8.8` 之后支持。
+> `string` 类型在 `1.9.0` 之后支持。
 </docs>
 
 <docs lang="en-US">
@@ -19,7 +19,7 @@ For vertical spacing, use an array `[horizontal, vertical]`.
 
 You can set `gutter` to a [string CSS units](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Values_and_Units), for example: `px`、`rem`、`vw`、`vh` etc.
 
-> `string` type was supported after `1.8.8`.
+> `string` type was supported after `1.9.0`.
 </docs>
 
 <template>

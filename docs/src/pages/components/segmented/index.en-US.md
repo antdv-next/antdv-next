@@ -57,6 +57,8 @@ Common props ref：[Common props](/docs/vue/common-props)
 | Event | Description | Type | Version |
 | --- | --- | --- | --- |
 | change | The callback function that is triggered when the state changes  | function(value: string \| number) | - |
+| focus | Trigger when the control gets focus | (event: FocusEvent) =&gt; void | 1.9.0 |
+| blur | Trigger when the focus leaves the whole control | (event: FocusEvent) =&gt; void | 1.9.0 |
 
 ### Slots
 

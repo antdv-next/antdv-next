@@ -302,7 +302,7 @@ const onHeaderRow: TableProps['onHeaderRow'] = (columns, index) => {
 | forceRender | 在展开前强制渲染展开行内容。虚拟模式下，仅强制渲染虚拟列表当前挂载的行；屏幕外的行仍可能被卸载 | boolean | false | - |
 | indentSize | 展示树形数据时，每层缩进的宽度，以 px 为单位 | number | 15 | - |
 | rowExpandable | 设置是否允许行展开（`dataSource` 若存在 `children` 字段将不生效） | (record) => boolean | - | - |
-| showExpandAll | 是否在表头显示全部展开控件，适用于 `expandedRowRender` 和树形数据，仅影响当前页已有的可展开行。不会逐行触发 `onExpand`，懒加载场景需通过 `onExpandAll` 自行处理 | boolean | false | 1.7.0, 树形数据: 1.8.8 |
+| showExpandAll | 是否在表头显示全部展开控件，适用于 `expandedRowRender` 和树形数据，仅影响当前页已有的可展开行。不会逐行触发 `onExpand`，懒加载场景需通过 `onExpandAll` 自行处理 | boolean | false | 1.7.0, 树形数据: 1.9.0 |
 | showExpandColumn | 是否显示展开图标列 | boolean | true | - |
 | onExpand | 点击展开图标时触发 | function(expanded, record) | - | - |
 | onExpandAll | 点击全部展开图标时触发 | (expanded: boolean) => void | - | 1.7.0 |

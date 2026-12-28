@@ -112,6 +112,8 @@ const value = ref()
 | 事件 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
 | change | 选项变化时的回调函数 | (e: RadioChangeEvent) =&gt; void | - |
+| focus | 焦点进入控件时触发的回调 | (event: FocusEvent) =&gt; void | 1.9.0 |
+| blur | 焦点离开整个控件时触发的回调 | (event: FocusEvent) =&gt; void | 1.9.0 |
 
 #### Slots {#radiogroup-slots}
 

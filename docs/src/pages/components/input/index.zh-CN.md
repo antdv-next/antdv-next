@@ -200,6 +200,7 @@ Input 的其他属性和 Vue 自带的 [input](https://cn.vuejs.org/guide/essent
 | --- | --- | --- | --- |
 | change | 当输入框内容全部填充时触发回调 | (value: string) =&gt; void | - |
 | focus | 输入框聚焦时触发的回调 | (event: FocusEvent) =&gt; void | - |
+| blur | 焦点离开整个控件时触发的回调 | (event: FocusEvent) =&gt; void | 1.9.0 |
 | input | 输入值变化时触发的回调 | (value: string[]) =&gt; void | - |
 
 #### 方法 {#input-otp-methods}

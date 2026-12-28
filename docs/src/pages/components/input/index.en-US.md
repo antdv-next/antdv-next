@@ -199,6 +199,7 @@ Supports all slots of `Input`.
 | --- | --- | --- | --- |
 | change | Trigger when all the fields are filled | (value: string) =&gt; void | - |
 | focus | Trigger when an input gets focus | (event: FocusEvent) =&gt; void | - |
+| blur | Trigger when the focus leaves the whole control | (event: FocusEvent) =&gt; void | 1.9.0 |
 | input | Trigger when the input value changes | (value: string[]) =&gt; void | - |
 
 #### Methods {#input-otp-methods}
