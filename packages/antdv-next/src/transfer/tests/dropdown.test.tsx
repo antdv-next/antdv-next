@@ -91,6 +91,42 @@ describe('transfer.Dropdown', () => {
   })
 
   describe('select invert', () => {
+    // https://github.com/ant-design/ant-design/pull/59928
+    it('inverts matching items in a custom list', async () => {
+      vi.useFakeTimers()
+
+      const onSelectChange = vi.fn()
+      const wrapper = mount(() => (
+        <Transfer
+          dataSource={[
+            { key: 'a', title: 'First match' },
+            { key: 'b', title: 'Second match' },
+            { key: 'c', title: 'Hidden' },
+            { key: 'd', title: 'Disabled match', disabled: true },
+          ]}
+          selectedKeys={['a', 'c']}
+          showSearch={{ defaultValue: 'match' }}
+          render={(item: any) => item.title}
+          onSelectChange={onSelectChange}
+          v-slots={{
+            default: ({ filteredItems }: any) => (
+              <div class="custom-list">{filteredItems.map((item: any) => item.title).join(', ')}</div>
+            ),
+          }}
+        />
+      ), { attachTo: document.body })
+
+      expect(wrapper.find('.custom-list').text()).toBe('First match, Second match, Disabled match')
+
+      await openDropdown(wrapper.element.parentElement!.querySelector('.ant-dropdown-trigger')!)
+      clickItem(1)
+
+      expect(onSelectChange).toHaveBeenCalledWith(['c', 'b'], [])
+
+      wrapper.unmount()
+      vi.useRealTimers()
+    })
+
     it('with pagination', async () => {
       vi.useFakeTimers()
 

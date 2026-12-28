@@ -327,9 +327,10 @@ const TransferSection = defineComponent<TransferSectionProps>(
             key: 'selectInvert',
             label: rawProps.selectInvert,
             onClick() {
-              const availablePageItemKeys = getEnabledItemKeys(
-                (listBodyRef.value?.items || []).map(entity => entity.item),
-              )
+              // A custom list does not render the default body, so there is no page to read from
+              const itemsToInvert = listBodyRef.value?.items?.map(entity => entity.item)
+                ?? filteredItems.value.filterItems
+              const availablePageItemKeys = getEnabledItemKeys(itemsToInvert)
               const newCheckedKeysSet = new Set(checkedKeysSet.value)
               availablePageItemKeys.forEach((key) => {
                 if (checkedKeysSet.value.has(key)) {
