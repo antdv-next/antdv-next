@@ -153,14 +153,16 @@ export default defineComponent(
                   onChange={(val: any) => onModeChange(val as any)}
                 />
               )}
-              <ColorClear
-                prefixCls={prefixCls}
-                value={panelPickerContext.value?.value}
-                onChange={(clearColor) => {
-                  panelPickerContext.value?.onChange?.(clearColor)
-                  onClear?.()
-                }}
-              />
+              {allowClear && (
+                <ColorClear
+                  prefixCls={prefixCls}
+                  value={panelPickerContext.value?.value}
+                  onChange={(clearColor) => {
+                    panelPickerContext.value?.onChange?.(clearColor)
+                    onClear?.()
+                  }}
+                />
+              )}
             </div>
           )
         : null
