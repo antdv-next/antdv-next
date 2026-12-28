@@ -102,19 +102,20 @@ ConfigProvider.config({
 
 ### useConfig() {#useconfig}
 
-Get the value of the parent `Provider`, such as `DisabledContextProvider`, `SizeContextProvider`.
+Get the disabled state and component size provided by the parent `ConfigProvider` or `Form`. Also available as `ConfigProvider.useConfig`.
 
 ```ts
-import { useConfig } from 'antdv-next/config-provider/context'
+import { useConfig } from 'antdv-next'
 
-const config = useConfig()
-const { componentDisabled, componentSize } = config.value
+const { componentDisabled, componentSize } = useConfig()
 ```
+
+Both values are refs, so read them with `.value` in `<script>`. See [Form](/components/form#custom-control-disabled-size) for how to use them in a custom form control.
 
 | Property | Description | Type | Default | Version |
 | --- | --- | --- | --- | --- |
-| componentDisabled | antd component disabled state | boolean | - | - |
-| componentSize | antd component size state | `small` \| `medium` \| `large` | - | - |
+| componentDisabled | antd component disabled state | Ref&lt;boolean&gt; | false | - |
+| componentSize | antd component size state | Ref&lt;`small` \| `medium` \| `large` \| undefined&gt; | undefined | - |
 
 ### Component Config
 

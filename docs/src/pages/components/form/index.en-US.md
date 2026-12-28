@@ -339,6 +339,47 @@ const { id, onFieldBlur } = useInjectFormItemContext()
 - Use one custom control per `FormItem`. Components inside of the control are no longer connected to that `FormItem`.
 - Outside of a `FormItem`, `id` is `undefined` and the methods do nothing.
 
+#### Inherit disabled and size {#custom-control-disabled-size}
+
+`useInjectFormItemContext` does not include `disabled` and `size`. To follow the `Form` or `ConfigProvider`, read them with [useConfig](/components/config-provider#useconfig) and let the props of the control take precedence:
+
+```vue
+<script setup lang="ts">
+import { useConfig, useInjectFormItemContext } from 'antdv-next'
+import { computed } from 'vue'
+
+const props = withDefaults(defineProps<{
+  value?: string
+  disabled?: boolean
+  size?: 'small' | 'medium' | 'large'
+}>(), {
+  disabled: undefined,
+})
+const emit = defineEmits<{ 'update:value': [value: string] }>()
+
+const { id, onFieldBlur } = useInjectFormItemContext()
+const { componentDisabled, componentSize } = useConfig()
+
+const mergedDisabled = computed(() => props.disabled ?? componentDisabled.value)
+const mergedSize = computed(() => props.size ?? componentSize.value ?? 'medium')
+</script>
+
+<template>
+  <span class="custom-control" :class="`custom-control-${mergedSize}`">
+    <input
+      :id="id"
+      :value="value"
+      :disabled="mergedDisabled"
+      @input="emit('update:value', ($event.target as HTMLInputElement).value)"
+      @blur="onFieldBlur"
+    >
+  </span>
+</template>
+```
+
+- The default value of `disabled` must be `undefined`. Vue casts an absent boolean prop to `false`, which stops the control from inheriting the disabled state.
+- `useConfig` does not include the size of `Space.Compact`.
+
 ## Semantic DOM {#semantic-dom}
 
 <demo src="./demo/_semantic.vue" simplify></demo>

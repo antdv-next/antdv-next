@@ -340,6 +340,47 @@ const { id, onFieldBlur } = useInjectFormItemContext()
 - 一个 `FormItem` 只对应一个自定义控件。调用后，控件内部的组件不再关联到该 `FormItem`。
 - 在 `FormItem` 外使用时，`id` 为 `undefined`，调用各方法不会有任何效果。
 
+#### 继承禁用状态和尺寸 {#custom-control-disabled-size}
+
+`useInjectFormItemContext` 不包含 `disabled` 和 `size`。需要跟随 `Form` 或 `ConfigProvider` 时，使用 [useConfig](/components/config-provider#useconfig) 获取，并优先使用控件自己的属性：
+
+```vue
+<script setup lang="ts">
+import { useConfig, useInjectFormItemContext } from 'antdv-next'
+import { computed } from 'vue'
+
+const props = withDefaults(defineProps<{
+  value?: string
+  disabled?: boolean
+  size?: 'small' | 'medium' | 'large'
+}>(), {
+  disabled: undefined,
+})
+const emit = defineEmits<{ 'update:value': [value: string] }>()
+
+const { id, onFieldBlur } = useInjectFormItemContext()
+const { componentDisabled, componentSize } = useConfig()
+
+const mergedDisabled = computed(() => props.disabled ?? componentDisabled.value)
+const mergedSize = computed(() => props.size ?? componentSize.value ?? 'medium')
+</script>
+
+<template>
+  <span class="custom-control" :class="`custom-control-${mergedSize}`">
+    <input
+      :id="id"
+      :value="value"
+      :disabled="mergedDisabled"
+      @input="emit('update:value', ($event.target as HTMLInputElement).value)"
+      @blur="onFieldBlur"
+    >
+  </span>
+</template>
+```
+
+- `disabled` 的默认值必须设为 `undefined`。Vue 会把未传的布尔属性转换为 `false`，控件就无法继承禁用状态。
+- `useConfig` 不包含 `Space.Compact` 的尺寸。
+
 ## 语义化 DOM {#semantic-dom}
 
 <demo src="./demo/_semantic.vue" simplify></demo>

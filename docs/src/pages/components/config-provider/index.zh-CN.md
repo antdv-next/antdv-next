@@ -103,19 +103,20 @@ ConfigProvider.config({
 
 ### useConfig() {#useconfig}
 
-获取父级 `Provider` 的值，如 `DisabledContextProvider`、`SizeContextProvider`。
+获取父级 `ConfigProvider` 或 `Form` 提供的禁用状态和组件大小，也可以通过 `ConfigProvider.useConfig` 调用。
 
 ```ts
-import { useConfig } from 'antdv-next/config-provider/context'
+import { useConfig } from 'antdv-next'
 
-const config = useConfig()
-const { componentDisabled, componentSize } = config.value
+const { componentDisabled, componentSize } = useConfig()
 ```
+
+返回值都是 `ref`，在 `<script>` 中需要通过 `.value` 读取。在自定义表单控件中的用法见 [Form](/components/form#custom-control-disabled-size)。
 
 | 返回值 | 说明 | 类型 | 默认值 | 版本 |
 | --- | --- | --- | --- | --- |
-| componentDisabled | antd 组件禁用状态 | boolean | - | - |
-| componentSize | antd 组件大小状态 | `small` \| `medium` \| `large` | - | - |
+| componentDisabled | antd 组件禁用状态 | Ref&lt;boolean&gt; | false | - |
+| componentSize | antd 组件大小状态 | Ref&lt;`small` \| `medium` \| `large` \| undefined&gt; | undefined | - |
 
 ### 组件配置 {#component-config}
 
