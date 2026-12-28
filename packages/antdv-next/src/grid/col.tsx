@@ -63,7 +63,7 @@ const Col = defineComponent<ColProps>(
 
     const prefixCls = computed(() => getPrefixCls.value?.('col', props.prefixCls))
     const rootPrefixCls = computed(() => getPrefixCls.value?.())
-    const [varName] = genCssVar(rootPrefixCls.value, 'col')
+    const varName = computed(() => genCssVar(rootPrefixCls.value, 'col')[0])
 
     const [hashId, cssVarCls] = useColStyle(prefixCls)
 
@@ -101,7 +101,7 @@ const Col = defineComponent<ColProps>(
         // Responsive flex layout
         if (hasSize && (sizeProps.flex || sizeProps.flex === 0)) {
           sizeClassObj[`${sizePrefixCls}-flex`] = true
-          sizeStyle[varName(`${size}-flex`)] = parseFlex(sizeProps.flex)
+          sizeStyle[varName.value(`${size}-flex`)] = parseFlex(sizeProps.flex)
         }
       })
 

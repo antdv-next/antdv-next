@@ -674,6 +674,27 @@ describe('timeline', () => {
       expect(style).toContain('background-color: rgb(0, 0, 255)')
       expect(style).toContain('color: rgb(255, 0, 0)')
     })
+
+    it('should follow a changing prefixCls in the item css variables', async () => {
+      const prefixCls = ref('ant')
+      const wrapper = mount(() => (
+        <ConfigProvider prefixCls={prefixCls.value}>
+          <Timeline titleSpan={8} items={[{ content: 'item', color: 'rgb(255, 0, 0)' }]} />
+        </ConfigProvider>
+      ))
+      expect(wrapper.find('.ant-timeline').attributes('style')).toContain('--ant-timeline-head-span')
+
+      prefixCls.value = 'my'
+      await nextTick()
+
+      const rootStyle = wrapper.find('.my-timeline').attributes('style') || ''
+      expect(rootStyle).toContain('--my-timeline-head-span')
+      expect(rootStyle).not.toContain('--ant-timeline-head-span')
+
+      const itemStyle = wrapper.find('.my-timeline-item').attributes('style') || ''
+      expect(itemStyle).toContain('--my-cmp-steps-item-icon-dot-color')
+      expect(itemStyle).not.toContain('--ant-cmp-steps-item-icon-dot-color')
+    })
   })
 
   // ============================ RTL ============================

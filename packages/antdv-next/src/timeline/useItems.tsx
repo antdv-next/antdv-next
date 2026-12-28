@@ -24,7 +24,7 @@ function useItems(
 ) {
   const itemCls = computed(() => `${prefixCls.value}-item`)
 
-  const [varName] = genCssVar(rootPrefixCls.value, 'cmp-steps')
+  const varName = computed(() => genCssVar(rootPrefixCls.value, 'cmp-steps')[0])
 
   // Merge items and children
   const parseItems = computed<TimelineItemType[]>(() => {
@@ -62,7 +62,7 @@ function useItems(
         }
         else {
           mergedStyle = {
-            [varName('item-icon-dot-color')]: color,
+            [varName.value('item-icon-dot-color')]: color,
             ...(normalizeStyle(style) as CSSProperties | undefined),
           }
         }
