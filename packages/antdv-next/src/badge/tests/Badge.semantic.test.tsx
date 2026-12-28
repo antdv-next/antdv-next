@@ -25,6 +25,28 @@ describe('badge.Semantic', () => {
     expect(indicatorElement.attributes('style')).toContain('font-size: 16px')
   })
 
+  // https://github.com/ant-design/ant-design/pull/60349
+  it('should apply indicator classes and styles to a custom count node', () => {
+    const wrapper = mount(() => (
+      <Badge
+        count={<span class="custom-count" style={{ color: 'red' }} />}
+        offset={[10, 20]}
+        classes={{ indicator: 'test-indicator' }}
+        styles={{ indicator: { color: 'blue', opacity: 0.5 } }}
+      >
+        test
+      </Badge>
+    ))
+
+    const count = wrapper.find('.custom-count')
+    const { style } = count.element as HTMLElement
+
+    expect(count.classes()).toContain('test-indicator')
+    expect(style.color).toBe('red')
+    expect(style.opacity).toBe('0.5')
+    expect(style.marginTop).toBe('20px')
+  })
+
   it('should support classNames and styles as functions', async () => {
     const classNamesFn = vi.fn((info: { props: BadgeProps }) => {
       if (info.props.status === 'error') {
