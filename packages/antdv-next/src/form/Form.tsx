@@ -257,6 +257,18 @@ function runUntracked<T>(fn: () => T): T {
   }
 }
 
+/** The form elements of all mounted Forms. */
+const formElements = new WeakSet<Element>()
+
+/** The closest Form around the node. A native `form` element is not a Form and is skipped. */
+function getClosestForm(node: Element): Element | null {
+  let form = node.closest('form')
+  while (form && !formElements.has(form)) {
+    form = form.parentElement?.closest('form') ?? null
+  }
+  return form
+}
+
 const InternalForm = defineComponent<
   FormProps,
   FormEmits,
@@ -919,13 +931,44 @@ const InternalForm = defineComponent<
 
     const nativeElementRef = shallowRef<HTMLFormElement>()
 
+    onMounted(() => {
+      if (nativeElementRef.value) {
+        formElements.add(nativeElementRef.value)
+      }
+    })
+
+    /**
+     * The element that has the id of the field. Forms without a `name` render the same id for the
+     * same field name, so an element of another Form must not be used.
+     */
+    const getFieldNode = (fieldName: InternalNamePath): HTMLElement | null => {
+      const targetId = getFieldId(fieldName, props.name)
+      const firstNode = targetId ? document.getElementById(targetId) : null
+      const isInside = (node: Element) => getClosestForm(node) === nativeElementRef.value
+      if (!firstNode || isInside(firstNode)) {
+        return firstNode
+      }
+
+      const nodes = Array.from(document.querySelectorAll<HTMLElement>('[id]'))
+        .filter(node => node.getAttribute('id') === targetId)
+      const insideNode = nodes.find(isInside)
+      if (insideNode) {
+        return insideNode
+      }
+      // The field is teleported out of the form element, e.g. into a Modal
+      const control = getDOM(getFieldInstance(fieldName))
+      return nodes.find(node => control?.contains(node))
+        ?? nodes.find(node => !getClosestForm(node))
+        // With a `name` the id belongs to this Form, wherever the field is rendered
+        ?? (props.name ? firstNode : null)
+    }
+
     const scrollToField = (fieldName: InternalNamePath, options: ScrollFocusOptions | boolean = {}) => {
       let defaultScrollToFirstError: ScrollFocusOptions = { block: 'nearest' }
       if (typeof options === 'object') {
         defaultScrollToFirstError = { ...defaultScrollToFirstError, ...options }
       }
-      const targetId = getFieldId(fieldName, props.name)
-      const node = targetId ? document.getElementById(targetId) : null
+      const node = getFieldNode(fieldName)
       if (node) {
         // @ts-expect-error this is fine
         scrollIntoView(node, defaultScrollToFirstError)
@@ -950,9 +993,7 @@ const InternalForm = defineComponent<
       let firstNode: HTMLElement | undefined
       let firstVisible = false
       for (const field of errorFields) {
-        const targetId = getFieldId(field.name, props.name)
-        // `getElementById` only finds connected nodes of the current document
-        const node = targetId ? document.getElementById(targetId) : null
+        const node = getFieldNode(field.name)
         if (!node) {
           continue
         }
@@ -1170,8 +1211,7 @@ const InternalForm = defineComponent<
           instance.focus()
           return
         }
-        const targetId = getFieldId(getNamePath(name), props.name)
-        const node = getDOM(instance) ?? (targetId ? document.getElementById(targetId) : null)
+        const node = getDOM(instance) ?? getFieldNode(getNamePath(name))
         node?.focus?.()
       },
       getFieldInstance,
