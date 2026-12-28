@@ -533,6 +533,46 @@ describe('table expand', () => {
       errSpy.mockRestore()
     })
 
+    it('expands and collapses all tree levels without sorting the column', async () => {
+      const onChange = vi.fn()
+      const wrapper = mount(() => (
+        <Table
+          columns={[{ title: 'Name', dataIndex: 'name', sorter: true }]}
+          dataSource={[{
+            key: 'root',
+            name: 'Root',
+            children: [{ key: 'parent', name: 'Parent', children: data }],
+          }]}
+          classes={{ header: { cell: 'tree-header' } }}
+          expandable={{ showExpandAll: true }}
+          onChange={onChange}
+        />
+      ))
+
+      const header = wrapper.find('thead th')
+      const getExpandAll = () => header.find('button.ant-table-row-expand-icon')
+      expect(header.classes()).toContain('tree-header')
+      expect(getExpandAll().attributes('aria-label')).toBe('Expand all rows')
+      expect(getExpandAll().element).toBe(header.element.firstElementChild)
+
+      await getExpandAll().trigger('keydown', { key: 'Enter', keyCode: 13 })
+      await getExpandAll().trigger('click')
+      expect(wrapper.find('tbody').text()).toContain('Jim')
+
+      expect(getExpandAll().attributes('aria-label')).toBe('Collapse all rows')
+      await getExpandAll().trigger('click')
+      expect(wrapper.find('tbody').text()).not.toContain('Jim')
+      expect(onChange).not.toHaveBeenCalled()
+
+      // The cell itself and the sorter area still sort
+      await header.trigger('keydown', { key: 'Enter', keyCode: 13 })
+      expect(onChange).toHaveBeenCalledTimes(1)
+      await header.find('.ant-table-column-sorters').trigger('keydown', { key: 'Enter', keyCode: 13 })
+      expect(onChange).toHaveBeenCalledTimes(2)
+      await header.find('.ant-table-column-title').trigger('click')
+      expect(onChange).toHaveBeenCalledTimes(3)
+    })
+
     it('expands and collapses all rows on the current page', async () => {
       const onExpandAll = vi.fn()
       const onExpandedRowsChange = vi.fn()

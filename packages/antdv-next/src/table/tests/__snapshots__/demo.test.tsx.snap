@@ -33133,12 +33133,17 @@ exports[`table demo > renders tree-data correctly 1`] = `
                       </div>
                     </th>
                     <th
-                      class="ant-table-cell"
+                      class="ant-table-cell ant-table-cell-with-append"
                       colend="1"
                       colstart="1"
                       scope="col"
                     >
-                      <!---->
+                      <button
+                        aria-expanded="false"
+                        aria-label="Expand all rows"
+                        class="ant-table-row-expand-icon ant-table-row-expand-icon-collapsed"
+                        type="button"
+                      />
                       Name
                     </th>
                     <th

@@ -107,6 +107,19 @@ function collectSortStates<RecordType extends AnyObject = AnyObject>(columns: Co
   return sortStates
 }
 
+/**
+ * In tree headers, the expand-all control sits before the sorter in the same cell.
+ * The class alone is not enough: a resize handle also marks the cell as `with-append`.
+ */
+function isFromExpandAll(event: KeyboardEvent, prefixCls: string) {
+  const cell = event.currentTarget as HTMLElement
+  const target = event.target as HTMLElement
+  return target !== cell
+    && cell.classList.contains(`${prefixCls}-cell-with-append`)
+    && !!cell.firstElementChild?.contains(target)
+    && !target.closest(`.${prefixCls}-column-sorters`)
+}
+
 function injectSorter<RecordType extends AnyObject = AnyObject>(prefixCls: string, columns: ColumnsType<RecordType>, sorterStates: SortState<RecordType>[], triggerSorter: (sorterStates: SortState<RecordType>) => void, defaultSortDirections: SortOrder[], tableLocale?: TableLocale, tableShowSorterTooltip?: boolean | SorterTooltipProps, pos?: string, a11yLocale?: Locale['global']): ColumnsType<RecordType> {
   const finalColumns = (columns || []).map((column, index) => {
     const columnPos = getColumnPos(index, pos)
@@ -210,7 +223,7 @@ function injectSorter<RecordType extends AnyObject = AnyObject>(prefixCls: strin
             originOnClick?.(event)
           }
           cell.onKeydown = (event: KeyboardEvent) => {
-            if ((event as any).keyCode === KeyCode.ENTER) {
+            if ((event as any).keyCode === KeyCode.ENTER && !isFromExpandAll(event, prefixCls)) {
               triggerSorter({
                 column,
                 key: columnKey,
