@@ -35,6 +35,22 @@ describe('color-picker gradient', () => {
     }
   })
 
+  // https://github.com/ant-design/ant-design/pull/60353
+  it('shows the clear button only with allowClear', async () => {
+    const allowClear = shallowRef(false)
+    mount(() => (
+      <ColorPicker mode={['single', 'gradient']} defaultValue="#123456" open allowClear={allowClear.value} />
+    ), { attachTo: document.body })
+    await flushColorPickerTimer()
+
+    expect(document.querySelector('.ant-segmented')).toBeTruthy()
+    expect(document.querySelector('.ant-color-picker-clear')).toBeFalsy()
+
+    allowClear.value = true
+    await flushColorPickerTimer()
+    expect(document.querySelector('.ant-color-picker-clear')).toBeTruthy()
+  })
+
   it('switches single mode to gradient mode', async () => {
     const onChange = vi.fn()
     mount(ColorPicker, {
