@@ -70,7 +70,8 @@ const Pagination = defineComponent<
       classes: contextClassNames,
       styles: contextStyles,
       showSizeChanger: contextShowSizeChangerConfig,
-    } = useComponentBaseConfig('pagination', props, ['showSizeChanger'])
+      totalBoundaryShowSizeChanger: contextTotalBoundaryShowSizeChanger,
+    } = useComponentBaseConfig('pagination', props, ['showSizeChanger', 'totalBoundaryShowSizeChanger'])
 
     const {
       size,
@@ -306,6 +307,7 @@ const Pagination = defineComponent<
             locale={mergedLocale.value}
             pageSizeOptions={mergedPageSizeOptions.value}
             showSizeChanger={mergedShowSizeChanger.value}
+            totalBoundaryShowSizeChanger={restProps.totalBoundaryShowSizeChanger ?? contextTotalBoundaryShowSizeChanger.value}
             sizeChangerRender={sizeChangerRender}
             prevIcon={getIcon('prevIcon', defaultPrevIcon.value)}
             nextIcon={getIcon('nextIcon', defaultNextIcon.value)}

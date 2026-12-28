@@ -277,7 +277,8 @@ export type ResultConfig = ComponentStyleConfig & Pick<ResultProps, 'classes' | 
 
 export type AnchorStyleConfig = ComponentStyleConfig & Pick<AnchorProps, 'classes' | 'styles'>
 
-export type PaginationConfig = ComponentStyleConfig & Pick<PaginationProps, 'showSizeChanger'>
+export type PaginationConfig = ComponentStyleConfig
+  & Pick<PaginationProps, 'showSizeChanger' | 'totalBoundaryShowSizeChanger' | 'classes' | 'styles'>
 
 export type DividerConfig = ComponentStyleConfig & Pick<DividerProps, 'classes' | 'styles' | 'variant'>
 
