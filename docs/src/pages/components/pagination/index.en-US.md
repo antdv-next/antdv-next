@@ -56,7 +56,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 | showLessItems | Show less page items | boolean | false | - | × |
 | showQuickJumper | Determine whether you can jump to pages directly | boolean \| \{ goButton?: VueNode \} | false | - | × |
 | showSizeChanger | Determine whether to show `pageSize` select | boolean \| SelectProps | - | - | ✓ |
-| totalBoundaryShowSizeChanger | When `total` larger than it, `showSizeChanger` will be true | number | 50 | - | × |
+| totalBoundaryShowSizeChanger | When `total` larger than it, `showSizeChanger` will be true | number | 50 | - | ✓ |
 | showTitle | Show page item's title | boolean | true | - | × |
 | showTotal | To display the total number and range | (total: number, range: [number, number]) => VueNode | - | - | × |
 | simple | Whether to use simple mode | boolean \| \{ readOnly?: boolean \} | - | - | × |
