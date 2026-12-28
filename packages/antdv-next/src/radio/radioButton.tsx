@@ -41,6 +41,19 @@ const RadioButton = defineComponent<
       blur: () => radioRef.value?.blur?.(),
       input: computed(() => radioRef.value?.input ?? null),
     })
+    // Declared emits are not part of `attrs`, so each of them has to be forwarded here.
+    const listeners: Required<RadioButtonEmitsProps> = {
+      'onChange': e => emit('change', e),
+      'onUpdate:checked': checked => emit('update:checked', checked),
+      'onUpdate:value': value => emit('update:value', value),
+      'onMouseenter': e => emit('mouseenter', e),
+      'onMouseleave': e => emit('mouseleave', e),
+      'onKeypress': e => emit('keypress', e),
+      'onKeydown': e => emit('keydown', e),
+      'onFocus': e => emit('focus', e),
+      'onBlur': e => emit('blur', e),
+      'onClick': e => emit('click', e),
+    }
     return () => {
       const rawProps = toRaw(props)
       return (
@@ -49,10 +62,7 @@ const RadioButton = defineComponent<
           prefixCls={prefixCls.value}
           {...attrs}
           {...rawProps}
-          onKeydown={e => emit('keydown', e)}
-          onKeypress={e => emit('keypress', e)}
-          onFocus={e => emit('focus', e)}
-          onBlur={e => emit('blur', e)}
+          {...listeners}
           v-slots={slots}
         />
       )
