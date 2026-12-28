@@ -1,6 +1,6 @@
 import type { GradientColor } from '../../color'
 import type { PanelPickerContextProps } from '../../context'
-import { computed, defineComponent, shallowRef, toRaw } from 'vue'
+import { computed, defineComponent, onBeforeUnmount, shallowRef, toRaw, watch } from 'vue'
 import { AggregationColor } from '../../color'
 import { getGradientPercentColor } from '../../util'
 import { GradientColorSlider } from '../ColorSlider'
@@ -87,15 +87,20 @@ export default defineComponent<GradientColorBarProps>(
       props.onChangeComplete?.(nextColor)
     }
 
-    const onInternalChangeComplete = (nextValues: number[]) => {
+    const onInternalChangeComplete = () => {
+      // `colors` are the dragged stops until the dragging state is reset
       props.onChangeComplete?.(new AggregationColor(colorList.value))
-
-      if (props.activeIndex >= nextValues.length) {
-        props.onActive(nextValues.length - 1)
-      }
-
       props.onGradientDragging(false)
     }
+
+    // The slider does not complete the drag when it is unmounted
+    const cancelDrag = () => {
+      if (props.gradientDragging) {
+        props.onGradientDragging(false)
+      }
+    }
+    watch(isGradient, cancelDrag)
+    onBeforeUnmount(cancelDrag)
 
     return () => {
       const rawProps = toRaw(props)
