@@ -681,6 +681,37 @@ describe('slider', () => {
       wrapper.unmount()
     })
 
+    // https://github.com/ant-design/ant-design/pull/60365
+    it('should not show tooltip when formatter returns null', async () => {
+      const value = ref(30)
+      const formatter = (val?: number) => (val === 30 ? null : val)
+      const wrapper = mount(() => <Slider value={value.value} tooltip={{ formatter }} />, {
+        attachTo: document.body,
+      })
+      await wrapper.find('.ant-slider-handle').trigger('mouseenter')
+      await vi.advanceTimersByTimeAsync(100)
+      expect(isTooltipOpen()).toBe(false)
+
+      // Still shows when the formatter returns content
+      value.value = 60
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(100)
+      expect(isTooltipOpen()).toBe(true)
+      wrapper.unmount()
+    })
+
+    it('should not show the active handle tooltip of range when formatter returns null', async () => {
+      const formatter = (val?: number) => (val === 30 ? null : val)
+      const wrapper = mount(Slider, {
+        props: { range: true, defaultValue: [30, 60], tooltip: { formatter } },
+        attachTo: document.body,
+      })
+      await wrapper.find('.ant-slider-handle').trigger('mouseenter')
+      await vi.advanceTimersByTimeAsync(100)
+      expect(isTooltipOpen()).toBe(false)
+      wrapper.unmount()
+    })
+
     it('should set dragging on handle mousedown', async () => {
       const wrapper = mount(Slider, {
         props: { defaultValue: 30 },
