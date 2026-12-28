@@ -249,6 +249,28 @@ describe('pagination', () => {
     wrapper.unmount()
   })
 
+  it('shows size changer when total exceeds config provider totalBoundaryShowSizeChanger', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider pagination={{ totalBoundaryShowSizeChanger: 10 }}>
+        <Pagination total={50} />
+      </ConfigProvider>
+    ), { attachTo: document.body })
+
+    expect(wrapper.find('.ant-pagination-options-size-changer').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  it('keeps prop totalBoundaryShowSizeChanger over config provider value', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider pagination={{ totalBoundaryShowSizeChanger: 10 }}>
+        <Pagination total={50} totalBoundaryShowSizeChanger={100} />
+      </ConfigProvider>
+    ), { attachTo: document.body })
+
+    expect(wrapper.find('.ant-pagination-options-size-changer').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   // https://github.com/ant-design/ant-design/pull/58474
   it('aligns root semantic style priority', () => {
     const wrapper = mount(() => (
