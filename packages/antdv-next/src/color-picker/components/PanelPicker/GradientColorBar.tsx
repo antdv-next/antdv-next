@@ -41,6 +41,8 @@ export default defineComponent<GradientColorBarProps>(
         })
 
         colorsRef.value = nextColors
+        // The slider cannot focus the added handle before the bound value has taken the stop
+        props.onActive(draggingIndex)
       }
       else {
         colorsRef.value = colorList.value

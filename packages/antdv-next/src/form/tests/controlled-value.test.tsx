@@ -37,8 +37,6 @@ interface ControlledCase {
   shown: () => any
   before: any
   after: any
-  /** The `@v-c` package still shows the picked value, see `itControlled` */
-  pending?: boolean
 }
 
 function pressLeft() {
@@ -50,18 +48,14 @@ const checkedItems = () => texts('.ant-cascader-menu-item:has(.ant-cascader-chec
 const triggerColor = () => query('.ant-color-picker-trigger .ant-color-picker-color-block-inner').style.background
 
 const controls: ControlledCase[] = [
-  { name: 'Slider', pending: true, value: 10, picked: 9, render: props => <Slider {...props} />, change: pressLeft, shown: handles, before: ['10'], after: ['9'] },
-  { name: 'Slider (range)', pending: true, value: [10, 20], picked: [9, 20], render: props => <Slider range {...props} />, change: pressLeft, shown: handles, before: ['10', '20'], after: ['9', '20'] },
-  { name: 'TreeSelect', pending: true, value: 'a', picked: 'b', render: props => <TreeSelect open treeData={treeData} {...props} />, change: () => click('.ant-select-tree-node-content-wrapper', 1), shown: selectedNodes, before: [['a'], ['a']], after: [['b'], ['b']] },
-  { name: 'Cascader', pending: true, value: ['a'], picked: ['b'], render: props => <Cascader open options={options} {...props} />, change: () => click('.ant-cascader-menu-item', 1), shown: () => texts('.ant-select-content'), before: ['a'], after: ['b'] },
-  { name: 'Cascader (multiple)', pending: true, value: [['a']], picked: [['a'], ['b']], render: props => <Cascader open multiple options={options} {...props} />, change: () => click('.ant-cascader-checkbox', 1), shown: checkedItems, before: ['a'], after: ['a', 'b'] },
-  { name: 'Cascader.Panel', pending: true, value: [['a']], picked: [['a'], ['b']], render: props => <CascaderPanel multiple options={options} {...props} />, change: () => click('.ant-cascader-checkbox', 1), shown: checkedItems, before: ['a'], after: ['a', 'b'] },
+  { name: 'Slider', value: 10, picked: 9, render: props => <Slider {...props} />, change: pressLeft, shown: handles, before: ['10'], after: ['9'] },
+  { name: 'Slider (range)', value: [10, 20], picked: [9, 20], render: props => <Slider range {...props} />, change: pressLeft, shown: handles, before: ['10', '20'], after: ['9', '20'] },
+  { name: 'TreeSelect', value: 'a', picked: 'b', render: props => <TreeSelect open treeData={treeData} {...props} />, change: () => click('.ant-select-tree-node-content-wrapper', 1), shown: selectedNodes, before: [['a'], ['a']], after: [['b'], ['b']] },
+  { name: 'Cascader', value: ['a'], picked: ['b'], render: props => <Cascader open options={options} {...props} />, change: () => click('.ant-cascader-menu-item', 1), shown: () => texts('.ant-select-content'), before: ['a'], after: ['b'] },
+  { name: 'Cascader (multiple)', value: [['a']], picked: [['a'], ['b']], render: props => <Cascader open multiple options={options} {...props} />, change: () => click('.ant-cascader-checkbox', 1), shown: checkedItems, before: ['a'], after: ['a', 'b'] },
+  { name: 'Cascader.Panel', value: [['a']], picked: [['a'], ['b']], render: props => <CascaderPanel multiple options={options} {...props} />, change: () => click('.ant-cascader-checkbox', 1), shown: checkedItems, before: ['a'], after: ['a', 'b'] },
   { name: 'ColorPicker', value: '#1677ff', picked: '#ff0000', render: props => <ColorPicker open presets={presets} valueFormat="hex" {...props} />, change: () => click('.ant-color-picker-presets-color'), shown: triggerColor, before: 'rgb(22, 119, 255)', after: 'rgb(255, 0, 0)' },
 ]
-
-// `@v-c/slider` 1.1.16, `@v-c/tree-select` 1.1.9 and `@v-c/cascader` 1.1.10 keep the picked value in their own state.
-// These cases report a failure once a fixed version is installed: remove `pending` then.
-const itControlled = (pending?: boolean) => pending ? it.fails : it
 
 describe('controlled value of the data entry controls', () => {
   enableAutoUnmount(afterEach)
@@ -83,8 +77,8 @@ describe('controlled value of the data entry controls', () => {
     await flush()
   }
 
-  controls.forEach(({ name, pending, render, change, value, shown, before }) => {
-    itControlled(pending)(`keep the value when the update is not handled: ${name}`, async () => {
+  controls.forEach(({ name, render, change, value, shown, before }) => {
+    it(`keep the value when the update is not handled: ${name}`, async () => {
       const onChange = vi.fn()
       await setup(() => render({ value, onChange }))
       expect(shown()).toEqual(before)
@@ -102,8 +96,8 @@ describe('controlled value of the data entry controls', () => {
     })
   })
 
-  controls.forEach(({ name, pending, render, change, value, shown, before }) => {
-    itControlled(pending)(`show the old value when the change listener puts it back: ${name}`, async () => {
+  controls.forEach(({ name, render, change, value, shown, before }) => {
+    it(`show the old value when the change listener puts it back: ${name}`, async () => {
       const model = ref(value)
       await setup(() => render({
         'value': model.value,
@@ -181,13 +175,13 @@ describe('controlled value of the data entry controls', () => {
       expect(model.value).toEqual([20, 40])
     })
 
-    itControlled(true)('follows the mouse up to the limit that the change listener sets', async () => {
+    it('follows the mouse up to the limit that the change listener sets', async () => {
       const model = ref<any>(10)
       await setup(() => <Slider v-model:value={model.value} onChange={(value: any) => model.value = Math.min(value, 20)} />)
       expect(await drag([10, 15, 25, 40, 18])).toEqual(['15', '20', '20', '18', '18'])
     })
 
-    itControlled(true)('stays at the value when the update is not handled', async () => {
+    it('stays at the value when the update is not handled', async () => {
       await setup(() => <Slider value={10} />)
       expect(await drag([10, 15, 25])).toEqual(['10', '10', '10'])
     })
