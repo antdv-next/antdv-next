@@ -194,12 +194,6 @@ const InternalBadge = defineComponent<
       }
     })
 
-    const mergedStyle = computed(() => ({
-      ...offsetStyle.value,
-      ...contextStyle.value,
-      ...(attrs.style as CSSProperties),
-    }))
-
     // The legacy inline `style` of Badge targets the indicator node, except for the
     // status badge where the indicator is rendered inside the root node.
     const legacyStyleKey = computed<'root' | 'indicator'>(() => (isStatusBadge.value ? 'root' : 'indicator'))
@@ -309,7 +303,9 @@ const InternalBadge = defineComponent<
       const livingVNode = (livingCount && typeof livingCount === 'object') ? livingCount as VNode : null
       const clonedNode = livingVNode
         ? cloneVNode(livingVNode, {
-            style: mergedStyle.value,
+            class: mergedClassNames.value.indicator,
+            // The own style of the node goes last to keep its priority
+            style: [offsetStyle.value, mergedStyles.value.indicator, livingVNode.props?.style],
           })
         : undefined
       const scrollNumberStyle: CSSProperties = {}
