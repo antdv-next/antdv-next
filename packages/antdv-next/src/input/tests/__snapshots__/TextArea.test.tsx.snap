@@ -5,7 +5,7 @@ exports[`textArea > rtl render > component should be rendered correctly in RTL d
   data-v-app=""
 >
   <textarea
-    class="ant-input ant-input-outlined css-var-root ant-input-css-var"
+    class="ant-input ant-input-outlined css-var-root ant-input-css-var ant-input-rtl"
     value=""
   />
 </div>

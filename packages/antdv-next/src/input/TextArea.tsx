@@ -294,6 +294,8 @@ const InternalTextArea = defineComponent<
         contextClassName.value,
         mergedClassNames.value.root,
         hashId.value,
+        // On the root element, so that `style.direction` can override it
+        { [`${prefixCls.value}-rtl`]: direction.value === 'rtl' && !attrs.dir },
         {
           [`${prefixCls.value}-textarea-affix-wrapper-resize-dirty`]: resizeDirty.value,
         },
