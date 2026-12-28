@@ -182,16 +182,17 @@ const ColorPicker = defineComponent<
     }
 
     const triggerOpenChange = (nextOpen: boolean) => {
+      if (nextOpen && mergedDisabled.value) {
+        return
+      }
       if (open.value !== undefined) {
         emit('openChange', nextOpen)
         emit('update:open', nextOpen)
         return
       }
-      if (!nextOpen || !mergedDisabled.value) {
-        internalPopupOpen.value = nextOpen
-        emit('openChange', nextOpen)
-        emit('update:open', nextOpen)
-      }
+      internalPopupOpen.value = nextOpen
+      emit('openChange', nextOpen)
+      emit('update:open', nextOpen)
     }
 
     // ================== Value & Mode =================

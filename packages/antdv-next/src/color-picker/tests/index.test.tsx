@@ -137,6 +137,32 @@ describe('color-picker', () => {
     expect(document.querySelector('.ant-color-picker')).toBeFalsy()
   })
 
+  it('does not report an open change when a controlled picker is disabled', async () => {
+    const onOpenChange = vi.fn()
+    const onUpdateOpen = vi.fn()
+    const wrapper = mount(ColorPicker, {
+      attachTo: document.body,
+      props: {
+        open: false,
+        disabled: true,
+        onOpenChange,
+        'onUpdate:open': onUpdateOpen,
+      },
+    })
+
+    await wrapper.find('.ant-color-picker-trigger').trigger('click')
+    await flushColorPickerTimer()
+
+    expect(onOpenChange).not.toHaveBeenCalled()
+    expect(onUpdateOpen).not.toHaveBeenCalled()
+
+    // Only opening is blocked: a disabled picker may still be closed by the trigger.
+    await wrapper.setProps({ open: true, disabled: false })
+    await wrapper.find('.ant-color-picker-trigger').trigger('click')
+    await flushColorPickerTimer()
+    expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
   it('updates clear disabled state when disabled changes', async () => {
     const wrapper = mount(ColorPicker, {
       attachTo: document.body,
