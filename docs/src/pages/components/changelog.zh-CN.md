@@ -2,6 +2,95 @@
 title: 组件更新日志
 ---
 
+## V1.9.0
+
+发布日期：2026-12-28
+
+本次版本调整了 Form 的赋值行为，并让一批数据录入组件与绑定值保持一致。`setFieldsValue`、`setFieldValue` 和 `setFields` 不再触发校验，回填数据时不会立即出现报错；Slider、Cascader、TreeSelect 和 ColorPicker 始终显示绑定的值。新增 `useInjectFormItemContext`，自定义表单控件不是 FormItem 的直接子节点时也能触发校验；Table 的 `showExpandAll` 支持树形数据。组件挂载和更新的开销进一步降低，同时包含一批从 Ant Design 同步的修复。升级前还请留意：ConfigProvider 配置了 `tag.closable` 或 `tag.closeIcon` 时，没有单独设置的 Tag 现在会显示关闭按钮；Table、Radio 等组件以前不会触发的 `scroll`、`focus`、`blur` 监听现在会执行。由于包含行为变化，本次以 minor 版本发布。
+
+> ⚠️ 本版本包含破坏性改动，详情见 **破坏性变更** 章节。
+
+**✨ 新功能 Features**
+
+* feat(form)：新增 `useInjectFormItemContext`（也可通过 `Form.useInjectFormItemContext` 调用），自定义表单控件不是 FormItem 的直接子节点时，也能获取字段 `id`、触发 `change` / `blur` / `focus` 校验和清空校验结果（[#1440](https://github.com/antdv-next/antdv-next/pull/1440)）
+* feat(table)：`expandable.showExpandAll` 支持树形数据，点击表头的按钮可以展开或收起当前页的所有层级（#60283，[#1429](https://github.com/antdv-next/antdv-next/pull/1429)，[#1458](https://github.com/antdv-next/antdv-next/pull/1458)）。注意：以前在树形数据上设置了 `showExpandAll` 但没有生效的表格，现在表头会出现这个按钮
+
+**💥 破坏性变更 Breaking Changes**
+
+* **form**：`setFieldsValue`、`setFieldValue` 和 `setFields` 只赋值，不再触发校验，并清空值有变化的字段的旧校验结果，与 Ant Design 一致；`setFields` 会保留传入的 `errors` 和 `warnings`。依赖赋值后自动校验的代码，需要在赋值后调用 `validateFields`。用户输入、直接修改 `model`，以及在控件自身的 `change`、`input`、`blur` 等事件里调用这些方法，仍会校验（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+* **form**：`setFieldsValue` 和 `setFields` 触发 `fieldsChange` 时，第一个参数只包含写入的字段，需要全部字段时请使用第二个参数；`setFieldValue` 每次调用只触发一次 `valuesChange`（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+* **slider, cascader, tree-select, color-picker**：绑定的 `value` 没有更新时，界面显示绑定的值，不再显示用户刚选的值。只传 `value` 而不更新它时，界面会保持原值；Slider 只在 `changeComplete` 中更新 `value` 的写法不再有效，因为拖动结束时拿到的是绑定的旧值，请使用 `v-model:value` 或在 `change` 中更新（[#1446](https://github.com/antdv-next/antdv-next/pull/1446)，[#1461](https://github.com/antdv-next/antdv-next/pull/1461)）
+* **rate, slider, checkbox, tree-select, cascader, color-picker, switch**：先更新 `v-model` 再触发 `change`，在 `change` 中设置的值不再被覆盖。在这些控件（Checkbox 仅指 Checkbox.Group）的 `change` 中读取 `v-model`，得到的是新值（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+
+**🐞 问题修复 Fixes**
+
+* fix(form)：`setFieldsValue` 使用 `users.0.first` 这类带点号的 key 时不再覆盖整个列表，`'list.0'` 可以匹配 `['list', 0]`；`setFields` 保留传入的 `touched: false`；`validateFields`、`clearValidate`、`resetFields` 和 `setFields` 对所有同名的 FormItem 生效；在控件的 `blur` 中修改值时，失焦校验使用修改后的值；在深度监听中用 `setFieldValue` 设置每行的计算值，不再循环触发（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+* fix(form)：`resetFields` 后立即改回原值时，下一次修改不再被忽略，也不会把刚删除的行加回来；动态列表使用稳定的行 key 时，重置、赋值与增删或移动行同时发生不再误校验或漏校验，父级 FormItem 汇总的其他行报错也不再丢失（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+* fix(form)：`scrollToFirstError` 滚动到页面上第一个可见的错误字段，动态增删字段后不再滚动到靠后的字段，第一个错误字段没有渲染时也能滚动（#60269，[#1451](https://github.com/antdv-next/antdv-next/pull/1451)）；多个没有设置 `name` 的 Form 存在同名字段时，`scrollToFirstError`、`scrollToField` 和 `focusField` 不再定位到其他 Form 的字段（[#1459](https://github.com/antdv-next/antdv-next/pull/1459)）
+* fix(radio, segmented, input, checkbox)：Radio、Radio.Group、Segmented 和 Input.OTP 失焦时可以触发校验，Radio、Radio.Group 和 Segmented 会触发 `focus` 和 `blur` 事件，Input.OTP 新增 `blur` 事件，其中 Radio.Group、Segmented 和 Input.OTP 只在焦点离开整个控件时触发 `blur`；Checkbox 失焦时不再重复校验（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+* fix(radio)：RadioButton 触发 `change`、`click`、`focus`、`blur`、`mouseenter`、`mouseleave` 和 `update:checked` 事件，`v-model:checked` 可以使用（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)，[#1445](https://github.com/antdv-next/antdv-next/pull/1445)）
+* fix(slider)：拖动范围轨道时不再比鼠标移动得快；拖动被浏览器的原生拖拽打断后，滑块不再继续跟随鼠标；`range.editable` 下按 Delete 或 Backspace 时，删除的是当前聚焦的滑块而不是第一个，并触发 `changeComplete`（[#1461](https://github.com/antdv-next/antdv-next/pull/1461)）
+* fix(slider, color-picker)：渲染在 iframe 中时可以正常拖拽（[#1418](https://github.com/antdv-next/antdv-next/pull/1418)，[#1429](https://github.com/antdv-next/antdv-next/pull/1429)）；在 Slider 上按下鼠标右键或中键不再改变数值（[#1429](https://github.com/antdv-next/antdv-next/pull/1429)）；设置 `draggableTrack` 时，拖动轨道不再产生 `0.30000000000000004` 这样的小数（[#1418](https://github.com/antdv-next/antdv-next/pull/1418)）
+* fix(rate)：开启 `allowHalf` 时，在 Safari 等 WebKit 浏览器中按 Enter 不再少选半颗星（[#1461](https://github.com/antdv-next/antdv-next/pull/1461)）
+* fix(table)：多个可排序列的 `onHeaderCell` 返回同一个对象时，点击一列不再同时触发其他列的排序（#60272，[#1425](https://github.com/antdv-next/antdv-next/pull/1425)）；表格内容滚动时会触发 `scroll` 事件，虚拟滚动下只有垂直滚动会触发（[#1405](https://github.com/antdv-next/antdv-next/pull/1405)）。注意：以前监听了 `scroll` 但从未触发的回调，现在滚动时会执行
+* fix(tag)：没有设置 `closable` 和 `closeIcon` 的 Tag 会跟随 ConfigProvider 的 `tag.closable` 和 `tag.closeIcon`（[#1417](https://github.com/antdv-next/antdv-next/pull/1417)）。注意：已经配置了其中任意一项的项目，包括只用 `tag.closeIcon` 自定义图标的，升级后这些 Tag 会显示关闭按钮，不需要时请设置 `:closable="false"`
+* fix(pagination)：开启 `responsive` 后，窄屏下没有设置尺寸的分页恢复为小尺寸，包括每页条数选择器（#60246，[#1412](https://github.com/antdv-next/antdv-next/pull/1412)）；ConfigProvider 的 `pagination` 支持 `totalBoundaryShowSizeChanger`，并补充 `classes` 和 `styles` 的类型（[#1460](https://github.com/antdv-next/antdv-next/pull/1460)）
+* fix(popover, popconfirm)：默认插槽有多个子节点时全部渲染，并包裹在一个 `span` 中，不再只显示第一个（[#1456](https://github.com/antdv-next/antdv-next/pull/1456)）；Popover 的 PurePanel 支持 `title` 插槽（[#1457](https://github.com/antdv-next/antdv-next/pull/1457)）
+* fix(popconfirm)：点击气泡的箭头和内边距时，也会触发 `popupClick`（#59440，[#1454](https://github.com/antdv-next/antdv-next/pull/1454)）；`okText` 或 `cancelText` 为空字符串时显示语言包中的默认文案，不再是空白按钮（[#1439](https://github.com/antdv-next/antdv-next/pull/1439)）
+* fix(dropdown, select, tooltip)：弹层打开后触发元素被隐藏时，弹层不再跳到左上角，与触发元素匹配的宽度也不再丢失（[#1429](https://github.com/antdv-next/antdv-next/pull/1429)）
+* fix(dropdown)：`popupRender` 返回多个根节点（例如菜单前还有标题）时，Tab 和 `autoFocus` 可以聚焦到菜单，在弹出的子菜单中按 Esc 不再关闭整个下拉（[#1418](https://github.com/antdv-next/antdv-next/pull/1418)）
+* fix(modal, drawer, notification)：`closable` 为 `null` 时视为没有设置，会跟随 ConfigProvider 的 `closable`，不再强制显示关闭按钮（[#1407](https://github.com/antdv-next/antdv-next/pull/1407)）
+* fix(drawer)：设置 `forceRender` 的抽屉在隐藏时不再响应 Esc，不再影响其他抽屉用 Esc 关闭，也不再锁住页面滚动（[#1403](https://github.com/antdv-next/antdv-next/pull/1403)）
+* fix(select)：使用 `fieldNames.value` 时，打开下拉会定位到已选中的选项，选满 `maxCount` 后仍可用键盘取消已选项，`aria-selected` 也与选中状态一致（[#1403](https://github.com/antdv-next/antdv-next/pull/1403)）
+* fix(mentions)：在 `@` 后输入邮箱地址时保留完整的搜索文本，不再从第二个 `@` 重新开始搜索（[#1418](https://github.com/antdv-next/antdv-next/pull/1418)）
+* fix(input-number)：在步进按钮上按下鼠标右键或中键不再改变数值（[#1403](https://github.com/antdv-next/antdv-next/pull/1403)）
+* fix(virtual-list)：在触屏上滚动虚拟列表时，再次触摸可以停止惯性滚动（[#1403](https://github.com/antdv-next/antdv-next/pull/1403)）
+* fix(upload)：`onRemove` 返回的 Promise 被拒绝时，不再产生未处理的 Promise 异常，文件仍然保留（#60213，[#1421](https://github.com/antdv-next/antdv-next/pull/1421)）
+* fix(typography)：Text、Title、Paragraph 和 Link 的 `edit:start`、`edit:change`、`edit:cancel` 和 `edit:end` 事件可以正常触发（[#1416](https://github.com/antdv-next/antdv-next/pull/1416)）；`editable.tooltip` 不是字符串时，编辑按钮的 `aria-label` 使用语言包中的文案，不再为空（#60172，[#1422](https://github.com/antdv-next/antdv-next/pull/1422)）
+* fix(grid)：Row 的 `gutter` 支持 `2rem`、`1vw` 等带单位的字符串，也可以用在数组形式中，不再被忽略或触发 prop 类型告警（[#1398](https://github.com/antdv-next/antdv-next/pull/1398)）。注意：以前不生效的带单位字符串现在会应用为间距，负数的水平间距会给 Row 加上左右外边距，布局可能变化
+* fix(masonry)：`gutter` 为数组且垂直间距为 `0` 时按 `0` 处理，不再变成水平间距的值（[#1381](https://github.com/antdv-next/antdv-next/pull/1381)）。注意：已经写成 `[8, 0]` 这种形式的瀑布流，垂直间距会消失
+* fix(card)：`tabProps` 中的 `tabBarExtraContent` 生效，Card 自身的 `tabBarExtraContent` 属性和插槽优先（#59688，[#1436](https://github.com/antdv-next/antdv-next/pull/1436)）。注意：以前设置了但没有生效的内容现在会显示
+* fix(skeleton)：`avatar`、`title` 和 `paragraph` 中设置的 `style` 不再被 `styles` 中的同名样式覆盖（#60302，[#1438](https://github.com/antdv-next/antdv-next/pull/1438)）。注意：两处同时设置了同一个样式时，外观可能变化
+* fix(space)：`classes.item` 变化时子元素不再重新挂载，其中的输入框不会丢失焦点（#60295，[#1435](https://github.com/antdv-next/antdv-next/pull/1435)）
+* fix(progress)：使用 `steps` 时，部分百分比不再因浮点误差少亮一格，例如 50 格的 29% 现在亮 15 格，不再是 14 格；`rounding` 为 `Math.ceil` 时也不再多亮一格（#60219，[#1411](https://github.com/antdv-next/antdv-next/pull/1411)）
+* fix(progress)：环形进度条的渐变按百分比排序，与 `strokeColor` 中的书写顺序无关；与百分比一起传入的 `direction` 会被忽略，不再使渐变失效（[#1418](https://github.com/antdv-next/antdv-next/pull/1418)）
+* fix(modal, transfer, input, auto-complete)：函数形式的 `classes` 和 `styles` 可以拿到继承的值：Modal 的 `centered`（#60330，[#1452](https://github.com/antdv-next/antdv-next/pull/1452)），Transfer 的 `status`（#60301，[#1437](https://github.com/antdv-next/antdv-next/pull/1437)），Input.Search 和 Input.OTP 的 `size` 和 `disabled`（#60239，[#1426](https://github.com/antdv-next/antdv-next/pull/1426)），AutoComplete 的 `size`、`disabled`、`status` 和 `variant`（#60256，[#1394](https://github.com/antdv-next/antdv-next/pull/1394)）
+* fix(message)：`message.success`、`message.error` 等方法的参数会进行类型检查，不再等同于 `any`（[#1383](https://github.com/antdv-next/antdv-next/pull/1383)）。注意：以前没有报错的错误参数，例如拼错的属性名，现在会报类型错误
+* fix(button)：`ButtonProps` 补充原生 `button` / `a` 的属性和事件类型，在 TSX 中使用 `onMouseenter`、`onFocus` 等不再报类型错误（[#1384](https://github.com/antdv-next/antdv-next/pull/1384)）
+* fix(slider)：在模板中传入 `aria-*`、`data-*` 等额外属性时不再报类型错误（[#1400](https://github.com/antdv-next/antdv-next/pull/1400)）
+* fix(cssinjs)：StyleProvider 设置了页面内的 `container` 时，其中的 `@layer` 和动画样式不再因为再次调用 `createCache()` 被移到 `document.head` 或被删除（[#1431](https://github.com/antdv-next/antdv-next/pull/1431)）
+* fix(locale)：修正 ar_EG 的表单校验、Table 排序和选择菜单、Typography 以及 Upload 上传失败的文案（#60258，#60312，[#1391](https://github.com/antdv-next/antdv-next/pull/1391)，[#1447](https://github.com/antdv-next/antdv-next/pull/1447)）；修正 az_AZ 中 Table 和 Transfer 的选择操作、Transfer 的条目单位，以及 TimePicker 范围选择的占位文案（#60318，#60319，[#1449](https://github.com/antdv-next/antdv-next/pull/1449)，[#1450](https://github.com/antdv-next/antdv-next/pull/1450)）
+* fix(locale)：az_AZ 补充 Pagination 每页条数选择框的无障碍名称翻译（[#1461](https://github.com/antdv-next/antdv-next/pull/1461)）
+
+**⚡ 性能 Performance**
+
+* perf：相同配置下的组件实例共用样式记录，并减少多余的渲染。在生产构建的 53 个测试场景中，挂载约快 15%，父组件更新时约快 20%；包含 150 条动态的页面，挂载从 421 ms 降到 333 ms，内存从 57 MB 降到 42 MB（[#1386](https://github.com/antdv-next/antdv-next/pull/1386)，[#1403](https://github.com/antdv-next/antdv-next/pull/1403)）
+* perf(button, checkbox, radio, switch, rate, space, alert, descriptions, modal, drawer, tooltip)：父组件更新时减少多余的渲染，例如每个 Checkbox、Radio 和 Space 从 3 次减为 1 次，Modal 和 Drawer 从 7 次减为 3 次（[#1386](https://github.com/antdv-next/antdv-next/pull/1386)）
+* perf(date-picker, time-picker)：值变化时减少重复渲染，同时更新 50 个 RangePicker 约快 48%（[#1386](https://github.com/antdv-next/antdv-next/pull/1386)，[#1403](https://github.com/antdv-next/antdv-next/pull/1403)）
+* perf(form)：Form 的配置变化时，只更新用到该配置的 FormItem，不再更新全部表单项（[#1386](https://github.com/antdv-next/antdv-next/pull/1386)）
+* perf(table)：嵌套筛选项较多时，减少收集筛选值的开销（#60268，[#1409](https://github.com/antdv-next/antdv-next/pull/1409)）
+* perf(avatar)：`size` 不是响应式对象时不再监听断点（#60267，[#1396](https://github.com/antdv-next/antdv-next/pull/1396)）
+
+**📖 文档 Documentation**
+
+* docs(form)：动态列表示例改用稳定的行 key，增删行不会再把报错带到其他行；弹窗表单示例再次打开时恢复初始值；修复注册和动态规则示例；补充 `setFields`、`setFieldValue` 和 `setFieldsValue` 的校验说明（[#1441](https://github.com/antdv-next/antdv-next/pull/1441)）
+* docs：补充 Input、TextArea、Input.OTP、Select、AutoComplete、TreeSelect、Carousel、DatePicker、TimePicker 和 Mentions 缺失的 ref 方法和属性说明，如 `scrollTo` 和 `nativeElement`（#60254，#60270，#60271，#60287，[#1392](https://github.com/antdv-next/antdv-next/pull/1392)，[#1413](https://github.com/antdv-next/antdv-next/pull/1413)，[#1423](https://github.com/antdv-next/antdv-next/pull/1423)，[#1433](https://github.com/antdv-next/antdv-next/pull/1433)）
+* docs：修正 Row `align` 的默认值为 `stretch`，补充 DirectoryTree `blockNode` 和 `showIcon` 的默认值、CheckableTag 的 `disabled`、Table `sticky` 的 `offsetSummary`，以及 Transfer `onItemSelectAll` 的 `'replace'` 用法（#60212，#60231，#60243，#60285，#60315，[#1393](https://github.com/antdv-next/antdv-next/pull/1393)，[#1410](https://github.com/antdv-next/antdv-next/pull/1410)，[#1414](https://github.com/antdv-next/antdv-next/pull/1414)，[#1432](https://github.com/antdv-next/antdv-next/pull/1432)，[#1448](https://github.com/antdv-next/antdv-next/pull/1448)）
+* docs(table, tree, typography, upload)：Table 的 `onRow` / `onHeaderRow`、Upload 的 `onRemove`，以及 Typography `editable` 和 `ellipsis` 的回调改列为属性，不再列为事件；修正 Tree 拖拽事件的名称，补充 `doubleClick` 事件；修正 Typography `editable.maxLength` 的拼写和 `expand` 事件的参数顺序（[#1406](https://github.com/antdv-next/antdv-next/pull/1406)）
+* docs(tree)：文档中不生效的 `filterAntTreeNode` 改为 `filterTreeNode`，类型中将 `filterAntTreeNode` 标记为废弃（#60242，[#1424](https://github.com/antdv-next/antdv-next/pull/1424)）
+* docs(mentions)：自适应高度示例改为最多增高到四行，并说明 `:rows="1"` 时仍可输入多行文本（#60245，[#1395](https://github.com/antdv-next/antdv-next/pull/1395)）
+* docs(site)：新增圣诞（`/christmas`）和元旦（`/new-year`）彩蛋页，节日期间站点会飘雪或放烟花（[#1389](https://github.com/antdv-next/antdv-next/pull/1389)，[#1390](https://github.com/antdv-next/antdv-next/pull/1390)，[#1404](https://github.com/antdv-next/antdv-next/pull/1404)，[#1428](https://github.com/antdv-next/antdv-next/pull/1428)）；1024 控制台彩蛋只在程序员节当天输出
+
+**🛠 重构与维护 Refactor & Maintenance**
+
+* chore(sync)：ant-design 上游跟踪推进到 `a16567025`
+
+**🧰 基础设施与依赖 Infrastructure & Dependencies**
+
+* chore(deps)：升级 `@antdv-next/cssinjs` 至 1.3.0
+* chore(deps)：升级 `@v-c/*`，其中 `@v-c/table` 升至 1.3.18、`@v-c/picker` 升至 1.7.12、`@v-c/select` 升至 1.3.11、`@v-c/slider` 升至 1.1.17、`@v-c/trigger` 升至 1.1.16（[#1403](https://github.com/antdv-next/antdv-next/pull/1403)，[#1418](https://github.com/antdv-next/antdv-next/pull/1418)，[#1429](https://github.com/antdv-next/antdv-next/pull/1429)，[#1461](https://github.com/antdv-next/antdv-next/pull/1461)）
+* chore(deps)：升级 `es-toolkit` 至 1.53.1，消除 GHSA-mc5p-3gj7-h877 的安全审计告警（[#1401](https://github.com/antdv-next/antdv-next/pull/1401)）
+
 ## V1.8.7
 
 发布日期：2026-12-22
