@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h, nextTick, ref } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import Input from '..'
+import ConfigProvider from '../../config-provider'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
 
@@ -10,6 +11,32 @@ const { TextArea } = Input as any
 
 describe('textArea', () => {
   rtlTest(() => h(TextArea))
+
+  // https://github.com/ant-design/ant-design/pull/60366
+  describe('rtl direction', () => {
+    it('should support RTL direction', () => {
+      const wrapper = mount(() => (
+        <ConfigProvider direction="rtl"><TextArea /></ConfigProvider>
+      ))
+      expect(wrapper.find('textarea').classes()).toContain('ant-input-rtl')
+    })
+
+    it('should not override the dir attribute', () => {
+      const wrapper = mount(() => (
+        <ConfigProvider direction="rtl"><TextArea dir="ltr" /></ConfigProvider>
+      ))
+      expect(wrapper.find('textarea').attributes('dir')).toBe('ltr')
+      expect(wrapper.find('textarea').classes()).not.toContain('ant-input-rtl')
+    })
+
+    it('should not override the direction of the wrapper style', () => {
+      const wrapper = mount(() => (
+        <ConfigProvider direction="rtl"><TextArea showCount style={{ direction: 'ltr' }} /></ConfigProvider>
+      ))
+      expect(wrapper.find('.ant-input-affix-wrapper').attributes('style')).toContain('direction: ltr')
+      expect(wrapper.find('textarea').classes()).not.toContain('ant-input-rtl')
+    })
+  })
 
   it('should render correctly', () => {
     const wrapper = mount(TextArea)
