@@ -13,7 +13,7 @@ const SliderTooltip = defineComponent<
 >(
   (props, { slots }) => {
     const innerRef = shallowRef()
-    const mergedOpen = computed(() => props?.open && !props?.draggingDelete)
+    const mergedOpen = computed(() => props?.open && !props?.draggingDelete && props?.title !== null)
 
     const rafRef = shallowRef<number | null>(null)
 
