@@ -14,6 +14,16 @@ const genSorterStyle: GenerateStyle<TableToken, CSSObject> = (token) => {
         // https://github.com/ant-design/ant-design/issues/50588
         transition: `all ${token.motionDurationSlow}, left 0s`,
 
+        // Keep the expand-all control, including a custom icon, above the sorter overlay.
+        // It is always the first element. The resize handle is appended the same way,
+        // but it is absolutely positioned and has to stay so.
+        [`&${componentCls}-cell-with-append > :first-child:not(:last-child):not(${componentCls}-resize-handle)`]: {
+          position: 'relative',
+          zIndex: 1,
+          float: 'inline-start',
+          marginInlineEnd: token.paddingXS,
+        },
+
         '&:hover': {
           background: token.tableHeaderSortHoverBg,
 
