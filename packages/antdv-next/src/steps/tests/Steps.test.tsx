@@ -281,6 +281,23 @@ describe('steps', () => {
     expect(style).toContain('--ant-cmp-steps-items-offset')
   })
 
+  it('should follow a changing prefixCls in the inline offset css variable', async () => {
+    const prefixCls = ref('ant')
+    const wrapper = mount(() => (
+      <ConfigProvider prefixCls={prefixCls.value}>
+        <Steps type="inline" offset={2} items={[{ title: 'Step 1' }]} />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('.ant-steps').attributes('style')).toContain('--ant-cmp-steps-items-offset')
+
+    prefixCls.value = 'my'
+    await nextTick()
+
+    const style = wrapper.find('.my-steps').attributes('style') || ''
+    expect(style).toContain('--my-cmp-steps-items-offset')
+    expect(style).not.toContain('--ant-cmp-steps-items-offset')
+  })
+
   it('should trigger onChange when item is clicked', async () => {
     const onChange = vi.fn()
     const wrapper = mount(Steps, {

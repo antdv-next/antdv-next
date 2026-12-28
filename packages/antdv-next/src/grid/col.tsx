@@ -63,7 +63,6 @@ const Col = defineComponent<ColProps>(
 
     const prefixCls = computed(() => getPrefixCls.value?.('col', props.prefixCls))
     const rootPrefixCls = computed(() => getPrefixCls.value?.())
-    const [varName] = genCssVar(rootPrefixCls.value, 'col')
 
     const [hashId, cssVarCls] = useColStyle(prefixCls)
 
@@ -73,6 +72,7 @@ const Col = defineComponent<ColProps>(
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
 
       // ===================== Size ======================
+      const [varName] = genCssVar(rootPrefixCls.value, 'col')
       const sizeStyle: Record<string, string> = {}
 
       const sizeClassObj: Record<string, boolean> = {}

@@ -24,8 +24,6 @@ function useItems(
 ) {
   const itemCls = computed(() => `${prefixCls.value}-item`)
 
-  const [varName] = genCssVar(rootPrefixCls.value, 'cmp-steps')
-
   // Merge items and children
   const parseItems = computed<TimelineItemType[]>(() => {
     return items && Array.isArray(items.value)
@@ -35,6 +33,7 @@ function useItems(
 
   // convert legacy type
   return computed(() => {
+    const [varName] = genCssVar(rootPrefixCls.value, 'cmp-steps')
     const { dotRender, labelRender, contentRender } = renders?.value ?? {}
     const mergedItems = parseItems.value.map<TimelineItemType>((item, index) => {
       const {

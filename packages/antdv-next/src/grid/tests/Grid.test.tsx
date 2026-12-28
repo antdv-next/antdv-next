@@ -681,6 +681,23 @@ describe('grid', () => {
       expect(wrapper.find('.my-col').exists()).toBe(true)
     })
 
+    it('should follow a changing ConfigProvider prefixCls in the responsive flex css variable', async () => {
+      const prefixCls = ref('ant')
+      const wrapper = mount(() => (
+        <ConfigProvider prefixCls={prefixCls.value}>
+          <Col xs={{ flex: '0 0 50%' }}>col</Col>
+        </ConfigProvider>
+      ))
+      expect(wrapper.find('.ant-col').attributes('style')).toContain('--ant-col-xs-flex')
+
+      prefixCls.value = 'my'
+      await nextTick()
+
+      const style = wrapper.find('.my-col').attributes('style') || ''
+      expect(style).toContain('--my-col-xs-flex')
+      expect(style).not.toContain('--ant-col-xs-flex')
+    })
+
     // ==================== snapshot ====================
     it('should match snapshot', () => {
       const wrapper = mount(() => (
