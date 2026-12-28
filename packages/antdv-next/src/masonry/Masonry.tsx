@@ -130,7 +130,6 @@ const Masonry = defineComponent<
 
     const rootCls = useCSSVarCls(prefixCls)
     const [hashId, cssVarCls] = useStyle(prefixCls, rootCls)
-    const cssVar = computed(() => genCssVar(rootPrefixCls.value, 'masonry'))
     // ======================= Refs =======================
     const containerRef = shallowRef<HTMLDivElement>()
     expose({
@@ -290,7 +289,7 @@ const Masonry = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { fresh } = rawProps
-      const [varName, varRef] = cssVar.value
+      const [varName, varRef] = genCssVar(rootPrefixCls.value, 'masonry')
       const { className, style, restAttrs } = getAttrStyleAndClass(attrs)
       const motionName = `${prefixCls.value}-item-fade`
       const transitionProps = getTransitionGroupProps(motionName)

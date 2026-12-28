@@ -159,7 +159,6 @@ const Timeline = defineComponent<
     // ==================== Styles ======================
     const rootCls = useCSSVarCls(prefixCls)
     const [hashId, cssVarCls] = useStyle(prefixCls)
-    const varName = computed(() => genCssVar(rootPrefixCls.value, 'timeline')[0])
 
     const stepsClassNames = computed<StepsProps['classes']>(() => ({
       item: `${prefixCls.value}-item`,
@@ -236,14 +235,15 @@ const Timeline = defineComponent<
       const { titleSpan } = rawProps
 
       // ==================== Styles ======================
+      const [varName] = genCssVar(rootPrefixCls.value, 'timeline')
       const stepStyle: CSSProperties = {}
 
       if (isNonNullable(titleSpan) && mergedMode.value !== 'alternate') {
         if (typeof titleSpan === 'number' && !Number.isNaN(titleSpan)) {
-          (stepStyle as any)[varName.value('head-span')] = titleSpan
+          (stepStyle as any)[varName('head-span')] = titleSpan
         }
         else {
-          (stepStyle as any)[varName.value('head-span-ptg')] = titleSpan
+          (stepStyle as any)[varName('head-span-ptg')] = titleSpan
         }
       }
 

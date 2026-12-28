@@ -224,7 +224,6 @@ const Steps = defineComponent<
 
     const itemIconCls = computed(() => `${prefixCls.value}-item-icon`)
     const [hashId, cssVarCls] = useStyle(prefixCls)
-    const varName = computed(() => genCssVar(rootPrefixCls.value, 'cmp-steps')[0])
     // ============================= Size =============================
     const mergedSize = useSize(size)
 
@@ -476,8 +475,9 @@ const Steps = defineComponent<
         : undefined
 
       // ============================ Styles ============================
+      const [varName] = genCssVar(rootPrefixCls.value, 'cmp-steps')
       const mergedStyle = {
-        [varName.value('items-offset')]: `${offset}`,
+        [varName('items-offset')]: `${offset}`,
       }
 
       const stepsClassName = clsx(
