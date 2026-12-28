@@ -213,6 +213,8 @@ export interface FormItemProviderProps {
   triggerBlur: (event?: FocusEvent) => void
   triggerFocus: () => void
   clearValidate: () => void
+  /** A custom control renders the field id itself. Returns a function to undo it. */
+  registerControl?: () => () => void
 }
 
 const FormItemProviderContextKey: InjectionKey<FormItemProviderProps> = Symbol('FormItemProviderContextKey')

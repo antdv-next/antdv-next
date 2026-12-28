@@ -302,6 +302,44 @@ const touchedValues = form.getFieldsValue([['username'], ['profile', 'age']], me
 const touchedValues2 = form.getFieldsValue({ filter: meta => !!meta?.touched })
 ```
 
+### useInjectFormItemContext {#use-inject-form-item-context}
+
+在自定义表单控件中获取最近的 `FormItem`。控件不必是 `FormItem` 的直接子节点，也可以通过 `Form.useInjectFormItemContext` 调用。
+
+```vue
+<script setup lang="ts">
+import { useInjectFormItemContext } from 'antdv-next'
+
+defineProps<{ value?: string }>()
+const emit = defineEmits<{ 'update:value': [value: string] }>()
+
+const { id, onFieldBlur } = useInjectFormItemContext()
+</script>
+
+<template>
+  <span class="custom-control">
+    <input
+      :id="id"
+      :value="value"
+      @input="emit('update:value', ($event.target as HTMLInputElement).value)"
+      @blur="onFieldBlur"
+    >
+  </span>
+</template>
+```
+
+| 参数 | 说明 | 类型 |
+| --- | --- | --- |
+| id | `FormItem` 生成的字段 `id`。请绑定到控件内可聚焦的元素上，点击标签时会聚焦该元素 | ComputedRef&lt;string \| undefined&gt; |
+| onFieldChange | 标记字段为已操作，并触发 `change` 校验 | () =&gt; void |
+| onFieldBlur | 标记字段为已操作，并触发 `blur` 校验 | (event?: FocusEvent) =&gt; void |
+| onFieldFocus | 标记字段为已操作，并触发 `focus` 校验 | () =&gt; void |
+| clearValidate | 清空校验结果，不修改字段值 | () =&gt; void |
+
+- 通过 `v-model:value` 更新字段值时会自动触发 `change` 校验，不需要再调用 `onFieldChange`，否则校验规则会多执行一次。只有原地修改对象或数组时才需要调用。
+- 一个 `FormItem` 只对应一个自定义控件。调用后，控件内部的组件不再关联到该 `FormItem`。
+- 在 `FormItem` 外使用时，`id` 为 `undefined`，调用各方法不会有任何效果。
+
 ## 语义化 DOM {#semantic-dom}
 
 <demo src="./demo/_semantic.vue" simplify></demo>

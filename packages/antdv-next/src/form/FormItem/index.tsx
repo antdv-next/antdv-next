@@ -865,12 +865,26 @@ const InternalFormItem = defineComponent<
       }
     })
 
+    // Number of custom controls that render the field id themselves, see `useInjectFormItemContext`.
+    // A plain number: controls unmount inside a render effect, which would subscribe to a ref read there.
+    let controlCount = 0
+    const hasControl = shallowRef(false)
+    const registerControl = () => {
+      controlCount += 1
+      hasControl.value = true
+      return () => {
+        controlCount -= 1
+        hasControl.value = controlCount > 0
+      }
+    }
+
     useFormItemProvider({
       fieldId,
       triggerBlur: onFieldBlur,
       triggerChange: onFieldChange,
       clearValidate,
       triggerFocus: onFieldFocus,
+      registerControl,
     })
     return () => {
       // Keep children as a flat array so toggling a sibling (e.g. `v-if`) only
@@ -898,11 +912,17 @@ const InternalFormItem = defineComponent<
         const child = baseChildren[0]
         const childProps = child.props || {}
         const newChildProps: Record<string, any> = {
-          id: childProps.id || currentFieldId,
           // Track the rendered control so `form.getFieldInstance(name)` can reach
           // it. `createVNode(vnode, props)` merges refs, so a user supplied `ref`
           // on the control still fires.
           ref: setItemInstance,
+        }
+        // The field id goes to the custom control. On the root element of the child it would
+        // be a duplicate, and the label would point at that element instead of the control.
+        // Leave the key out instead of passing `undefined`, which would override the id
+        // that the child sets on its own root element.
+        if (!hasControl.value) {
+          newChildProps.id = childProps.id || currentFieldId
         }
         // Accessibility attributes, aligned with antd React FormItem.
         const helpNode = getSlotPropsFnRun(slots, props, 'help')
@@ -935,7 +955,7 @@ const InternalFormItem = defineComponent<
         if (props.required ?? isRequiredMark) {
           newChildProps['aria-required'] = 'true'
         }
-        controlId = newChildProps.id
+        controlId = hasControl.value ? currentFieldId : newChildProps.id
         // Keep the array shape stable across renders (see issue #762).
         const control = createVNode(child, newChildProps)
         // Only set on the copy: the same child comes again when just this item renders
