@@ -25,6 +25,7 @@ import type {
 import type { ModelWriteBatch } from './utils/valueUtil.ts'
 import { clsx, get, set } from '@v-c/util'
 import { getDOM } from '@v-c/util/dist/Dom/findDOMNode'
+import isVisible from '@v-c/util/dist/Dom/isVisible'
 import { cloneDeep } from 'es-toolkit'
 import scrollIntoView from 'scroll-into-view-if-needed'
 import { computed, defineComponent, effectScope, getCurrentInstance, inject, nextTick, onBeforeUnmount, onMounted, provide, queuePostFlushCb, ReactiveEffect, shallowRef, toRaw, toRef, watch } from 'vue'
@@ -939,13 +940,43 @@ const InternalForm = defineComponent<
       }
     }
 
+    const getFirstErrorFieldName = (errorFields: ValidateErrorEntity['errorFields']) => {
+      let first = errorFields[0]!
+      if (errorFields.length === 1) {
+        return first.name
+      }
+
+      // Dynamic fields can be registered in a different order from their DOM nodes.
+      let firstNode: HTMLElement | undefined
+      let firstVisible = false
+      for (const field of errorFields) {
+        const targetId = getFieldId(field.name, props.name)
+        // `getElementById` only finds connected nodes of the current document
+        const node = targetId ? document.getElementById(targetId) : null
+        if (!node) {
+          continue
+        }
+
+        // Keep DOM order as a fallback when every invalid field is hidden.
+        const visible = node.checkVisibility?.({ visibilityProperty: true })
+          ?? (isVisible(node) && getComputedStyle(node).visibility === 'visible')
+        const comesBefore = !!firstNode
+          && !!(firstNode.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_PRECEDING)
+        if (!firstNode || (visible === firstVisible ? comesBefore : visible)) {
+          first = field
+          firstNode = node
+          firstVisible = visible
+        }
+      }
+      return first.name
+    }
+
     const onInternalFinishFailed = (errorInfo: ValidateErrorEntity) => {
       emit('finishFailed', errorInfo)
       if (errorInfo.errorFields?.length) {
-        const fieldName = errorInfo.errorFields?.[0]?.name
         const scrollToFirstError = props.scrollToFirstError ?? contextScrollToFirstError.value
         if (scrollToFirstError) {
-          scrollToField(fieldName!, scrollToFirstError)
+          scrollToField(getFirstErrorFieldName(errorInfo.errorFields), scrollToFirstError)
         }
       }
     }
