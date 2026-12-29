@@ -48,7 +48,7 @@ group:
 
 | 方法 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
-| updatePosition | - | ReturnType&lt;typeof throttleByAnimationFrame&gt; | - |
+| updatePosition | 手动重新计算 Affix 的位置 | ReturnType&lt;typeof throttleByAnimationFrame&gt; | - |
 
 **注意：**`Affix` 内的元素不要使用绝对定位，如需要绝对定位的效果，可以直接设置 `Affix` 为绝对定位：
 

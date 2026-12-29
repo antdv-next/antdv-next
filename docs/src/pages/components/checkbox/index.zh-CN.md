@@ -51,6 +51,14 @@ demo:
 | focus | 获得焦点时的回调 | function() | - |
 | blur | 失去焦点时的回调 | function() | - |
 
+#### 方法 {#checkbox-methods}
+
+| 方法 | 说明 | 类型 | 版本 |
+| --- | --- | --- | --- |
+| blur | 移除焦点 | () =&gt; void | - |
+| focus | 获取焦点 | () =&gt; void | - |
+| input | Checkbox 的原生 `input` 元素 | HTMLInputElement \| null | - |
+
 ### CheckboxGroup
 
 #### 属性 {#checkboxgroup-props}

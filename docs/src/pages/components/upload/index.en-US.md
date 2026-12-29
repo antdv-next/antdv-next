@@ -97,6 +97,12 @@ Common props ref：[Common props](/docs/vue/common-props)
 | itemRender | Custom item of uploadList | ( ctx:\{ originNode: VNode, file: UploadFile, fileList: object\[], actions: \{ download: function, preview: function, remove: function \}\}) => VueNode | - |
 | iconRender | Custom show icon | (ctx:\{ file: UploadFile, listType?: UploadListType\}) => VueNode | - |
 
+### Methods {#methods}
+
+| Method | Description | Type | Version |
+| --- | --- | --- | --- |
+| nativeElement | Returns the DOM node of the Upload | HTMLSpanElement \| null | - |
+
 ## Types
 
 ### VcFile {#vcfile}

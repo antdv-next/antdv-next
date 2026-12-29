@@ -121,7 +121,7 @@ Antdv Next 依次提供了三级选项卡，分别用于不同的场景。
 
 | 方法 | 说明 | 类型 | 版本 |
 | --- | --- | --- | --- |
-| nativeElement | 根节点 | any | - |
+| nativeElement | 返回 Tabs 的 DOM 节点 | HTMLDivElement \| null | - |
 
 ## 语义化 DOM {#semantic-dom}
 
