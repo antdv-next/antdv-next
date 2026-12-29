@@ -155,7 +155,7 @@ const Line = defineComponent<
           class={clsx(`${prefixCls}-body`, classes.body, {
             [`${prefixCls}-body-layout-bottom`]: infoAlign === 'center' && infoPosition === 'outer',
           })}
-          style={{ width: isString(width) || width > 0 ? width : '100%', ...styles.body }}
+          style={{ width: isString(width) ? width : width > 0 ? `${width}px` : '100%', ...styles.body }}
         >
           {/** ************ Rail */}
           <div
