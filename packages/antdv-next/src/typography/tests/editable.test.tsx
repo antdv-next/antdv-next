@@ -90,6 +90,25 @@ describe('typography.Editable', () => {
     expect((textarea.element as HTMLTextAreaElement).value).toEqual(fullStr)
   })
 
+  // https://github.com/ant-design/ant-design/pull/60417
+  it.each<[string, any, string]>([
+    ['number', 0, '0'],
+    ['text with a variable', ['Hello ', 'Ant', ' ', 5], 'Hello Ant 5'],
+    ['nested text', ['Hello ', ['Ant', ' ', 5]], 'Hello Ant 5'],
+    ['empty nodes', ['Hello', null, false], 'Hello'],
+  ])('should edit children of %s', async (_, children, text) => {
+    const onChange = vi.fn()
+    const wrapper = mount(() => <Paragraph editable={{ onChange }}>{children}</Paragraph>)
+
+    await wrapper.find('.ant-typography-edit').trigger('click')
+    const textarea = wrapper.find('textarea')
+    expect((textarea.element as HTMLTextAreaElement).value).toBe(text)
+
+    // Leaving without typing should not clear the text
+    await textarea.trigger('blur')
+    expect(onChange).toHaveBeenCalledWith(text)
+  })
+
   it('dynamic set editable', async () => {
     const wrapper = mount(Base, {
       props: {

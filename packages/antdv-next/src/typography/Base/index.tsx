@@ -35,7 +35,7 @@ import CopyBtn from './CopyBtn'
 import Ellipsis from './Ellipsis'
 import EllipsisTooltip from './EllipsisTooltip'
 
-import { isEleEllipsis, isValidText, toList } from './util'
+import { getPlainText, isEleEllipsis, isValidText, toList } from './util'
 
 const ELLIPSIS_STR = '...'
 
@@ -521,7 +521,8 @@ const Base = defineComponent<
     return () => {
       const rawProps = toRaw(props)
       const { className: attrClass, style: attrStyle, restAttrs } = getAttrStyleAndClass(attrs)
-      const children = filterEmpty(slots?.default?.())
+      const rawChildren = slots?.default?.()
+      const children = filterEmpty(rawChildren)
       childrenNodes.value = children
       const clickHandler = (e: MouseEvent) => {
         // Skip if the click event was already handled by the edit icon
@@ -553,7 +554,7 @@ const Base = defineComponent<
       if (editing.value) {
         return (
           <Editable
-            value={editConfig.value.text ?? (getChildrenText.value != null ? String(getChildrenText.value) : '')}
+            value={editConfig.value.text ?? getPlainText(rawChildren) ?? (getChildrenText.value != null ? String(getChildrenText.value) : '')}
             onSave={onEditChange}
             onCancel={onEditCancel}
             onEnd={() => {

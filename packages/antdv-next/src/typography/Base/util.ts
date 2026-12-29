@@ -1,4 +1,5 @@
 import type { VueNode } from '../../_util/type'
+import { Comment, Fragment, isVNode, Text } from 'vue'
 import { getSlotPropsFnRun } from '../../_util/tools.ts'
 import { isDev } from '../../_util/warning.ts'
 
@@ -55,3 +56,26 @@ export function isEleEllipsis(ele: HTMLElement): boolean {
 }
 
 export const isValidText = (val: any): val is string | number => ['string', 'number'].includes(typeof val)
+
+/** Joins children that only contain text. Returns `undefined` when there is any other node. */
+export function getPlainText(node: any): string | undefined {
+  if (node === null || node === undefined || typeof node === 'boolean') {
+    return ''
+  }
+  if (isValidText(node)) {
+    return String(node)
+  }
+  if (Array.isArray(node)) {
+    const texts = node.map(getPlainText)
+    return texts.includes(undefined) ? undefined : texts.join('')
+  }
+  if (isVNode(node)) {
+    if (node.type === Comment) {
+      return ''
+    }
+    if (node.type === Text || node.type === Fragment) {
+      return getPlainText(node.children)
+    }
+  }
+  return undefined
+}
