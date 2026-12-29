@@ -50,6 +50,14 @@ Common props ref：[Common props](/docs/vue/common-props)
 | focus | Called when entering the component | function() | - |
 | blur | Called when leaving the component | function() | - |
 
+#### Methods {#checkbox-methods}
+
+| Method | Description | Type | Version |
+| --- | --- | --- | --- |
+| blur | Remove focus | () =&gt; void | - |
+| focus | Get focus | () =&gt; void | - |
+| input | The native `input` element of the Checkbox | HTMLInputElement \| null | - |
+
 ### CheckboxGroup
 
 #### Props {#checkboxgroup-props}

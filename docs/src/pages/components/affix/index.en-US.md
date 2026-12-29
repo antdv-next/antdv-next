@@ -47,7 +47,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 
 | Method | Description | Type | Version |
 | --- | --- | --- | --- |
-| updatePosition | - | ReturnType&lt;typeof throttleByAnimationFrame&gt; | - |
+| updatePosition | Recalculate the position of Affix manually | ReturnType&lt;typeof throttleByAnimationFrame&gt; | - |
 
 **Note:** Children of `Affix` must not have the property `position: absolute`, but you can set `position: absolute` on `Affix` itself:
 

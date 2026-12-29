@@ -98,6 +98,12 @@ demo:
 | itemRender | 自定义上传列表项 | ( ctx:\{ originNode: VNode, file: UploadFile, fileList: object\[], actions: \{ download: function, preview: function, remove: function \}\}) => VueNode | - | - |
 | iconRender | 自定义显示 icon | (ctx:\{ file: UploadFile, listType?: UploadListType\}) => VueNode | - |  |
 
+### 方法 {#methods}
+
+| 方法 | 说明 | 类型 | 版本 |
+| --- | --- | --- | --- |
+| nativeElement | 返回 Upload 的 DOM 节点 | HTMLSpanElement \| null | - |
+
 ## 类型 {#types}
 
 ### VcFile {#vcfile}

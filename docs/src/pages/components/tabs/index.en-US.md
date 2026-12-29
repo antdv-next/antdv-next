@@ -118,7 +118,7 @@ Common props ref：[Common props](/docs/vue/common-props)
 
 | Method | Description | Type | Version |
 | --- | --- | --- | --- |
-| nativeElement | Root element | any | - |
+| nativeElement | Returns the DOM node of the Tabs | HTMLDivElement \| null | - |
 
 ## Semantic DOM
 
