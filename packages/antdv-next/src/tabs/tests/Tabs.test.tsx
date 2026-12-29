@@ -1101,6 +1101,42 @@ describe('tabs', () => {
       expect(root?.classList.contains('ant-tabs-right')).toBe(true)
       wrapper.unmount()
     })
+
+    // https://github.com/ant-design/ant-design/pull/60412
+    it.each(['start', 'end'] as const)('should not add a horizontal margin to %s tabs', (tabPlacement) => {
+      const wrapper = mount(() => (
+        <ConfigProvider direction="rtl">
+          <Tabs tabPlacement={tabPlacement} items={[{ key: '1', label: 'Tab 1' }]} />
+        </ConfigProvider>
+      ), { attachTo: document.body })
+      expect(getComputedStyle(wrapper.find('.ant-tabs-tab').element).marginLeft).toBe('0px')
+      wrapper.unmount()
+    })
+
+    it('should not change the margin of tabs nested in the extra content', () => {
+      const items = [{ key: '1', label: 'Tab 1' }]
+      const wrapper = mount(() => (
+        <ConfigProvider direction="rtl">
+          <Tabs tabPlacement="start" items={items}>
+            {{ rightExtra: () => <Tabs class="nested" items={items} /> }}
+          </Tabs>
+        </ConfigProvider>
+      ), { attachTo: document.body })
+      const nestedTab = wrapper.find('.nested .ant-tabs-tab')
+      expect(nestedTab.exists()).toBe(true)
+      expect(getComputedStyle(nestedTab.element).marginLeft).not.toBe('0px')
+      wrapper.unmount()
+    })
+
+    it('should keep the gutter between the last card and the add button', () => {
+      const wrapper = mount(() => (
+        <ConfigProvider direction="rtl">
+          <Tabs type="editable-card" items={[{ key: '1', label: 'Tab 1' }]} />
+        </ConfigProvider>
+      ), { attachTo: document.body })
+      expect(getComputedStyle(wrapper.find('.ant-tabs-nav-add').element).marginRight).toBe('var(--ant-tabs-card-gutter)')
+      wrapper.unmount()
+    })
   })
 
   // ========================= Item class =========================
