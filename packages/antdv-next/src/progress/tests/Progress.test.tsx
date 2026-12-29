@@ -205,6 +205,20 @@ describe('progress', () => {
     expect(rail.attributes('style')).toContain('height: 20px')
   })
 
+  it('renders numeric size as px width on line body', () => {
+    const cases: [any, string][] = [
+      [20, '20px'],
+      [[300, 20], '300px'],
+      [{ width: 300, height: 20 }, '300px'],
+    ]
+    for (const [size, expected] of cases) {
+      const wrapper = mount(Progress, {
+        props: { percent: 50, size },
+      })
+      expect((wrapper.find('.ant-progress-body').element as HTMLElement).style.width).toBe(expected)
+    }
+  })
+
   // ========================= strokeLinecap =========================
   it('supports strokeLinecap butt', () => {
     const wrapper = mount(Progress, {

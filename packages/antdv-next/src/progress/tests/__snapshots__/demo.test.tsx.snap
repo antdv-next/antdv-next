@@ -2621,6 +2621,7 @@ exports[`progress demo > renders info-position correctly 1`] = `
   >
     <div
       class="ant-progress-body"
+      style="width: 200px;"
     >
       <div
         class="ant-progress-rail"
@@ -2651,6 +2652,7 @@ exports[`progress demo > renders info-position correctly 1`] = `
   >
     <div
       class="ant-progress-body"
+      style="width: 300px;"
     >
       <div
         class="ant-progress-rail"
@@ -2681,6 +2683,7 @@ exports[`progress demo > renders info-position correctly 1`] = `
   >
     <div
       class="ant-progress-body"
+      style="width: 300px;"
     >
       <div
         class="ant-progress-rail"
@@ -2711,6 +2714,7 @@ exports[`progress demo > renders info-position correctly 1`] = `
   >
     <div
       class="ant-progress-body"
+      style="width: 300px;"
     >
       <div
         class="ant-progress-rail"
@@ -2741,6 +2745,7 @@ exports[`progress demo > renders info-position correctly 1`] = `
   >
     <div
       class="ant-progress-body"
+      style="width: 400px;"
     >
       <div
         class="ant-progress-rail"
@@ -3675,6 +3680,7 @@ exports[`progress demo > renders size correctly 1`] = `
     >
       <div
         class="ant-progress-body"
+        style="width: 300px;"
       >
         <div
           class="ant-progress-rail"
