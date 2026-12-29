@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { createCommentVNode, h, nextTick } from 'vue'
 import ConfigProvider from '../../config-provider'
 import Base from '../Base'
 import Paragraph from '../Paragraph'
@@ -96,6 +96,8 @@ describe('typography.Editable', () => {
     ['text with a variable', ['Hello ', 'Ant', ' ', 5], 'Hello Ant 5'],
     ['nested text', ['Hello ', ['Ant', ' ', 5]], 'Hello Ant 5'],
     ['empty nodes', ['Hello', null, false], 'Hello'],
+    ['comment nodes', ['Hello ', createCommentVNode('v-if'), 'Ant'], 'Hello Ant'],
+    ['an element', h('strong', 'Hello'), 'Hello'],
   ])('should edit children of %s', async (_, children, text) => {
     const onChange = vi.fn()
     const wrapper = mount(() => <Paragraph editable={{ onChange }}>{children}</Paragraph>)
