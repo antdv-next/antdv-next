@@ -274,6 +274,7 @@ const InternalBadge = defineComponent<
           <span
             {...restAttrs}
             ref={nativeElementRef}
+            title={typeof rawProps.title === 'string' ? rawProps.title : undefined}
             class={badgeClassName}
             style={[offsetStyle.value, mergedStyles.value.root]}
           >

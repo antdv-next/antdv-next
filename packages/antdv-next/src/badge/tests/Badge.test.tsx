@@ -164,6 +164,21 @@ describe('badge', () => {
   })
 
   // https://github.com/ant-design/ant-design/pull/58209
+  // https://github.com/ant-design/ant-design/pull/60371
+  it('should show the title of a status badge', async () => {
+    const wrapper = mount(Badge, { props: { status: 'success', text: 'Online', title: 'Last seen' } })
+    expect(wrapper.find('.ant-badge').attributes('title')).toBe('Last seen')
+
+    await wrapper.setProps({ title: '' })
+    expect(wrapper.find('.ant-badge').attributes('title')).toBe('')
+
+    await wrapper.setProps({ title: false })
+    expect(wrapper.find('.ant-badge').attributes('title')).toBeUndefined()
+
+    await wrapper.setProps({ title: undefined })
+    expect(wrapper.find('.ant-badge').attributes('title')).toBeUndefined()
+  })
+
   it('should not render title attribute when title is null or false', () => {
     const wrapperNull = mount(Badge, { props: { count: 10, title: null } })
     expect(wrapperNull.find('.ant-scroll-number').attributes('title')).toBeUndefined()
