@@ -1,12 +1,34 @@
 import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import InputNumber from '..'
+import Button from '../../button'
 import ConfigProvider from '../../config-provider'
 import rtlTest from '/@tests/shared/rtlTest'
 import { mount } from '/@tests/utils'
 
 describe('inputNumber', () => {
   rtlTest(() => h(InputNumber))
+
+  it('passes size to addons', async () => {
+    const wrapper = mount(InputNumber, {
+      props: { size: 'large', addonBefore: 'Before', addonAfter: 'After' },
+    })
+    expect(wrapper.findAll('.ant-space-addon-large')).toHaveLength(2)
+
+    await wrapper.setProps({ size: 'small' })
+    expect(wrapper.findAll('.ant-space-addon-large')).toHaveLength(0)
+    expect(wrapper.findAll('.ant-space-addon-small')).toHaveLength(2)
+  })
+
+  it('does not pass size to controls inside addons', () => {
+    const wrapper = mount(() => (
+      <InputNumber size="large" addonAfter="After">
+        {{ addonBefore: () => <Button>Before</Button> }}
+      </InputNumber>
+    ))
+    expect(wrapper.findAll('.ant-space-addon-large')).toHaveLength(2)
+    expect(wrapper.find('.ant-btn').classes()).not.toContain('ant-btn-lg')
+  })
 
   it('should render correctly', () => {
     const wrapper = mount(InputNumber)
