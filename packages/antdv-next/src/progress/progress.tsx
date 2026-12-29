@@ -12,6 +12,7 @@ import {
   useToArr,
   useToProps,
 } from '../_util/hooks'
+import { isPlainObject } from '../_util/is'
 import { clsx, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -274,14 +275,13 @@ const Progress = defineComponent<
       let progress: any
 
       if (mergedType.value === 'line') {
-        const steps = typeof rawProps.steps === 'object' ? rawProps.steps.count : rawProps.steps
         progress = rawProps.steps
           ? (
               <Steps
                 {...sharedProps.value}
                 strokeColor={strokeColorNotGradient.value}
                 prefixCls={prefixCls.value}
-                steps={steps!}
+                steps={isPlainObject(rawProps.steps) ? rawProps.steps.count : rawProps.steps}
               >
                 {progressInfo.value}
               </Steps>
