@@ -255,6 +255,14 @@ describe('progress', () => {
     expect(items.length).toBe(4)
   })
 
+  it('should render line safely when steps is null', () => {
+    const wrapper = mount(Progress, {
+      props: { percent: 50, steps: null as any },
+    })
+    expect(wrapper.find('.ant-progress-steps').exists()).toBe(false)
+    expect(wrapper.find('.ant-progress-rail').exists()).toBe(true)
+  })
+
   // ========================= percentPosition =========================
   it('supports inner percentPosition', () => {
     const wrapper = mount(Progress, {
