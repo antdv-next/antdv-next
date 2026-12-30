@@ -229,7 +229,9 @@ const ListItemContent = defineComponent<
       const onPreviewKeyDown = (e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault()
-          onPreview(file, e)
+          if (!e.repeat) {
+            onPreview(file, e)
+          }
         }
       }
       // Without a preview handler the name is not interactive, so it must not
