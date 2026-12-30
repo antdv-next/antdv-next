@@ -10,6 +10,7 @@ import koKR from '../ko_KR'
 import msMY from '../ms_MY'
 import neNP from '../ne_NP'
 import ptBR from '../pt_BR'
+import ruRU from '../ru_RU'
 import trTR from '../tr_TR'
 import zhTW from '../zh_TW'
 
@@ -197,5 +198,25 @@ describe('locale ar_EG table selection', () => {
     expect(arEG.Table?.selectInvert).toBe('عكس تحديد الصفحة الحالية')
     expect(arEG.Table?.selectNone).toBe('إلغاء تحديد كافة البيانات')
     expect(arEG.Upload?.uploadError).toBe('مشكلة في الرفع')
+  })
+})
+
+// https://github.com/ant-design/ant-design/pull/60425
+describe('locale ru_RU form validation', () => {
+  it('uses messages that agree with any field label', () => {
+    expect(ruRU.global?.placeholder).toBe('Пожалуйста, выберите')
+
+    const messages = ruRU.Form?.defaultValidateMessages as any
+    expect(messages.enum).toBe('Значение поля ${label} должно быть одним из [${enum}]')
+    expect(messages.date.format).toBe('Неверный формат даты в поле ${label}')
+    expect(messages.date.parse).toBe('Значение поля ${label} не может быть преобразовано в дату')
+    expect(messages.string.len).toBe('Количество символов в поле ${label} должно быть равно ${len}')
+    expect(messages.string.min).toBe('Количество символов в поле ${label} должно быть не меньше ${min}')
+    expect(messages.string.max).toBe('Количество символов в поле ${label} должно быть не больше ${max}')
+    expect(messages.string.range).toBe('Количество символов в поле ${label} должно быть от ${min} до ${max}')
+    expect(messages.number.len).toBe('Значение поля ${label} должно быть равно ${len}')
+    expect(messages.number.min).toBe('Значение поля ${label} должно быть не меньше ${min}')
+    expect(messages.number.max).toBe('Значение поля ${label} должно быть не больше ${max}')
+    expect(messages.number.range).toBe('Значение поля ${label} должно быть от ${min} до ${max}')
   })
 })
