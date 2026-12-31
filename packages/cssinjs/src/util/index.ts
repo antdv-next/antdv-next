@@ -2,7 +2,7 @@ import type { HashPriority } from '../StyleContext'
 import canUseDom from '@v-c/util/dist/Dom/canUseDom'
 import { removeCSS, updateCSS } from '@v-c/util/dist/Dom/dynamicCSS'
 import { ATTR_MARK, ATTR_TOKEN } from '../StyleContext'
-import { Theme } from '../theme'
+import Theme from '../theme/Theme'
 import hash from '../util/resolveHash'
 
 export { token2CSSVar } from './css-variables'
