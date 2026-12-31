@@ -9,10 +9,15 @@ export default function useRemovePasswordTimeout(
   inputRef: Ref<InputRef | null | undefined>,
   triggerOnMount = false,
 ) {
-  const timeoutIds: Array<ReturnType<typeof setTimeout>> = []
+  let timer: ReturnType<typeof setTimeout> | null = null
 
   const removePasswordTimeout = () => {
-    const timer = setTimeout(() => {
+    if (timer !== null) {
+      return
+    }
+
+    timer = setTimeout(() => {
+      timer = null
       const input = inputRef.value?.input
       if (
         input
@@ -22,7 +27,6 @@ export default function useRemovePasswordTimeout(
         input.removeAttribute('value')
       }
     })
-    timeoutIds.push(timer)
   }
 
   onMounted(() => {
@@ -32,10 +36,10 @@ export default function useRemovePasswordTimeout(
   })
 
   onBeforeUnmount(() => {
-    timeoutIds.forEach((timer) => {
+    if (timer !== null) {
       clearTimeout(timer)
-    })
-    timeoutIds.length = 0
+      timer = null
+    }
   })
 
   return removePasswordTimeout
