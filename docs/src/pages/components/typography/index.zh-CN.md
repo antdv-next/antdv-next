@@ -167,7 +167,7 @@ coverDark: https://mdn.alipayobjects.com/huamei_7uahnr/afts/img/A*LT2jR41Uj2EAAA
 | rows | 最多显示的行数 | number | 1 |
 | suffix | 自定义省略内容后缀 | string | - |
 | symbol | 自定义展开描述文案 | VueNode \| ((expanded: boolean) =&gt; VueNode) | `展开` `收起` |
-| tooltip | 省略时，展示提示信息 | VueNode \| [TooltipProps](/components/tooltip#api) | - |
+| tooltip | 省略时，展示提示信息 | VueNode \| VueNode[] \| [TooltipProps](/components/tooltip#api) | - |
 | defaultExpanded | 默认展开或收起 | boolean | - |
 | expanded | 展开或收起 | boolean | - |
 | onEllipsis | 进入或离开省略状态时的回调 | (ellipsis: boolean) => void | - |

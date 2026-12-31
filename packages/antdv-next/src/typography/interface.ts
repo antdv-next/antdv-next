@@ -41,7 +41,7 @@ export interface EllipsisConfig {
   expanded?: boolean
   onExpand?: (e: MouseEvent, info: { expanded: boolean }) => void
   onEllipsis?: (ellipsis: boolean) => void
-  tooltip?: VueNode | TooltipProps
+  tooltip?: VueNode | VueNode[] | TooltipProps
 }
 
 /**
