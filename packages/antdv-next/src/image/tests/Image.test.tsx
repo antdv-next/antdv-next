@@ -378,3 +378,55 @@ describe('image.PreviewGroup', () => {
     expect(await zoomWithWheel(false)).toContain('scale3d(1, 1, 1)')
   })
 })
+
+// https://github.com/ant-design/ant-design/pull/60398
+describe('image placeholder without src', () => {
+  it('supports a list of nodes, zero and the slot', async () => {
+    const wrapper = mount(Image, {
+      props: { width: 100, height: 80, placeholder: [h('span', 'Loading'), ' preview'] } as any,
+    })
+    const root = wrapper.find('.ant-image')
+    expect(root.text()).toBe('Loading preview')
+    expect(root.attributes('style')).toContain('width: 100px')
+    expect(root.attributes('style')).toContain('height: 80px')
+    expect(root.attributes('aria-busy')).toBe('true')
+    expect(wrapper.find('img').exists()).toBe(false)
+
+    await wrapper.setProps({ placeholder: 0 } as any)
+    expect(wrapper.find('.ant-image-placeholder').text()).toBe('0')
+    expect(wrapper.find('img').exists()).toBe(false)
+
+    const slotWrapper = mount(Image, { slots: { placeholder: () => h('em', 'From slot') } })
+    expect(slotWrapper.find('.ant-image-placeholder em').text()).toBe('From slot')
+    expect(slotWrapper.find('img').exists()).toBe(false)
+  })
+
+  it('renders the image once src is set', async () => {
+    const wrapper = mount(Image, { props: { placeholder: 'Loading' } as any })
+    expect(wrapper.find('img').exists()).toBe(false)
+
+    await wrapper.setProps({ src } as any)
+    expect(wrapper.find('img').attributes('src')).toBe(src)
+    expect(wrapper.findAll('.ant-image')).toHaveLength(1)
+  })
+
+  it('keeps the class, semantic styles and data attributes', () => {
+    const wrapper = mount(Image, {
+      props: {
+        placeholder: 'Loading',
+        rootClass: 'custom-root',
+        classes: { root: 'semantic-root' },
+        styles: { root: { color: 'red' } },
+      } as any,
+      attrs: { 'class': 'custom-class', 'data-testid': 'image' },
+    })
+    const root = wrapper.find('[data-testid="image"]')
+    expect(root.classes()).toEqual(expect.arrayContaining(['ant-image', 'custom-root', 'semantic-root', 'custom-class']))
+    expect(root.attributes('style')).toContain('color: red')
+  })
+
+  it.each([undefined, null, false, '', true])('keeps the img node when placeholder is %s', (placeholder) => {
+    const wrapper = mount(Image, { props: { placeholder } as any })
+    expect(wrapper.find('img').exists()).toBe(true)
+  })
+})
