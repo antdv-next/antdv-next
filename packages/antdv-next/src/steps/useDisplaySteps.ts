@@ -141,6 +141,10 @@ export default function useDisplaySteps(
   })
 
   const mappedDisplayCurrent = computed(() => {
+    // Before the first step, `-1` must not match the `originIndex` of an ellipsis
+    if (mappedCurrent.value < 0) {
+      return mappedCurrent.value
+    }
     const displayCurrent = displaySteps.value.findIndex(step => step.originIndex === mappedCurrent.value)
     return displayCurrent >= 0 ? displayCurrent : mappedCurrent.value
   })

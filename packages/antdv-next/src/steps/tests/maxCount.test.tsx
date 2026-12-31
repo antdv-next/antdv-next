@@ -64,4 +64,15 @@ describe('steps maxCount', () => {
     await titles[titles.length - 1]!.trigger('click')
     expect(onChange).toHaveBeenCalledWith(6)
   })
+
+  // https://github.com/ant-design/ant-design/pull/60390
+  it('does not match the ellipsis sentinel before the first step', async () => {
+    const wrapper = mount(Steps, { props: { current: 0, initial: 1, maxCount: 5, items } })
+    expect(wrapper.find('.ant-steps-item-ellipsis').exists()).toBe(true)
+    expect(wrapper.find('.ant-steps-item-active').exists()).toBe(false)
+    expect(wrapper.find('.ant-steps-item-finish').exists()).toBe(false)
+
+    await wrapper.setProps({ current: 1 })
+    expect(wrapper.find('.ant-steps-item-active').text()).toContain('Step 1')
+  })
 })
