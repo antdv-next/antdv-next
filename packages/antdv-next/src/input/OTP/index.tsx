@@ -24,6 +24,20 @@ import OTPInput from './OTPInput'
 
 const strToArr = (str: string) => (str || '').split('')
 
+/**
+ * Count user-perceived characters (grapheme clusters).
+ * Needed because emoji like 🔒 are one grapheme but `string.length === 2` (UTF-16).
+ * Project TS `lib` is ES2020 and does not type `Intl.Segmenter` yet.
+ */
+function countGraphemes(value: string): number {
+  type SegmenterCtor = new (
+    locales?: string | string[],
+    options?: { granularity?: 'grapheme' | 'word' | 'sentence' },
+  ) => { segment: (input: string) => Iterable<{ segment: string }> }
+  const Segmenter = (Intl as unknown as { Segmenter: SegmenterCtor }).Segmenter
+  return [...new Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].length
+}
+
 export interface OTPSemanticClassNames {
   root?: string
   input?: string
@@ -100,12 +114,8 @@ const OTP = defineComponent<
   (props, { attrs, emit, slots, expose }) => {
     if (isDev) {
       const warning = devUseWarning('InputOTP')
-      // Use grapheme clusters so a single emoji (e.g. 🔒, UTF-16 length 2) is valid,
-      // matching the docs which allow one character or one emoji.
-      const maskGraphemeCount
-        = typeof props.mask === 'string'
-          ? [...new Intl.Segmenter().segment(props.mask)].length
-          : 0
+      // Docs allow a single character or a single emoji; count graphemes, not UTF-16 units.
+      const maskGraphemeCount = typeof props.mask === 'string' ? countGraphemes(props.mask) : 0
       warning(
         !(typeof props.mask === 'string' && maskGraphemeCount > 1),
         'usage',
