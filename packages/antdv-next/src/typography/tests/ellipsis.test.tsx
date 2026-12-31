@@ -592,6 +592,19 @@ describe('typography.Ellipsis', () => {
       })
     })
 
+    // https://github.com/ant-design/ant-design/pull/60392
+    it('tooltip array of nodes', async () => {
+      const wrapper = await getWrapper([
+        h('strong', { class: 'tooltip-array-label' }, 'Status'),
+        ' ready',
+      ])
+      await wrapper.find('.ant-typography').trigger('mouseenter')
+      await waitFor(() => {
+        const label = document.querySelector('.tooltip-array-label')
+        expect(label?.closest('.ant-tooltip-container')?.textContent).toBe('Status ready')
+      })
+    })
+
     describe('precision', () => {
       it('should show', async () => {
         useTooltipRect = true

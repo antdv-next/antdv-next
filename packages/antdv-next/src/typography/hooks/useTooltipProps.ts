@@ -10,7 +10,7 @@ function useTooltipProps(tooltip: any, editConfigText: any, children: any) {
     if (mergedTooltip === true) {
       return { title: mergedEditText ?? mergedChildren }
     }
-    if (isVNode(mergedTooltip)) {
+    if (Array.isArray(mergedTooltip) || isVNode(mergedTooltip)) {
       return { title: mergedTooltip }
     }
     if (typeof mergedTooltip === 'object') {
