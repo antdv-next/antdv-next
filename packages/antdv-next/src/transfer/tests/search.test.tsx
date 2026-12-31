@@ -154,4 +154,23 @@ describe('transfer.Search', () => {
       'right',
     )
   })
+
+  // https://github.com/ant-design/ant-design/pull/60395
+  it('shows all rows while the search field is hidden and restores its query when shown', async () => {
+    const wrapper = mount(Transfer, {
+      props: { dataSource, render: (item: any) => item.title, showSearch: true },
+    })
+    const rows = () => wrapper.findAll('.ant-transfer-list-content-item')
+
+    await setInputValue(wrapper.find('input.ant-input').element as HTMLInputElement, 'b')
+    expect(rows()).toHaveLength(1)
+
+    await wrapper.setProps({ showSearch: false })
+    expect(rows()).toHaveLength(3)
+
+    await wrapper.setProps({ showSearch: true })
+    expect((wrapper.find('input.ant-input').element as HTMLInputElement).value).toBe('b')
+    expect(rows()).toHaveLength(1)
+    expect(rows()[0]!.text()).toContain('b')
+  })
 })
