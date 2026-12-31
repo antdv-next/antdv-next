@@ -100,7 +100,17 @@ const OTP = defineComponent<
   (props, { attrs, emit, slots, expose }) => {
     if (isDev) {
       const warning = devUseWarning('InputOTP')
-      warning(!(typeof props.mask === 'string' && props.mask.length > 1), 'usage', '`mask` prop should be a single character.')
+      // Use grapheme clusters so a single emoji (e.g. 🔒, UTF-16 length 2) is valid,
+      // matching the docs which allow one character or one emoji.
+      const maskGraphemeCount
+        = typeof props.mask === 'string'
+          ? [...new Intl.Segmenter().segment(props.mask)].length
+          : 0
+      warning(
+        !(typeof props.mask === 'string' && maskGraphemeCount > 1),
+        'usage',
+        '`mask` prop should be a single character.',
+      )
     }
 
     const {
