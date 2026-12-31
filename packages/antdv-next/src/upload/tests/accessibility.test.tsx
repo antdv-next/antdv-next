@@ -41,6 +41,30 @@ describe('upload accessibility', () => {
     wrapper.unmount()
   })
 
+  // https://github.com/ant-design/ant-design/pull/60430
+  it.each(['Enter', ' '])('previews a file only once while holding "%s"', async (key) => {
+    const onPreview = vi.fn()
+    const wrapper = mount(Upload, {
+      props: {
+        defaultFileList: [{ uid: 'report', name: 'report.txt', status: 'done' }],
+        onPreview,
+      },
+      attachTo: document.body,
+    })
+
+    const fileName = wrapper.get('[role="button"].ant-upload-list-item-name')
+    await fileName.trigger('keydown', { key })
+    const repeated = new KeyboardEvent('keydown', { key, repeat: true, bubbles: true, cancelable: true })
+    fileName.element.dispatchEvent(repeated)
+    expect(repeated.defaultPrevented).toBe(true)
+    expect(onPreview).toHaveBeenCalledTimes(1)
+
+    await fileName.trigger('keyup', { key })
+    await fileName.trigger('keydown', { key })
+    expect(onPreview).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
+
   it('uses the merged locale for default file actions', () => {
     const wrapper = mount({
       render: () => (
