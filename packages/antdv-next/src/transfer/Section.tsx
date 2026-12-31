@@ -75,17 +75,19 @@ const TransferSection = defineComponent<TransferSectionProps>(
     const dataSource = computed(() => props.dataSource || [])
 
     const searchOptions = getShowSearchOption(props.showSearch || false)
-    const filterValue = ref(searchOptions.defaultValue)
+    const searchValue = ref(searchOptions.defaultValue)
+    // Keep the query while the search field is hidden, but do not filter with it
+    const filterValue = computed(() => props.showSearch ? searchValue.value : '')
     const listBodyRef = ref<ListBodyRef<KeyWiseTransferItem> | null>(null)
 
     const internalHandleFilter = (e: Event) => {
       const target = e?.target as HTMLInputElement | null
-      filterValue.value = target?.value ?? ''
+      searchValue.value = target?.value ?? ''
       props.handleFilter(e)
     }
 
     const internalHandleClear = () => {
-      filterValue.value = ''
+      searchValue.value = ''
       props.handleClear()
     }
 
