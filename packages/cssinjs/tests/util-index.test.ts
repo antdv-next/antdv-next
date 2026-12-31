@@ -117,4 +117,16 @@ describe('util/index', () => {
     expect(util.isNonNullable(undefined)).toBe(false)
     expect(util.hash('abc')).toBe(resolveHash('abc'))
   })
+
+  // https://github.com/ant-design/cssinjs/pull/268
+  it('does not load the theme entry, which depends on util through the calculators', async () => {
+    vi.doMock('../src/theme', () => {
+      throw new Error('util should not import the theme entry')
+    })
+
+    const util = await import('../src/util')
+    vi.doUnmock('../src/theme')
+
+    expect(util.unit(12)).toBe('12px')
+  })
 })
