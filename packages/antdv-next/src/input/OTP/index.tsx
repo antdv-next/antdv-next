@@ -28,14 +28,19 @@ const strToArr = (str: string) => (str || '').split('')
  * Count user-perceived characters (grapheme clusters).
  * Needed because emoji like 🔒 are one grapheme but `string.length === 2` (UTF-16).
  * Project TS `lib` is ES2020 and does not type `Intl.Segmenter` yet.
+ * Older browsers (e.g. Firefox < 125) lack `Intl.Segmenter`, fall back to code points.
  */
 function countGraphemes(value: string): number {
   type SegmenterCtor = new (
     locales?: string | string[],
     options?: { granularity?: 'grapheme' | 'word' | 'sentence' },
   ) => { segment: (input: string) => Iterable<{ segment: string }> }
-  const Segmenter = (Intl as unknown as { Segmenter: SegmenterCtor }).Segmenter
-  return [...new Segmenter(undefined, { granularity: 'grapheme' }).segment(value)].length
+  const Segmenter = (Intl as unknown as { Segmenter?: SegmenterCtor }).Segmenter
+  // Older browsers (e.g. Firefox < 125) lack `Intl.Segmenter`, fall back to code points
+  if (typeof Segmenter !== 'function') {
+    return Array.from(value).length
+  }
+  return Array.from(new Segmenter(undefined, { granularity: 'grapheme' }).segment(value)).length
 }
 
 export interface OTPSemanticClassNames {

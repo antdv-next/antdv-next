@@ -205,6 +205,48 @@ describe('otp', () => {
     errSpy.mockRestore()
   })
 
+  it('should warn when mask has multiple emoji graphemes', () => {
+    resetWarned()
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    mount(OTP, {
+      props: {
+        mask: '🔒🔒',
+      },
+    })
+    expect(errSpy).toHaveBeenCalledWith(
+      'Warning: [antd: InputOTP] `mask` prop should be a single character.',
+    )
+    errSpy.mockRestore()
+  })
+
+  it('should mount with string mask when Intl.Segmenter is unavailable', () => {
+    const intlObj = Intl as unknown as { Segmenter?: unknown }
+    const originalSegmenter = intlObj.Segmenter
+    // Simulate older browsers (e.g. Firefox < 125) without Intl.Segmenter
+    delete intlObj.Segmenter
+
+    try {
+      resetWarned()
+      const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+      const wrapper = mount(OTP, {
+        props: {
+          mask: '*',
+          value: '123456',
+        },
+      })
+      expect(wrapper.find('.ant-otp').exists()).toBe(true)
+      expect(wrapper.find('.ant-otp-mask-icon').exists()).toBe(true)
+      expect(errSpy).not.toHaveBeenCalledWith(
+        'Warning: [antd: InputOTP] `mask` prop should be a single character.',
+      )
+      errSpy.mockRestore()
+    }
+    finally {
+      if (originalSegmenter !== undefined)
+        intlObj.Segmenter = originalSegmenter
+    }
+  })
+
   it('should support separator', () => {
     const wrapper = mount(OTP, {
       props: {
