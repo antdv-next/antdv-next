@@ -195,7 +195,7 @@ describe('locale ar_EG', () => {
 // https://github.com/ant-design/ant-design/pull/60312
 describe('locale ar_EG table selection', () => {
   it('describes the selection actions instead of clearing data', () => {
-    expect(arEG.Table?.selectInvert).toBe('عكس تحديد الصفحة الحالية')
+    expect(arEG.Table?.selectInvert).toBe('عكس التحديد في الصفحة الحالية')
     expect(arEG.Table?.selectNone).toBe('إلغاء تحديد كافة البيانات')
     expect(arEG.Upload?.uploadError).toBe('مشكلة في الرفع')
   })
