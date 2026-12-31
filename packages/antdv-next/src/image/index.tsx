@@ -5,9 +5,12 @@ import type { EmitsMap, VueNode } from '../_util/type'
 import type { PreviewGroupProps } from './PreviewGroup'
 import VcImage from '@v-c/image'
 import { clsx } from '@v-c/util'
+import pickAttrs from '@v-c/util/dist/pickAttrs'
+import { getStylePxValue } from '@v-c/util/dist/props-util'
 import { omit } from 'es-toolkit'
 import { computed, defineComponent, ref, toRaw } from 'vue'
 import { getAttrStyleAndClass, useMergeSemantic, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
+import { isRenderable } from '../_util/is'
 import { getSlotPropsFnRun, toPropsRefs } from '../_util/tools'
 import { devUseWarning, isDev } from '../_util/warning'
 import { useComponentBaseConfig } from '../config-provider/context'
@@ -244,6 +247,26 @@ const Image = defineComponent<
       const mergedClassName = clsx(className, hashId.value, contextClassName.value)
 
       const { image: mergedImageStyle, ...restMergedStyles } = mergedStyles.value
+
+      // Without `src` VcImage goes straight to the error status and drops the placeholder,
+      // so render it here. `true` stands for the default placeholder of VcImage.
+      if (!props.src && placeholder !== true && isRenderable(placeholder)) {
+        return (
+          <div
+            {...pickAttrs(restAttrs, { aria: true, data: true })}
+            class={clsx(prefixCls.value, mergedRootClassName.value, mergedClassNames.value.root, mergedClassName)}
+            style={{
+              width: getStylePxValue(props.width),
+              height: getStylePxValue(props.height),
+              ...restMergedStyles.root,
+            }}
+            aria-busy="true"
+          >
+            <div class={`${prefixCls.value}-placeholder`}>{placeholder}</div>
+          </div>
+        )
+      }
+
       const otherProps = omit(toRaw(props), [
         'prefixCls',
         'preview',
