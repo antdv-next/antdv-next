@@ -94,6 +94,9 @@ const Icon = defineComponent<IconProps>(
       const rawProps = toRaw(props)
       const { status } = rawProps
       const icon = getSlotPropsFnRun(slots, props, 'icon', false)
+      if (icon === null || icon === false) {
+        return null
+      }
       if (ExceptionStatus.includes(`${status}`)) {
         const SVGComponent = ExceptionMap[status as ExceptionStatusType]
         return (
@@ -105,9 +108,6 @@ const Icon = defineComponent<IconProps>(
       const iconNode = createVNode(
         IconMap[status as Exclude<ResultStatusType, ExceptionStatusType>],
       )
-      if (icon === null || icon === false) {
-        return null
-      }
 
       return <div {...attrs}>{isRenderable(icon) ? icon : iconNode}</div>
     }

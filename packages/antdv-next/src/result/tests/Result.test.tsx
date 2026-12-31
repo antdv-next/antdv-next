@@ -96,12 +96,13 @@ describe('result', () => {
       expect(wrapper.find('.ant-result-icon').exists()).toBe(false)
     })
 
-    it('should still render exception SVG even with icon=null for exception status', () => {
-      const wrapper = mount(Result, {
-        props: { status: 404, icon: null as any },
+    it('should hide exception icon by setting icon to false or null', () => {
+      (['403', '404', '500'] as const).forEach((status) => {
+        ([null, false] as const).forEach((icon) => {
+          const wrapper = mount(Result, { props: { status, icon } })
+          expect(wrapper.findAll('.ant-result-icon')).toHaveLength(0)
+        })
       })
-      // Exception statuses always render SVG, ignoring icon prop
-      expect(wrapper.find('.ant-result-image svg').exists()).toBe(true)
     })
   })
 
