@@ -50,20 +50,18 @@ export function getOverflowOptions(
       break
   }
 
-  const mergedOverflow = {
-    ...baseOverflow,
-    ...overflow,
+  const { adjustX, adjustY } = overflow
+
+  // @v-c/trigger treats numeric 0 as enabled, so pass booleans.
+  // An axis without an explicit value flips by default, unless it shifts.
+  if (adjustX !== undefined || !baseOverflow.shiftX) {
+    baseOverflow.adjustX = adjustX === undefined || Boolean(adjustX)
+  }
+  if (adjustY !== undefined || !baseOverflow.shiftY) {
+    baseOverflow.adjustY = adjustY === undefined || Boolean(adjustY)
   }
 
-  // Support auto shift
-  if (!mergedOverflow.shiftX) {
-    mergedOverflow.adjustX = true
-  }
-  if (!mergedOverflow.shiftY) {
-    mergedOverflow.adjustY = true
-  }
-
-  return mergedOverflow
+  return baseOverflow
 }
 
 type PlacementType = keyof BuildInPlacements
