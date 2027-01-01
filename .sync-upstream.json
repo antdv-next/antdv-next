@@ -23,11 +23,11 @@
           "description": "Ant Design React 主组件库 -> antdv-next 主包"
         }
       ],
-      "last_synced_commit": "ff1313d3b60a1eb280a06aa2b1597c8b5a3d95d2",
-      "last_synced_commit_short": "ff1313d3b",
-      "last_synced_at": "2026-12-31T12:40:50Z",
+      "last_synced_commit": "7ceb04d7cdbcf9f2cf5e0f34095c0feafaaeba6f",
+      "last_synced_commit_short": "7ceb04d7c",
+      "last_synced_at": "2027-01-01T12:09:01Z",
       "last_synced_tag": "6.7.5",
-      "sync_count": 91
+      "sync_count": 92
     },
     {
       "name": "cssinjs",
