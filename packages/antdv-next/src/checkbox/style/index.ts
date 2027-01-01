@@ -96,7 +96,6 @@ export const genCheckboxStyle: GenerateStyle<CheckboxToken> = (token) => {
         flex: 'none',
         width: checkboxSize,
         height: checkboxSize,
-        direction: 'ltr',
         backgroundColor: token.colorBgContainer,
         border: `${unit(lineWidth)} ${token.lineType} ${token.colorBorder}`,
         borderRadius: token.borderRadiusSM,
@@ -107,6 +106,7 @@ export const genCheckboxStyle: GenerateStyle<CheckboxToken> = (token) => {
         // Checkmark
         '&:after': {
           boxSizing: 'border-box',
+          direction: 'ltr',
           position: 'absolute',
           top: `calc(${checkboxSize} / 2 - ${lineWidth})`,
           insetInlineStart: `calc(${checkboxSize} / 4 - ${lineWidth})`,
