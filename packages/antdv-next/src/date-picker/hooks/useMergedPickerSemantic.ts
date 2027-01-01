@@ -33,6 +33,7 @@ export default function useMergedPickerSemantic<P extends AnyObject = AnyObject>
     computed(() => ({
       popup: {
         _default: 'root',
+        root: {},
       },
     })),
   )

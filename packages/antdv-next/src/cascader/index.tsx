@@ -344,6 +344,7 @@ const InternalCascader = defineComponent<
         return {
           popup: {
             _default: 'root',
+            root: {},
           },
         }
       }),

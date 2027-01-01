@@ -229,4 +229,14 @@ describe('transfer.Semantic', () => {
     expect(root).toHaveClass('semantic-status-warning', 'ant-transfer-status-warning')
     expect(root.style.opacity).toBe('1')
   })
+
+  // https://github.com/ant-design/ant-design/pull/59223
+  it('preserves global source class names when the local source is undefined', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider transfer={{ classes: { source: { header: 'global-header' } } }}>
+        <Transfer classes={{ source: undefined }} />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('.ant-transfer-list-header').classes()).toContain('global-header')
+  })
 })

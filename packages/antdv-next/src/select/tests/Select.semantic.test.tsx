@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import Select from '..'
 import ConfigProvider from '../../config-provider'
 import { expectSemanticRootStylePriority, semanticRootStylePriority } from '/@tests/shared/semanticStylePriority'
@@ -240,6 +240,45 @@ describe('select.Semantic', () => {
     ), { attachTo: document.body })
 
     expectSemanticRootStylePriority(wrapper.find('.ant-select').element)
+    wrapper.unmount()
+  })
+
+  // https://github.com/ant-design/ant-design/pull/59223
+  it('merges popup styles and restores the global ones when overrides are removed', async () => {
+    const popup = { root: { color: 'red', padding: '12px' }, list: { margin: '8px' } }
+    const styles = ref<any>({ popup: { root: { color: 'blue' }, list: { padding: '4px' } } })
+    const size = ref<'large' | 'small'>()
+    const wrapper = mount(() => (
+      <ConfigProvider select={{ styles: { popup } }}>
+        <Select
+          open
+          options={[{ value: 'a', label: 'A' }]}
+          classes={{ popup: { root: 'popup-root', list: 'popup-list' } }}
+          styles={styles.value}
+          size={size.value}
+        />
+      </ConfigProvider>
+    ), { attachTo: document.body })
+    await nextTick()
+
+    const popupStyle = () => document.querySelector<HTMLElement>('.ant-select-dropdown.popup-root')?.style
+    expect(popupStyle()).toMatchObject({ color: 'blue', padding: '12px' })
+    expect(document.querySelector<HTMLElement>('.popup-list')?.style).toMatchObject({ margin: '8px', padding: '4px' })
+
+    styles.value = ({ props }: any) => ({
+      popup: { root: { color: props.size === 'large' ? 'green' : undefined } },
+    })
+    size.value = 'large'
+    await nextTick()
+    expect(popupStyle()).toMatchObject({ color: 'green', padding: '12px' })
+
+    size.value = 'small'
+    await nextTick()
+    expect(popupStyle()).toMatchObject({ color: '', padding: '12px' })
+
+    styles.value = undefined
+    await nextTick()
+    expect(popupStyle()).toMatchObject({ color: 'red', padding: '12px' })
     wrapper.unmount()
   })
 })

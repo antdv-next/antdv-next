@@ -382,6 +382,7 @@ const Select = defineComponent<
         return {
           popup: {
             _default: 'root',
+            root: {},
           },
         }
       }),
