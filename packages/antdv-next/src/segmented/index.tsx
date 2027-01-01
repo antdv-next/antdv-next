@@ -12,7 +12,7 @@ import type { TooltipProps } from '../tooltip'
 import VcSegmented from '@v-c/segmented'
 import { clsx } from '@v-c/util'
 import { filterEmpty, removeUndefined } from '@v-c/util/dist/props-util'
-import { computed, defineComponent, toRaw, useId } from 'vue'
+import { computed, defineComponent, shallowRef, toRaw, useId } from 'vue'
 import { isFocusMoveInside } from '../_util/focus.ts'
 import { pureAttrs, useMergeSemantic, useOrientation, useSemanticRootStyle, useToArr, useToProps } from '../_util/hooks'
 import { useTrackedSlots } from '../_util/hooks/useTrackedSlots'
@@ -65,6 +65,10 @@ export type SegmentedLabeledOption<ValueType = RcSegmentedValue>
     | SegmentedLabeledOptionWithoutIcon<ValueType>
 
 export type SegmentedOptions<T = SegmentedRawOption> = (T | SegmentedLabeledOption<T>)[]
+
+export interface SegmentedRef {
+  nativeElement: HTMLDivElement
+}
 
 export type SegmentedClassNamesType = SemanticClassNamesType<
   SegmentedProps,
@@ -123,9 +127,13 @@ const InternalSegmented = defineComponent<
   string,
   SlotsType<SegmentedSlots>
 >(
-  (props = defaults, { attrs, emit, slots }) => {
+  (props = defaults, { attrs, emit, slots, expose }) => {
     const trackedSlots = useTrackedSlots(slots)
     const defaultName = useId()
+    const segmentedRef = shallowRef<any>()
+    expose({
+      nativeElement: computed(() => segmentedRef.value?.$el ?? segmentedRef.value ?? null),
+    })
     const {
       prefixCls,
       direction,
@@ -259,6 +267,7 @@ const InternalSegmented = defineComponent<
       }
       return (
         <VcSegmented
+          ref={segmentedRef}
           {...pureAttrs(attrs)}
           {...removeUndefined(restProps)}
           {...focusListeners}
@@ -286,7 +295,7 @@ const InternalSegmented = defineComponent<
   },
 )
 
-interface SegmentedInstance<ValueType extends RcSegmentedValue = RcSegmentedValue> {
+type SegmentedInstance<ValueType extends RcSegmentedValue = RcSegmentedValue> = {
   $props: SegmentedProps<ValueType> & PublicProps
   $emit: {
     (event: 'change', value: ValueType): void
@@ -295,7 +304,7 @@ interface SegmentedInstance<ValueType extends RcSegmentedValue = RcSegmentedValu
     (event: 'blur', e: FocusEvent): void
   }
   $slots: SegmentedSlots<ValueType>
-}
+} & SegmentedRef
 
 export interface SegmentedConstructor {
   new<ValueType extends RcSegmentedValue = RcSegmentedValue>(
