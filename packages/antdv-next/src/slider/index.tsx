@@ -434,6 +434,7 @@ const Slider = defineComponent<
                 {...tooltipProps}
                 prefixCls={getPrefixCls('tooltip', customizeTooltipPrefixCls)}
                 title={mergedTipFormatter ? mergedTipFormatter(info.value) : ''}
+                value={info.value}
                 open={mergedTipFormatter !== null && activeOpen.value}
                 placement={getTooltipPlacement(tooltipPlacement, mergedVertical.value)}
                 key="tooltip"
