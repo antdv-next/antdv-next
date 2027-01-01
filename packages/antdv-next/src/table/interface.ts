@@ -129,8 +129,8 @@ export interface ColumnType<RecordType = AnyObject>
    * @version >= 1.5.5
    * @nameZH 是否可以拖动调整列宽
    * @nameEN Whether the column width can be resized
-   * @desc 在表头边缘拖动时显示代理线，松开后更新列宽并触发 `resizeColumn`；拖动下限为 `minWidth`（默认 40）。
-   * @descEN Shows a proxy line while dragging the header edge; on release the width is applied and `resizeColumn` fires. `minWidth` (default 40) is the lower bound.
+   * @desc 在表头边缘拖动时显示代理线，松开后更新列宽并触发 `resizeColumn`；拖动下限为 `minWidth`（默认 40），上限为 `maxWidth`（默认不限制）。
+   * @descEN Shows a proxy line while dragging the header edge; on release the width is applied and `resizeColumn` fires. `minWidth` (default 40) is the lower bound and `maxWidth` (unlimited by default) the upper bound.
    */
   resizable?: boolean
   // Sorter
