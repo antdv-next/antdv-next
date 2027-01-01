@@ -245,6 +245,7 @@ One of the Table `columns` prop for describing the table's columns, Column has t
 | title | Title of this column | VueNode \| (\{ sortColumns, filters \}) => VueNode | - | - |
 | width | Width of this column ([width not working?](https://github.com/ant-design/ant-design/issues/13825#issuecomment-449889241)) | string \| number | - | - |
 | minWidth | Min width of this column; the width floor when `tableLayout="auto"` and the drag lower bound when `resizable` (default 40) | number | - | - |
+| maxWidth | The drag upper bound when `resizable`, unlimited by default. It only limits dragging, not the rendered width: a column stretched to fill the table can still be wider. If it is smaller than the `minWidth` lower bound, `minWidth` wins | number | - | 1.9.1 |
 | hidden | Hidden this column | boolean | false | - |
 | onCell | Set props on per cell | function(record, rowIndex) | - | - |
 | onFilter | Function that determines if the row is displayed when filtered | function(value, record) => boolean | - | - |

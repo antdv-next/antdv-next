@@ -246,6 +246,7 @@ const onHeaderRow: TableProps['onHeaderRow'] = (columns, index) => {
 | title | 列头显示文字（函数用法 `3.10.0` 后支持） | VueNode \| (\{ sortColumns, filters \}) => VueNode | - | - |
 | width | 列宽 | string \| number | - | - |
 | minWidth | 最小列宽度；`tableLayout="auto"` 时作为列宽下限，`resizable` 时作为拖动下限（默认 40） | number | - | - |
+| maxWidth | `resizable` 时的拖动上限，默认不限制；只限制拖动，不限制渲染宽度，列被拉伸以填满表格时仍可能更宽。小于拖动下限 `minWidth` 时以 `minWidth` 为准 | number | - | 1.9.1 |
 | hidden | 隐藏列 | boolean | false | - |
 | onCell | 设置单元格属性 | function(record, rowIndex) | - | - |
 | onFilter | 本地模式下，确定筛选的运行函数 | function | - | - |
