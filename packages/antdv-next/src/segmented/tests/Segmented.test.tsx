@@ -636,6 +636,16 @@ describe('segmented', () => {
     })
   })
 
+  // ========================= Ref =========================
+
+  it('should support nativeElement ref', async () => {
+    const segmentedRef = ref<any>()
+    const wrapper = mount(() => <Segmented ref={segmentedRef} options={['Daily', 'Weekly']} />)
+    await nextTick()
+    expect(segmentedRef.value?.nativeElement).toBeInstanceOf(HTMLDivElement)
+    expect(segmentedRef.value.nativeElement).toBe(wrapper.find(`.${prefixCls}`).element)
+  })
+
   // ===================== Snapshot =====================
 
   describe('snapshot', () => {
