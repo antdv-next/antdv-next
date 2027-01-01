@@ -2,6 +2,7 @@ import type { DatePickerProps } from '..'
 import { describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import DatePicker from '..'
+import ConfigProvider from '../../config-provider'
 import { mount } from '/@tests/utils'
 
 describe('date-picker.Semantic', () => {
@@ -184,5 +185,23 @@ describe('date-picker.Semantic', () => {
     const root = wrapper.find('.ant-picker')
     expect(root.classes()).toContain('range-disabled-root')
     expect((root.element as HTMLElement).style.fontSize).toBe('18px')
+  })
+
+  // https://github.com/ant-design/ant-design/pull/59223
+  it('preserves global popup styles when local styles override one property', async () => {
+    const wrapper = mount(() => (
+      <ConfigProvider datePicker={{ styles: { popup: { root: { color: 'red', padding: '12px' }, content: { margin: '8px' } } } }}>
+        <DatePicker
+          open
+          classes={{ popup: { root: 'merged-popup-root' } }}
+          styles={{ popup: { root: { color: 'blue' } } }}
+        />
+      </ConfigProvider>
+    ), { attachTo: document.body })
+    await nextTick()
+
+    expect(document.querySelector<HTMLElement>('.ant-picker-dropdown.merged-popup-root')?.style).toMatchObject({ color: 'blue', padding: '12px' })
+    expect(document.querySelector<HTMLElement>('.ant-picker-content')?.style.margin).toBe('8px')
+    wrapper.unmount()
   })
 })

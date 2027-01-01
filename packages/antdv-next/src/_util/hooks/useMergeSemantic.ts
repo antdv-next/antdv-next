@@ -56,6 +56,9 @@ export function mergeClassNames<
             acc[key] = acc[key] || {}
             acc[key][defaultField] = clsx(acc[key][defaultField], curVal)
           }
+          else if (curVal) {
+            acc[key] = clsx(acc[key], curVal)
+          }
         }
       }
       else {
@@ -72,22 +75,37 @@ function useSemanticClassNames<ClassNamesType extends AnyObject>(schema?: Semant
 }
 
 // =========================== Styles ===========================
-export function mergeStyles<StylesType extends AnyObject>(...styles: (Partial<StylesType> | undefined)[]) {
+function mergeStylesBySchema<StylesType extends AnyObject>(
+  schema: SemanticSchema = {},
+  ...styles: (Partial<StylesType> | undefined)[]
+) {
   return styles
     .filter(Boolean)
-    .reduce<Record<PropertyKey, CSSProperties>>((acc, cur = {}) => {
+    .reduce<Record<PropertyKey, any>>((acc, cur = {}) => {
       Object.keys(cur).forEach((key) => {
+        const keySchema = schema[key as keyof SemanticSchema] as SemanticSchema | undefined
+        const curVal = cur[key]
+        const isStyleText = typeof curVal === 'string' || Array.isArray(curVal)
+        // Only go deeper when the schema names semantic parts below this key
+        if (keySchema && !isStyleText && Object.keys(keySchema).some(schemaKey => schemaKey !== '_default')) {
+          acc[key] = mergeStylesBySchema(keySchema, acc[key], curVal)
+          return
+        }
         // A semantic part value may be a string/array (e.g.
         // useSemanticRootStyle wraps a user `style` as { root: 'color: …' });
         // normalize so merging never produces numeric-indexed keys.
-        acc[key] = { ...acc[key], ...(normalizeStyle(cur[key]) as CSSProperties) }
+        acc[key] = { ...acc[key], ...(normalizeStyle(curVal) as CSSProperties) }
       })
       return acc
     }, {})
 }
 
-function useSemanticStyles<StylesType extends AnyObject>(...styles: (Partial<StylesType> | undefined)[]) {
-  return mergeStyles(...styles)
+export function mergeStyles<StylesType extends AnyObject>(...styles: (Partial<StylesType> | undefined)[]): Record<PropertyKey, CSSProperties> {
+  return mergeStylesBySchema({}, ...styles)
+}
+
+function useSemanticStyles<StylesType extends AnyObject>(schema?: SemanticSchema, ...styles: (Partial<StylesType> | undefined)[]) {
+  return mergeStylesBySchema(schema, ...styles)
 }
 
 // =========================== Export ===========================
@@ -97,7 +115,9 @@ function fillObjectBySchema<T extends AnyObject>(obj: T, schema: SemanticSchema)
     if (key !== '_default') {
       const nestSchema = (schema as any)[key] as SemanticSchema
       const nextValue = newObj[key] || {}
-      newObj[key] = nestSchema ? fillObjectBySchema(nextValue, nestSchema) : nextValue
+      // A key with `_default` is filled while merging. Its parts can be plain class strings,
+      // which must not be spread into objects.
+      newObj[key] = nestSchema && !nestSchema._default ? fillObjectBySchema(nextValue, nestSchema) : nextValue
     }
   })
   return newObj
@@ -147,7 +167,7 @@ export function useMergeSemantic<
   })
   const mergedStyles = computed(() => {
     const mergedSchema = schema?.value
-    const merged = useSemanticStyles(...stylesList.value.map(resolveLazy)) as ObjectOnly<StylesType>
+    const merged = useSemanticStyles(mergedSchema, ...stylesList.value.map(resolveLazy)) as ObjectOnly<StylesType>
     return mergedSchema ? fillObjectBySchema(merged, mergedSchema) : merged
   })
   return [mergedClassNames, mergedStyles] as const
@@ -176,7 +196,7 @@ export function useMergeSemanticNoRef<
     ...resolvedClassNamesList,
   ) as ObjectOnly<ClassNamesType>
 
-  const mergedStyles = useSemanticStyles(...resolvedStylesList) as ObjectOnly<StylesType>
+  const mergedStyles = useSemanticStyles(schema, ...resolvedStylesList) as ObjectOnly<StylesType>
   const fn = () => {
     if (!schema) {
       return [mergedClassNames, mergedStyles] as const

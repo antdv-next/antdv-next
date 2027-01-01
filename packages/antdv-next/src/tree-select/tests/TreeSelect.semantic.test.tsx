@@ -151,4 +151,23 @@ describe('treeSelect.Semantic', () => {
     expect(popupAgain!.style.zIndex).toBe('')
     rootWrapper.unmount()
   })
+
+  // https://github.com/ant-design/ant-design/pull/59223
+  it('preserves global popup styles when local styles override one property', async () => {
+    const wrapper = mount(() => (
+      <ConfigProvider treeSelect={{ styles: { popup: { root: { color: 'red', padding: '12px' }, item: { margin: '8px' } } } }}>
+        <TreeSelect
+          open
+          treeData={[{ value: 'leaf', title: 'Leaf' }]}
+          classes={{ popup: { root: 'merged-popup-root', item: 'merged-tree-item' } }}
+          styles={{ popup: { root: { color: 'blue' } } }}
+        />
+      </ConfigProvider>
+    ), { attachTo: document.body })
+    await nextTick()
+
+    expect(document.querySelector<HTMLElement>('.ant-tree-select-dropdown.merged-popup-root')?.style).toMatchObject({ color: 'blue', padding: '12px' })
+    expect(document.querySelector<HTMLElement>('.merged-tree-item')?.style.margin).toBe('8px')
+    wrapper.unmount()
+  })
 })

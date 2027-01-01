@@ -260,4 +260,23 @@ describe('cascader semantic DOM', () => {
     expectSemanticRootStylePriority(wrapper.find('.ant-select').element)
     wrapper.unmount()
   })
+
+  // https://github.com/ant-design/ant-design/pull/59223
+  it('preserves global popup styles when local styles override one property', async () => {
+    const wrapper = mount(() => (
+      <ConfigProvider cascader={{ styles: { popup: { root: { color: 'red', padding: '12px' }, list: { margin: '8px' } } } }}>
+        <Cascader
+          open
+          options={options}
+          classes={{ popup: { root: 'merged-popup-root', list: 'merged-popup-list' } }}
+          styles={{ popup: { root: { color: 'blue' } } }}
+        />
+      </ConfigProvider>
+    ), { attachTo: document.body })
+    await nextTick()
+
+    expect(document.querySelector<HTMLElement>('.ant-cascader-dropdown.merged-popup-root')?.style).toMatchObject({ color: 'blue', padding: '12px' })
+    expect(document.querySelector<HTMLElement>('.merged-popup-list')?.style.margin).toBe('8px')
+    wrapper.unmount()
+  })
 })
