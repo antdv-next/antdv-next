@@ -39,13 +39,14 @@ export function renderItem(
     return null
   }
 
-  const { class: className, ...restItem } = item
+  const { class: className, style, ...restItem } = item
 
   const passedProps = {
     ...pickAttrs(restItem, {
       data: true,
       aria: true,
     }),
+    style,
   }
 
   if (href !== undefined) {

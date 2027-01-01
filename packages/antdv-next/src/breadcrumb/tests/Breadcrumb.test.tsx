@@ -375,4 +375,27 @@ describe('breadcrumb', () => {
     expect(breadcrumbRef.value?.nativeElement).toBeInstanceOf(HTMLElement)
     expect(breadcrumbRef.value.nativeElement).toBe(wrapper.find('.ant-breadcrumb').element)
   })
+
+  // https://github.com/ant-design/ant-design/pull/60500
+  it('should apply `style` to the item link', () => {
+    const wrapper = mount(() => (
+      <>
+        <Breadcrumb
+          items={[
+            { title: 'Text', style: { color: 'rgb(255, 0, 0)' } },
+            { title: 'Link', href: '/link', style: { color: 'rgb(0, 255, 0)' } },
+          ]}
+        />
+        <Breadcrumb>
+          <Breadcrumb.Item style={{ color: 'rgb(0, 0, 255)' }}>Child</Breadcrumb.Item>
+        </Breadcrumb>
+      </>
+    ))
+    const links = wrapper.findAll<HTMLElement>('.ant-breadcrumb-link')
+    expect(links.map(link => [link.text(), link.element.style.color])).toEqual([
+      ['Text', 'rgb(255, 0, 0)'],
+      ['Link', 'rgb(0, 255, 0)'],
+      ['Child', 'rgb(0, 0, 255)'],
+    ])
+  })
 })
