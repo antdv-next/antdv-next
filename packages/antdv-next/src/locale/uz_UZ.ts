@@ -22,6 +22,7 @@ const localeValues: Locale = {
     placeholder: 'Iltimos tanlang',
     close: 'Yopish',
     sortable: 'saralanadigan',
+    clear: 'Tozalash',
     show: 'Ko\'rsat',
     hide: 'Yashir',
   },
@@ -164,6 +165,9 @@ const localeValues: Locale = {
     transparent: 'Shaffof',
     singleColor: 'Yagona rang',
     gradientColor: 'Gradient rangi',
+  },
+  Input: {
+    otpCell: 'Belgi ${index} / ${total}',
   },
 }
 

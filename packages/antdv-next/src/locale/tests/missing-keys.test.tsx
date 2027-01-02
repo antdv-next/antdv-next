@@ -6,6 +6,7 @@ import azAZ from '../az_AZ'
 import jaJP from '../ja_JP'
 import ruRU from '../ru_RU'
 import trTR from '../tr_TR'
+import uzUZ from '../uz_UZ'
 import { mount } from '/@tests/utils'
 
 // https://github.com/ant-design/ant-design/pull/60059
@@ -53,6 +54,7 @@ const locales = [
   'th_TH',
   'tr_TR',
   'uk_UA',
+  'uz_UZ',
   'vi_VN',
   'zh_HK',
   'zh_TW',
@@ -95,6 +97,18 @@ describe('locale missing keys regression', () => {
     ))
     expect(wrapper.find('.ant-input-clear-icon').attributes('aria-label')).toBe('Təmizlə')
     expect(wrapper.find('.ant-otp input').attributes('aria-label')).toBe('Simvol 1 / 6')
+  })
+
+  // https://github.com/ant-design/ant-design/pull/60525
+  it('uz_UZ clear button and OTP cell aria-label should be localized', () => {
+    const wrapper = mount(() => (
+      <ConfigProvider locale={uzUZ}>
+        <Input allowClear defaultValue="a" />
+        <Input.OTP length={6} />
+      </ConfigProvider>
+    ))
+    expect(wrapper.find('.ant-input-clear-icon').attributes('aria-label')).toBe('Tozalash')
+    expect(wrapper.find('.ant-otp input').attributes('aria-label')).toBe('Belgi 1 / 6')
   })
 
   it('ja_JP clear button aria-label should be localized', () => {
