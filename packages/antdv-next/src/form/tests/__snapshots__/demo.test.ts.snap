@@ -8653,6 +8653,7 @@ exports[`form demo > renders register correctly 1`] = `
           <span
             class="ant-form-item-tooltip"
             tabindex="-1"
+            title=""
           >
             <span
               aria-label="question-circle"
@@ -9617,6 +9618,7 @@ exports[`form demo > renders required-mark correctly 1`] = `
           <span
             class="ant-form-item-tooltip"
             tabindex="-1"
+            title=""
           >
             <span
               aria-label="question-circle"
@@ -9684,6 +9686,7 @@ exports[`form demo > renders required-mark correctly 1`] = `
           <span
             class="ant-form-item-tooltip"
             tabindex="-1"
+            title=""
           >
             <span
               aria-label="info-circle"

@@ -98,6 +98,7 @@ const FormItemLabel = defineComponent<
           <Tooltip {...omit(restTooltipProps, ['icon'])}>
             <span
               class={`${prefixCls}-item-tooltip`}
+              title=""
               onClick={(e) => {
                 e.preventDefault()
               }}
