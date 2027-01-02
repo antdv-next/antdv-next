@@ -119,7 +119,7 @@ demo:
 | --- | --- | --- |
 | blur() | 移除焦点 | - |
 | focus() | 获取焦点 | - |
-| scrollTo() | 滚动到指定像素位置（`scrollTo(120)`）或指定 key 的树节点（`scrollTo({ key: 'xxx', align: 'top' })`）；不传参数时仅展示滚动条 | - |
+| scrollTo() | 在弹层展开且渲染了树节点时，滚动到指定像素位置（`scrollTo(120)`）或指定 key 的树节点（`scrollTo({ key: 'xxx', align: 'top' })`）；不传参数时仅展示滚动条；当列表为空（包括过滤结果为空）时调用不生效 | - |
 
 ## 类型 {#types}
 
