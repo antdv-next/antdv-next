@@ -93,6 +93,11 @@ describe('menu.semantic', () => {
     const subMenuTitle = wrapper.find('.semantic-sub-title')
     expect(subMenuTitle.exists()).toBe(true)
     expect(subMenuTitle.attributes('style')).toContain('color: rgb(245, 34, 45)')
+    // `subMenu.itemTitle` targets the group title inside a submenu, not the submenu's own title
+    // https://github.com/ant-design/ant-design/pull/60505
+    expect(subMenuTitle.classes()).toContain('ant-menu-item-group-title')
+    expect(subMenuTitle.text()).toBe('Item 1')
+    expect(wrapper.find('.ant-menu-submenu-title').classes()).not.toContain('semantic-sub-title')
 
     const subMenuItem = wrapper.find('.semantic-sub-item')
     expect(subMenuItem.exists()).toBe(true)

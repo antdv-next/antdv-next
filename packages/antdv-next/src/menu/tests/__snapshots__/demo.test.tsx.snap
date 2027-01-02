@@ -946,7 +946,7 @@ exports[`menu demo > renders _semantic correctly 1`] = `
               style="margin: 0px; font-size: 12px;"
             >
               <!---->
-              Submenu title element with submenu title styles and interactive effects
+              Group title element within a submenu with title text styles and layout
               <!---->
               <!---->
               <!---->
